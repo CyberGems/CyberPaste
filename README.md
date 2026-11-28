@@ -85,6 +85,11 @@ Copy something, copy three more things, and the first one is already gone. Cyber
 </p>
 <p align="center"><em>Dedicated clip viewer with zoom controls, image metadata footer and the integrated OCR text extraction drawer.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/tray-menu-en.png" alt="CyberPaste system tray menu with status toggle, timed pause submenu, settings, and lock options" />
+</p>
+<p align="center"><em>Custom system tray menu with monitoring status indicator, timed clipboard pause submenu, lock toggle, and quick settings.</em></p>
+
 ---
 
 ## 📋 Why CyberPaste?
