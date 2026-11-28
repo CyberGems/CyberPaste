@@ -637,7 +637,7 @@
     "aboutDescription": "A fast, local clipboard history manager built for focused workflows, with instant search and privacy by default.",
     "aboutUpdatesSection": "Updates & Maintenance",
     "aboutUpdateSuccess": "CyberPaste is up to date",
-    "aboutUpdateSuccessDesc": "No new versions are available right now.",
+    "aboutUpdateSuccessDesc": "You're up to date on {{version}}",
     "aboutWebsiteTooltip": "Visit the CyberGems website",
     "aboutDocsTooltip": "Online documentation",
     "aboutGithubTooltip": "View CyberPaste on GitHub",

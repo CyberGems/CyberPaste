@@ -338,7 +338,7 @@ export function AboutWindow() {
                           idle: t('settings.checkForUpdatesDesc'),
                           checking: t('settings.checkingUpdates'),
                           available: t('settings.updatesAvailableTitle'),
-                          upToDate: t('settings.aboutUpdateSuccessDesc'),
+                          upToDate: t('settings.aboutUpdateSuccessDesc', { version: appVersion || '…' }),
                           networkError: t('settings.updateCheckFailed'),
                           error: t('settings.updateError'),
                         }[checkStatus]

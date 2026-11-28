@@ -637,7 +637,7 @@
     "aboutDescription": "Un gestor local y rápido del historial del portapapeles, diseñado para flujos de trabajo enfocados, con búsqueda instantánea y privacidad por defecto.",
     "aboutUpdatesSection": "Actualizaciones y mantenimiento",
     "aboutUpdateSuccess": "CyberPaste está actualizado",
-    "aboutUpdateSuccessDesc": "No hay nuevas versiones disponibles en este momento.",
+    "aboutUpdateSuccessDesc": "Estás al día con la versión {{version}}",
     "aboutWebsiteTooltip": "Visitar el sitio web de CyberGems",
     "aboutDocsTooltip": "Documentación online",
     "aboutGithubTooltip": "Ver CyberPaste en GitHub",
