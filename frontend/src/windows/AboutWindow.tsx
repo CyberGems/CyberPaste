@@ -88,7 +88,10 @@ export function AboutWindow() {
   >('idle');
   const [recommendedSuiteApps] = useState(pickRecommendedSuiteApps);
   const { t, i18n } = useTranslation();
-  const { giveStar, starState, starLabel } = useGitHubStar(() => invoke<string>('star_repository'), i18n.language.startsWith('es'));
+  const { giveStar, starState, starLabel } = useGitHubStar(
+    () => invoke<string>('star_repository'),
+    i18n.language.startsWith('es')
+  );
 
   useLanguage(settings?.language);
   useTheme(settings?.theme ?? 'cyberpaste');
@@ -480,10 +483,15 @@ export function AboutWindow() {
                 type="button"
                 aria-label={starLabel}
                 onClick={() => void giveStar()}
-                disabled={starState === 'busy' || starState === 'starred'} aria-busy={starState === 'busy'}
+                disabled={starState === 'busy' || starState === 'starred'}
+                aria-busy={starState === 'busy'}
                 className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
               >
-                <Star size={15} strokeWidth={1.5} fill={starState === 'starred' ? 'currentColor' : 'none'} />
+                <Star
+                  size={15}
+                  strokeWidth={1.5}
+                  fill={starState === 'starred' ? 'currentColor' : 'none'}
+                />
               </button>
             </Tooltip>
             <Tooltip label={t('common.donate')} placement="top">
