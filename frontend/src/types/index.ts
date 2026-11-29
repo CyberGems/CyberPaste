@@ -93,6 +93,7 @@ export interface Settings {
   auto_backup_enabled?: boolean;
   auto_backup_folder?: string;
   auto_backup_retention?: number;
+  // Legacy storage key for the placement preference shared by both views.
   compact_view_position_mode?: 'smart' | 'cursor' | 'caret';
   viewer_window_width?: number;
   viewer_window_height?: number;

@@ -1662,6 +1662,29 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     />
                   </div>
 
+                  <div
+                    data-el="window-position-setting"
+                    className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <span className="text-sm font-medium">{t('settings.windowPosition')}</span>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.windowPositionDesc')}
+                      </p>
+                    </div>
+                    <div className="w-full shrink-0 sm:w-[240px]">
+                      <Select
+                        value={settings.compact_view_position_mode || 'smart'}
+                        onChange={(value) => updateSetting('compact_view_position_mode', value)}
+                        options={[
+                          { value: 'smart', label: t('settings.positionSmart') },
+                          { value: 'cursor', label: t('settings.positionCursor') },
+                          { value: 'caret', label: t('settings.positionCaret') },
+                        ]}
+                      />
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                     <div>
                       <span className="text-sm font-medium">{t('settings.titleBarAnimation')}</span>
@@ -2949,7 +2972,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           ]}
                         />
                       </div>
-
                     </div>
                   </section>
 
@@ -3052,25 +3074,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             />
                           </div>
                         )}
-                      </div>
-                      <div className="space-y-3 border-b border-border/60 pb-4">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.compactViewPosition')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactViewPositionDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          value={settings.compact_view_position_mode || 'smart'}
-                          onChange={(val) => updateSetting('compact_view_position_mode', val)}
-                          options={[
-                            { value: 'smart', label: t('settings.positionSmart') },
-                            { value: 'cursor', label: t('settings.positionCursor') },
-                            { value: 'caret', label: t('settings.positionCaret') },
-                          ]}
-                        />
                       </div>
 
                       <div className="flex items-center justify-between gap-4 rounded-[4px] border border-b border-border border-border/60 bg-secondary p-3 pb-4">

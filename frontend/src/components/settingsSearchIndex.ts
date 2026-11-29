@@ -40,6 +40,13 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   // General
   {
     tab: 'general',
+    labelKey: 'settings.windowPosition',
+    descKey: 'settings.windowPositionDesc',
+    sectionKey: 'settings.appearanceSection',
+    extraKeys: ['settings.positionSmart', 'settings.positionCursor', 'settings.positionCaret'],
+  },
+  {
+    tab: 'general',
     labelKey: 'onboarding.reopenTitle',
     descKey: 'onboarding.reopenDesc',
     sectionKey: 'settings.appearanceSection',
@@ -282,13 +289,6 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     labelKey: 'settings.compactSidebarCollapsed',
     descKey: 'settings.compactSidebarCollapsedDesc',
     sectionKey: 'settings.layoutNavigation',
-  },
-  {
-    tab: 'compact',
-    labelKey: 'settings.compactViewPosition',
-    descKey: 'settings.compactViewPositionDesc',
-    sectionKey: 'settings.layoutNavigation',
-    extraKeys: ['settings.positionSmart', 'settings.positionCursor', 'settings.positionCaret'],
   },
   {
     tab: 'compact',

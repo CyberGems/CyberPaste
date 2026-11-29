@@ -178,6 +178,11 @@ if (APP === 'CyberPaste') {
       /scrollDirection/.test(fullGridSource)) {
     problems.push('retired Full horizontal scrolling must not be exposed or consumed');
   }
+  const settingsIndex = fs.readFileSync('frontend/src/components/settingsSearchIndex.ts', 'utf8');
+  if (!/tab: 'general',\s*labelKey: 'settings.windowPosition'/.test(settingsIndex) ||
+      /settings.compactViewPosition/.test(fullSettingsUi + settingsIndex)) {
+    problems.push('shared window positioning must be reachable in General settings and search');
+  }
   const sampleImage = fs.readFileSync('frontend/src/assets/sample-collection.png');
   const sampleCatalog = JSON.parse(fs.readFileSync('frontend/src/data/sampleClips.json', 'utf8'));
   if (sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||
