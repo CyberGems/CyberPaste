@@ -199,6 +199,9 @@ pub fn init(app: &AppHandle, db: Arc<Database>) {
     let event_name = "plugin:clipboard-x://clipboard_changed";
 
     app.listen(event_name, move |_event| {
+        if !crate::onboarding::capture_allowed(&app_clone) {
+            return;
+        }
         if CLIPBOARD_MONITORING_PAUSED.load(Ordering::SeqCst) {
             log::info!("CLIPBOARD: Monitoring is paused, ignoring event.");
             return;

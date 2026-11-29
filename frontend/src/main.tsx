@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { SettingsWindow } from './windows/SettingsWindow';
+import { OnboardingWindow } from './windows/OnboardingWindow';
 import { AboutWindow } from './windows/AboutWindow';
 import { ToastWindow } from './windows/ToastWindow';
 import { ImageViewerWindow } from './windows/ImageViewerWindow';
@@ -25,7 +26,9 @@ if (windowLabel === 'image_viewer') {
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  windowLabel === 'settings' ? (
+  windowLabel === 'onboarding' ? (
+    <OnboardingWindow />
+  ) : windowLabel === 'settings' ? (
     <SettingsWindow />
   ) : windowLabel === 'about' ? (
     <AboutWindow />

@@ -1,0 +1,476 @@
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { useTranslation } from 'react-i18next';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ClipboardCheck,
+  Copy,
+  Grid2X2,
+  Languages,
+  Rows,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { useSettingsSnapshot } from '../hooks/useSettingsSnapshot';
+import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
+import { useTheme } from '../hooks/useTheme';
+import { ThemeCard, type ThemeMode } from '../components/ThemeCard';
+import Tooltip from '../components/Tooltip';
+import artwork from '../assets/sample-collection.png';
+import catalog from '../data/sampleClips.json';
+import './OnboardingWindow.css';
+
+interface Draft {
+  language: string;
+  theme: ThemeMode;
+  view_mode: 'compact' | 'full';
+  step: number;
+  include_samples: boolean;
+}
+
+const LANGUAGES = [
+  ['en', 'English'],
+  ['es', 'Español'],
+  ['de', 'Deutsch'],
+  ['fr', 'Français'],
+  ['ja', '日本語'],
+  ['zh', '中文'],
+] as const;
+const THEMES: ThemeMode[] = ['cyberpaste', 'dark', 'light', 'system'];
+
+// Radio options keep the app's button styling and support standard arrow keys.
+function radioKeys(event: KeyboardEvent<HTMLDivElement>) {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  const options = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  const index = options.indexOf(document.activeElement as HTMLButtonElement);
+  if (index < 0) return;
+  event.preventDefault();
+  const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+  const next = options[(index + direction + options.length) % options.length];
+  next.focus();
+  next.click();
+}
+
+export function OnboardingWindow() {
+  const settings = useSettingsSnapshot();
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const draftRef = useRef<Draft | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shownRef = useRef(false);
+  const replay = settings?.onboarding_completed === true;
+  const effectiveTheme = useTheme(draft?.theme ?? settings?.theme ?? 'cyberpaste');
+  useLanguage(draft?.language ?? settings?.language);
+
+  useEffect(() => {
+    if (!settings || draftRef.current) return;
+    const language = resolveLanguage(settings.language);
+    const initial: Draft = {
+      language: LANGUAGES.some(([code]) => code === language) ? language : 'en',
+      theme: (THEMES.includes(settings.theme as ThemeMode)
+        ? settings.theme
+        : 'cyberpaste') as ThemeMode,
+      view_mode: settings.view_mode === 'full' ? 'full' : 'compact',
+      step: settings.onboarding_completed ? 0 : Math.min(2, settings.onboarding_step ?? 0),
+      include_samples: settings.onboarding_samples !== false,
+    };
+    draftRef.current = initial;
+    setDraft(initial);
+  }, [settings]);
+
+  useEffect(() => {
+    if (!draft || shownRef.current) return;
+    let cancelled = false;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (cancelled || !document.documentElement.classList.contains(effectiveTheme)) return;
+        shownRef.current = true;
+        void invoke('onboarding_ready').catch(() => {
+          shownRef.current = false;
+          setError(true);
+        });
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [draft, effectiveTheme]);
+
+  const update = useCallback((patch: Partial<Draft>) => {
+    if (!draftRef.current) return;
+    const next = { ...draftRef.current, ...patch };
+    draftRef.current = next;
+    // The local state changes first. Theme and language never wait for disk I/O.
+    setDraft(next);
+    setError(false);
+    setCopied(false);
+    // Serialize full draft snapshots so rapid selections cannot save out of order.
+    const pending = saveQueue.current
+      .catch(() => undefined)
+      .then(() => invoke<void>('save_onboarding_draft', { draft: next }));
+    saveQueue.current = pending;
+    void pending.catch(() => setError(true));
+  }, []);
+
+  const close = useCallback(async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await saveQueue.current;
+      await invoke('dismiss_onboarding');
+    } catch {
+      setError(true);
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    let stop: (() => void) | undefined;
+    void getCurrentWindow()
+      .onCloseRequested((event) => {
+        event.preventDefault();
+        void close();
+      })
+      .then((unlisten) => {
+        if (disposed) unlisten();
+        else stop = unlisten;
+      });
+    return () => {
+      disposed = true;
+      stop?.();
+    };
+  }, [close]);
+
+  useEffect(() => {
+    if (draft) headingRef.current?.focus({ preventScroll: true });
+  }, [draft?.step]);
+
+  const finish = async () => {
+    if (!draftRef.current || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError(false);
+    try {
+      // Persist even an unchanged/previously failed final choice before finishing.
+      update({ step: 2 });
+      await saveQueue.current;
+      await invoke('finish_onboarding');
+    } catch {
+      setError(true);
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const copyExample = async () => {
+    setCopying(true);
+    try {
+      await invoke('write_clipboard_text', { text: t('onboarding.practiceText') });
+      setCopied(true);
+    } catch {
+      setError(true);
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  if (!draft || !settings) return <div className="onboarding-loading">{t('common.loading')}</div>;
+  const sampleLocale =
+    catalog.locales[draft.language as keyof typeof catalog.locales] ?? catalog.locales.en;
+  const titles = [
+    t('onboarding.languageTitle'),
+    t('onboarding.appearanceTitle'),
+    t('onboarding.readyTitle'),
+  ];
+  const descriptions = [
+    t('onboarding.languageDesc'),
+    t('onboarding.appearanceDesc'),
+    t(replay ? 'onboarding.replayDesc' : 'onboarding.readyDesc'),
+  ];
+  const previewNames = [sampleLocale.welcomeTitle, sampleLocale.imageTitle, sampleLocale.codeTitle];
+
+  return (
+    <div
+      className="onboarding-shell"
+      data-onboarding-step={draft.step}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !busy) {
+          event.preventDefault();
+          void close();
+        }
+      }}
+    >
+      <header className="onboarding-titlebar" data-tauri-drag-region>
+        <div className="onboarding-brand" data-tauri-drag-region>
+          <img src="/logo.png" alt="" />
+          CyberPaste
+        </div>
+        <Tooltip label={t('onboarding.closeHint')} placement="bottom">
+          <button
+            type="button"
+            className="onboarding-close"
+            aria-label={t('onboarding.closeHint')}
+            disabled={busy}
+            onClick={() => void close()}
+          >
+            <X size={18} />
+          </button>
+        </Tooltip>
+      </header>
+      <div className="onboarding-body">
+        <aside className="onboarding-art">
+          <div className="onboarding-art-caption">
+            <span>
+              <Sparkles size={15} />
+              {t('onboarding.eyebrow')}
+            </span>
+            <h2>{t('onboarding.heroTitle')}</h2>
+            <p>{t('onboarding.heroDesc')}</p>
+          </div>
+          <img src={artwork} alt="" className="onboarding-illustration" />
+          <div className="onboarding-local">
+            <ShieldCheck size={17} />
+            <span>{t('onboarding.localNote')}</span>
+          </div>
+        </aside>
+        <main className="onboarding-main" aria-busy={busy}>
+          <nav className="onboarding-progress" aria-label={t('onboarding.progress')}>
+            {[0, 1, 2].map((step) => (
+              <button
+                type="button"
+                key={step}
+                aria-current={step === draft.step ? 'step' : undefined}
+                disabled={busy || step > draft.step}
+                onClick={() => update({ step })}
+                aria-label={t('onboarding.stepLabel', { step: step + 1, title: titles[step] })}
+              >
+                <span className={step <= draft.step ? 'is-reached' : ''}>
+                  {step < draft.step ? <Check size={12} /> : step + 1}
+                </span>
+                <i aria-hidden="true" />
+              </button>
+            ))}
+          </nav>
+          <fieldset
+            className="onboarding-content"
+            disabled={busy}
+            key={draft.step}
+            aria-label={titles[draft.step]}
+          >
+            <div className="onboarding-heading">
+              <h1 tabIndex={-1} ref={headingRef}>
+                {titles[draft.step]}
+              </h1>
+              <p>{descriptions[draft.step]}</p>
+            </div>
+            {draft.step === 0 && (
+              <>
+                <div
+                  className="onboarding-language-grid"
+                  role="radiogroup"
+                  aria-label={t('onboarding.languageTitle')}
+                  onKeyDown={radioKeys}
+                >
+                  {LANGUAGES.map(([language, label]) => (
+                    <button
+                      type="button"
+                      key={language}
+                      role="radio"
+                      aria-checked={draft.language === language}
+                      tabIndex={draft.language === language ? 0 : -1}
+                      className="onboarding-choice"
+                      onClick={() => update({ language })}
+                    >
+                      <Languages size={19} />
+                      <span lang={language}>{label}</span>
+                      <Check
+                        size={16}
+                        className={
+                          draft.language === language ? 'choice-check' : 'choice-check is-hidden'
+                        }
+                      />
+                    </button>
+                  ))}
+                </div>
+                <p className="onboarding-hint">{t('onboarding.languageHint')}</p>
+              </>
+            )}
+            {draft.step === 1 && (
+              <>
+                <div
+                  className="onboarding-themes"
+                  role="radiogroup"
+                  aria-label={t('onboarding.themeLabel')}
+                  onKeyDown={radioKeys}
+                >
+                  {THEMES.map((theme) => (
+                    <ThemeCard
+                      key={theme}
+                      mode={theme}
+                      caption={
+                        theme === 'cyberpaste' ? 'CyberPaste' : t(`onboarding.theme_${theme}`)
+                      }
+                      selected={draft.theme === theme}
+                      onSelect={(theme) => update({ theme })}
+                      cardWidth={88}
+                      tabIndex={draft.theme === theme ? 0 : -1}
+                    />
+                  ))}
+                </div>
+                <div
+                  className="onboarding-view-choices"
+                  role="radiogroup"
+                  aria-label={t('onboarding.viewLabel')}
+                  onKeyDown={radioKeys}
+                >
+                  {(['compact', 'full'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={draft.view_mode === mode}
+                      tabIndex={draft.view_mode === mode ? 0 : -1}
+                      className="onboarding-choice"
+                      onClick={() => update({ view_mode: mode })}
+                    >
+                      {mode === 'compact' ? <Rows size={19} /> : <Grid2X2 size={19} />}
+                      <span>{t(`onboarding.view_${mode}`)}</span>
+                      <Check
+                        size={15}
+                        className={
+                          draft.view_mode === mode ? 'choice-check' : 'choice-check is-hidden'
+                        }
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="onboarding-preview"
+                  aria-label={t('onboarding.previewLabel')}
+                  data-preview-mode={draft.view_mode}
+                >
+                  <div className="onboarding-preview-search">
+                    <Search size={12} />
+                    <span>{t('onboarding.previewSearch')}</span>
+                  </div>
+                  <div className={`onboarding-preview-clips ${draft.view_mode}`}>
+                    {previewNames.map((name, index) => (
+                      <div className="onboarding-preview-clip" key={name}>
+                        <span>{index + 1}</span>
+                        {index === 1 && draft.view_mode === 'full' ? (
+                          <img src={artwork} alt="" />
+                        ) : (
+                          <span>{name}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+            {draft.step === 2 && (
+              <>
+                <div className="onboarding-shortcut">
+                  <ClipboardCheck size={23} />
+                  <div>
+                    <span>{t('onboarding.openShortcut')}</span>
+                    <kbd>{settings.hotkey}</kbd>
+                  </div>
+                </div>
+                <div className="onboarding-practice">
+                  <code>{t('onboarding.practiceText')}</code>
+                  <button
+                    type="button"
+                    className="onboarding-copy"
+                    disabled={copying}
+                    onClick={() => void copyExample()}
+                  >
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                    {t(copied ? 'onboarding.copied' : 'onboarding.copyExample')}
+                  </button>
+                </div>
+                <p className="onboarding-hint" role="status">
+                  {t(
+                    copied
+                      ? replay
+                        ? 'onboarding.copiedReplayHint'
+                        : 'onboarding.copiedHint'
+                      : 'onboarding.practiceHint'
+                  )}
+                </p>
+                {!replay && (
+                  <label className="onboarding-samples">
+                    <input
+                      type="checkbox"
+                      checked={draft.include_samples}
+                      onChange={(event) => update({ include_samples: event.target.checked })}
+                    />
+                    <span>
+                      <strong>{t('onboarding.samplesTitle')}</strong>
+                      <small>{t('onboarding.samplesDesc')}</small>
+                    </span>
+                  </label>
+                )}
+                <p className="onboarding-capture-note">
+                  <ShieldCheck size={15} />
+                  {t(replay ? 'onboarding.replayNote' : 'onboarding.captureNote')}
+                </p>
+              </>
+            )}
+          </fieldset>
+          {error && (
+            <div className="onboarding-error" role="alert">
+              {t('onboarding.saveError')}
+              <button type="button" onClick={() => update({})}>
+                {t('onboarding.retry')}
+              </button>
+            </div>
+          )}
+          <footer className="onboarding-footer">
+            <button
+              type="button"
+              className="onboarding-back"
+              disabled={draft.step === 0 || busy}
+              onClick={() => update({ step: draft.step - 1 })}
+            >
+              <ArrowLeft size={16} />
+              {t('onboarding.back')}
+            </button>
+            <button
+              type="button"
+              className="onboarding-next"
+              disabled={busy}
+              onClick={() => (draft.step < 2 ? update({ step: draft.step + 1 }) : void finish())}
+            >
+              {t(
+                busy
+                  ? 'onboarding.saving'
+                  : draft.step < 2
+                    ? 'onboarding.continue'
+                    : replay
+                      ? 'onboarding.done'
+                      : 'onboarding.start'
+              )}
+              <ArrowRight size={17} />
+            </button>
+          </footer>
+        </main>
+      </div>
+    </div>
+  );
+}

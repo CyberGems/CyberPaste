@@ -179,6 +179,24 @@ if (APP === 'CyberPaste') {
       problems.push(`missing localized starter clips: ${language}`);
     }
   }
+  const onboardingSource = fs.readFileSync('src-tauri/src/onboarding.rs', 'utf8');
+  const onboardingUi = fs.readFileSync('frontend/src/windows/OnboardingWindow.tsx', 'utf8');
+  if (!clipboardSource.includes('onboarding::capture_allowed(&app_clone)') ||
+      !nativeSource.includes('onboarding::request_open(app.handle())') ||
+      !onboardingSource.includes("INSERT INTO settings (key, value) VALUES ('onboarding_result', ?)")) {
+    problems.push('onboarding must gate first-run capture and persist completion with its samples');
+  }
+  if (!onboardingUi.includes('useTheme(draft?.theme') || !onboardingUi.includes('setDraft(next)') ||
+      !onboardingUi.includes("invoke<void>('save_onboarding_draft'")) {
+    problems.push('onboarding must apply the selected theme locally and persist its draft');
+  }
+  const onboardingKeys = Object.keys(JSON.parse(fs.readFileSync('frontend/src/i18n/locales/en.json', 'utf8')).onboarding);
+  for (const language of ['en', 'es', 'de', 'fr', 'ja', 'zh']) {
+    const translated = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).onboarding;
+    if (!translated || onboardingKeys.some(key => !translated[key])) {
+      problems.push(`onboarding translations incomplete: ${language}`);
+    }
+  }
   const resetFunction = appSource.match(
     /const resetViewBeforeWindowShow = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/
   );

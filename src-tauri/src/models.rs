@@ -19,6 +19,13 @@ fn default_full_card_format() -> String {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppSettings {
+    // Missing in older profiles/backups means an existing installation.
+    // Brand-new profiles use AppSettings::default(), which starts pending.
+    #[serde(default = "default_true")]
+    pub onboarding_completed: bool,
+    pub onboarding_step: u8,
+    pub onboarding_samples: bool,
+    pub onboarding_revision: u64,
     pub theme: String,
     pub mica_effect: String,
     pub language: String,
@@ -216,6 +223,10 @@ fn default_quiet_hours_end() -> String {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
+            onboarding_completed: false,
+            onboarding_step: 0,
+            onboarding_samples: true,
+            onboarding_revision: 0,
             theme: "cyberpaste".to_string(),
             mica_effect: "mica".to_string(),
             language: "auto".to_string(),
@@ -500,6 +511,14 @@ impl AppSettings {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn legacy_settings_skip_onboarding_but_new_profiles_need_it() {
+        assert!(!super::AppSettings::default().onboarding_completed);
+        let legacy: super::AppSettings = serde_json::from_str("{}").unwrap();
+        assert!(legacy.onboarding_completed);
+        let pending: super::AppSettings = serde_json::from_str(r#"{"onboarding_completed":false}"#).unwrap();
+        assert!(!pending.onboarding_completed);
+    }
     use super::AppSettings;
 
     #[test]

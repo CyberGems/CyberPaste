@@ -3,6 +3,7 @@
 mod github_star;
 mod github_star_cli;
 mod sample_clips;
+mod onboarding;
 use std::fs;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
@@ -856,9 +857,13 @@ pub fn run_app() {
             MAIN_WINDOW_READY.store(false, Ordering::SeqCst);
             MAIN_WINDOW_SHOW_PENDING.store(!launched_from_windows_startup, Ordering::SeqCst);
 
-            let settings_manager = rt.block_on(SettingsManager::new(app.handle(), &db_arc));
+            let settings_manager = rt.block_on(SettingsManager::new(app.handle(), &db_arc))?;
             let initial_settings = settings_manager.get();
-            rt.block_on(db_arc.initialize_sample_clips(&initial_settings.language, &initial_settings.hotkey))?;
+            if initial_settings.onboarding_completed {
+                rt.block_on(db_arc.upgrade_sample_clips(&initial_settings.language, &initial_settings.hotkey))?;
+            } else {
+                MAIN_WINDOW_SHOW_PENDING.store(false, Ordering::SeqCst);
+            }
             app.manage(Arc::new(settings_manager));
 
             // Resolve the active profile at runtime: portable image folders are
@@ -895,7 +900,7 @@ pub fn run_app() {
 
             #[cfg(not(any(feature = "app-store", feature = "portable")))]
             {
-                if app.state::<Arc<SettingsManager>>().get().startup_with_windows {
+                if initial_settings.onboarding_completed && initial_settings.startup_with_windows {
                     apply_autostart(app.handle(), true);
                 }
             }
@@ -1188,6 +1193,7 @@ pub fn run_app() {
 
                 let manager = handle_for_toast.state::<Arc<SettingsManager>>();
                 let settings = manager.get();
+                if !settings.onboarding_completed { return; }
                 let lang_raw = settings.language.as_str();
                 let lang = if lang_raw == "auto" || lang_raw.is_empty() {
                     sys_locale::get_locale().unwrap_or_else(|| "en".to_string())
@@ -1220,9 +1226,18 @@ pub fn run_app() {
                 log::info!("Windows startup launch detected; keeping the main window hidden.");
             }
 
+            if !initial_settings.onboarding_completed {
+                onboarding::request_open(app.handle());
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            onboarding::open_onboarding,
+            onboarding::onboarding_ready,
+            onboarding::save_onboarding_draft,
+            onboarding::finish_onboarding,
+            onboarding::dismiss_onboarding,
             github_star::star_repository,
             commands::ping,
             commands::get_clips,
@@ -1353,6 +1368,10 @@ pub fn run_app() {
 }
 
 pub fn position_window_at_bottom(window: &tauri::WebviewWindow) {
+    if window.label() == "main" && !onboarding::capture_allowed(window.app_handle()) {
+        onboarding::request_open(window.app_handle());
+        return;
+    }
     if window.label() == "main" && !MAIN_WINDOW_READY.load(Ordering::SeqCst) {
         MAIN_WINDOW_SHOW_PENDING.store(true, Ordering::SeqCst);
         return;

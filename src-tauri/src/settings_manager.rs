@@ -15,7 +15,7 @@ pub struct SettingsManager {
 }
 
 impl SettingsManager {
-    pub async fn new(_app: &AppHandle, db: &Database) -> Self {
+    pub async fn new(_app: &AppHandle, db: &Database) -> Result<Self, String> {
         let path = crate::get_data_dir().join("settings.json");
         let mut settings = if path.exists() {
             // Load from file
@@ -26,6 +26,7 @@ impl SettingsManager {
         };
 
         let mut needs_save = !path.exists();
+        needs_save |= crate::onboarding::migrate_state(&path, db, &mut settings).await?;
         if settings.first_used_at.is_none() {
             settings.first_used_at = Some(infer_first_used_at(&path, db));
             needs_save = true;
@@ -117,9 +118,9 @@ impl SettingsManager {
             settings: RwLock::new(settings.clone()),
         };
         if needs_save {
-            let _ = manager.save(settings);
+            manager.save(settings)?;
         }
-        manager
+        Ok(manager)
     }
 
     async fn migrate_from_sqlite(db: &Database) -> AppSettings {
@@ -275,8 +276,22 @@ impl SettingsManager {
 
     pub fn save_from_frontend(&self, mut new_settings: AppSettings) -> Result<(), String> {
         self.update_sync(|current| {
+            let stale_onboarding = !new_settings.onboarding_completed
+                || new_settings.onboarding_revision != current.onboarding_revision;
             // Other windows can send a snapshot from before the switch changed.
             new_settings.auto_check_updates = current.auto_check_updates;
+            new_settings.onboarding_completed = current.onboarding_completed;
+            new_settings.onboarding_step = current.onboarding_step;
+            new_settings.onboarding_samples = current.onboarding_samples;
+            new_settings.onboarding_revision = current.onboarding_revision;
+            // Hidden main-window geometry saves must not overwrite the draft
+            // selected in the first-run assistant.
+            if !current.onboarding_completed || stale_onboarding {
+                new_settings.theme = current.theme.clone();
+                new_settings.mica_effect = current.mica_effect.clone();
+                new_settings.language = current.language.clone();
+                new_settings.view_mode = current.view_mode.clone();
+            }
             *current = new_settings;
         })
     }
@@ -317,21 +332,69 @@ mod tests {
     use super::*;
 
     #[test]
+    fn onboarding_choices_survive_a_stale_main_window_layout_save() {
+        let dir = std::env::temp_dir().join(format!("cyberpaste-draft-{}", uuid::Uuid::new_v4()));
+        let manager = SettingsManager { file_path: dir.join("settings.json"), settings: RwLock::new(AppSettings::default()) };
+        let mut layout = manager.get();
+        manager.update_sync(|settings| {
+            settings.theme = "light".into(); settings.language = "es".into();
+            settings.view_mode = "full".into(); settings.onboarding_step = 1;
+        }).unwrap();
+        layout.window_width = 960.0;
+        manager.save_from_frontend(layout).unwrap();
+        let saved = manager.get();
+        assert_eq!(saved.theme, "light"); assert_eq!(saved.language, "es");
+        assert_eq!(saved.view_mode, "full"); assert_eq!(saved.onboarding_step, 1);
+        assert_eq!(saved.window_width, 960.0);
+        manager.update_sync(|settings| settings.onboarding_completed = true).unwrap();
+        let mut late_layout = AppSettings::default();
+        late_layout.window_height = 640.0;
+        manager.save_from_frontend(late_layout).unwrap();
+        let saved = manager.get();
+        assert!(saved.onboarding_completed);
+        assert_eq!(saved.theme, "light");
+        assert_eq!(saved.language, "es");
+        assert_eq!(saved.view_mode, "full");
+        assert_eq!(saved.window_height, 640.0);
+        let mut replay_layout = saved.clone();
+        manager.update_sync(|settings| {
+            settings.onboarding_revision += 1;
+            settings.theme = "dark".into();
+            settings.language = "fr".into();
+        }).unwrap();
+        replay_layout.window_width = 1000.0;
+        manager.save_from_frontend(replay_layout).unwrap();
+        let saved = manager.get();
+        assert_eq!(saved.theme, "dark");
+        assert_eq!(saved.language, "fr");
+        assert_eq!(saved.onboarding_revision, 1);
+        assert_eq!(saved.window_width, 1000.0);
+    }
+
+    #[test]
     fn update_notifications_survive_a_stale_frontend_save_and_reload() {
         let dir = std::env::temp_dir().join(format!("cyberpaste-settings-{}", uuid::Uuid::new_v4()));
         let file_path = dir.join("settings.json");
         let manager = SettingsManager {
             file_path: file_path.clone(),
-            settings: RwLock::new(AppSettings::default()),
+            settings: RwLock::new(AppSettings { onboarding_completed: true, ..AppSettings::default() }),
         };
         let mut stale = manager.get();
 
-        manager.update_sync(|settings| settings.auto_check_updates = true).unwrap();
+        manager.update_sync(|settings| {
+            settings.auto_check_updates = true;
+            settings.onboarding_completed = true;
+            settings.onboarding_step = 2;
+            settings.onboarding_samples = false;
+        }).unwrap();
         stale.language = "es".to_string();
         manager.save_from_frontend(stale).unwrap();
         let reloaded = SettingsManager::load_file(&file_path).unwrap();
         assert!(reloaded.auto_check_updates);
         assert_eq!(reloaded.language, "es");
+        assert!(reloaded.onboarding_completed);
+        assert_eq!(reloaded.onboarding_step, 2);
+        assert!(!reloaded.onboarding_samples);
 
         manager.update_sync(|settings| settings.auto_check_updates = false).unwrap();
         let reloaded = SettingsManager::load_file(&file_path).unwrap();

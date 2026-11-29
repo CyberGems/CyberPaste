@@ -31,6 +31,10 @@ export interface SourceAppItem {
 }
 
 export interface Settings {
+  onboarding_completed?: boolean;
+  onboarding_step?: number;
+  onboarding_samples?: boolean;
+  onboarding_revision?: number;
   max_items: number;
   max_clipboard_text_bytes?: number;
   max_clipboard_image_bytes?: number;

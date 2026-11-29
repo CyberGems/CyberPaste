@@ -40,6 +40,13 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   // General
   {
     tab: 'general',
+    labelKey: 'onboarding.reopenTitle',
+    descKey: 'onboarding.reopenDesc',
+    sectionKey: 'settings.appearanceSection',
+    extraKeys: ['onboarding.reopen'],
+  },
+  {
+    tab: 'general',
     labelKey: 'settings.languageTitle',
     descKey: 'settings.languageDesc',
     sectionKey: 'settings.appearanceSection',

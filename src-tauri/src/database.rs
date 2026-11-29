@@ -834,12 +834,30 @@ impl Database {
 
     /// Create localized samples only in an empty profile, or update exact,
     /// untouched legacy samples. User edits and unrelated history are preserved.
+    #[cfg(test)]
     pub async fn initialize_sample_clips(&self, language: &str, hotkey: &str) -> Result<(), sqlx::Error> {
+        let mut transaction = self.pool.begin().await?;
+        Self::write_sample_clips(&mut transaction, language, hotkey, true).await?;
+        transaction.commit().await
+    }
+
+    pub async fn upgrade_sample_clips(&self, language: &str, hotkey: &str) -> Result<(), sqlx::Error> {
+        let mut transaction = self.pool.begin().await?;
+        Self::write_sample_clips(&mut transaction, language, hotkey, false).await?;
+        transaction.commit().await
+    }
+
+    pub(crate) async fn write_sample_clips(
+        transaction: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+        language: &str,
+        hotkey: &str,
+        seed_if_empty: bool,
+    ) -> Result<(), sqlx::Error> {
         use sha2::{Digest, Sha256};
         let samples = crate::sample_clips::clips(language, hotkey);
-        let mut transaction = self.pool.begin().await?;
         let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM clips")
-            .fetch_one(&mut *transaction).await?;
+            .fetch_one(&mut **transaction).await?;
+        if count == 0 && !seed_if_empty { return Ok(()); }
 
         for (idx, sample) in samples.iter().enumerate() {
             let hash = format!("{:x}", Sha256::digest(&sample.content));
@@ -853,7 +871,7 @@ impl Database {
                 .bind(uuid::Uuid::new_v4().to_string()).bind(sample.clip_type)
                 .bind(&sample.content).bind(&sample.preview).bind(&hash)
                 .bind(&sample.metadata).bind((idx + 1) as i64)
-                .execute(&mut *transaction).await?;
+                .execute(&mut **transaction).await?;
             } else if sample.clip_type != "url" {
                 let legacy_metadata = if sample.clip_type == "image" {
                     Some(r#"{"size_bytes":196608,"width":400,"height":240}"#)
@@ -866,16 +884,16 @@ impl Database {
                 )
                 .bind(&sample.content).bind(&sample.preview).bind(&hash).bind(&sample.metadata)
                 .bind(sample.clip_type).bind(&sample.legacy_hash).bind(&sample.legacy_source)
-                .bind(legacy_metadata).fetch_all(&mut *transaction).await?;
+                .bind(legacy_metadata).fetch_all(&mut **transaction).await?;
                 if sample.clip_type == "image" {
                     for clip_uuid in updated {
                         sqlx::query("DELETE FROM clip_images WHERE clip_uuid = ?")
-                            .bind(clip_uuid).execute(&mut *transaction).await?;
+                            .bind(clip_uuid).execute(&mut **transaction).await?;
                     }
                 }
             }
         }
-        transaction.commit().await
+        Ok(())
     }
 
 }

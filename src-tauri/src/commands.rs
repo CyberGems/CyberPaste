@@ -6538,6 +6538,10 @@ fn start_tray_menu_outside_click_watcher(app: AppHandle, win: tauri::WebviewWind
 
 #[tauri::command]
 pub async fn open_settings(app: AppHandle, tab: Option<String>) -> Result<(), String> {
+    if !crate::onboarding::capture_allowed(&app) {
+        crate::onboarding::request_open(&app);
+        return Ok(());
+    }
     if crate::app_lock::is_locked() {
         if let Some(win) = app.get_webview_window("main") {
             crate::position_window_at_bottom(&win);

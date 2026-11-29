@@ -67,6 +67,7 @@ interface ThemeCardProps {
   selected: boolean;
   onSelect: (mode: ThemeMode) => void;
   cardWidth?: number;
+  tabIndex?: number;
 }
 
 /** Content of one mini-window: ring glyph, three text lines, an accent dot. */
@@ -155,6 +156,7 @@ export function ThemeCard({
   selected,
   onSelect,
   cardWidth = CARD_W,
+  tabIndex,
 }: ThemeCardProps) {
   const [hover, setHover] = React.useState(false);
 
@@ -168,6 +170,7 @@ export function ThemeCard({
     <button
       type="button"
       role="radio"
+      tabIndex={tabIndex}
       aria-checked={selected}
       onClick={() => onSelect(mode)}
       onMouseEnter={() => setHover(true)}
@@ -214,7 +217,8 @@ export function ThemeCard({
         className="mt-1.5 text-center text-[11.5px] leading-tight transition-colors duration-150"
         style={{
           fontWeight: selected ? 600 : 500,
-          color: selected ? '#F0F2F6' : '#969AA2',
+          color: 'hsl(var(--foreground))',
+          opacity: selected ? 1 : 0.72,
         }}
       >
         {caption}

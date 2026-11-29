@@ -20,6 +20,7 @@ export function useLanguage(language?: string) {
 
   useEffect(() => {
     const target = !language || language === 'auto' ? resolveAutoLanguage() : language;
+    document.documentElement.lang = target;
     if (target && i18n.language !== target) {
       i18n.changeLanguage(target);
       localStorage.setItem('cyberpaste_language', target);

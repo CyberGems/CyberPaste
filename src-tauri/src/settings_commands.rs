@@ -119,6 +119,13 @@ pub async fn save_settings(app: AppHandle, settings: serde_json::Value) -> Resul
     // Preserve ignored_apps from current state (as frontend doesn't send it in this call)
     let current = manager.get();
     new_settings.ignored_apps = current.ignored_apps;
+    if !current.onboarding_completed || !new_settings.onboarding_completed
+        || current.onboarding_revision != new_settings.onboarding_revision {
+        new_settings.theme = current.theme.clone();
+        new_settings.mica_effect = current.mica_effect.clone();
+        new_settings.language = current.language.clone();
+        new_settings.view_mode = current.view_mode.clone();
+    }
     #[cfg(feature = "portable")]
     {
         // Portable builds never change the Windows autostart preference: the
