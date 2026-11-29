@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 // @ts-ignore
 import { Grid, GridImperativeAPI, CellComponentProps } from 'react-window';
+import { invoke } from '@tauri-apps/api/core';
+import { textOverflowsCard } from '../utils/fullPeek';
 import { listen } from '@tauri-apps/api/event';
 import { ClipCard } from './ClipCard';
 import { FullPeek } from './FullPeek';
@@ -250,11 +252,13 @@ export const ClipList: React.FC<ClipListProps> = ({
     width: number;
     height: number;
   } | null>(null);
+  const peekRequestRef = useRef(0);
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
 
   const closePeek = useCallback(() => {
+    peekRequestRef.current++;
     setPeekClip(null);
     setPeekAnchor(null);
     peekOriginMousePosRef.current = null;
@@ -294,7 +298,7 @@ export const ClipList: React.FC<ClipListProps> = ({
 
   const armPeekForCard = useCallback(
     (e: React.MouseEvent, clip: ClipboardItem) => {
-      if (isListHoverLocked()) return;
+      if (e.buttons || isListHoverLocked()) return;
       if (searchHistoryOpenRef.current) return;
       if (!fullPeekEnabled || !!draggingClipId) return;
 
@@ -316,20 +320,13 @@ export const ClipList: React.FC<ClipListProps> = ({
 
       if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
 
-      // Evitar peek en textos, URLs o archivos individuales que caben perfectamente en la tarjeta
-      const isTextOrFileType =
-        clip.clip_type === 'text' ||
-        clip.clip_type === 'code' ||
-        clip.clip_type === 'url' ||
-        clip.clip_type === 'rtf' ||
-        clip.clip_type === 'file';
-      const previewText = (clip.preview || clip.content || '').trim();
-      const isShortContent =
-        isTextOrFileType &&
-        !previewText.includes('\n') &&
-        !previewText.includes('\r') &&
-        previewText.length <= 50;
-      if (isShortContent) return;
+      const isTextType = ['text', 'code', 'url', 'rtf'].includes(clip.clip_type);
+      if (clip.clip_type === 'file') {
+        const label = (clip.preview || clip.content || '').trim();
+        if (label.length <= 50 && !/[\r\n]/.test(label)) return;
+      }
+      const contentEl = target.closest<HTMLElement>('[data-el="clip-card-content"]');
+      const request = ++peekRequestRef.current;
 
       const cardEl =
         (e.currentTarget as HTMLElement).closest('[data-clip-id]') ||
@@ -339,13 +336,14 @@ export const ClipList: React.FC<ClipListProps> = ({
       const startY = e.clientY;
       peekOriginMousePosRef.current = { x: startX, y: startY };
 
-      peekTimerRef.current = setTimeout(() => {
+      peekTimerRef.current = setTimeout(async () => {
         // Evitar activar peek si el cursor ya no está en el área central
         const checkX = peekOriginMousePosRef.current?.x ?? startX;
         const checkY = peekOriginMousePosRef.current?.y ?? startY;
         const elUnderPoint = document.elementFromPoint(checkX, checkY);
         if (
           !elUnderPoint ||
+          !cardEl.contains(elUnderPoint) ||
           !elUnderPoint.closest('[data-el="clip-card-content"]') ||
           elUnderPoint.closest('[data-el="clip-card-header"]') ||
           elUnderPoint.closest('[data-el="clip-card-footer"]') ||
@@ -354,7 +352,29 @@ export const ClipList: React.FC<ClipListProps> = ({
         ) {
           return;
         }
-        setPeekClip(clip);
+        let fullClip = clip;
+        if (isTextType) {
+          try {
+            // List queries intentionally omit full content; do not peek the truncated preview.
+            if (
+              !clip.content &&
+              (clip.content_length ?? 0) > Array.from(clip.preview || '').length
+            ) {
+              fullClip = await invoke<ClipboardItem>('get_clip', { clipId: clip.id });
+            }
+            if (
+              request !== peekRequestRef.current ||
+              !contentEl?.isConnected ||
+              !textOverflowsCard(contentEl, fullClip.content || fullClip.preview || '')
+            )
+              return;
+          } catch (error) {
+            console.warn('Full peek content unavailable:', error);
+            return;
+          }
+        }
+        if (request !== peekRequestRef.current) return;
+        setPeekClip(fullClip);
         setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
         peekOriginMousePosRef.current = { x: startX, y: startY };
       }, 750);
@@ -400,7 +420,9 @@ export const ClipList: React.FC<ClipListProps> = ({
   );
 
   const handleCardMouseLeave = useCallback(() => {
+    peekRequestRef.current++;
     if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    peekTimerRef.current = null;
   }, []);
 
   // Al aparecer el peek en vista full, desaparece suavemente al mover el cursor o hacer scroll
@@ -682,6 +704,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       data-clip-list="true"
       className="relative h-full w-full flex-1 select-none overflow-hidden"
       onWheel={handleWheel}
+      onScrollCapture={closePeek}
       onMouseDownCapture={marquee.onMouseDownCapture}
       onClickCapture={marquee.onClickCapture}
     >

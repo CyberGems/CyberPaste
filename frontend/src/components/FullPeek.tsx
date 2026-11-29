@@ -40,7 +40,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   const vh = window.innerHeight;
 
   const isImage = clip.clip_type === 'image';
-  const textToShow = (clip.content || clip.preview || '').slice(0, 4000);
+  const textToShow = clip.content || clip.preview || '';
   const imageSrc = isImage ? resolveImageSrc(clip.content || clip.image_path || '') : '';
 
   // Parse image metadata
@@ -61,7 +61,12 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   const maxAvailableH = Math.min(800, vh - VIEWPORT_MARGIN * 2);
 
   let width = Math.min(720, maxAvailableW);
-  let calculatedMaxHeight = Math.min(500, maxAvailableH);
+  const listRect = document.querySelector('[data-clip-list="true"]')?.getBoundingClientRect();
+  const textTop = Math.max(VIEWPORT_MARGIN, listRect?.top ?? VIEWPORT_MARGIN);
+  const textBottom = Math.min(vh - VIEWPORT_MARGIN, listRect?.bottom ?? vh - VIEWPORT_MARGIN);
+  let calculatedMaxHeight = isImage
+    ? Math.min(500, maxAvailableH)
+    : Math.max(80, textBottom - textTop);
 
   if (isImage && imageMeta?.width && imageMeta?.height) {
     const rawW = imageMeta.width;
@@ -89,7 +94,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   if (left < VIEWPORT_MARGIN) left = VIEWPORT_MARGIN;
   if (left + width > vw - VIEWPORT_MARGIN) left = vw - VIEWPORT_MARGIN - width;
 
-  let top = cardCenterY - calculatedMaxHeight / 2;
+  let top = isImage ? cardCenterY - calculatedMaxHeight / 2 : textTop;
   if (top < VIEWPORT_MARGIN) top = VIEWPORT_MARGIN;
   if (top + calculatedMaxHeight > vh - VIEWPORT_MARGIN)
     top = vh - VIEWPORT_MARGIN - calculatedMaxHeight;
@@ -134,6 +139,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
 
           {/* Peek Popover Container */}
           <motion.div
+            data-el="full-peek"
             key={`full-peek-${clip.id}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -144,7 +150,9 @@ export const FullPeek: React.FC<FullPeekProps> = ({
           >
             <div
               className="flex w-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-popover shadow-[0_0_16px_rgba(var(--primary-rgb),0.10),0_20px_50px_rgba(0,0,0,0.7)]"
-              style={{ maxHeight: calculatedMaxHeight }}
+              style={{
+                maxHeight: calculatedMaxHeight,
+              }}
             >
               {/* Header Info Bar */}
               <div className="flex h-9 flex-shrink-0 items-center justify-between border-b border-primary/20 bg-muted/70 px-4 text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -183,7 +191,10 @@ export const FullPeek: React.FC<FullPeekProps> = ({
                   </div>
                 )
               ) : (
-                <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+                <div
+                  data-el="full-peek-text"
+                  className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4"
+                >
                   {textToShow ? (
                     <pre className="select-text whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-foreground/95">
                       {textToShow}
