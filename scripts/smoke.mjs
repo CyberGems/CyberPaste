@@ -188,6 +188,15 @@ if (APP === 'CyberPaste') {
   }
   const onboardingSource = fs.readFileSync('src-tauri/src/onboarding.rs', 'utf8');
   const trayTipSource = fs.readFileSync('src-tauri/src/tray_pin_tip.rs', 'utf8');
+  if (!trayTipSource.includes('show_pin_tip(&app, false).await') ||
+      !trayTipSource.includes('.focusable(request_focus)') ||
+      !trayTipSource.includes('win.set_focusable(request_focus)') ||
+      !trayTipSource.includes('SW_SHOWNOACTIVATE') ||
+      !trayTipSource.includes('present(&win, FOCUS_REQUESTED.load(Ordering::SeqCst))') ||
+      !trayTipSource.includes('.focused(false)') ||
+      trayTipSource.includes('.focused(true)')) {
+    problems.push('automatic tray guidance must not activate its window or steal focus');
+  }
   if (!trayTipSource.includes('!settings.onboarding_completed') ||
       !trayTipSource.includes('app.get_webview_window("onboarding").is_some()') ||
       !onboardingSource.includes('onboarding.tray-pin-tip')) {

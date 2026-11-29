@@ -23,6 +23,7 @@ const TAIL: f64 = 10.0;
 const EST_CARD_HEIGHT: f64 = 210.0;
 
 static PENDING_SHOW: AtomicBool = AtomicBool::new(false);
+static FOCUS_REQUESTED: AtomicBool = AtomicBool::new(false);
 static LAST_EDGE: Mutex<TaskbarEdge> = Mutex::new(TaskbarEdge::Bottom);
 
 #[derive(Clone, Serialize)]
@@ -30,8 +31,33 @@ struct TrayPinTipShow {
     edge: TaskbarEdge,
 }
 
-pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
+fn present(win: &tauri::WebviewWindow, request_focus: bool) -> Result<(), String> {
+    if request_focus {
+        win.show().map_err(|e| e.to_string())?;
+        return win.set_focus().map_err(|e| e.to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
+        let hwnd_raw = win.hwnd().map_err(|e| e.to_string())?.0 as isize;
+        // Tao's show() uses SW_SHOW after creation, even with WS_EX_NOACTIVATE.
+        // Keep automatic guidance passive through every show/size-report path.
+        win.run_on_main_thread(move || unsafe {
+            let _ = ShowWindow(HWND(hwnd_raw as _), SW_SHOWNOACTIVATE);
+        })
+        .map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        win.show().map_err(|e| e.to_string())
+    }
+}
+
+async fn show_pin_tip(app: &AppHandle, request_focus: bool) -> Result<(), String> {
+    FOCUS_REQUESTED.store(request_focus, Ordering::SeqCst);
     if let Some(win) = app.get_webview_window(WINDOW_LABEL) {
+        win.set_focusable(request_focus).map_err(|e| e.to_string())?;
         let (anchor, edge) = resolve_anchor_and_edge(app);
         if let Ok(mut lock) = LAST_EDGE.lock() {
             *lock = edge;
@@ -42,8 +68,7 @@ pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
 
         apply_geometry(&win, &anchor, edge, est_w, est_h);
         PENDING_SHOW.store(false, Ordering::SeqCst);
-        let _ = win.show();
-        let _ = win.set_focus();
+        present(&win, request_focus)?;
         let _ = app.emit("tray-pin-tip-show", TrayPinTipShow { edge });
         return Ok(());
     }
@@ -72,7 +97,10 @@ pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
     .skip_taskbar(true)
     .resizable(false)
     .shadow(false)
-    .focused(true)
+    // Automatic guidance behaves like a notification. Only an explicit
+    // request may activate it for keyboard navigation.
+    .focusable(request_focus)
+    .focused(false)
     .visible(false)
     .build();
     drop(webview_create_guard);
@@ -83,7 +111,7 @@ pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
 
     apply_geometry(&win, &anchor, edge, est_w, est_h);
     PENDING_SHOW.store(true, Ordering::SeqCst);
-    let _ = win.show();
+    present(&win, request_focus)?;
     let _ = app.emit("tray-pin-tip-show", TrayPinTipShow { edge });
 
     let app_retry = app.clone();
@@ -94,8 +122,7 @@ pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
                 break;
             }
             if let Some(w) = app_retry.get_webview_window(WINDOW_LABEL) {
-                let _ = w.show();
-                let _ = w.set_focus();
+                let _ = present(&w, request_focus);
             } else {
                 break;
             }
@@ -114,12 +141,12 @@ pub async fn show_if_needed(app: AppHandle) -> Result<(), String> {
     {
         return Ok(());
     }
-    show_pin_tip(&app).await
+    show_pin_tip(&app, false).await
 }
 
 #[tauri::command]
 pub async fn show_tray_pin_tip(app: AppHandle) -> Result<(), String> {
-    show_pin_tip(&app).await
+    show_pin_tip(&app, true).await
 }
 
 fn resolve_anchor_and_edge(app: &AppHandle) -> (PhysicalRect, TaskbarEdge) {
@@ -257,19 +284,21 @@ pub async fn tray_pin_tip_ready(app: AppHandle, width: f64, height: f64) -> Resu
     let (anchor, edge) = resolve_anchor_and_edge(&app);
     apply_geometry(&win, &anchor, edge, width, height);
     PENDING_SHOW.store(false, Ordering::SeqCst);
-    let _ = win.show();
+    present(&win, FOCUS_REQUESTED.load(Ordering::SeqCst))?;
     let _ = app.emit("tray-pin-tip-show", TrayPinTipShow { edge });
     Ok(())
 }
 
 #[tauri::command]
 pub async fn dismiss_tray_pin_tip(app: AppHandle, mark_seen: bool) -> Result<(), String> {
+    PENDING_SHOW.store(false, Ordering::SeqCst);
     if mark_seen {
         mark_tray_pin_tip_seen(&app);
     }
     if let Some(win) = app.get_webview_window(WINDOW_LABEL) {
-        let _ = win.hide();
-        let _ = win.close();
+        // Native passive presentation intentionally bypasses Tao's visibility
+        // cache. Destroy directly rather than relying on a cached hide state.
+        win.destroy().map_err(|e| e.to_string())?;
     }
     Ok(())
 }
