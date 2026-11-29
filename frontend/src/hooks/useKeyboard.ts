@@ -25,6 +25,7 @@ export interface NavEventOptions {
 }
 
 interface KeyboardOptions {
+  onZoom?: (direction: 1 | -1) => void;
   onClose?: () => void;
   onSearch?: () => void;
   onToggleSearchHistory?: () => void;
@@ -121,6 +122,23 @@ export function useKeyboard(options: KeyboardOptions) {
       const isMenuItem =
         e.target instanceof HTMLElement && Boolean(e.target.closest('[role="menu"]'));
       if (isMenuItem) {
+        return;
+      }
+
+      // Full grid zoom owns Ctrl+Up/Down outside editable fields and menus.
+      if (
+        options.onZoom &&
+        !isTyping &&
+        !isMenuItem &&
+        !e.altKey &&
+        !e.shiftKey &&
+        (e.ctrlKey || e.metaKey) &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown') &&
+        !(e.target instanceof HTMLElement && e.target.closest('[role="dialog"]'))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        options.onZoom(e.key === 'ArrowUp' ? 1 : -1);
         return;
       }
 

@@ -218,7 +218,7 @@ export const TypeFilterChipRow: React.FC<TypeFilterChipRowProps> = ({
 
         {onGridScaleChange && gridScale !== undefined && (
           <div className="flex shrink-0 items-center gap-0 rounded-md border border-border bg-secondary/40 px-0.5">
-            <Tooltip label={t('common.zoomOut')} placement="bottom">
+            <Tooltip label={`${t('common.zoomOut')} (Ctrl+↓)`} placement="bottom">
               <button
                 type="button"
                 onClick={() =>
@@ -242,7 +242,7 @@ export const TypeFilterChipRow: React.FC<TypeFilterChipRowProps> = ({
                 {Math.round(gridScale * 100)}%
               </button>
             </Tooltip>
-            <Tooltip label={t('common.zoomIn')} placement="bottom">
+            <Tooltip label={`${t('common.zoomIn')} (Ctrl+↑)`} placement="bottom">
               <button
                 type="button"
                 onClick={() =>

@@ -209,6 +209,9 @@ function App() {
   });
   const [folderToDelete, setFolderToDelete] = useState<FolderItem | null>(null);
   const settingsRef = useRef<Settings | null>(null);
+  const pendingGridScaleRef = useRef<number | null>(null);
+  const gridScaleSaveSequenceRef = useRef(0);
+  const gridScaleSaveChainRef = useRef<Promise<void>>(Promise.resolve());
   const recentSearchesRef = useRef<string[]>([]);
   const mainWindowReadyRef = useRef(false);
   const searchHistoryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -229,7 +232,10 @@ function App() {
   }, [isEmojiMode]);
 
   useEffect(() => {
-    settingsRef.current = settings;
+    settingsRef.current =
+      settings && pendingGridScaleRef.current !== null
+        ? { ...settings, full_grid_scale: pendingGridScaleRef.current }
+        : settings;
   }, [settings]);
 
   const applyLockStatus = useCallback((status: AppLockStatus) => {
@@ -527,13 +533,21 @@ function App() {
 
     // Listen for setting changes from the settings window
     const unlisten = listen<Settings>('settings-changed', (event) => {
-      settingsRef.current = event.payload;
-      setTheme(event.payload.theme);
-      setSettings(event.payload);
+      // Preserve optimistic zoom while older save acknowledgements arrive.
+      const incoming =
+        pendingGridScaleRef.current === null
+          ? event.payload
+          : {
+              ...event.payload,
+              full_grid_scale: pendingGridScaleRef.current,
+            };
+      settingsRef.current = incoming;
+      setTheme(incoming.theme);
+      setSettings(incoming);
       if (!isLockedRef.current) {
-        setDetailPanelOpen(event.payload.full_detail_panel_open ?? true);
+        setDetailPanelOpen(incoming.full_detail_panel_open ?? true);
       }
-      recentSearchesRef.current = event.payload.recent_searches ?? [];
+      recentSearchesRef.current = incoming.recent_searches ?? [];
       setRecentSearches(recentSearchesRef.current);
     });
 
@@ -2350,6 +2364,33 @@ function App() {
     zoomIndicatorTimerRef.current = setTimeout(() => setZoomIndicator(null), 1200);
   }, []);
 
+  const handleGridScaleChange = useCallback(
+    (scale: number) => {
+      const current = settingsRef.current;
+      const next = Math.min(GRID_SCALE_MAX, Math.max(GRID_SCALE_MIN, Number(scale.toFixed(2))));
+      if (!current || current.full_grid_scale === next) return;
+      const newSettings = { ...current, full_grid_scale: next };
+      pendingGridScaleRef.current = next;
+      settingsRef.current = newSettings;
+      setSettings(newSettings);
+      const sequence = ++gridScaleSaveSequenceRef.current;
+      // Serialize writes and collapse superseded steps while a key is held.
+      gridScaleSaveChainRef.current = gridScaleSaveChainRef.current.then(async () => {
+        if (sequence !== gridScaleSaveSequenceRef.current || !settingsRef.current) return;
+        try {
+          await invoke('save_settings', {
+            settings: { ...settingsRef.current, full_grid_scale: next },
+          });
+          if (sequence === gridScaleSaveSequenceRef.current) pendingGridScaleRef.current = null;
+        } catch (error) {
+          console.error('Failed to save Full grid zoom:', error);
+        }
+      });
+      showZoomIndicator(next);
+    },
+    [showZoomIndicator]
+  );
+
   useEffect(() => {
     const handleZoomWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
@@ -2359,19 +2400,11 @@ function App() {
       e.preventDefault();
       const current = settingsRef.current?.full_grid_scale ?? 1;
       const direction = e.deltaY < 0 ? 1 : -1;
-      const next = Math.min(
-        GRID_SCALE_MAX,
-        Math.max(GRID_SCALE_MIN, Number((current + direction * GRID_SCALE_STEP).toFixed(2)))
-      );
-      if (next === current || !settingsRef.current) return;
-      const newSettings = { ...settingsRef.current, full_grid_scale: next };
-      setSettings(newSettings);
-      invoke('save_settings', { settings: newSettings }).catch(console.error);
-      showZoomIndicator(next);
+      handleGridScaleChange(current + direction * GRID_SCALE_STEP);
     };
     document.addEventListener('wheel', handleZoomWheel, { passive: false });
     return () => document.removeEventListener('wheel', handleZoomWheel);
-  }, [showZoomIndicator]);
+  }, [handleGridScaleChange]);
 
   // Ctrl + wheel en área de clips del modo Compact: cambia densidad (34/40/48px)
   useEffect(() => {
@@ -3029,15 +3062,6 @@ function App() {
     }
   }, [hasMore, isLoading, selectedFolder, loadClips, searchQuery, fullTypeFilter]);
   loadMoreRef.current = loadMore;
-
-  const handleGridScaleChange = useCallback((next: number) => {
-    setSettings((prev) => {
-      if (!prev) return prev;
-      const newSettings = { ...prev, full_grid_scale: next };
-      invoke('save_settings', { settings: newSettings }).catch(console.error);
-      return newSettings;
-    });
-  }, []);
 
   const handleToggleCardFormat = useCallback(() => {
     setSettings((prev) => {
@@ -3862,6 +3886,13 @@ function App() {
   }, [settings, t]);
 
   useKeyboard({
+    onZoom:
+      settings?.view_mode === 'full'
+        ? (direction) =>
+            handleGridScaleChange(
+              (settingsRef.current?.full_grid_scale ?? 1) + direction * GRID_SCALE_STEP
+            )
+        : undefined,
     onClose: () => {
       requestCloseWindow();
     },
