@@ -158,6 +158,33 @@ fn format_recognized_text(lines: &[OcrLineLayout], fallback_text: Option<String>
     builder.trim().to_string()
 }
 
+/// Resolves the OCR language tag to a plain code. "auto" (and an empty value)
+/// fall back to the OS locale, matching how the engine picks its language when
+/// `TryCreateFromLanguage` rejects the tag.
+#[cfg(target_os = "windows")]
+fn resolve_ocr_language(language_tag: Option<&str>) -> Option<String> {
+    let raw = language_tag?.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let lowered = raw.to_lowercase();
+    if lowered == "auto" {
+        return sys_locale::get_locale().map(|locale| locale.to_lowercase());
+    }
+    Some(lowered)
+}
+
+/// The diacritic repair below only knows Spanish misreadings (`ö` for `ó`,
+/// `è` for `é`, ...). Applying it to German, French, Portuguese or Italian text
+/// corrupts their own accents, so it must stay gated to Spanish.
+#[cfg(target_os = "windows")]
+fn correct_diacritics_for(text: &str, language_tag: Option<&str>) -> String {
+    match resolve_ocr_language(language_tag) {
+        Some(language) if language.starts_with("es") => correct_spanish_diacritics(text),
+        _ => text.to_string(),
+    }
+}
+
 #[cfg(target_os = "windows")]
 fn correct_spanish_diacritics(text: &str) -> String {
     if text.is_empty() {
@@ -368,7 +395,7 @@ pub async fn run_ocr(png_bytes: &[u8], language_tag: Option<&str>) -> Result<Str
         }
 
         let raw_text = format_recognized_text(&lines, Some(ocr_result.Text()?.to_string()));
-        let corrected_text = correct_spanish_diacritics(&raw_text);
+        let corrected_text = correct_diacritics_for(&raw_text, language_tag);
         Ok(corrected_text)
     };
 
@@ -378,4 +405,43 @@ pub async fn run_ocr(png_bytes: &[u8], language_tag: Option<&str>) -> Result<Str
 #[cfg(not(target_os = "windows"))]
 pub async fn run_ocr(_png_bytes: &[u8], _language_tag: Option<&str>) -> Result<String, String> {
     Ok(String::new())
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod tests {
+    use super::{correct_diacritics_for, correct_spanish_diacritics};
+
+    #[test]
+    fn spanish_correction_repairs_misread_accents() {
+        // Misread accents inside Spanish text are repaired.
+        assert_eq!(correct_spanish_diacritics("Örden"), "Órden");
+        assert_eq!(correct_spanish_diacritics("nùmero"), "número");
+        assert_eq!(correct_spanish_diacritics("dìa"), "día");
+        // Text with no misreadings is returned unchanged.
+        assert_eq!(correct_spanish_diacritics("canción"), "canción");
+    }
+
+    #[test]
+    fn spanish_correction_is_not_applied_to_other_languages() {
+        // German, French, Portuguese and Italian keep their own diacritics.
+        for text in ["schön", "très", "coração", "perché"] {
+            assert_eq!(
+                correct_diacritics_for(text, Some("de")),
+                text,
+                "German tag must leave `{text}` untouched"
+            );
+            assert_eq!(correct_diacritics_for(text, Some("fr")), text);
+            assert_eq!(correct_diacritics_for(text, Some("pt-BR")), text);
+            assert_eq!(correct_diacritics_for(text, Some("it")), text);
+        }
+        assert_eq!(correct_diacritics_for("schön", None), "schön");
+    }
+
+    #[test]
+    fn spanish_correction_still_runs_for_spanish_tags() {
+        // Regional variants and uppercase tags both resolve to Spanish.
+        for tag in ["es", "es-ES", "es-MX", "ES"] {
+            assert_eq!(correct_diacritics_for("Örden", Some(tag)), "Órden", "tag {tag}");
+        }
+    }
 }
