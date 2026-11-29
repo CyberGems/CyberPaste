@@ -4101,7 +4101,8 @@ function App() {
               searchFocusToken={searchFocusToken}
               clipNumbering={settings?.clip_numbering || 'positional'}
               rowHeight={
-                settings?.compact_row_height === 44 ? 40 : (settings?.compact_row_height ?? 40)
+                (settings?.compact_row_height === 44 ? 40 : (settings?.compact_row_height ?? 40)) -
+                4
               }
               selectedClipIds={selectedClipIds}
               onBulkSelectChange={setSelectedClipIds}
