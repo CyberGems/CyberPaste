@@ -199,13 +199,29 @@ You can verify the file independently: compare the SHA with the GitHub release, 
 
 ## 🧭 Using the App
 
+### First launch
+
+A new profile opens a three-step welcome assistant. Existing profiles open their history as usual.
+
+1. **Language:** choose the language for the app and the example clips.
+2. **Appearance:** select a theme, which applies immediately, and choose Compact or Full using the schematic previews.
+3. **First copy:** try the copy button, review the global shortcut and choose whether to include five example clips. Examples are enabled by default.
+
+![Welcome assistant: live themes and schematic view previews](./docs/screenshots/onboarding-appearance-en.png)
+
+Clipboard capture starts when you finish the welcome assistant, with the clipboard window unpinned. Closing the assistant before finishing saves your progress so you can continue later.
+
+To revisit it, use **Settings → General → Open welcome**. Reopening the assistant preserves your history and does not add examples again. See the [illustrated getting-started guide](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use#first-launch) for all three steps.
+
+### Everyday use
+
 CyberPaste records everything you copy and keeps it on your PC: no account, no cloud.
 
 1. Copy anything as usual; CyberPaste saves it automatically.
 2. Press `Ctrl+Shift+V` to open your clipboard history.
 3. Search or scroll to the clip you need, then click to paste it back.
 
-Use `Ctrl+M` to switch between Full and Compact view, and organise clips into folders and favourites. Both global hotkeys are customizable. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
+Use `Ctrl+M` to switch between Full and Compact view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
 
 See [How Do You Use CyberPaste?](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use) for everyday examples and the full guides.
 

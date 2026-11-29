@@ -199,13 +199,29 @@ Puedes verificar el archivo de forma independiente: compara el SHA con el releas
 
 ## 🧭 Cómo usar la app
 
+### Primer inicio
+
+Un perfil nuevo abre una bienvenida de tres pasos. Los perfiles existentes abren su historial como siempre.
+
+1. **Idioma:** elige el idioma de la aplicación y de los clips de ejemplo.
+2. **Apariencia:** selecciona un tema, que se aplica al instante, y elige Compacta o Completa con los esquemas de las vistas.
+3. **Primera copia:** prueba el botón de copia, consulta el atajo global y decide si quieres incluir cinco clips de ejemplo. Los ejemplos están activados por defecto.
+
+![Bienvenida: temas en vivo y esquemas de las vistas](./docs/screenshots/onboarding-appearance-es.png)
+
+La captura comienza al terminar la bienvenida y la ventana del portapapeles se abre sin fijar. Si cierras el asistente antes de terminar, guarda el progreso para continuar después.
+
+Para volver a verla, usa **Configuración → General → Ver bienvenida**. Reabrir el asistente conserva tu historial y no vuelve a añadir ejemplos. Consulta los tres pasos en la [guía de inicio ilustrada](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use-es#primer-inicio).
+
+### Uso cotidiano
+
 CyberPaste guarda todo lo que copias y lo conserva en tu PC: sin cuenta y sin nube.
 
 1. Copia cualquier cosa como siempre. CyberPaste la guarda automáticamente.
 2. Pulsa `Ctrl+Shift+V` para abrir tu historial del portapapeles.
 3. Búscalo o desplázate y haz clic para volver a pegarlo.
 
-Usa `Ctrl+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Ambos atajos globales son personalizables. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
+Usa `Ctrl+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Puedes personalizar el atajo global en Configuración. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
 
 Consulta [¿Cómo se usa CyberPaste?](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas.
 
