@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, RotateCw, Sparkles, X } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { getVersion } from '@tauri-apps/api/app';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import { peekReleaseNotes } from '../utils/releaseNotes';
@@ -43,6 +44,7 @@ export function UpdateNotice({
   const tag = version.startsWith('v') ? version : 'v' + version;
   const [fetched, setFetched] = useState<{ version: string; notes: string } | null>(null);
   const [error, setError] = useState<{ state: UpdatePhase; key: string } | null>(null);
+  const [installedVersion, setInstalledVersion] = useState('');
   const [acting, setActing] = useState(false);
   const actionActive = useRef(false);
   const notice = useRef<HTMLElement>(null);
@@ -81,6 +83,18 @@ export function UpdateNotice({
       controller.abort();
     };
   }, [version, tag, preview, releaseNotes]);
+
+  useEffect(() => {
+    let active = true;
+    getVersion()
+      .then((version) => {
+        if (active) setInstalledVersion(version.replace(/^v/i, ''));
+      })
+      .catch((cause) => console.warn('Could not read the installed version:', cause));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!visible || openRequest === focusedRequest.current) return;
@@ -199,12 +213,28 @@ export function UpdateNotice({
           <h2 id="update-notice-title" className="text-sm font-bold">
             {title}
           </h2>
-          <span
-            id="update-notice-version"
-            className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary"
-          >
-            {tag}
-          </span>
+          <div className="flex flex-wrap items-center gap-1">
+            {installedVersion && (
+              <>
+                <span
+                  className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  aria-label={t('settings.updatesInstalledVersion', { version: installedVersion })}
+                >
+                  v{installedVersion}
+                </span>
+                <span aria-hidden="true" className="text-muted-foreground">
+                  →
+                </span>
+              </>
+            )}
+            <span
+              id="update-notice-version"
+              className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary"
+              aria-label={t('settings.updatesAvailableVersion', { version: tag.replace(/^v/i, '') })}
+            >
+              {tag}
+            </span>
+          </div>
         </div>
         <Tooltip label={closeLabel} placement="left">
           <button

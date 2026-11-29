@@ -556,6 +556,8 @@
     "updatesOpenReleasePage": "Apri pagina della versione",
     "updatesViewOnGithub": "Vedi su GitHub",
     "updatesAvailableTitle": "Aggiornamento disponibile",
+    "updatesInstalledVersion": "Versione installata {{version}}",
+    "updatesAvailableVersion": "Versione disponibile {{version}}",
     "updatesReady": "Aggiornamento pronto",
     "updatesProgress": "Avanzamento download",
     "updatesBackground": "Scarica in background",
