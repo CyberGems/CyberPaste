@@ -21,8 +21,12 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));
 }
 
+// Modifier and key names cover the locales that localize them: German (Strg,
+// Umschalt, Entf, Leertaste), Italian (Maiusc, Invio, Canc) and Portuguese
+// (Maiúsc, Inserir, Excluir). Keep them in sync with the translations that
+// ship in frontend/src/i18n/locales.
 const SHORTCUT_PATTERN =
-  /(?:(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta)(?:\+(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta))*\+(?:F\d{1,2}|Enter|Space|Espacio|Supr|Delete|Del|Backspace|Tab|Escape|Esc|[A-Z0-9]|,|[←→↑↓]|\.)(?![A-Za-z0-9]))|\b(?:F\d{1,2}|Enter|Space|Espacio|Supr|Backspace|Tab|Escape|Esc)\b|[←→↑↓]/i;
+  /(?:(?:Control|Ctrl|Strg|Alt|Shift|Umschalt|Maiusc|Maiúsc|Mayús|Win|Meta)(?:\+(?:Control|Ctrl|Strg|Alt|Shift|Umschalt|Maiusc|Maiúsc|Mayús|Win|Meta))*\+(?:F\d{1,2}|Enter|Invio|Space|Leertaste|Espacio|Supr|Delete|Del|Entf|Canc|Excluir|Inserir|Backspace|Tab|Escape|Esc|[A-Z0-9]|,|[←→↑↓]|\.)(?![A-Za-z0-9]))|\b(?:F\d{1,2}|Enter|Invio|Space|Leertaste|Espacio|Supr|Entf|Canc|Backspace|Tab|Escape|Esc)\b|[←→↑↓]/i;
 
 const ARROW_ICONS = { '←': ArrowLeft, '→': ArrowRight, '↑': ArrowUp, '↓': ArrowDown };
 

@@ -10,12 +10,18 @@ let {outputText} = ts.transpileModule(source, {
 outputText = outputText.replace(/from ["']([^"']+)["']/g, (_, name) => `from ${JSON.stringify(import.meta.resolve(name))}`);
 const {formatTooltipLabel} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 const badges = html => [...html.matchAll(/<kbd\b[^>]*>([\s\S]*?)<\/kbd>/g)].map(match => match[1].replace(/<[^>]*>/g,''));
+// Locales may localize the modifier name (German uses Strg for Ctrl), so the
+// expected prefix is read from the translation itself. The check is that the
+// whole combination stays in one badge and the arrows become icon spans.
+const KNOWN_MODIFIERS = ['Ctrl', 'Strg', 'Control'];
 for (const language of ['en','es','de','fr','ja','zh']) {
   const common = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).common;
+  const ctrl = KNOWN_MODIFIERS.find(modifier => common.folderNavHintFull.includes(`${modifier}+`));
+  assert.ok(ctrl, `Full folder hint in ${language} must name a modifier`);
   const full = renderToStaticMarkup(formatTooltipLabel(common.folderNavHintFull));
   const compact = renderToStaticMarkup(formatTooltipLabel(common.folderNavHintCompact));
-  assert.deepEqual(badges(full), ['Ctrl+←','Ctrl+→'], `Full shortcuts in ${language}`);
-  assert.deepEqual(badges(compact), ['←','→','Ctrl+←','Ctrl+→'], `Compact shortcuts in ${language}`);
+  assert.deepEqual(badges(full), [`${ctrl}+←`,`${ctrl}+→`], `Full shortcuts in ${language}`);
+  assert.deepEqual(badges(compact), ['←','→',`${ctrl}+←`,`${ctrl}+→`], `Compact shortcuts in ${language}`);
   assert.match(compact, /<\/kbd><span>\/<\/span><kbd/);
   assert.equal((compact.match(/class="tooltip-shortcut-arrow"/g) || []).length, 4);
 }
