@@ -972,3 +972,8 @@ textarea:focus {
     opacity: 0;
   }
 }
+
+/* Shared text clip typeface across Compact rows and Full cards. */
+.clip-text-font {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}

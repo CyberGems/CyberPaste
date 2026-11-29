@@ -230,13 +230,18 @@ export const ClipCard = memo(
         );
       } else if (clip.clip_type === 'rtf') {
         return (
-          <pre className="whitespace-pre-wrap break-all font-mono text-[13px] leading-tight text-foreground/80">
+          <pre className="clip-text-font whitespace-pre-wrap break-all text-[13px] font-medium leading-tight text-foreground/80">
             <span>{(clip.preview || clip.content).substring(0, PREVIEW_CHAR_LIMIT)}</span>
           </pre>
         );
       } else {
         return (
-          <pre className="whitespace-pre-wrap break-all font-mono text-[13px] leading-tight text-foreground">
+          <pre
+            className={clsx(
+              'whitespace-pre-wrap break-all text-[13px] leading-tight text-foreground',
+              clip.clip_type === 'text' ? 'clip-text-font font-medium' : 'font-mono'
+            )}
+          >
             <span>{(clip.content || clip.preview).substring(0, PREVIEW_CHAR_LIMIT)}</span>
           </pre>
         );

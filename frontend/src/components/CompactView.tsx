@@ -1589,7 +1589,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   return (
     <div
       className={cn(
-        "relative flex h-full w-full select-none flex-col overflow-hidden font-['Segoe_UI',system-ui,sans-serif]",
+        'clip-text-font relative flex h-full w-full select-none flex-col overflow-hidden',
         theme === 'light' ? 'text-slate-800' : 'text-white/90'
       )}
       style={{ border: '1px solid rgba(var(--primary-rgb), 0.15)' }}
