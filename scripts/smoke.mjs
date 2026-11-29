@@ -160,6 +160,7 @@ for (const rel of cfg.files) {
 
 if (APP === 'CyberPaste') {
   const appSource = fs.readFileSync('frontend/src/App.tsx', 'utf8');
+  const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
   const resetListener = appSource.match(
     /const unlisten = listen<boolean>\('window-visibility', \(event\) => \{([\s\S]*?)\n    \}\);/
   );
@@ -183,6 +184,9 @@ if (APP === 'CyberPaste') {
     !resetFunction[1].includes('setShowSearch(false)')
   ) {
     problems.push('search/view reset must honor its setting and clear the search UI');
+  }
+  if (!/reset_view_on_paste:\s*true/.test(modelsSource)) {
+    problems.push('search/view reset must be enabled by default');
   }
 }
 

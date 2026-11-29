@@ -243,7 +243,7 @@ impl Default for AppSettings {
             auto_inject_paste: true,
             pinned: false,
             hide_on_blur: true,
-            reset_view_on_paste: false,
+            reset_view_on_paste: true,
             preserve_rich_clipboard: true,
             image_editor_path: "".to_string(),
 
@@ -514,5 +514,15 @@ mod tests {
         let restored: AppSettings = serde_json::from_value(json).expect("deserialize settings");
         assert!(restored.full_detail_panel_open);
         assert_eq!(restored.full_detail_preview_text_zoom, 1.25);
+    }
+
+    #[test]
+    fn reset_view_on_paste_defaults_to_enabled() {
+        let settings = AppSettings::default();
+        assert!(settings.reset_view_on_paste);
+
+        let legacy_settings: AppSettings =
+            serde_json::from_str("{}").expect("legacy settings use current defaults");
+        assert!(legacy_settings.reset_view_on_paste);
     }
 }
