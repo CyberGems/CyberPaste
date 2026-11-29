@@ -181,7 +181,7 @@ if (APP === 'CyberPaste') {
   if (sampleImage.length > 200 * 1024) {
     problems.push('bundled welcome artwork must stay within its 200 KiB budget');
   }
-  for (const language of ['en', 'es', 'de', 'fr', 'ja', 'zh']) {
+  for (const language of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
     if (!sampleCatalog.locales[language]?.welcome.includes('{hotkey}')) {
       problems.push(`missing localized starter clips: ${language}`);
     }
@@ -217,7 +217,7 @@ if (APP === 'CyberPaste') {
     problems.push('onboarding must apply the selected theme locally and persist its draft');
   }
   const onboardingKeys = Object.keys(JSON.parse(fs.readFileSync('frontend/src/i18n/locales/en.json', 'utf8')).onboarding);
-  for (const language of ['en', 'es', 'de', 'fr', 'ja', 'zh']) {
+  for (const language of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
     const translated = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).onboarding;
     if (!translated || onboardingKeys.some(key => !translated[key])) {
       problems.push(`onboarding translations incomplete: ${language}`);

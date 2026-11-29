@@ -66,21 +66,21 @@
       "notesTitle": "Idées pour votre prochain projet",
       "notes": "# Idées pour votre prochain projet\n\n- [ ] Regrouper les références dans un dossier.\n- [ ] Épingler un extrait souvent utilisé.\n- [ ] Garder un lien utile à portée de main.\n\nVotre historique du presse-papiers reste sur cet appareil. Les actions d’IA facultatives utilisent votre fournisseur configuré uniquement à votre demande."
     },
-    "ja": {
-      "welcomeTitle": "CyberPasteへようこそ",
-      "welcome": "CyberPasteへようこそ\n\n何かをコピーしてから {hotkey} を押すと、ここで見つかります。\n\n• 入力してクリップを検索します。\n• Enter：選択したクリップを貼り付けます。\n• Ctrl+Enter：プレーンテキストとしてコピーします。\n• Ctrl+M：コンパクト表示と全体表示を切り替えます。\n• Alt+P：クリップの固定を切り替えます。\n\nサンプルクリップは自由に確認、編集、削除できます。",
-      "imageTitle": "集めたかけら",
-      "codeTitle": "// 再利用できるクリップ",
-      "notesTitle": "次のプロジェクトのアイデア",
-      "notes": "# 次のプロジェクトのアイデア\n\n- [ ] 参考資料をフォルダーにまとめる。\n- [ ] よく使うスニペットを固定する。\n- [ ] 便利なリンクを手元に置く。\n\nクリップボード履歴はこのデバイスに保存されます。オプションのAI機能は、リクエストしたときだけ設定済みのプロバイダーを使用します。"
+    "it": {
+      "welcomeTitle": "Ti diamo il benvenuto in CyberPaste",
+      "welcome": "Ti diamo il benvenuto in CyberPaste\n\nCopia qualcosa e premi {hotkey} per ritrovarlo qui.\n\n• Digita per cercare tra i clip.\n• Invio: incolla il clip selezionato.\n• Ctrl+Invio: copia come testo semplice.\n• Ctrl+M: passa tra Compact e Completo.\n• Alt+P: fissa o sblocca un clip.\n\nQuesti clip di esempio sono tuoi: puoi esplorarli, modificarli o eliminarli.",
+      "imageTitle": "Frammenti raccolti",
+      "codeTitle": "// Un clip pronto da riusare",
+      "notesTitle": "Idee per il tuo prossimo progetto",
+      "notes": "# Idee per il tuo prossimo progetto\n\n- [ ] Raccogli i riferimenti in una cartella.\n- [ ] Fissa un frammento che usi spesso.\n- [ ] Tieni a portata di mano un link utile.\n\nLa cronologia degli appunti resta su questo dispositivo. Le azioni IA opzionali usano il provider configurato solo quando le richiedi."
     },
-    "zh": {
-      "welcomeTitle": "欢迎使用 CyberPaste",
-      "welcome": "欢迎使用 CyberPaste\n\n复制一些内容，然后按 {hotkey}，即可在这里找到。\n\n• 输入文字即可搜索剪贴条目。\n• Enter：粘贴选中的条目。\n• Ctrl+Enter：复制为纯文本。\n• Ctrl+M：切换紧凑视图与完整视图。\n• Alt+P：固定或取消固定条目。\n\n你可以自由查看、编辑或删除这些示例条目。",
-      "imageTitle": "汇集的片段",
-      "codeTitle": "// 可重复使用的剪贴条目",
-      "notesTitle": "下一个项目的灵感",
-      "notes": "# 下一个项目的灵感\n\n- [ ] 将参考资料整理到文件夹中。\n- [ ] 固定经常使用的片段。\n- [ ] 将实用链接保存在手边。\n\n剪贴板历史保存在此设备上。可选的 AI 操作仅在你提出请求时使用已配置的服务提供商。"
+    "pt": {
+      "welcomeTitle": "Boas-vindas ao CyberPaste",
+      "welcome": "Boas-vindas ao CyberPaste\n\nCopie algo e pressione {hotkey} para encontrá-lo aqui.\n\n• Digite para pesquisar seus clipes.\n• Enter: cola o clipe selecionado.\n• Ctrl+Enter: copia como texto simples.\n• Ctrl+M: alterna entre Compacto e Completo.\n• Alt+P: fixa ou desafixa um clipe.\n\nEstes clipes de exemplo são seus: explore, edite ou exclua como quiser.",
+      "imageTitle": "Fragmentos reunidos",
+      "codeTitle": "// Um clipe pronto para reutilizar",
+      "notesTitle": "Ideias para o seu próximo projeto",
+      "notes": "# Ideias para o seu próximo projeto\n\n- [ ] Reúna referências em uma pasta.\n- [ ] Fixe um trecho que você usa com frequência.\n- [ ] Mantenha um link útil à mão.\n\nSeu histórico da área de transferência fica neste dispositivo. As ações opcionais de IA usam o provedor configurado apenas quando você as solicita."
     }
   }
 }

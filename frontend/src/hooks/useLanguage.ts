@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const SUPPORTED = ['de', 'en', 'es', 'fr', 'ja', 'zh'] as const;
+const SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'pt'] as const;
 
 export function resolveAutoLanguage(): string {
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase();

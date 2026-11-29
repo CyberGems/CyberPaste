@@ -24,8 +24,8 @@ import {
   enUS,
   es as dfEs,
   fr as dfFr,
-  ja as dfJa,
-  zhCN as dfZh,
+  it as dfIt,
+  ptBR as dfPt,
 } from 'date-fns/locale';
 import { ClipboardItem, FolderItem, CLIP_TYPE_LABELS, type ClipType } from '../types';
 import { resolveImageSrc } from '../utils/image';
@@ -36,8 +36,8 @@ const localeMap: Record<string, any> = {
   en: enUS,
   es: dfEs,
   fr: dfFr,
-  ja: dfJa,
-  zh: dfZh,
+  it: dfIt,
+  pt: dfPt,
 };
 
 function formatBytes(n: number): string {

@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn every_supported_language_has_its_own_samples() {
-        for language in ["en", "es", "de", "fr", "ja", "zh"] {
+        for language in ["en", "es", "de", "fr", "it", "pt"] {
             let samples = clips(language, "Alt+V");
             assert_eq!(samples.len(), 5);
             let welcome = String::from_utf8(samples[0].content.clone()).unwrap();
@@ -103,6 +103,8 @@ mod tests {
             assert_eq!(samples[1].content, IMAGE);
         }
         assert!(clips("es-CR", "Alt+V")[0].preview.contains("bienvenida"));
+        assert!(clips("pt-BR", "Alt+V")[0].preview.contains("Boas-vindas"));
+        assert!(clips("it-IT", "Alt+V")[0].preview.contains("benvenuto"));
         assert_eq!(
             clips("unknown", "Alt+V")[0].preview,
             "Welcome to CyberPaste"

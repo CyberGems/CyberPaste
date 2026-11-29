@@ -24,7 +24,7 @@ pub struct OnboardingDraft {
 
 impl OnboardingDraft {
     fn validate(&self) -> Result<(), String> {
-        if !["en", "es", "de", "fr", "ja", "zh"].contains(&self.language.as_str())
+        if !["en", "es", "de", "fr", "it", "pt"].contains(&self.language.as_str())
             || !["cyberpaste", "dark", "light", "system"].contains(&self.theme.as_str())
             || !["compact", "full"].contains(&self.view_mode.as_str())
             || self.step > 2

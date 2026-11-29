@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * i18n guard: fails when a translation key referenced by the frontend is
- * missing from en.json or es.json.
+ * missing from any shipped locale.
  *
  * Covered sources:
  *  - Every static `t('key')` / `t("key")` call in frontend/src.
@@ -13,8 +13,10 @@
  * Dynamic keys built at runtime (achievement ids, clip types, theme names)
  * are not enumerable here; they are validated manually.
  *
- * de/fr/ja/zh are intentionally partial (fallbackLng: 'en') and are not
- * checked. The script only reads files; run it with `npm run i18n:check`.
+ * All six shipped locales are kept at full coverage, and the check also
+ * fails on orphaned keys (present in a locale but no longer in en.json),
+ * so a removed feature cannot leave dead strings behind.
+ * The script only reads files; run it with `npm run i18n:check`.
  */
 
 const fs = require('fs');
@@ -23,7 +25,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const srcDir = path.join(root, 'frontend', 'src');
 const localesDir = path.join(root, 'frontend', 'src', 'i18n', 'locales');
-const LOCALES = ['en', 'es'];
+const LOCALES = ['de', 'en', 'es', 'fr', 'it', 'pt'];
 
 const STATIC_KEY_RE = /\bt\(\s*['"]([a-zA-Z][a-zA-Z0-9_.-]*)['"]\s*[,)]/g;
 const INDEX_ENTRY_RE = /(?:labelKey|descKey|sectionKey):\s*'([^']+)'/g;
@@ -39,6 +41,26 @@ function flatten(value, prefix = '', acc = new Set()) {
     }
   }
   return acc;
+}
+
+function flattenValues(value, prefix = '', acc = new Map()) {
+  for (const [key, child] of Object.entries(value)) {
+    if (child && typeof child === 'object') {
+      flattenValues(child, `${prefix}${key}.`, acc);
+    } else {
+      acc.set(`${prefix}${key}`, String(child));
+    }
+  }
+  return acc;
+}
+
+const PLACEHOLDER_RE = /\{\{?\s*([a-zA-Z0-9_.]+)\s*\}?\}/g;
+
+function placeholders(value) {
+  return [...String(value).matchAll(PLACEHOLDER_RE)]
+    .map((match) => match[1])
+    .sort()
+    .join(',');
 }
 
 function* sourceFiles(dir, extensions) {
@@ -78,17 +100,30 @@ function collectUsedKeys() {
 
 function main() {
   const used = collectUsedKeys();
+  const referenceFile = path.join(localesDir, 'en.json');
+  let reference;
+  try {
+    reference = flattenValues(JSON.parse(fs.readFileSync(referenceFile, 'utf8')));
+  } catch (error) {
+    console.error(`i18n:check: cannot parse en.json: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+
   let failed = false;
   for (const locale of LOCALES) {
     const file = path.join(localesDir, `${locale}.json`);
-    let available;
+    let parsed;
     try {
-      available = flatten(JSON.parse(fs.readFileSync(file, 'utf8')));
+      parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (error) {
       console.error(`i18n:check: cannot parse ${locale}.json: ${error.message}`);
       failed = true;
       continue;
     }
+    const available = flatten(parsed);
+    const values = flattenValues(parsed);
+
     const missing = [...used].filter((key) => !available.has(key)).sort();
     if (missing.length > 0) {
       console.error(`i18n:check: ${missing.length} key(s) missing in ${locale}.json:`);
@@ -98,6 +133,32 @@ function main() {
       failed = true;
     } else {
       console.log(`i18n:check: ${locale}.json covers all ${used.size} referenced keys`);
+    }
+
+    // Keys that no longer exist in en.json are dead weight: they either hide a
+    // renamed feature or keep translating something users never see.
+    const orphaned = [...available].filter((key) => !reference.has(key)).sort();
+    if (orphaned.length > 0) {
+      console.error(`i18n:check: ${orphaned.length} orphaned key(s) in ${locale}.json (not in en.json):`);
+      for (const key of orphaned) {
+        console.error(`  - ${key}`);
+      }
+      failed = true;
+    }
+
+    // A translation that drops or renames an interpolation token renders a
+    // literal {{placeholder}} or loses the value entirely.
+    const brokenPlaceholders = [...values.keys()]
+      .filter((key) => reference.has(key) && placeholders(reference.get(key)) !== placeholders(values.get(key)))
+      .sort();
+    if (brokenPlaceholders.length > 0) {
+      console.error(`i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${locale}.json:`);
+      for (const key of brokenPlaceholders) {
+        console.error(
+          `  - ${key}: en has [${placeholders(reference.get(key))}], ${locale} has [${placeholders(values.get(key))}]`
+        );
+      }
+      failed = true;
     }
   }
   if (failed) {

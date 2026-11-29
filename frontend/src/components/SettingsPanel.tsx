@@ -1585,9 +1585,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               { value: 'de', label: 'Deutsch' },
                               { value: 'en', label: 'English' },
                               { value: 'es', label: 'Español' },
-                              { value: 'fr', label: 'Francais' },
-                              { value: 'ja', label: '日本語' },
-                              { value: 'zh', label: '中文' },
+                              { value: 'fr', label: 'Français' },
+                              { value: 'it', label: 'Italiano' },
+                              { value: 'pt', label: 'Português (Brasil)' },
                             ]}
                           />
                         </div>

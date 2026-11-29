@@ -6,8 +6,8 @@ import de from './locales/de.json';
 import en from './locales/en.json';
 import es from './locales/es.json';
 import fr from './locales/fr.json';
-import ja from './locales/ja.json';
-import zh from './locales/zh.json';
+import it from './locales/it.json';
+import pt from './locales/pt.json';
 
 const resources = {
   de: {
@@ -22,11 +22,11 @@ const resources = {
   fr: {
     translation: fr,
   },
-  ja: {
-    translation: ja,
+  it: {
+    translation: it,
   },
-  zh: {
-    translation: zh,
+  pt: {
+    translation: pt,
   },
 };
 

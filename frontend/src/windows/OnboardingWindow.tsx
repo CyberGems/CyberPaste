@@ -36,8 +36,8 @@ const LANGUAGES = [
   ['es', 'Español'],
   ['de', 'Deutsch'],
   ['fr', 'Français'],
-  ['ja', '日本語'],
-  ['zh', '中文'],
+  ['it', 'Italiano'],
+  ['pt', 'Português (Brasil)'],
 ] as const;
 const THEMES: ThemeMode[] = ['cyberpaste', 'dark', 'light', 'system'];
 
