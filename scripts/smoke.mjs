@@ -158,6 +158,34 @@ for (const rel of cfg.files) {
   if (!fs.existsSync(path.resolve(rel))) problems.push(`missing: ${rel}`);
 }
 
+if (APP === 'CyberPaste') {
+  const appSource = fs.readFileSync('frontend/src/App.tsx', 'utf8');
+  const resetListener = appSource.match(
+    /const unlisten = listen<boolean>\('window-visibility', \(event\) => \{([\s\S]*?)\n    \}\);/
+  );
+  const showBranch = resetListener?.[1].match(
+    /if \(event\.payload\) \{([\s\S]*?)\n      \} else \{/
+  );
+  const hideBranch = resetListener?.[1].match(/else \{([\s\S]*?)\n      \}/);
+  const resetFunction = appSource.match(
+    /const resetViewOnWindowShow = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/
+  );
+
+  if (!showBranch?.[1].includes('resetViewOnWindowShow()')) {
+    problems.push('search/view reset must run when the main window becomes visible');
+  }
+  if (hideBranch?.[1].includes('resetViewOnWindowShow()')) {
+    problems.push('search/view reset must not run while the main window is hiding');
+  }
+  if (
+    !resetFunction?.[1].includes('settingsRef.current?.reset_view_on_paste') ||
+    !resetFunction[1].includes("setSearchQuery('')") ||
+    !resetFunction[1].includes('setShowSearch(false)')
+  ) {
+    problems.push('search/view reset must honor its setting and clear the search UI');
+  }
+}
+
 const skip = new Set(['node_modules', 'dist', 'target', 'bin', 'obj', '.git', 'artifacts']);
 const exts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.cs', '.rs', '.json', '.html', '.css']);
 const chunks = [];

@@ -134,7 +134,7 @@ function App() {
   clipsRef.current = clips;
   const effectiveNavClipsRef = useRef<AppClipboardItem[]>([]);
   // When true, the next non-append loadClips result selects its own first item
-  // instead of preserving the previous selection (used by the reset-on-hide view reset).
+  // instead of preserving the previous selection (used by the reset-on-show view reset).
   const forceSelectFirstRef = useRef(false);
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const foldersRef = useRef(folders);
@@ -307,13 +307,15 @@ function App() {
       setIsWindowActive(event.payload);
       if (event.payload) {
         lockListHover();
-        if (selectedClipIdsRef.current.size === 0) {
-          selectionAnchorIdRef.current = null;
+        if (!settingsRef.current?.reset_view_on_paste) {
+          if (selectedClipIdsRef.current.size === 0) {
+            selectionAnchorIdRef.current = null;
+          }
+          // Reopening the window: select the newest clip (the list may have
+          // grown while the window was hidden, and the previously selected
+          // clip has moved down).
+          setSelectedClipId(clipsRef.current[0]?.id ?? null);
         }
-        // Reopening the window: select the newest clip (the list may have
-        // grown while the window was hidden, and the previously selected
-        // clip has moved down).
-        setSelectedClipId(clipsRef.current[0]?.id ?? null);
         setSelectedClipIds(new Set());
         selectionAnchorIdRef.current = null;
       }
@@ -2025,7 +2027,7 @@ function App() {
     refreshTotalCount();
   }, [isLocked, refreshTotalCount]);
 
-  const resetViewOnWindowVisibility = useCallback(() => {
+  const resetViewOnWindowShow = useCallback(() => {
     if (!settingsRef.current?.reset_view_on_paste) return;
     setSearchQuery('');
     setShowSearch(false);
@@ -2044,13 +2046,14 @@ function App() {
     window.dispatchEvent(new CustomEvent('cyberpaste-reset-view'));
   }, []);
 
-  // Reset search and view (if enabled) when the window closes.
+  // Reset search and view (if enabled) after the window becomes visible again.
   useEffect(() => {
     const unlisten = listen<boolean>('window-visibility', (event) => {
-      if (!event.payload) {
+      if (event.payload) {
+        resetViewOnWindowShow();
+      } else {
         setShowCloseWindowDialog(false);
         setShowUndoWarning(false);
-        if (settingsRef.current?.reset_view_on_paste) resetViewOnWindowVisibility();
       }
     });
     return () => {
@@ -2058,7 +2061,7 @@ function App() {
         if (typeof u === 'function') u();
       });
     };
-  }, [resetViewOnWindowVisibility]);
+  }, [resetViewOnWindowShow]);
 
   useEffect(() => {
     const unlistenClipboard = listen('clipboard-change', () => {
