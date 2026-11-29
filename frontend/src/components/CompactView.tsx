@@ -2062,6 +2062,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                     type="text"
                     name="cyberpaste-search"
                     id="search-input"
+                    data-clip-search
                     ref={searchInputRef}
                     aria-haspopup="menu"
                     aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}
@@ -2341,6 +2342,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   type="text"
                   name="cyberpaste-search"
                   id="search-input"
+                  data-clip-search
                   ref={searchInputRef}
                   aria-haspopup="menu"
                   aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}

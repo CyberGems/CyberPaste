@@ -3987,6 +3987,20 @@ function App() {
           : { border: '1px solid var(--window-border-color, rgba(var(--primary-rgb), 0.25))' }
       }
       onContextMenu={(e) => e.preventDefault()}
+      onFocusCapture={(event) => {
+        if ((event.target as HTMLElement).matches('[data-clip-search]')) handleClearBulkSelection();
+      }}
+      onClick={(event) => {
+        if (
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          !(event.target as HTMLElement).closest(
+            '[data-clip-id],button,a,input,textarea,select,[role="dialog"],[role="menu"],[data-el="compact-bulk-bar"]'
+          )
+        )
+          handleClearBulkSelection();
+      }}
     >
       {isLocked && lockStatus && <AppLockScreen status={lockStatus} onUnlocked={applyLockStatus} />}
       {/* Content Container */}

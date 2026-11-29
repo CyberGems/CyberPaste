@@ -1111,6 +1111,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     type="text"
                     name="cyberpaste-search"
                     id="search-input"
+                    data-clip-search
                     aria-haspopup="menu"
                     aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}
                     placeholder={isEmojiMode ? t('emoji.searchPlaceholder') : undefined}
