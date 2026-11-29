@@ -63,6 +63,38 @@ function placeholders(value) {
     .join(',');
 }
 
+// CLDR plural categories. i18next splits a counted string into `<key>_<category>`
+// files, and the number of categories is a property of the target language, not
+// of English: German needs one/other, Russian needs one/few/many/other, Arabic
+// needs all six. A locale may therefore ship plural forms that en.json does not
+// have, and those must not be reported as orphaned strings.
+const PLURAL_SUFFIX_RE = /^(.*)_(zero|one|two|few|many|other)$/;
+
+/** Base key of a plural form, or null when the key is not a plural form. */
+function pluralBase(key) {
+  const match = PLURAL_SUFFIX_RE.exec(key);
+  return match ? match[1] : null;
+}
+
+/**
+ * True when `key` is a plural form whose base family exists in the reference,
+ * so the extra category is legitimate target-language grammar rather than a
+ * leftover from a renamed or removed feature.
+ */
+function isExtraPluralForm(key, reference) {
+  const base = pluralBase(key);
+  if (base === null) return false;
+  return [...reference.keys()].some((referenceKey) => pluralBase(referenceKey) === base);
+}
+
+/** Any reference sibling of the same plural family, used as placeholder source. */
+function pluralReference(reference, base) {
+  for (const [key, value] of reference) {
+    if (pluralBase(key) === base) return value;
+  }
+  return undefined;
+}
+
 function* sourceFiles(dir, extensions) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -136,8 +168,12 @@ function main() {
     }
 
     // Keys that no longer exist in en.json are dead weight: they either hide a
-    // renamed feature or keep translating something users never see.
-    const orphaned = [...available].filter((key) => !reference.has(key)).sort();
+    // renamed feature or keep translating something users never see. Extra
+    // plural forms of a family that still exists are the exception, since the
+    // target language may need categories English does not use.
+    const orphaned = [...available]
+      .filter((key) => !reference.has(key) && !isExtraPluralForm(key, reference))
+      .sort();
     if (orphaned.length > 0) {
       console.error(`i18n:check: ${orphaned.length} orphaned key(s) in ${locale}.json (not in en.json):`);
       for (const key of orphaned) {
@@ -147,15 +183,35 @@ function main() {
     }
 
     // A translation that drops or renames an interpolation token renders a
-    // literal {{placeholder}} or loses the value entirely.
+    // literal {{placeholder}} or loses the value entirely. Extra plural forms
+    // are compared against a sibling of their own family.
     const brokenPlaceholders = [...values.keys()]
-      .filter((key) => reference.has(key) && placeholders(reference.get(key)) !== placeholders(values.get(key)))
-      .sort();
+      .map((key) => {
+        if (reference.has(key)) {
+          return { key, expected: reference.get(key) };
+        }
+        const base = pluralBase(key);
+        if (base !== null) {
+          const sibling = pluralReference(reference, base);
+          if (sibling !== undefined) return { key, expected: sibling };
+        }
+        return null;
+      })
+      .filter((entry) => entry !== null)
+      .filter(
+        (entry) => placeholders(entry.expected) !== placeholders(values.get(entry.key))
+      )
+      .map((entry) => ({
+        key: entry.key,
+        expected: placeholders(entry.expected),
+        actual: placeholders(values.get(entry.key)),
+      }))
+      .sort((a, b) => a.key.localeCompare(b.key));
     if (brokenPlaceholders.length > 0) {
       console.error(`i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${locale}.json:`);
-      for (const key of brokenPlaceholders) {
+      for (const entry of brokenPlaceholders) {
         console.error(
-          `  - ${key}: en has [${placeholders(reference.get(key))}], ${locale} has [${placeholders(values.get(key))}]`
+          `  - ${entry.key}: en has [${entry.expected}], ${locale} has [${entry.actual}]`
         );
       }
       failed = true;
