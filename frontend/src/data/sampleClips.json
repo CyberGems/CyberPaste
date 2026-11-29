@@ -26,7 +26,11 @@
       "source": "Obsidian.exe"
     }
   ],
-  "image": { "width": 1536, "height": 1024, "size_bytes": 1788947 },
+  "image": {
+    "width": 768,
+    "height": 512,
+    "size_bytes": 138144
+  },
   "code": "export interface ClipboardClip {\n  id: string;\n  type: 'text' | 'image' | 'code' | 'url';\n  content: string;\n  isPinned: boolean;\n  createdAt: Date;\n}",
   "url": "https://github.com/CyberGems/CyberPaste",
   "locales": {

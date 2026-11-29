@@ -514,10 +514,12 @@ mod tests {
     #[test]
     fn legacy_settings_skip_onboarding_but_new_profiles_need_it() {
         assert!(!super::AppSettings::default().onboarding_completed);
+        assert!(super::AppSettings::default().onboarding_samples);
         let legacy: super::AppSettings = serde_json::from_str("{}").unwrap();
         assert!(legacy.onboarding_completed);
         let pending: super::AppSettings = serde_json::from_str(r#"{"onboarding_completed":false}"#).unwrap();
         assert!(!pending.onboarding_completed);
+        assert!(pending.onboarding_samples);
     }
     use super::AppSettings;
 

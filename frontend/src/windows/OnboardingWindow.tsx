@@ -11,7 +11,6 @@ import {
   Grid2X2,
   Languages,
   Rows,
-  Search,
   ShieldCheck,
   Sparkles,
   X,
@@ -22,7 +21,6 @@ import { useTheme } from '../hooks/useTheme';
 import { ThemeCard, type ThemeMode } from '../components/ThemeCard';
 import Tooltip from '../components/Tooltip';
 import artwork from '../assets/sample-collection.png';
-import catalog from '../data/sampleClips.json';
 import './OnboardingWindow.css';
 
 interface Draft {
@@ -190,8 +188,6 @@ export function OnboardingWindow() {
   };
 
   if (!draft || !settings) return <div className="onboarding-loading">{t('common.loading')}</div>;
-  const sampleLocale =
-    catalog.locales[draft.language as keyof typeof catalog.locales] ?? catalog.locales.en;
   const titles = [
     t('onboarding.languageTitle'),
     t('onboarding.appearanceTitle'),
@@ -202,7 +198,6 @@ export function OnboardingWindow() {
     t('onboarding.appearanceDesc'),
     t(replay ? 'onboarding.replayDesc' : 'onboarding.readyDesc'),
   ];
-  const previewNames = [sampleLocale.welcomeTitle, sampleLocale.imageTitle, sampleLocale.codeTitle];
 
   return (
     <div
@@ -345,41 +340,43 @@ export function OnboardingWindow() {
                       role="radio"
                       aria-checked={draft.view_mode === mode}
                       tabIndex={draft.view_mode === mode ? 0 : -1}
-                      className="onboarding-choice"
+                      className="onboarding-view-choice"
                       onClick={() => update({ view_mode: mode })}
                     >
-                      {mode === 'compact' ? <Rows size={19} /> : <Grid2X2 size={19} />}
-                      <span>{t(`onboarding.view_${mode}`)}</span>
-                      <Check
-                        size={15}
-                        className={
-                          draft.view_mode === mode ? 'choice-check' : 'choice-check is-hidden'
-                        }
-                      />
+                      <span className="onboarding-view-label">
+                        {mode === 'compact' ? <Rows size={17} /> : <Grid2X2 size={17} />}
+                        <span>{t(`onboarding.view_${mode}`)}</span>
+                        <Check
+                          size={15}
+                          className={
+                            draft.view_mode === mode ? 'choice-check' : 'choice-check is-hidden'
+                          }
+                        />
+                      </span>
+                      <span
+                        className="onboarding-view-schematic"
+                        aria-hidden="true"
+                        data-preview-mode={mode}
+                      >
+                        <span className="onboarding-sketch-window">
+                          <span className="onboarding-sketch-toolbar">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                          <span className="onboarding-sketch-search" />
+                          <span className="onboarding-sketch-clips">
+                            {Array.from({ length: mode === 'compact' ? 4 : 6 }, (_, index) => (
+                              <span className="onboarding-sketch-clip" key={index}>
+                                <i />
+                                <i />
+                              </span>
+                            ))}
+                          </span>
+                        </span>
+                      </span>
                     </button>
                   ))}
-                </div>
-                <div
-                  className="onboarding-preview"
-                  aria-label={t('onboarding.previewLabel')}
-                  data-preview-mode={draft.view_mode}
-                >
-                  <div className="onboarding-preview-search">
-                    <Search size={12} />
-                    <span>{t('onboarding.previewSearch')}</span>
-                  </div>
-                  <div className={`onboarding-preview-clips ${draft.view_mode}`}>
-                    {previewNames.map((name, index) => (
-                      <div className="onboarding-preview-clip" key={name}>
-                        <span>{index + 1}</span>
-                        {index === 1 && draft.view_mode === 'full' ? (
-                          <img src={artwork} alt="" />
-                        ) : (
-                          <span>{name}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
                 </div>
               </>
             )}

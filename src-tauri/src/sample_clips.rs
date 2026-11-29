@@ -54,7 +54,8 @@ pub fn clips(language: &str, hotkey: &str) -> Vec<SampleClip> {
         let (clip_type, content, preview, metadata) = match id {
             "welcome" => ("text", text("welcome").replace("{hotkey}", hotkey).into_bytes(), text("welcomeTitle"), None),
             "image" => ("image", IMAGE.to_vec(), text("imageTitle"), Some(serde_json::json!({
-                "sample_id": "sample-collection-v1", "width": 1536, "height": 1024, "size_bytes": IMAGE.len()
+                "sample_id": "sample-collection-v2", "width": catalog["image"]["width"],
+                "height": catalog["image"]["height"], "size_bytes": IMAGE.len()
             }).to_string())),
             "code" => ("code", format!("{}\n{}", text("codeTitle"), catalog["code"].as_str().unwrap()).into_bytes(), text("codeTitle"), None),
             "url" => {
@@ -77,7 +78,7 @@ mod tests {
     #[test]
     fn bundled_image_is_valid_and_matches_its_metadata() {
         let decoded = image::load_from_memory(IMAGE).unwrap();
-        assert_eq!((decoded.width(), decoded.height()), (1536, 1024));
+        assert_eq!((decoded.width(), decoded.height()), (768, 512));
         let catalog: serde_json::Value = serde_json::from_str(CATALOG).unwrap();
         assert_eq!(catalog["image"]["width"], decoded.width());
         assert_eq!(catalog["image"]["height"], decoded.height());

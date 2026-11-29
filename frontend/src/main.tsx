@@ -19,6 +19,10 @@ attachConsole()
 
 const windowLabel = getCurrentWindow().label;
 
+if (windowLabel === 'onboarding') {
+  document.documentElement.classList.add('onboarding-window');
+}
+
 // Mark the viewer surface before the first render so the document paints the
 // themed background instead of a transparent page over the native surface.
 if (windowLabel === 'image_viewer') {

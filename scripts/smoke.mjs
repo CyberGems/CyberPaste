@@ -174,6 +174,9 @@ if (APP === 'CyberPaste') {
       sampleImage.length !== sampleCatalog.image.size_bytes) {
     problems.push('bundled sample image must match its size and dimensions');
   }
+  if (sampleImage.length > 200 * 1024) {
+    problems.push('bundled welcome artwork must stay within its 200 KiB budget');
+  }
   for (const language of ['en', 'es', 'de', 'fr', 'ja', 'zh']) {
     if (!sampleCatalog.locales[language]?.welcome.includes('{hotkey}')) {
       problems.push(`missing localized starter clips: ${language}`);
@@ -187,6 +190,10 @@ if (APP === 'CyberPaste') {
     problems.push('automatic tray guidance must wait until onboarding has finished');
   }
   const onboardingUi = fs.readFileSync('frontend/src/windows/OnboardingWindow.tsx', 'utf8');
+  if (!/onboarding_samples:\s*true/.test(modelsSource) ||
+      !onboardingUi.includes('include_samples: settings.onboarding_samples !== false')) {
+    problems.push('onboarding examples must default to enabled and preserve an explicit opt-out');
+  }
   if (!clipboardSource.includes('onboarding::capture_allowed(&app_clone)') ||
       !nativeSource.includes('onboarding::request_open(app.handle())') ||
       !onboardingSource.includes("INSERT INTO settings (key, value) VALUES ('onboarding_result', ?)")) {
