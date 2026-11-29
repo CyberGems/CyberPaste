@@ -17,6 +17,9 @@ interface Options {
   onChange?: (ids: Set<string>) => void;
   onStart?: () => void;
   resetToken: number;
+  horizontal?: boolean;
+  faceSelector?: string;
+  selectRect?: (rect: MarqueeRect, initial: ReadonlySet<string>) => Set<string>;
 }
 
 interface Gesture {
@@ -36,7 +39,7 @@ interface Gesture {
 
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
-export function useCompactMarquee(options: Options) {
+export function useMarqueeSelection(options: Options) {
   const latest = useRef(options);
   useLayoutEffect(() => {
     latest.current = options;
@@ -76,14 +79,16 @@ export function useCompactMarquee(options: Options) {
         top: Math.min(state.originY, y),
         bottom: Math.max(state.originY, y),
       };
-      const selected = compactMarqueeIds(
-        ids,
-        rowHeight,
-        content,
-        8,
-        scroll.clientWidth - 4,
-        state.additive ? state.original : undefined
-      );
+      const selected = latest.current.selectRect
+        ? latest.current.selectRect(content, state.additive ? state.original : new Set())
+        : compactMarqueeIds(
+            ids,
+            rowHeight,
+            content,
+            8,
+            scroll.clientWidth - 4,
+            state.additive ? state.original : undefined
+          );
       if (!sameSelection(selected, state.lastSelection)) {
         state.lastSelection = selected;
         onChange?.(selected);
@@ -125,6 +130,15 @@ export function useCompactMarquee(options: Options) {
       const elapsed = Math.min(32, Math.max(0, time - previousTime));
       previousTime = time;
       scroll.scrollTop += (Math.max(-1, Math.min(1, distance / edge)) * 480 * elapsed) / 1000;
+      if (latest.current.horizontal) {
+        const dx =
+          state.pointerX < rect.left + edge
+            ? state.pointerX - rect.left - edge
+            : state.pointerX > rect.right - edge
+              ? state.pointerX - rect.right + edge
+              : 0;
+        scroll.scrollLeft += (Math.max(-1, Math.min(1, dx / edge)) * 480 * elapsed) / 1000;
+      }
       update();
       frame.current = requestAnimationFrame(animate);
     };
@@ -199,7 +213,7 @@ export function useCompactMarquee(options: Options) {
       target.closest('input, textarea, button, select, a, [role="menu"], [contenteditable="true"]')
     )
       return;
-    const fromRow = Boolean(target.closest('[data-clip-id]'));
+    const fromRow = Boolean(target.closest(latest.current.faceSelector ?? '[data-clip-id]'));
     if (fromRow && !event.shiftKey) return;
     const rect = scroll.getBoundingClientRect();
     if (event.clientX >= rect.left + scroll.clientWidth) return;

@@ -305,3 +305,4 @@ console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 execFileSync(process.execPath, ['scripts/check-zoom-shortcuts.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-compact-marquee.mjs'], { stdio: 'inherit' });

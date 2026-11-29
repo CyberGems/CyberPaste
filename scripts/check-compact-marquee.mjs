@@ -6,7 +6,7 @@ const source = fs.readFileSync('frontend/src/utils/compactMarquee.ts', 'utf8');
 const {outputText} = ts.transpileModule(source, {
   compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020},
 });
-const {compactMarqueeIds, sameSelection} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const {compactMarqueeIds, gridMarqueeIds, sameSelection} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 const ids = Array.from({length: 100}, (_, i) => `clip-${i}`);
 const sorted = value => [...value].sort();
 const rect = (top, bottom, left = 0, right = 200) => ({top, bottom, left, right});
@@ -30,3 +30,10 @@ for (const height of [32,40,52]) {
   }
 }
 console.log('Compact marquee checks passed (900 geometry cases, virtual rows, gaps and additive selection)');
+
+assert.deepEqual(sorted(gridMarqueeIds(ids, 3, 230, 230, 8, rect(8, 221, 16, 229))), ['clip-0']);
+assert.equal(gridMarqueeIds(ids, 3, 230, 230, 8, rect(223, 237)).size, 0, 'Full grid vertical gutters are not cards');
+assert.equal(gridMarqueeIds(ids, 3, 230, 230, 8, rect(20, 200, 231, 245)).size, 0, 'Full grid horizontal gutters are not cards');
+assert.deepEqual(sorted(gridMarqueeIds(ids, 3, 230, 230, 8, rect(2308, 2521, 16, 229))), ['clip-30'], 'Full offscreen cards stay selected');
+assert.deepEqual(sorted(gridMarqueeIds(ids, 100, 230, 180, 0, rect(8, 171, 6908, 7121), new Set(['clip-0']))), ['clip-0', 'clip-30'], 'Horizontal grids and additive selection use content coordinates');
+console.log('Full grid marquee checks passed (gutters, offscreen rows and horizontal scrolling)');

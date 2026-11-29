@@ -86,7 +86,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { EmojiPickerView } from './EmojiPickerView';
 import { MarqueeHint } from './MarqueeHint';
-import { useCompactMarquee } from '../hooks/useCompactMarquee';
+import { useMarqueeSelection } from '../hooks/useMarqueeSelection';
 import { EMOJI_CATEGORIES } from '../data/emojis';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -3515,7 +3515,7 @@ function CompactClipList({
   // (Tauri windows often measure as 0px on the initial hidden/layout frame).
   const [height, setHeight] = useState(() => Math.max(120, LAYOUT.COMPACT_HEIGHT - 140));
   const lastScrolledResetTokenRef = useRef<number | null>(null);
-  const marquee = useCompactMarquee({
+  const marquee = useMarqueeSelection({
     containerRef,
     getScroller: () => listRef.current?.element ?? null,
     ids: clips.map((clip) => clip.id),

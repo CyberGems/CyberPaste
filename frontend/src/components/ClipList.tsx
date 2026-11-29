@@ -11,6 +11,8 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { usePeekPointerArm } from '../hooks/usePeekPointerArm';
 import { isListHoverLocked, subscribeListHoverLock } from '../hooks/useListHoverLock';
+import { useMarqueeSelection } from '../hooks/useMarqueeSelection';
+import { gridMarqueeIds } from '../utils/compactMarquee';
 import { SEARCH_HISTORY_EVENT } from './SearchHistoryMenu';
 
 interface ClipListProps {
@@ -252,40 +254,6 @@ export const ClipList: React.FC<ClipListProps> = ({
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
 
-  // Marquee Selection State for dead-zone dragging
-  const onBulkSelectChangeRef = useRef(onBulkSelectChange);
-  useEffect(() => {
-    onBulkSelectChangeRef.current = onBulkSelectChange;
-  }, [onBulkSelectChange]);
-
-  const bulkSelectedIdsRef = useRef(bulkSelectedIds);
-  useEffect(() => {
-    bulkSelectedIdsRef.current = bulkSelectedIds;
-  }, [bulkSelectedIds]);
-
-  const marqueeStateRef = useRef<{
-    active: boolean;
-    hasDragged: boolean;
-    startX: number;
-    startY: number;
-    initialSelectedIds: Set<string>;
-    isAdditive: boolean;
-  }>({
-    active: false,
-    hasDragged: false,
-    startX: 0,
-    startY: 0,
-    initialSelectedIds: new Set(),
-    isAdditive: false,
-  });
-
-  const [marqueeBox, setMarqueeBox] = useState<{
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-  } | null>(null);
-
   const closePeek = useCallback(() => {
     setPeekClip(null);
     setPeekAnchor(null);
@@ -472,147 +440,6 @@ export const ClipList: React.FC<ClipListProps> = ({
     };
   }, [peekClip, closePeek]);
 
-  // Global mousemove and mouseup listeners for marquee drag selection
-  useEffect(() => {
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      const state = marqueeStateRef.current;
-      if (!state.active) return;
-
-      const dx = e.clientX - state.startX;
-      const dy = e.clientY - state.startY;
-      const dist = Math.hypot(dx, dy);
-
-      if (!state.hasDragged && dist < 5) {
-        return;
-      }
-
-      if (!state.hasDragged) {
-        state.hasDragged = true;
-        closePeek();
-      }
-
-      const container = containerRef.current;
-      if (!container) return;
-
-      const containerRect = container.getBoundingClientRect();
-      const endX = Math.min(containerRect.right, Math.max(containerRect.left, e.clientX));
-      const endY = Math.min(containerRect.bottom, Math.max(containerRect.top, e.clientY));
-      const left = Math.min(state.startX, endX);
-      const top = Math.min(state.startY, endY);
-      const width = Math.abs(endX - state.startX);
-      const height = Math.abs(endY - state.startY);
-
-      setMarqueeBox({ left, top, width, height });
-
-      const boxRect = {
-        left,
-        top,
-        right: left + width,
-        bottom: top + height,
-      };
-
-      const cardElements = container.querySelectorAll<HTMLElement>('[data-clip-id]');
-      const nextSelected = new Set<string>(state.initialSelectedIds);
-
-      cardElements.forEach((cardEl) => {
-        const clipId = cardEl.getAttribute('data-clip-id');
-        if (!clipId) return;
-
-        const cardRect = cardEl.getBoundingClientRect();
-        const intersects = !(
-          boxRect.left > cardRect.right ||
-          boxRect.right < cardRect.left ||
-          boxRect.top > cardRect.bottom ||
-          boxRect.bottom < cardRect.top
-        );
-
-        if (intersects) {
-          nextSelected.add(clipId);
-        } else if (!state.isAdditive) {
-          nextSelected.delete(clipId);
-        }
-      });
-
-      onBulkSelectChangeRef.current?.(nextSelected);
-
-      // Auto-scroll when dragging near the visible edges of the grid
-      const scrollable = container.querySelector<HTMLElement>('.no-scrollbar');
-      if (scrollable) {
-        const cRect = container.getBoundingClientRect();
-        if (endY > cRect.bottom - 20) {
-          scrollable.scrollTop += 10;
-        } else if (endY < cRect.top + 20) {
-          scrollable.scrollTop -= 10;
-        }
-        if (endX > cRect.right - 20) {
-          scrollable.scrollLeft += 10;
-        } else if (endX < cRect.left + 20) {
-          scrollable.scrollLeft -= 10;
-        }
-      }
-    };
-
-    const handleGlobalMouseUp = () => {
-      const state = marqueeStateRef.current;
-      if (!state.active) return;
-
-      if (!state.hasDragged) {
-        // Single click in dead-zone without dragging -> clear bulk selection
-        if (!state.isAdditive) {
-          onBulkSelectChangeRef.current?.(new Set());
-        }
-      }
-
-      state.active = false;
-      state.hasDragged = false;
-      state.initialSelectedIds = new Set();
-      setMarqueeBox(null);
-    };
-
-    window.addEventListener('mousemove', handleGlobalMouseMove);
-    window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleGlobalMouseMove);
-      window.removeEventListener('mouseup', handleGlobalMouseUp);
-    };
-  }, [closePeek]);
-
-  const handleContainerMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-    const target = e.target as HTMLElement;
-    const container = containerRef.current;
-    if (!container) return;
-
-    // If click is inside an actual card face, only allow marquee if Shift key is pressed
-    const cardInner = target.closest('[data-el="clip-card-inner"]');
-    if (cardInner && !e.shiftKey) {
-      return;
-    }
-
-    // Ignore scrollbar track clicks at the right edge
-    const containerRect = container.getBoundingClientRect();
-    if (e.clientX >= containerRect.right - 14) {
-      return;
-    }
-
-    // Ignore interactive elements
-    if (target.closest('input, textarea, button, select, [role="menu"]')) {
-      return;
-    }
-
-    const isAdditive = e.ctrlKey || e.metaKey || e.shiftKey;
-    const currentSelected = bulkSelectedIdsRef.current;
-    marqueeStateRef.current = {
-      active: true,
-      hasDragged: false,
-      startX: e.clientX,
-      startY: e.clientY,
-      initialSelectedIds: isAdditive && currentSelected ? new Set(currentSelected) : new Set(),
-      isAdditive,
-    };
-    closePeek();
-  };
-
   const isVertical = scrollDirection === 'vertical';
 
   useEffect(() => {
@@ -687,6 +514,29 @@ export const ClipList: React.FC<ClipListProps> = ({
       ? Math.max(120, Math.min(420, Math.round(calculatedColumnWidth * (9 / 16))))
       : Math.round(BASE_ROW_HEIGHT * gridScale)
     : Math.round((isPanoramic ? 145 : 180) * gridScale);
+
+  const marquee = useMarqueeSelection({
+    containerRef,
+    getScroller: () => gridRef.current?.element ?? null,
+    ids: clips.map((clip) => clip.id),
+    rowHeight: effectiveRowHeight,
+    resetToken,
+    selectedIds: bulkSelectedIds,
+    onChange: onBulkSelectChange,
+    onStart: closePeek,
+    horizontal: !isVertical,
+    faceSelector: '[data-el="clip-card-inner"]',
+    selectRect: (rect, initial) =>
+      gridMarqueeIds(
+        clips.map((clip) => clip.id),
+        columnCount,
+        calculatedColumnWidth,
+        effectiveRowHeight,
+        isVertical ? SIDE_PADDING / 2 : 0,
+        rect,
+        initial
+      ),
+  });
 
   useEffect(() => {
     onColumnsChange?.(columnCount);
@@ -830,9 +680,10 @@ export const ClipList: React.FC<ClipListProps> = ({
     <div
       ref={containerRef}
       data-clip-list="true"
-      className="h-full w-full flex-1 select-none overflow-hidden"
+      className="relative h-full w-full flex-1 select-none overflow-hidden"
       onWheel={handleWheel}
-      onMouseDown={handleContainerMouseDown}
+      onMouseDownCapture={marquee.onMouseDownCapture}
+      onClickCapture={marquee.onClickCapture}
     >
       {showLoading ? (
         <div className="flex h-full w-full items-center justify-center">
@@ -884,19 +735,19 @@ export const ClipList: React.FC<ClipListProps> = ({
       />
 
       {/* Marquee Selection Rectangle Overlay */}
-      {marqueeBox && (
+      {marquee.box && (
         <div
           data-el="marquee-selection-box"
           style={{
-            position: 'fixed',
-            left: marqueeBox.left,
-            top: marqueeBox.top,
-            width: marqueeBox.width,
-            height: marqueeBox.height,
+            position: 'absolute',
+            left: marquee.box.left,
+            top: marquee.box.top,
+            width: marquee.box.right - marquee.box.left,
+            height: marquee.box.bottom - marquee.box.top,
             pointerEvents: 'none',
             zIndex: 9999,
           }}
-          className="rounded-[4px] border border-cyan-400/80 bg-cyan-500/15 shadow-[0_0_14px_rgba(34,211,238,0.3)] backdrop-blur-[0.5px]"
+          className="rounded-[4px] border border-primary/80 bg-primary/15 shadow-[0_0_14px_rgba(var(--primary-rgb),0.3)] backdrop-blur-[0.5px]"
         />
       )}
     </div>
