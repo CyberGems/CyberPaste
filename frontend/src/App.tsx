@@ -49,6 +49,8 @@ import { NavEventOptions, TITLEBAR_HOTKEYS, useKeyboard } from './hooks/useKeybo
 import { useClipboardMonitoring } from './hooks/useClipboardMonitoring';
 import { TITLE_BAR_MENU_TOGGLE_EVENT } from './components/TitleBarMenu';
 import { lockListHover } from './hooks/useListHoverLock';
+import { ViewScaleFeedback } from './components/ViewScaleFeedback';
+import { useViewScaleFeedback } from './hooks/useViewScaleFeedback';
 import { useTheme } from './hooks/useTheme';
 import { useLanguage } from './hooks/useLanguage';
 import { triggerPinFlash } from './hooks/usePinFlash';
@@ -209,9 +211,11 @@ function App() {
   });
   const [folderToDelete, setFolderToDelete] = useState<FolderItem | null>(null);
   const settingsRef = useRef<Settings | null>(null);
-  const pendingGridScaleRef = useRef<number | null>(null);
-  const gridScaleSaveSequenceRef = useRef(0);
-  const gridScaleSaveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingViewScaleRef = useRef<
+    Partial<Pick<Settings, 'full_grid_scale' | 'compact_row_height'>>
+  >({});
+  const viewScaleSaveSequenceRef = useRef(0);
+  const viewScaleSaveChainRef = useRef<Promise<void>>(Promise.resolve());
   const recentSearchesRef = useRef<string[]>([]);
   const mainWindowReadyRef = useRef(false);
   const searchHistoryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -232,10 +236,7 @@ function App() {
   }, [isEmojiMode]);
 
   useEffect(() => {
-    settingsRef.current =
-      settings && pendingGridScaleRef.current !== null
-        ? { ...settings, full_grid_scale: pendingGridScaleRef.current }
-        : settings;
+    settingsRef.current = settings ? { ...settings, ...pendingViewScaleRef.current } : settings;
   }, [settings]);
 
   const applyLockStatus = useCallback((status: AppLockStatus) => {
@@ -533,14 +534,8 @@ function App() {
 
     // Listen for setting changes from the settings window
     const unlisten = listen<Settings>('settings-changed', (event) => {
-      // Preserve optimistic zoom while older save acknowledgements arrive.
-      const incoming =
-        pendingGridScaleRef.current === null
-          ? event.payload
-          : {
-              ...event.payload,
-              full_grid_scale: pendingGridScaleRef.current,
-            };
+      // Preserve current view scales while older save acknowledgements arrive.
+      const incoming = { ...event.payload, ...pendingViewScaleRef.current };
       settingsRef.current = incoming;
       setTheme(incoming.theme);
       setSettings(incoming);
@@ -2355,45 +2350,54 @@ function App() {
   const GRID_SCALE_MAX = 1.75;
   const GRID_SCALE_STEP = 0.1;
 
-  const [zoomIndicator, setZoomIndicator] = useState<string | null>(null);
-  const zoomIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {
+    feedback: viewScaleFeedback,
+    show: showViewScaleFeedback,
+    clear: clearViewScaleFeedback,
+  } = useViewScaleFeedback();
 
-  const showZoomIndicator = useCallback((scale: number) => {
-    setZoomIndicator(`${Math.round(scale * 100)}%`);
-    if (zoomIndicatorTimerRef.current) clearTimeout(zoomIndicatorTimerRef.current);
-    zoomIndicatorTimerRef.current = setTimeout(() => setZoomIndicator(null), 1200);
-  }, []);
+  useEffect(() => {
+    clearViewScaleFeedback();
+  }, [settings?.view_mode, clearViewScaleFeedback]);
+
+  const persistViewScale = useCallback(
+    (field: 'full_grid_scale' | 'compact_row_height', value: number) => {
+      const current = settingsRef.current;
+      if (!current || current[field] === value) return;
+      pendingViewScaleRef.current = { ...pendingViewScaleRef.current, [field]: value };
+      const next = { ...current, ...pendingViewScaleRef.current };
+      settingsRef.current = next;
+      setSettings(next);
+      const sequence = ++viewScaleSaveSequenceRef.current;
+      // Serialize writes and collapse superseded steps during continuous wheel/key input.
+      viewScaleSaveChainRef.current = viewScaleSaveChainRef.current.then(async () => {
+        if (sequence !== viewScaleSaveSequenceRef.current || !settingsRef.current) return;
+        try {
+          await invoke('save_settings', {
+            settings: { ...settingsRef.current, ...pendingViewScaleRef.current },
+          });
+          if (sequence === viewScaleSaveSequenceRef.current) pendingViewScaleRef.current = {};
+        } catch (error) {
+          console.error('Failed to save view scale:', error);
+        }
+      });
+    },
+    []
+  );
 
   const handleGridScaleChange = useCallback(
     (scale: number) => {
-      const current = settingsRef.current;
       const next = Math.min(GRID_SCALE_MAX, Math.max(GRID_SCALE_MIN, Number(scale.toFixed(2))));
-      if (!current || current.full_grid_scale === next) return;
-      const newSettings = { ...current, full_grid_scale: next };
-      pendingGridScaleRef.current = next;
-      settingsRef.current = newSettings;
-      setSettings(newSettings);
-      const sequence = ++gridScaleSaveSequenceRef.current;
-      // Serialize writes and collapse superseded steps while a key is held.
-      gridScaleSaveChainRef.current = gridScaleSaveChainRef.current.then(async () => {
-        if (sequence !== gridScaleSaveSequenceRef.current || !settingsRef.current) return;
-        try {
-          await invoke('save_settings', {
-            settings: { ...settingsRef.current, full_grid_scale: next },
-          });
-          if (sequence === gridScaleSaveSequenceRef.current) pendingGridScaleRef.current = null;
-        } catch (error) {
-          console.error('Failed to save Full grid zoom:', error);
-        }
-      });
-      showZoomIndicator(next);
+      if (!settingsRef.current) return;
+      persistViewScale('full_grid_scale', next);
+      showViewScaleFeedback({ mode: 'full', value: next });
     },
-    [showZoomIndicator]
+    [persistViewScale, showViewScaleFeedback]
   );
 
   useEffect(() => {
     const handleZoomWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      if ((!e.ctrlKey && !e.metaKey) || e.deltaY === 0) return;
       if (settingsRef.current?.view_mode !== 'full') return;
       const target = e.target as HTMLElement;
       if (!target.closest('[data-clip-list="true"]')) return;
@@ -2411,7 +2415,7 @@ function App() {
     const ROW_HEIGHTS = [34, 40, 48];
     let lastZoomAt = 0;
     const handleCompactZoom = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      if ((!e.ctrlKey && !e.metaKey) || e.deltaY === 0) return;
       if (settingsRef.current?.view_mode !== 'compact') return;
       const target = e.target as HTMLElement;
       // Solo si estamos sobre el área de clips (cualquier elemento dentro del div de la lista)
@@ -2428,26 +2432,14 @@ function App() {
       const direction = e.deltaY < 0 ? 1 : -1;
       const nextIdx = Math.min(ROW_HEIGHTS.length - 1, Math.max(0, idx + direction));
       const next = ROW_HEIGHTS[nextIdx];
-      if (next === current || !settingsRef.current) return;
+      if (!settingsRef.current) return;
       lastZoomAt = now;
-      const newSettings = { ...settingsRef.current, compact_row_height: next };
-      setSettings(newSettings);
-      invoke('save_settings', { settings: newSettings }).catch(console.error);
-      // Micro-toast de feedback deduplicado con ID único para evitar apilamiento de banners
-      const label =
-        next <= 34
-          ? t('compact.densitySmall')
-          : next <= 42
-            ? t('compact.densityMedium')
-            : t('compact.densityLarge');
-      toast.info(`${t('compact.density', 'Densidad')}: ${label}`, {
-        id: 'compact-density',
-        duration: 1300,
-      });
+      persistViewScale('compact_row_height', next);
+      showViewScaleFeedback({ mode: 'compact', value: next });
     };
     document.addEventListener('wheel', handleCompactZoom, { passive: false });
     return () => document.removeEventListener('wheel', handleCompactZoom);
-  }, [t]);
+  }, [persistViewScale, showViewScaleFeedback]);
 
   const effectiveNavClips = useMemo(() => {
     if (settings?.view_mode !== 'compact') return clips;
@@ -4325,24 +4317,6 @@ function App() {
                       onMoveToFolder={handleBulkMove}
                       onClear={handleClearBulkSelection}
                     />
-                    {/* Zoom indicator + keyframes injected once */}
-                    {zoomIndicator && (
-                      <>
-                        <style>{`
-                          @keyframes zoom-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-                          @keyframes zoom-fade-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-4px); } }
-                        `}</style>
-                        <div
-                          className="pointer-events-none absolute bottom-4 left-4 z-40 rounded-md border border-cyan-500/30 bg-black/85 px-2.5 py-1 font-mono text-xs font-bold text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.3)]"
-                          style={{
-                            animation:
-                              'zoom-fade-in 120ms ease-out, zoom-fade-out 300ms ease-in 900ms forwards',
-                          }}
-                        >
-                          {zoomIndicator}
-                        </div>
-                      </>
-                    )}
                   </div>
                 )}
                 {detailPanelOpen && (
@@ -4515,6 +4489,10 @@ function App() {
           }}
           onCancel={() => setFolderToDelete(null)}
           variant="danger"
+        />
+
+        <ViewScaleFeedback
+          feedback={viewScaleFeedback?.mode === settings?.view_mode ? viewScaleFeedback : null}
         />
 
         <Toaster

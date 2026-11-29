@@ -306,3 +306,5 @@ execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inhe
 
 execFileSync(process.execPath, ['scripts/check-zoom-shortcuts.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-compact-marquee.mjs'], { stdio: 'inherit' });
+
+execFileSync(process.execPath, ['scripts/check-view-scale-feedback.mjs'], { stdio: 'inherit' });
