@@ -809,6 +809,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     white-space: nowrap;
   }
 
@@ -817,12 +818,11 @@
     align-items: center;
     justify-content: center;
     vertical-align: middle;
-    margin-left: 6px;
     padding: 1px 5px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid hsl(var(--popover-foreground) / 0.18);
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.85);
+    background: hsl(var(--popover-foreground) / 0.08);
+    color: hsl(var(--popover-foreground));
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
     font-size: 10px;
     font-weight: 600;
@@ -830,6 +830,15 @@
     letter-spacing: 0.02em;
     white-space: nowrap;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .tooltip-shortcut-arrow,
+  .tooltip-shortcut-arrow svg {
+    display: inline-flex;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    vertical-align: middle;
   }
 
   /* ── Settings Panel Flat Rows & Toggles (CyberSnap Match) ────────── */

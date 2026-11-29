@@ -19,7 +19,9 @@
     "zoomOut": "縮小",
     "yes": "はい",
     "none": "なし",
-    "clipDetails": "クリップ詳細"
+    "clipDetails": "クリップ詳細",
+    "folderNavHintFull": "フォルダーを切り替え (Ctrl+← / Ctrl+→)",
+    "folderNavHintCompact": "フォルダーを切り替え (← / → または Ctrl+← Ctrl+→)"
   },
   "bulk": {
     "selectedSingle": "件選択中",

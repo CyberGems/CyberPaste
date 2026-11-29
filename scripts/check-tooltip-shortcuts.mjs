@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+import {renderToStaticMarkup} from 'react-dom/server';
+
+const source = fs.readFileSync('frontend/src/components/Tooltip.tsx', 'utf8');
+let {outputText} = ts.transpileModule(source, {
+  compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX},
+});
+outputText = outputText.replace(/from ["']([^"']+)["']/g, (_, name) => `from ${JSON.stringify(import.meta.resolve(name))}`);
+const {formatTooltipLabel} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const badges = html => [...html.matchAll(/<kbd\b[^>]*>([\s\S]*?)<\/kbd>/g)].map(match => match[1].replace(/<[^>]*>/g,''));
+for (const language of ['en','es','de','fr','ja','zh']) {
+  const common = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).common;
+  const full = renderToStaticMarkup(formatTooltipLabel(common.folderNavHintFull));
+  const compact = renderToStaticMarkup(formatTooltipLabel(common.folderNavHintCompact));
+  assert.deepEqual(badges(full), ['Ctrl+←','Ctrl+→'], `Full shortcuts in ${language}`);
+  assert.deepEqual(badges(compact), ['←','→','Ctrl+←','Ctrl+→'], `Compact shortcuts in ${language}`);
+  assert.match(compact, /<\/kbd><span>\/<\/span><kbd/);
+  assert.equal((compact.match(/class="tooltip-shortcut-arrow"/g) || []).length, 4);
+}
+for (const shortcut of ['Ctrl+Z','Ctrl+Shift+Z','F6','Alt+M','Ctrl+Enter']) {
+  assert.deepEqual(badges(renderToStaticMarkup(formatTooltipLabel(`Action (${shortcut})`))), [shortcut]);
+}
+assert.equal(formatTooltipLabel('Plain text'), 'Plain text');
+console.log('Tooltip shortcut checks passed (six languages, separate arrow badges and standard shortcuts)');

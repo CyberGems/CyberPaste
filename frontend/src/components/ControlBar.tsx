@@ -216,7 +216,7 @@ const FolderTabButton: React.FC<FolderTabButtonProps> = ({
 
   return (
     <Tooltip
-      label={t('common.tooltipWithHotkey', { label: folder.name, hotkey: 'Ctrl+←/→' })}
+      label={t('common.tooltipWithHotkey', { label: folder.name, hotkey: 'Ctrl+← / Ctrl+→' })}
       placement="bottom"
       disabled={suppressHover}
     >

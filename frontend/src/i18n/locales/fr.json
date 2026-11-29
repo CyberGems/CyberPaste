@@ -19,7 +19,9 @@
     "zoomOut": "Zoom arrière",
     "yes": "Oui",
     "none": "Aucun",
-    "clipDetails": "Détails du clip"
+    "clipDetails": "Détails du clip",
+    "folderNavHintFull": "Changer de dossier (Ctrl+← / Ctrl+→)",
+    "folderNavHintCompact": "Changer de dossier (← / → ou Ctrl+← Ctrl+→)"
   },
   "bulk": {
     "selectedSingle": "sélectionné",

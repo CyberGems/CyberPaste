@@ -19,7 +19,9 @@
     "zoomOut": "Verkleinern",
     "yes": "Ja",
     "none": "Keine",
-    "clipDetails": "Clip-Details"
+    "clipDetails": "Clip-Details",
+    "folderNavHintFull": "Ordner wechseln (Ctrl+← / Ctrl+→)",
+    "folderNavHintCompact": "Ordner wechseln (← / → oder Ctrl+← Ctrl+→)"
   },
   "bulk": {
     "selectedSingle": "ausgewählt",

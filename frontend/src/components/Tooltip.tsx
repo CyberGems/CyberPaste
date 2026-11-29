@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, cloneElement, isValidElement } from 'react';
 import type { ReactElement, ReactNode, MouseEvent as ReactMouseEvent, CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 
 type Placement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -21,10 +22,26 @@ function clamp(value: number, min: number, max: number) {
 }
 
 const SHORTCUT_PATTERN =
-  /(?:(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta)(?:\+(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta))*\+(?:F\d{1,2}|Enter|Space|Espacio|Supr|Delete|Del|Backspace|Tab|Escape|Esc|[A-Z0-9]|,|(?:\s*[←→↑↓/]+\s*)|[←→↑↓/]+|\.)(?![A-Za-z0-9]))|\b(?:F\d{1,2}|Enter|Space|Espacio|Supr|Backspace|Tab|Escape|Esc)\b|[←→↑↓]+/i;
+  /(?:(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta)(?:\+(?:Control|Ctrl|Alt|Shift|Mayús|Win|Meta))*\+(?:F\d{1,2}|Enter|Space|Espacio|Supr|Delete|Del|Backspace|Tab|Escape|Esc|[A-Z0-9]|,|[←→↑↓]|\.)(?![A-Za-z0-9]))|\b(?:F\d{1,2}|Enter|Space|Espacio|Supr|Backspace|Tab|Escape|Esc)\b|[←→↑↓]/i;
+
+const ARROW_ICONS = { '←': ArrowLeft, '→': ArrowRight, '↑': ArrowUp, '↓': ArrowDown };
 
 export function TooltipShortcut({ children }: { children: ReactNode }) {
-  return <kbd className="tooltip-shortcut-key">{children}</kbd>;
+  const content =
+    typeof children === 'string'
+      ? children.split(/([←→↑↓])/).map((part, index) => {
+          const Icon = ARROW_ICONS[part as keyof typeof ARROW_ICONS];
+          return Icon ? (
+            <span key={index} className="tooltip-shortcut-arrow">
+              <Icon aria-hidden="true" />
+              <span className="sr-only">{part}</span>
+            </span>
+          ) : (
+            part
+          );
+        })
+      : children;
+  return <kbd className="tooltip-shortcut-key">{content}</kbd>;
 }
 
 export function formatTooltipLabel(label: ReactNode): ReactNode {
@@ -44,14 +61,15 @@ export function formatTooltipLabel(label: ReactNode): ReactNode {
 
   while ((match = matcher.exec(normalized)) !== null) {
     const prefix = normalized.slice(cursor, match.index);
-    if (prefix) parts.push(<span key={`text-${cursor}`}>{prefix.trimEnd()}</span>);
+    if (prefix.trim()) parts.push(<span key={`text-${cursor}`}>{prefix.trim()}</span>);
     parts.push(<TooltipShortcut key={`shortcut-${match.index}`}>{match[0]}</TooltipShortcut>);
     cursor = matcher.lastIndex;
   }
 
   if (cursor === 0) return label;
   if (cursor < normalized.length) {
-    parts.push(<span key={`text-${cursor}`}>{normalized.slice(cursor)}</span>);
+    const suffix = normalized.slice(cursor).trim();
+    if (suffix) parts.push(<span key={`text-${cursor}`}>{suffix}</span>);
   }
   return <span className="tooltip-label-with-shortcuts">{parts}</span>;
 }
@@ -495,14 +513,14 @@ export default function Tooltip({
               className="premium-tooltip glass-effect"
               style={{
                 position: 'relative',
-                background: 'rgba(15, 15, 20, 0.97)',
+                background: 'hsl(var(--popover) / 0.97)',
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(var(--primary-rgb, 0, 120, 215), 0.12)',
                 boxShadow:
                   '0 4px 16px rgba(0, 0, 0, 0.4), 0 0 3px rgba(var(--primary-rgb, 0, 120, 215), 0.08)',
                 borderRadius: 8,
                 padding: '6px 10px',
-                color: 'rgba(255, 255, 255, 0.95)',
+                color: 'hsl(var(--popover-foreground))',
                 fontSize: 11,
                 fontWeight: 600,
                 maxWidth: 'calc(100vw - 20px)',
@@ -521,7 +539,7 @@ export default function Tooltip({
                   position: 'absolute',
                   width: 8,
                   height: 8,
-                  background: 'rgba(15, 15, 20, 0.97)',
+                  background: 'hsl(var(--popover) / 0.97)',
                   transform: 'rotate(45deg)',
                   ...(pos?.arrow || {}),
                 }}

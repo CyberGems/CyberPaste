@@ -19,7 +19,9 @@
     "zoomOut": "缩小",
     "yes": "是",
     "none": "无",
-    "clipDetails": "剪辑详情"
+    "clipDetails": "剪辑详情",
+    "folderNavHintFull": "切换文件夹 (Ctrl+← / Ctrl+→)",
+    "folderNavHintCompact": "切换文件夹 (← / → 或 Ctrl+← Ctrl+→)"
   },
   "bulk": {
     "selectedSingle": "已选",
