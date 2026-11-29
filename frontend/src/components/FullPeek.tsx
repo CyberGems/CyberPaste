@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardItem } from '../types';
@@ -197,7 +198,14 @@ export const FullPeek: React.FC<FullPeekProps> = ({
                   className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4"
                 >
                   {textToShow ? (
-                    <pre className="select-text whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-foreground/95">
+                    <pre
+                      className={clsx(
+                        'select-text whitespace-pre-wrap break-words text-[11.5px] leading-relaxed text-foreground/95',
+                        clip.clip_type === 'text' || clip.clip_type === 'rtf'
+                          ? 'clip-text-font font-medium'
+                          : 'font-mono'
+                      )}
+                    >
                       {textToShow}
                     </pre>
                   ) : (

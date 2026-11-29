@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardItem } from '../types';
@@ -181,7 +182,14 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
               ) : (
                 <div className="min-h-0 flex-1 overflow-y-auto p-3">
                   {textToShow ? (
-                    <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-foreground/90">
+                    <pre
+                      className={clsx(
+                        'whitespace-pre-wrap break-words text-[11px] leading-relaxed text-foreground/90',
+                        clip.clip_type === 'text' || clip.clip_type === 'rtf'
+                          ? 'clip-text-font font-medium'
+                          : 'font-mono'
+                      )}
+                    >
                       {textToShow}
                     </pre>
                   ) : (
