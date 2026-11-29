@@ -201,7 +201,7 @@ export function useMarqueeSelection(options: Options) {
       !latest.current.onChange ||
       !latest.current.ids.length ||
       target.closest(
-        'input, textarea, button, select, a, [role="menu"], [contenteditable="true"], [data-el="full-peek"]'
+        'input, textarea, button, select, a, [role="menu"], [contenteditable="true"], [data-el="full-peek"], [data-el="compact-peek"]'
       )
     )
       return;

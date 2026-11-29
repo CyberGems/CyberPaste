@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMe
 // @ts-ignore
 import { Grid, GridImperativeAPI, CellComponentProps } from 'react-window';
 import { invoke } from '@tauri-apps/api/core';
+import { dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
 import { textOverflowsCard } from '../utils/fullPeek';
 import { listen } from '@tauri-apps/api/event';
 import { ClipCard } from './ClipCard';
@@ -428,26 +429,27 @@ export const ClipList: React.FC<ClipListProps> = ({
     const origin = peekOriginMousePosRef.current;
 
     const onWindowMouseMove = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
-      if (origin) {
-        const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
-        // Umbral de 18px para amortiguar micro-movimientos y evitar cierre accidental
-        if (dist > 18) {
-          closePeek();
-        }
-      } else {
+      const overPeek = Boolean((e.target as Element).closest('[data-el="full-peek"]'));
+      if (dismissPeekOnMove(peekClip.clip_type, origin, { x: e.clientX, y: e.clientY }, overPeek))
         closePeek();
-      }
     };
-
     const onWindowWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
-      closePeek();
+      if (
+        !keepsPeekOpen(
+          peekClip.clip_type,
+          Boolean((e.target as Element).closest('[data-el="full-peek"]'))
+        )
+      )
+        closePeek();
     };
-
     const onWindowMouseDown = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
-      closePeek();
+      if (
+        !keepsPeekOpen(
+          peekClip.clip_type,
+          Boolean((e.target as Element).closest('[data-el="full-peek"]'))
+        )
+      )
+        closePeek();
     };
 
     window.addEventListener('mousemove', onWindowMouseMove, { passive: true });

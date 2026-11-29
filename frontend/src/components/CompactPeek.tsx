@@ -79,7 +79,10 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
   }
 
   const isImage = clip.clip_type === 'image';
-  const textToShow = (clip.preview || clip.content || '').slice(0, 2000);
+  const textToShow =
+    clip.clip_type === 'file'
+      ? clip.preview || clip.content || ''
+      : clip.content || clip.preview || '';
   const imageSrc = isImage ? resolveImageSrc(clip.content || clip.image_path || '') : '';
 
   // Parse image metadata
@@ -135,6 +138,10 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
             style={{ top: sourceRowBottom }}
           />
           <motion.div
+            data-el="compact-peek"
+            onWheel={(event) => {
+              if (!isImage) event.stopPropagation();
+            }}
             key={`peek-${clip.id}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -180,7 +187,10 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
                   </div>
                 )
               ) : (
-                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <div
+                  data-el="compact-peek-text"
+                  className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-3"
+                >
                   {textToShow ? (
                     <pre
                       className={clsx(

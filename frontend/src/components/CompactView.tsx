@@ -125,6 +125,8 @@ import { List, useListRef, type RowComponentProps } from 'react-window';
 import { CONTEXT_MENU_EVENT, type ContextMenuEventDetail } from '../utils/contextMenuEvents';
 import { LAYOUT } from '../constants';
 import { CompactBulkBar } from './CompactBulkBar';
+import { createPeekContentLoader } from '../utils/peekContent';
+import { dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
 import { CompactPeek } from './CompactPeek';
 import { usePinFlash } from '../hooks/usePinFlash';
 import { useFolderFlash } from '../hooks/useFolderFlash';
@@ -943,6 +945,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
 
   // NUEVO: estado para peek popover
   const [peekClipId, setPeekClipId] = useState<string | null>(null);
+  const [loadedPeekClip, setLoadedPeekClip] = useState<AppClip | null>(null);
+  const peekContentLoader = useMemo(
+    () => createPeekContentLoader((clipId) => invoke<AppClip>('get_clip', { clipId })),
+    []
+  );
   const [peekAnchor, setPeekAnchor] = useState<{
     x: number;
     y: number;
@@ -955,6 +962,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
   const searchHistoryOpenRef = useRef(false);
 
   const closePeek = useCallback(() => {
+    peekContentLoader.cancel();
+    setLoadedPeekClip(null);
     setPeekClipId(null);
     setPeekAnchor(null);
     peekOriginMousePosRef.current = null;
@@ -962,7 +971,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
       clearTimeout(peekTimerRef.current);
       peekTimerRef.current = null;
     }
-  }, []);
+  }, [peekContentLoader]);
   const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(closePeek);
 
   useEffect(
@@ -1405,6 +1414,14 @@ export const CompactView: React.FC<CompactViewProps> = ({
     [onLoadMore, filteredClips.length]
   );
 
+  useEffect(
+    () => () => {
+      peekContentLoader.cancel();
+      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    },
+    [peekContentLoader]
+  );
+
   // NUEVO: handlers para peek popover
   const handleRowMouseEnter = useCallback(
     (clip: AppClip, e: React.MouseEvent) => {
@@ -1415,6 +1432,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
       notePeekPointer(e.screenX, e.screenY);
       if (!peekArmedRef.current) return;
 
+      peekContentLoader.cancel();
+      setLoadedPeekClip((previous) => (previous?.id === clip.id ? previous : null));
       // Si pasamos a un clip diferente, cerramos el peek activo inmediatamente
       setPeekClipId((prevId) => {
         if (prevId && prevId !== clip.id) {
@@ -1458,55 +1477,79 @@ export const CompactView: React.FC<CompactViewProps> = ({
       const startX = e.clientX;
       const startY = e.clientY;
       peekOriginMousePosRef.current = { x: startX, y: startY };
-      peekTimerRef.current = setTimeout(() => {
-        setPeekClipId(clip.id);
-        setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
-        peekOriginMousePosRef.current = { x: startX, y: startY };
+      peekTimerRef.current = setTimeout(async () => {
+        try {
+          const complete = await peekContentLoader.load(clip);
+          if (!complete || !rowEl.isConnected || rowEl.getAttribute('data-clip-id') !== clip.id)
+            return;
+          peekTimerRef.current = null;
+          setLoadedPeekClip(complete);
+          setPeekClipId(clip.id);
+          setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+          peekOriginMousePosRef.current = { x: startX, y: startY };
+        } catch (error) {
+          console.warn('Compact peek content unavailable:', error);
+        }
       }, 750); // delay de 750ms para menor invasión
     },
-    [compactPeekEnabled, isDragging, notePeekPointer, peekArmedRef]
+    [compactPeekEnabled, isDragging, notePeekPointer, peekArmedRef, peekContentLoader]
   );
 
   const handleRowMouseLeave = useCallback(() => {
-    closePeek();
-  }, [closePeek]);
+    peekContentLoader.cancel();
+    if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    peekTimerRef.current = null;
+  }, [peekContentLoader]);
 
-  // Al aparecer el peek, desaparece simplemente al mover el cursor o hacer scroll
+  const peekClip = useMemo(() => {
+    const row = peekClipId ? filteredClips.find((clip) => clip.id === peekClipId) : null;
+    return row ? (loadedPeekClip?.id === row.id ? loadedPeekClip : row) : null;
+  }, [peekClipId, filteredClips, loadedPeekClip]);
+
   useEffect(() => {
-    if (!peekClipId) return;
-
+    if (!peekClip) return;
     const origin = peekOriginMousePosRef.current;
-
-    const onWindowMouseMove = (e: MouseEvent) => {
-      if (origin) {
-        const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
-        // Umbral de 18px para amortiguar micro-movimientos y evitar cierre accidental
-        if (dist > 18) {
-          closePeek();
-        }
-      } else {
+    const overTextPeek = (event: MouseEvent) => {
+      if ((event.target as Element).closest('[data-el="compact-peek"]')) return true;
+      const rect = document.querySelector('[data-el="compact-peek"]')?.getBoundingClientRect();
+      // Bridge the small gap from the source row to the text panel.
+      return Boolean(
+        rect &&
+        event.clientX >= rect.left - 6 &&
+        event.clientX <= rect.right + 6 &&
+        event.clientY >= rect.top - 6 &&
+        event.clientY <= rect.bottom + 6
+      );
+    };
+    const onMove = (event: MouseEvent) => {
+      if (
+        dismissPeekOnMove(
+          peekClip.clip_type,
+          origin,
+          { x: event.clientX, y: event.clientY },
+          overTextPeek(event)
+        )
+      )
         closePeek();
-      }
     };
-
-    const onWindowWheel = () => {
-      closePeek();
+    const onInteraction = (event: MouseEvent | WheelEvent) => {
+      if (
+        !keepsPeekOpen(
+          peekClip.clip_type,
+          Boolean((event.target as Element).closest('[data-el="compact-peek"]'))
+        )
+      )
+        closePeek();
     };
-
-    const onWindowMouseDown = () => {
-      closePeek();
-    };
-
-    window.addEventListener('mousemove', onWindowMouseMove, { passive: true });
-    window.addEventListener('wheel', onWindowWheel, { passive: true });
-    window.addEventListener('mousedown', onWindowMouseDown, { passive: true });
-
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('wheel', onInteraction, { passive: true });
+    window.addEventListener('mousedown', onInteraction);
     return () => {
-      window.removeEventListener('mousemove', onWindowMouseMove);
-      window.removeEventListener('wheel', onWindowWheel);
-      window.removeEventListener('mousedown', onWindowMouseDown);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('wheel', onInteraction);
+      window.removeEventListener('mousedown', onInteraction);
     };
-  }, [peekClipId, closePeek]);
+  }, [peekClip, closePeek]);
 
   const handleFolderHover = useCallback(
     (folderId: string | null) => {
@@ -1535,11 +1578,6 @@ export const CompactView: React.FC<CompactViewProps> = ({
     window.addEventListener(CONTEXT_MENU_EVENT, onMenu);
     return () => window.removeEventListener(CONTEXT_MENU_EVENT, onMenu);
   }, [closePeek]);
-
-  const peekClip = useMemo(
-    () => (peekClipId ? (filteredClips.find((c) => c.id === peekClipId) ?? null) : null),
-    [peekClipId, filteredClips]
-  );
 
   const [contextMenuFolderId, setContextMenuFolderId] = useState<string | null>(null);
 
