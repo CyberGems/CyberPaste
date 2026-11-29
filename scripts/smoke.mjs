@@ -163,6 +163,10 @@ if (APP === 'CyberPaste') {
   const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
   const nativeSource = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
   const clipboardSource = fs.readFileSync('src-tauri/src/clipboard.rs', 'utf8');
+  if (!/full_detail_panel_open:\s*true/.test(modelsSource) ||
+      /full_detail_panel_open\s*\?\?\s*false/.test(appSource)) {
+    problems.push('Full-mode details must open by default and preserve an explicit closed preference');
+  }
   if (!/pinned:\s*false/.test(modelsSource) ||
       !/CLIPBOARD_MONITORING_PAUSED: AtomicBool = AtomicBool::new\(false\)/.test(clipboardSource)) {
     problems.push('startup must leave capture active and the window unpinned');

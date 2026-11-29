@@ -307,7 +307,7 @@ impl Default for AppSettings {
             auto_check_updates: false,
             show_app_recommendations: true,
             full_show_hud: true,
-            full_detail_panel_open: false,
+            full_detail_panel_open: true,
             full_detail_preview_text_zoom: 1.0,
             full_grid_scale: 1.0,
             full_grid_columns: 0,
@@ -526,14 +526,14 @@ mod tests {
     #[test]
     fn detail_panel_preferences_round_trip_with_defaults() {
         let mut settings: AppSettings = serde_json::from_str("{}").expect("default settings");
-        assert!(!settings.full_detail_panel_open);
+        assert!(settings.full_detail_panel_open);
         assert_eq!(settings.full_detail_preview_text_zoom, 1.0);
 
-        settings.full_detail_panel_open = true;
+        settings.full_detail_panel_open = false;
         settings.full_detail_preview_text_zoom = 1.25;
         let json = serde_json::to_value(&settings).expect("serialize settings");
         let restored: AppSettings = serde_json::from_value(json).expect("deserialize settings");
-        assert!(restored.full_detail_panel_open);
+        assert!(!restored.full_detail_panel_open);
         assert_eq!(restored.full_detail_preview_text_zoom, 1.25);
     }
 

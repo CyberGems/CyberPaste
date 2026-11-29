@@ -156,7 +156,7 @@ function App() {
   useEffect(() => {
     selectedClipIdsRef.current = selectedClipIds;
   }, [selectedClipIds]);
-  const [detailPanelOpen, setDetailPanelOpen] = useState(false);
+  const [detailPanelOpen, setDetailPanelOpen] = useState(true);
   const [clipListResetToken, setClipListResetToken] = useState(0);
   const [gridColumns, setGridColumns] = useState(3);
   const [searchFocusToken, setSearchFocusToken] = useState(0);
@@ -263,7 +263,7 @@ function App() {
         setShowAddFolderModal(false);
       } else if (wasLocked) {
         setClipListResetToken((prev) => prev + 1);
-        setDetailPanelOpen(settingsRef.current?.full_detail_panel_open ?? false);
+        setDetailPanelOpen(settingsRef.current?.full_detail_panel_open ?? true);
       }
     });
 
@@ -496,7 +496,7 @@ function App() {
         settingsRef.current = s;
         setTheme(s.theme);
         setSettings(s);
-        setDetailPanelOpen(s.full_detail_panel_open ?? false);
+        setDetailPanelOpen(s.full_detail_panel_open ?? true);
         recentSearchesRef.current = s.recent_searches ?? [];
         setRecentSearches(recentSearchesRef.current);
         // Type filters always initialize clean ('all') on startup
@@ -531,7 +531,7 @@ function App() {
       setTheme(event.payload.theme);
       setSettings(event.payload);
       if (!isLockedRef.current) {
-        setDetailPanelOpen(event.payload.full_detail_panel_open ?? false);
+        setDetailPanelOpen(event.payload.full_detail_panel_open ?? true);
       }
       recentSearchesRef.current = event.payload.recent_searches ?? [];
       setRecentSearches(recentSearchesRef.current);
