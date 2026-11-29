@@ -152,7 +152,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 ### 🎨 Customization
 - **4 Theme Options:** CyberPaste, Dark, Light and System (follows Windows)
 - **Mica Effects** — Native Windows Mica & Mica-Alt vibrancies with custom corner radiuses
-- **6 Languages + Auto:** English, Spanish, German, French, Japanese and Chinese, with automatic system-language detection. Translation refreshes are in progress for German, French, Japanese and Chinese
+- **6 Languages + Auto:** English, Spanish, German, French, Italian and Portuguese (Brazil), fully translated, with automatic system-language detection
 
 ---
 

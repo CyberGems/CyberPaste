@@ -152,7 +152,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 ### 🎨 Personalización
 - **4 opciones de tema:** CyberPaste, Oscuro, Claro y Sistema (sigue a Windows)
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
-- **6 idiomas + automático**: inglés, español, alemán, francés, japonés y chino, con detección automática del idioma del sistema. Las traducciones de alemán, francés, japonés y chino están en proceso de actualización
+- **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 
 ---
 
