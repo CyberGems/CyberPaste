@@ -432,6 +432,7 @@ export const ClipList: React.FC<ClipListProps> = ({
     const origin = peekOriginMousePosRef.current;
 
     const onWindowMouseMove = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
       if (origin) {
         const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
         // Umbral de 18px para amortiguar micro-movimientos y evitar cierre accidental
@@ -443,11 +444,13 @@ export const ClipList: React.FC<ClipListProps> = ({
       }
     };
 
-    const onWindowWheel = () => {
+    const onWindowWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
       closePeek();
     };
 
-    const onWindowMouseDown = () => {
+    const onWindowMouseDown = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest('[data-el="full-peek"]')) return;
       closePeek();
     };
 
@@ -704,7 +707,9 @@ export const ClipList: React.FC<ClipListProps> = ({
       data-clip-list="true"
       className="relative h-full w-full flex-1 select-none overflow-hidden"
       onWheel={handleWheel}
-      onScrollCapture={closePeek}
+      onScrollCapture={(event) => {
+        if (!(event.target as HTMLElement).closest('[data-el="full-peek"]')) closePeek();
+      }}
       onMouseDownCapture={marquee.onMouseDownCapture}
       onClickCapture={marquee.onClickCapture}
     >

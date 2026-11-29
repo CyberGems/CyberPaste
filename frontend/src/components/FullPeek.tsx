@@ -140,6 +140,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
           {/* Peek Popover Container */}
           <motion.div
             data-el="full-peek"
+            onWheel={(event) => event.stopPropagation()}
             key={`full-peek-${clip.id}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}

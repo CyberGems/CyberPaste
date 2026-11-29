@@ -210,7 +210,9 @@ export function useMarqueeSelection(options: Options) {
       !scroll ||
       !latest.current.onChange ||
       !latest.current.ids.length ||
-      target.closest('input, textarea, button, select, a, [role="menu"], [contenteditable="true"]')
+      target.closest(
+        'input, textarea, button, select, a, [role="menu"], [contenteditable="true"], [data-el="full-peek"]'
+      )
     )
       return;
     const fromRow = Boolean(target.closest(latest.current.faceSelector ?? '[data-clip-id]'));
