@@ -242,7 +242,8 @@ pub async fn finish_onboarding(
     let _guard = FINISH_LOCK.lock().await;
     let manager = app.state::<Arc<SettingsManager>>();
     let settings = manager.get();
-    if !settings.onboarding_completed {
+    let first_run = !settings.onboarding_completed;
+    if first_run {
         if settings.onboarding_step != 2 {
             return Err("Onboarding is not ready to finish".into());
         }
@@ -272,6 +273,16 @@ pub async fn finish_onboarding(
     let _ = app.emit("clipboard-change", ());
     if let Some(main) = app.get_webview_window("main") {
         crate::position_window_at_bottom(&main);
+    }
+    #[cfg(target_os = "windows")]
+    if first_run {
+        let app_tip = app.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+            if let Err(error) = crate::tray_pin_tip::show_if_needed(app_tip).await {
+                log::warn!("onboarding.tray-pin-tip: {error}");
+            }
+        });
     }
     Ok(())
 }

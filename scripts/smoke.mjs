@@ -180,6 +180,12 @@ if (APP === 'CyberPaste') {
     }
   }
   const onboardingSource = fs.readFileSync('src-tauri/src/onboarding.rs', 'utf8');
+  const trayTipSource = fs.readFileSync('src-tauri/src/tray_pin_tip.rs', 'utf8');
+  if (!trayTipSource.includes('!settings.onboarding_completed') ||
+      !trayTipSource.includes('app.get_webview_window("onboarding").is_some()') ||
+      !onboardingSource.includes('onboarding.tray-pin-tip')) {
+    problems.push('automatic tray guidance must wait until onboarding has finished');
+  }
   const onboardingUi = fs.readFileSync('frontend/src/windows/OnboardingWindow.tsx', 'utf8');
   if (!clipboardSource.includes('onboarding::capture_allowed(&app_clone)') ||
       !nativeSource.includes('onboarding::request_open(app.handle())') ||

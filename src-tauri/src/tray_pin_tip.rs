@@ -107,7 +107,11 @@ pub async fn show_pin_tip(app: &AppHandle) -> Result<(), String> {
 
 pub async fn show_if_needed(app: AppHandle) -> Result<(), String> {
     let manager = app.state::<Arc<SettingsManager>>();
-    if manager.get().has_seen_tray_pin_tip {
+    let settings = manager.get();
+    if !settings.onboarding_completed
+        || settings.has_seen_tray_pin_tip
+        || app.get_webview_window("onboarding").is_some()
+    {
         return Ok(());
     }
     show_pin_tip(&app).await
