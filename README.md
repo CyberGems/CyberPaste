@@ -346,6 +346,9 @@ This project also builds on open-source components including Tauri, React, SQLit
 | `Delete` | Delete selected item |
 | `Escape` | Clear search / close modal or window |
 | `Ctrl+Wheel` | Adjust grid zoom in Full Screen mode (0.6x – 1.75x) or row density in Compact mode (Small / Medium / Large); details previews use their own zoom controls |
+| `Ctrl+↑` / `Ctrl+↓` | Increase / decrease the Full-mode grid zoom by 10 percentage points (60%–175%) |
+
+> **Grid zoom:** `Ctrl+↑` and `Ctrl+↓` work outside editable fields in Full mode. The zoom buttons also show these shortcuts; the center percentage button resets the grid to 100%.
 
 > **Search history:** Focusing search in Full or Compact mode automatically opens recent searches below the field.
 

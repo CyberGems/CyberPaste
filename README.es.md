@@ -346,6 +346,9 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 | `Supr` | Eliminar el elemento seleccionado |
 | `Escape` | Limpiar la búsqueda / cerrar la ventana o el modal |
 | `Ctrl+Rueda` | Ajustar el zoom de la cuadrícula en el Modo Pantalla Completa (0,6x – 1,75x) o la densidad de filas en el Modo Compacto (Pequeño / Mediano / Grande); las vistas previas del panel usan sus propios controles |
+| `Ctrl+↑` / `Ctrl+↓` | Aumentar / reducir el zoom de la cuadrícula en modo Completo en 10 puntos porcentuales (60 %–175 %) |
+
+> **Zoom de cuadrícula:** `Ctrl+↑` y `Ctrl+↓` funcionan fuera de los campos editables en modo Completo. Los botones de zoom también muestran estos atajos; el botón central del porcentaje restablece la cuadrícula al 100 %.
 
 > **Historial de búsqueda:** Enfocar la búsqueda en modo Completo o Compacto abre automáticamente las búsquedas recientes debajo del campo.
 
