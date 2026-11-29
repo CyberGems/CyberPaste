@@ -450,8 +450,6 @@
     "fullGridColumnsDesc": "Use an automatic number of columns or keep a fixed grid width",
     "fullGridColumnsAuto": "Automatic",
     "fullGridColumnsCount": "{{count}} columns",
-    "fullScrollDirection": "Scroll Direction",
-    "fullScrollDirectionDesc": "Choose how to move through clips",
     "fullVisibility": "Full Screen Mode Visibility",
     "fullPeekEnabled": "Show Card Hover Peek",
     "fullPeekEnabledDesc": "Display an expanded overlay preview with high-res image and metadata when hovering over cards",

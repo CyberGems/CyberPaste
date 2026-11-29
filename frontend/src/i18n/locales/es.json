@@ -447,8 +447,6 @@
     "fullGridColumnsDesc": "Usa un número automático de columnas o fija el ancho de la cuadrícula",
     "fullGridColumnsAuto": "Automático",
     "fullGridColumnsCount": "{{count}} columnas",
-    "fullScrollDirection": "Dirección de desplazamiento",
-    "fullScrollDirectionDesc": "Elige cómo desplazarte entre los clips",
     "fullVisibility": "Visibilidad del Modo Pantalla Completa",
     "fullPeekEnabled": "Mostrar Vista Previa al Hover",
     "fullPeekEnabledDesc": "Muestra un panel flotante ampliado con imagen en alta resolución y metadatos al pasar el ratón sobre las tarjetas",

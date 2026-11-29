@@ -29,7 +29,6 @@ interface ClipListProps {
   onCardContextMenu?: (e: React.MouseEvent, id: string) => void;
   resetToken?: number;
   viewMode?: 'full' | 'compact';
-  scrollDirection?: 'horizontal' | 'vertical';
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
   reorderEnabled?: boolean;
@@ -68,7 +67,6 @@ const MAX_COLUMNS = 12;
 const SIDE_PADDING = 16;
 
 type ClipGridCellProps = {
-  isVertical: boolean;
   columnCount: number;
   clips: ClipboardItem[];
   cardFormat?: 'square' | 'panoramic';
@@ -107,7 +105,6 @@ function ClipGridCell({
   rowIndex,
   style,
   ariaAttributes,
-  isVertical,
   columnCount,
   clips,
   cardFormat,
@@ -140,14 +137,14 @@ function ClipGridCell({
   onFilterByType,
   typeFilter,
 }: CellComponentProps<ClipGridCellProps>) {
-  const index = isVertical ? rowIndex * columnCount + columnIndex : columnIndex;
+  const index = rowIndex * columnCount + columnIndex;
   const clip = clips[index];
   if (!clip) return null;
 
   const cellWidth = style.width;
   const calculatedStyle = {
     ...style,
-    left: isVertical ? (style.left as number) + SIDE_PADDING / 2 : style.left,
+    left: (style.left as number) + SIDE_PADDING / 2,
     width: cellWidth,
   };
 
@@ -210,7 +207,6 @@ export const ClipList: React.FC<ClipListProps> = ({
   typeFilter,
   cardFormat = 'square',
   resetToken = 0,
-  scrollDirection = 'vertical',
   reorderTargetClipId,
   reorderTargetPosition,
   reorderEnabled,
@@ -465,8 +461,6 @@ export const ClipList: React.FC<ClipListProps> = ({
     };
   }, [peekClip, closePeek]);
 
-  const isVertical = scrollDirection === 'vertical';
-
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -521,24 +515,19 @@ export const ClipList: React.FC<ClipListProps> = ({
   }, [isLoading, clips.length]);
 
   // Adaptive column count: fit as many columns as the container allows.
-  // In horizontal mode, every clip is its own column (single scrollable row).
   const isPanoramic = cardFormat === 'panoramic';
   const effectiveCardWidth =
     (isPanoramic ? BASE_CARD_WIDTH_PANORAMIC : BASE_CARD_WIDTH) * gridScale;
   const usableWidth = Math.max(0, containerWidth - SIDE_PADDING);
-  const columnCount = isVertical
-    ? gridColumns > 0
+  const columnCount =
+    gridColumns > 0
       ? Math.min(MAX_COLUMNS, Math.max(MIN_COLUMNS, gridColumns))
-      : Math.min(MAX_COLUMNS, Math.max(1, Math.floor(usableWidth / effectiveCardWidth)))
-    : clips.length;
-
-  const rowCount = isVertical ? Math.ceil(clips.length / columnCount) : 1;
-  const calculatedColumnWidth = isVertical ? usableWidth / columnCount : effectiveCardWidth;
-  const effectiveRowHeight = isVertical
-    ? isPanoramic
-      ? Math.max(120, Math.min(420, Math.round(calculatedColumnWidth * (9 / 16))))
-      : Math.round(BASE_ROW_HEIGHT * gridScale)
-    : Math.round((isPanoramic ? 145 : 180) * gridScale);
+      : Math.min(MAX_COLUMNS, Math.max(1, Math.floor(usableWidth / effectiveCardWidth)));
+  const rowCount = Math.ceil(clips.length / columnCount);
+  const calculatedColumnWidth = usableWidth / columnCount;
+  const effectiveRowHeight = isPanoramic
+    ? Math.max(120, Math.min(420, Math.round(calculatedColumnWidth * (9 / 16))))
+    : Math.round(BASE_ROW_HEIGHT * gridScale);
 
   const marquee = useMarqueeSelection({
     containerRef,
@@ -549,7 +538,6 @@ export const ClipList: React.FC<ClipListProps> = ({
     selectedIds: bulkSelectedIds,
     onChange: onBulkSelectChange,
     onStart: closePeek,
-    horizontal: !isVertical,
     faceSelector: '[data-el="clip-card-inner"]',
     selectRect: (rect, initial) =>
       gridMarqueeIds(
@@ -557,7 +545,7 @@ export const ClipList: React.FC<ClipListProps> = ({
         columnCount,
         calculatedColumnWidth,
         effectiveRowHeight,
-        isVertical ? SIDE_PADDING / 2 : 0,
+        SIDE_PADDING / 2,
         rect,
         initial
       ),
@@ -571,22 +559,13 @@ export const ClipList: React.FC<ClipListProps> = ({
 
   useLayoutEffect(() => {
     if (gridRef.current && selectedClipIndex >= 0) {
-      if (isVertical) {
-        const rowIndex = Math.floor(selectedClipIndex / columnCount);
-        gridRef.current.scrollToRow({
-          index: rowIndex,
-          align: 'auto',
-          behavior: 'auto',
-        });
-      } else {
-        gridRef.current.scrollToColumn({
-          index: selectedClipIndex,
-          align: 'auto',
-          behavior: 'auto',
-        });
-      }
+      gridRef.current.scrollToRow({
+        index: Math.floor(selectedClipIndex / columnCount),
+        align: 'auto',
+        behavior: 'auto',
+      });
     }
-  }, [selectedClipIndex, isVertical, columnCount, containerWidth, containerHeight]);
+  }, [selectedClipIndex, columnCount, containerWidth, containerHeight]);
 
   // Reset scroll position on view change or data refresh
   useEffect(() => {
@@ -603,17 +582,14 @@ export const ClipList: React.FC<ClipListProps> = ({
 
   const handleCellsRendered = (visibleCells: any) => {
     if (!hasMore) return;
-    const lastIndex = isVertical
-      ? visibleCells.rowStopIndex * columnCount
-      : visibleCells.columnStopIndex;
-    if (lastIndex >= clips.length - (isVertical ? columnCount * 2 : 2)) {
+    const lastIndex = visibleCells.rowStopIndex * columnCount + visibleCells.columnStopIndex;
+    if (lastIndex >= clips.length - columnCount * 2) {
       onLoadMore();
     }
   };
 
   const cellProps = useMemo<ClipGridCellProps>(
     () => ({
-      isVertical,
       columnCount,
       clips,
       cardFormat,
@@ -647,7 +623,6 @@ export const ClipList: React.FC<ClipListProps> = ({
       typeFilter,
     }),
     [
-      isVertical,
       columnCount,
       clips,
       cardFormat,
@@ -686,19 +661,6 @@ export const ClipList: React.FC<ClipListProps> = ({
   const showLoading = isLoading && clips.length === 0;
   const showEmpty = !showLoading && clips.length === 0;
 
-  const handleWheel = (e: React.WheelEvent) => {
-    if (!isVertical && containerRef.current) {
-      const scrollable = containerRef.current.querySelector('.no-scrollbar');
-      if (scrollable && e.deltaY !== 0) {
-        if (typeof scrollable.scrollBy === 'function') {
-          scrollable.scrollBy({ left: e.deltaY, behavior: 'auto' });
-        } else {
-          scrollable.scrollLeft += e.deltaY;
-        }
-      }
-    }
-  };
-
   const gridHeight = containerHeight;
 
   return (
@@ -706,7 +668,6 @@ export const ClipList: React.FC<ClipListProps> = ({
       ref={containerRef}
       data-clip-list="true"
       className="relative h-full w-full flex-1 select-none overflow-hidden"
-      onWheel={handleWheel}
       onScrollCapture={(event) => {
         if (!(event.target as HTMLElement).closest('[data-el="full-peek"]')) closePeek();
       }}
@@ -740,7 +701,7 @@ export const ClipList: React.FC<ClipListProps> = ({
             height: gridHeight,
             width: containerWidth,
             position: 'relative',
-            overflowX: isVertical ? 'hidden' : 'auto',
+            overflowX: 'hidden',
           }}
           defaultHeight={gridHeight}
           defaultWidth={containerWidth}

@@ -450,8 +450,6 @@
     "fullGridColumnsDesc": "Usar um número automático de colunas ou manter uma largura de grade fixa",
     "fullGridColumnsAuto": "Automático",
     "fullGridColumnsCount": "{{count}} colunas",
-    "fullScrollDirection": "Direção de rolagem",
-    "fullScrollDirectionDesc": "Escolher como navegar entre os clipes",
     "fullVisibility": "Visibilidade do modo tela cheia",
     "fullPeekEnabled": "Mostrar prévia ao passar o mouse no cartão",
     "fullPeekEnabledDesc": "Exibir uma prévia expandida com imagem em alta resolução e metadados ao passar o mouse sobre os cartões",

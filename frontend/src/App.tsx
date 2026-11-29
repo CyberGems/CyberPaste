@@ -392,7 +392,6 @@ function App() {
   const dragHoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoScrollRef = useRef<{
     rafId: number | null;
-    vx: number;
     vy: number;
     folderVx: number;
     folderVy: number;
@@ -401,7 +400,6 @@ function App() {
     lastClientY: number;
   }>({
     rafId: null,
-    vx: 0,
     vy: 0,
     folderVx: 0,
     folderVy: 0,
@@ -1352,7 +1350,6 @@ function App() {
         cancelAnimationFrame(autoScrollRef.current.rafId);
         autoScrollRef.current.rafId = null;
       }
-      autoScrollRef.current.vx = 0;
       autoScrollRef.current.vy = 0;
       autoScrollRef.current.folderVx = 0;
       autoScrollRef.current.folderVy = 0;
@@ -1368,17 +1365,16 @@ function App() {
           return;
         }
 
-        const { vx, vy, folderVx, folderVy, folderContainer, lastClientX, lastClientY } =
+        const { vy, folderVx, folderVy, folderContainer, lastClientX, lastClientY } =
           autoScrollRef.current;
 
         // Clip list auto-scroll
-        if (vx !== 0 || vy !== 0) {
+        if (vy !== 0) {
           const clipList = document.querySelector('[data-clip-list="true"]') as HTMLElement | null;
           if (clipList) {
             const scrollContainer = findScrollContainer(clipList);
             if (scrollContainer) {
               if (vy !== 0) scrollContainer.scrollTop += vy;
-              if (vx !== 0) scrollContainer.scrollLeft += vx;
               updateReorderTarget(lastClientX, lastClientY);
             }
           }
@@ -1474,7 +1470,6 @@ function App() {
 
               if (isOverFolderBar) {
                 // Clear clip list scroll velocities & reorder targets
-                autoScrollRef.current.vx = 0;
                 autoScrollRef.current.vy = 0;
                 if (dragStateRef.current.reorderTargetClipId !== null) {
                   setReorderTargetClipId(null);
@@ -1550,7 +1545,6 @@ function App() {
 
               if (isOverFolderBar) {
                 // Clear clip list scroll velocities & reorder targets
-                autoScrollRef.current.vx = 0;
                 autoScrollRef.current.vy = 0;
                 if (dragStateRef.current.reorderTargetClipId !== null) {
                   setReorderTargetClipId(null);
@@ -1639,7 +1633,6 @@ function App() {
           const MAX_SPEED = 16;
 
           let vy = 0;
-          let vx = 0;
 
           const isInsideHorizontal = e.clientX >= rect.left && e.clientX <= rect.right;
           const isInsideVertical = e.clientY >= rect.top && e.clientY <= rect.bottom;
@@ -1657,30 +1650,14 @@ function App() {
               const factor = (EDGE_THRESHOLD - dist) / EDGE_THRESHOLD;
               vy = Math.max(3, Math.round(MAX_SPEED * factor));
             }
-
-            // Left edge horizontal scroll zone
-            if (e.clientX <= rect.left + EDGE_THRESHOLD) {
-              const dist = Math.max(0, e.clientX - rect.left);
-              const factor = (EDGE_THRESHOLD - dist) / EDGE_THRESHOLD;
-              vx = -Math.max(3, Math.round(MAX_SPEED * factor));
-            }
-            // Right edge horizontal scroll zone
-            else if (e.clientX >= rect.right - EDGE_THRESHOLD) {
-              const dist = Math.max(0, rect.right - e.clientX);
-              const factor = (EDGE_THRESHOLD - dist) / EDGE_THRESHOLD;
-              vx = Math.max(3, Math.round(MAX_SPEED * factor));
-            }
           }
-
-          autoScrollRef.current.vx = vx;
           autoScrollRef.current.vy = vy;
-          if (vx !== 0 || vy !== 0) {
+          if (vy !== 0) {
             startAutoScrollLoop();
           }
 
           updateReorderTarget(e.clientX, e.clientY);
         } else {
-          autoScrollRef.current.vx = 0;
           autoScrollRef.current.vy = 0;
           if (dragStateRef.current.reorderTargetClipId !== null) {
             setReorderTargetClipId(null);
@@ -1792,7 +1769,6 @@ function App() {
       cancelAnimationFrame(autoScrollRef.current.rafId);
       autoScrollRef.current.rafId = null;
     }
-    autoScrollRef.current.vx = 0;
     autoScrollRef.current.vy = 0;
     autoScrollRef.current.folderVx = 0;
     autoScrollRef.current.folderVy = 0;
@@ -4283,7 +4259,6 @@ function App() {
                         setFullTypeFilter(next);
                       }}
                       typeFilter={fullTypeFilter}
-                      scrollDirection={settings?.full_scroll_direction ?? 'vertical'}
                       reorderTargetClipId={reorderTargetClipId}
                       reorderTargetPosition={reorderTargetPosition}
                       reorderEnabled={true}

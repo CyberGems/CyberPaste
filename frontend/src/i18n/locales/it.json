@@ -450,8 +450,6 @@
     "fullGridColumnsDesc": "Usa un numero automatico di colonne o mantieni una larghezza griglia fissa",
     "fullGridColumnsAuto": "Automatico",
     "fullGridColumnsCount": "{{count}} colonne",
-    "fullScrollDirection": "Direzione di scorrimento",
-    "fullScrollDirectionDesc": "Scegli come spostarti tra i clip",
     "fullVisibility": "Visibilità modalità schermo intero",
     "fullPeekEnabled": "Mostra anteprima al passaggio del mouse sulla scheda",
     "fullPeekEnabledDesc": "Mostra un'anteprima espansa con immagine ad alta risoluzione e metadati quando passi il mouse sulle schede",

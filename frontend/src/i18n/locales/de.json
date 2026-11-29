@@ -450,8 +450,6 @@
     "fullGridColumnsDesc": "Eine automatische Anzahl von Spalten verwenden oder eine feste Rasterbreite beibehalten",
     "fullGridColumnsAuto": "Automatisch",
     "fullGridColumnsCount": "{{count}} Spalten",
-    "fullScrollDirection": "Scrollrichtung",
-    "fullScrollDirectionDesc": "Wählen, wie du durch Clips navigierst",
     "fullVisibility": "Sichtbarkeit in der Vollbildansicht",
     "fullPeekEnabled": "Hover-Vorschau der Karte anzeigen",
     "fullPeekEnabledDesc": "Beim Überfahren einer Karte eine erweiterte Vorschau mit hochauflösendem Bild und Metadaten anzeigen",

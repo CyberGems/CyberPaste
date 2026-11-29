@@ -35,5 +35,5 @@ assert.deepEqual(sorted(gridMarqueeIds(ids, 3, 230, 230, 8, rect(8, 221, 16, 229
 assert.equal(gridMarqueeIds(ids, 3, 230, 230, 8, rect(223, 237)).size, 0, 'Full grid vertical gutters are not cards');
 assert.equal(gridMarqueeIds(ids, 3, 230, 230, 8, rect(20, 200, 231, 245)).size, 0, 'Full grid horizontal gutters are not cards');
 assert.deepEqual(sorted(gridMarqueeIds(ids, 3, 230, 230, 8, rect(2308, 2521, 16, 229))), ['clip-30'], 'Full offscreen cards stay selected');
-assert.deepEqual(sorted(gridMarqueeIds(ids, 100, 230, 180, 0, rect(8, 171, 6908, 7121), new Set(['clip-0']))), ['clip-0', 'clip-30'], 'Horizontal grids and additive selection use content coordinates');
-console.log('Full grid marquee checks passed (gutters, offscreen rows and horizontal scrolling)');
+assert.deepEqual(sorted(gridMarqueeIds(ids, 100, 230, 180, 0, rect(8, 171, 6908, 7121), new Set(['clip-0']))), ['clip-0', 'clip-30'], 'Wide grids and additive selection use content coordinates');
+console.log('Full grid marquee checks passed (gutters, offscreen rows and wide grid geometry)');

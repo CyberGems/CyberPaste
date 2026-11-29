@@ -450,8 +450,6 @@
     "fullGridColumnsDesc": "Utiliser un nombre automatique de colonnes ou conserver une largeur de grille fixe",
     "fullGridColumnsAuto": "Automatique",
     "fullGridColumnsCount": "{{count}} colonnes",
-    "fullScrollDirection": "Direction du défilement",
-    "fullScrollDirectionDesc": "Choisir comment parcourir les clips",
     "fullVisibility": "Visibilité du mode plein écran",
     "fullPeekEnabled": "Afficher l'aperçu au survol d'une carte",
     "fullPeekEnabledDesc": "Afficher un aperçu agrandi avec une image haute résolution et les métadonnées au survol des cartes",

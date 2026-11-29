@@ -17,7 +17,6 @@ interface Options {
   onChange?: (ids: Set<string>) => void;
   onStart?: () => void;
   resetToken: number;
-  horizontal?: boolean;
   faceSelector?: string;
   selectRect?: (rect: MarqueeRect, initial: ReadonlySet<string>) => Set<string>;
 }
@@ -130,15 +129,6 @@ export function useMarqueeSelection(options: Options) {
       const elapsed = Math.min(32, Math.max(0, time - previousTime));
       previousTime = time;
       scroll.scrollTop += (Math.max(-1, Math.min(1, distance / edge)) * 480 * elapsed) / 1000;
-      if (latest.current.horizontal) {
-        const dx =
-          state.pointerX < rect.left + edge
-            ? state.pointerX - rect.left - edge
-            : state.pointerX > rect.right - edge
-              ? state.pointerX - rect.right + edge
-              : 0;
-        scroll.scrollLeft += (Math.max(-1, Math.min(1, dx / edge)) * 480 * elapsed) / 1000;
-      }
       update();
       frame.current = requestAnimationFrame(animate);
     };

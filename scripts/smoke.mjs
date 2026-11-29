@@ -171,6 +171,13 @@ if (APP === 'CyberPaste') {
       !/CLIPBOARD_MONITORING_PAUSED: AtomicBool = AtomicBool::new\(false\)/.test(clipboardSource)) {
     problems.push('startup must leave capture active and the window unpinned');
   }
+  const fullSettingsUi = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
+  const fullGridSource = fs.readFileSync('frontend/src/components/ClipList.tsx', 'utf8');
+  if (/pub full_scroll_direction:/.test(modelsSource) ||
+      /full_scroll_direction/.test(appSource + fullSettingsUi) ||
+      /scrollDirection/.test(fullGridSource)) {
+    problems.push('retired Full horizontal scrolling must not be exposed or consumed');
+  }
   const sampleImage = fs.readFileSync('frontend/src/assets/sample-collection.png');
   const sampleCatalog = JSON.parse(fs.readFileSync('frontend/src/data/sampleClips.json', 'utf8'));
   if (sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||

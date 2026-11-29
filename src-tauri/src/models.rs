@@ -132,7 +132,6 @@ pub struct AppSettings {
     pub full_detail_preview_text_zoom: f64,
     pub full_grid_scale: f64,
     pub full_grid_columns: i64,
-    pub full_scroll_direction: String,
     #[serde(default = "default_full_card_format")]
     pub full_card_format: String,
     #[serde(default = "default_true")]
@@ -311,7 +310,6 @@ impl Default for AppSettings {
             full_detail_preview_text_zoom: 1.0,
             full_grid_scale: 1.0,
             full_grid_columns: 0,
-            full_scroll_direction: "vertical".to_string(),
             full_card_format: "square".to_string(),
             full_show_scrollbar: true,
             full_peek_enabled: true,
@@ -535,6 +533,17 @@ mod tests {
         let restored: AppSettings = serde_json::from_value(json).expect("deserialize settings");
         assert!(!restored.full_detail_panel_open);
         assert_eq!(restored.full_detail_preview_text_zoom, 1.25);
+    }
+
+    #[test]
+    fn retired_full_scroll_direction_is_ignored_in_legacy_profiles() {
+        let settings: AppSettings = serde_json::from_str(
+            r#"{"view_mode":"full","full_scroll_direction":"horizontal","full_grid_scale":1.25}"#,
+        ).expect("legacy horizontal profile remains readable");
+        assert_eq!(settings.view_mode, "full");
+        assert_eq!(settings.full_grid_scale, 1.25);
+        let saved = serde_json::to_value(&settings).expect("serialize current profile");
+        assert!(saved.get("full_scroll_direction").is_none());
     }
 
     #[test]
