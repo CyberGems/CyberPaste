@@ -153,7 +153,8 @@ function ClipGridCell({
       data-clip-cell-id={clip.id}
       style={calculatedStyle}
       {...ariaAttributes}
-      className={clsx('flex items-center justify-center px-2', isVertical ? 'py-3' : 'h-full')}
+      // ClipCard already reserves the vertical gutter inside this cell.
+      className="flex items-center justify-center px-2"
     >
       <ClipCard
         clip={clip}
