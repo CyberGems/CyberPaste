@@ -402,9 +402,12 @@ pub async fn repair_legacy_image_files(pool: &SqlitePool) -> Result<usize, Strin
 }
 
 fn clip_to_list_item(clip: &Clip, image_path: Option<&str>, preview_only: bool) -> ClipboardItem {
-    let image_path = image_path.filter(|path| !path.is_empty());
+    let bundled_image = crate::sample_clips::is_bundled_image(clip);
+    let image_path = image_path.filter(|path| !path.is_empty() && !bundled_image);
     let content_str = if clip.clip_type == "image" {
-        if let Some(path) = image_path {
+        if bundled_image {
+            crate::sample_clips::image_data_url()
+        } else if let Some(path) = image_path {
             path.to_string()
         } else if clip.content.starts_with(&PNG_SIGNATURE) {
             format!("data:image/png;base64,{}", BASE64.encode(&clip.content))
@@ -923,8 +926,9 @@ pub async fn migrate_images_to_files(pool: &SqlitePool) -> Result<(), String> {
 
     // 1. Migrate legacy clips (content in 'clips' table)
     let legacy_clips: Vec<(String, Vec<u8>)> = sqlx::query_as(
-        r#"SELECT uuid, content FROM clips WHERE clip_type = 'image' AND length(content) > 0"#,
+        r#"SELECT uuid, content FROM clips WHERE clip_type = 'image' AND length(content) > 0 AND content_hash != ?"#,
     )
+    .bind(crate::sample_clips::image_hash())
     .fetch_all(pool)
     .await
     .map_err(|e| e.to_string())?;
@@ -1004,6 +1008,9 @@ pub async fn migrate_images_to_files(pool: &SqlitePool) -> Result<(), String> {
 async fn load_full_image_content(pool: &SqlitePool, clip: &mut Clip) -> Result<Vec<u8>, String> {
     if clip.clip_type != "image" {
         return Err("Clip is not an image".to_string());
+    }
+    if crate::sample_clips::is_bundled_image(clip) {
+        return Ok(crate::sample_clips::IMAGE.to_vec());
     }
 
     // 1. Try fetching from file path in DB
@@ -6845,6 +6852,19 @@ mod list_item_tests {
             content,
             ..Clip::default()
         }
+    }
+
+    #[tokio::test]
+    async fn bundled_sample_image_survives_a_missing_or_stale_profile_file() {
+        let mut clip = image_clip(Vec::new());
+        clip.content_hash = crate::sample_clips::image_hash().to_string();
+        let item = clip_to_list_item(&clip, Some("Z:\\missing-profile\\sample.png"), true);
+        assert_eq!(item.image_path, None);
+        let bytes = BASE64.decode(item.content.split_once(',').unwrap().1).unwrap();
+        assert_eq!(bytes, crate::sample_clips::IMAGE);
+        let pool = SqlitePool::connect("sqlite::memory:").await.unwrap();
+        assert_eq!(load_full_image_content(&pool, &mut clip).await.unwrap(), crate::sample_clips::IMAGE);
+        pool.close().await;
     }
 
     #[test]

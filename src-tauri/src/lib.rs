@@ -2,6 +2,7 @@
 
 mod github_star;
 mod github_star_cli;
+mod sample_clips;
 use std::fs;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
@@ -855,6 +856,17 @@ pub fn run_app() {
             MAIN_WINDOW_READY.store(false, Ordering::SeqCst);
             MAIN_WINDOW_SHOW_PENDING.store(!launched_from_windows_startup, Ordering::SeqCst);
 
+            let settings_manager = rt.block_on(SettingsManager::new(app.handle(), &db_arc));
+            let initial_settings = settings_manager.get();
+            rt.block_on(db_arc.initialize_sample_clips(&initial_settings.language, &initial_settings.hotkey))?;
+            app.manage(Arc::new(settings_manager));
+
+            // Resolve the active profile at runtime: portable image folders are
+            // beside the executable and cannot be covered by $APPDATA scopes.
+            let image_dir = get_data_dir().join("images");
+            fs::create_dir_all(&image_dir)?;
+            app.asset_protocol_scope().allow_directory(&image_dir, true)?;
+
             match rt.block_on(commands::repair_legacy_image_files(&db_arc.pool)) {
                 Ok(0) => {}
                 Ok(repaired) => log::info!("Repaired {} legacy image files", repaired),
@@ -881,17 +893,12 @@ pub fn run_app() {
                 "CyberPaste starting... (rich clipboard side channel: enabled)"
             );
 
-            let db_for_settings = db_arc.clone();
-            let settings_manager = get_runtime().unwrap().block_on(async {
-                SettingsManager::new(app.handle(), &db_for_settings).await
-            });
             #[cfg(not(any(feature = "app-store", feature = "portable")))]
             {
-                if settings_manager.get().startup_with_windows {
+                if app.state::<Arc<SettingsManager>>().get().startup_with_windows {
                     apply_autostart(app.handle(), true);
                 }
             }
-            app.manage(Arc::new(settings_manager));
 
             {
                 let manager = app.state::<Arc<SettingsManager>>();

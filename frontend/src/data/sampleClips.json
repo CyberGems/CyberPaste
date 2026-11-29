@@ -1,0 +1,82 @@
+{
+  "legacy": [
+    {
+      "id": "welcome",
+      "hash": "7550a83a15d9c0e35f3c90ae7bd818ce2bbd12f7c3a9ce5eabd0cdbfd08b06d1",
+      "source": "CyberPaste.exe"
+    },
+    {
+      "id": "image",
+      "hash": "fd427648cff08689f383a27d40a3814c854cf416d7d3dec9648574f4f35f0304",
+      "source": "Figma.exe"
+    },
+    {
+      "id": "code",
+      "hash": "9638418608e4adc9e1563ccfbf21bf5a50f0e4a9e106c190a8acab46dc43399c",
+      "source": "Code.exe"
+    },
+    {
+      "id": "url",
+      "hash": "9ac753352ef56e9ef0283d81bee3494fc41241543cb03eac804d05ac5e207667",
+      "source": "chrome.exe"
+    },
+    {
+      "id": "notes",
+      "hash": "2ccc56ef983ce5d098a01c7e209bd9fbae57ff4ac2ab0cec43f8429663b2850c",
+      "source": "Obsidian.exe"
+    }
+  ],
+  "image": { "width": 1536, "height": 1024, "size_bytes": 1788947 },
+  "code": "export interface ClipboardClip {\n  id: string;\n  type: 'text' | 'image' | 'code' | 'url';\n  content: string;\n  isPinned: boolean;\n  createdAt: Date;\n}",
+  "url": "https://github.com/CyberGems/CyberPaste",
+  "locales": {
+    "en": {
+      "welcomeTitle": "Welcome to CyberPaste",
+      "welcome": "Welcome to CyberPaste\n\nCopy something, then press {hotkey} to find it here.\n\n• Type to search your clips.\n• Enter: paste the selected clip.\n• Ctrl+Enter: copy as plain text.\n• Ctrl+M: switch between Compact and Full.\n• Alt+P: pin or unpin a clip.\n\nThese sample clips are yours to explore, edit or delete.",
+      "imageTitle": "Fragments, collected",
+      "codeTitle": "// A clip ready to reuse",
+      "notesTitle": "Ideas for your next project",
+      "notes": "# Ideas for your next project\n\n- [ ] Gather references in a folder.\n- [ ] Pin a snippet you use often.\n- [ ] Keep a useful link close at hand.\n\nYour clipboard history stays on this device. Optional AI actions use your configured provider only when you request them."
+    },
+    "es": {
+      "welcomeTitle": "Te damos la bienvenida a CyberPaste",
+      "welcome": "Te damos la bienvenida a CyberPaste\n\nCopia algo y presiona {hotkey} para encontrarlo aquí.\n\n• Escribe para buscar tus clips.\n• Enter: pega el clip seleccionado.\n• Ctrl+Enter: copia como texto plano.\n• Ctrl+M: alterna entre Compacto y Completo.\n• Alt+P: fija o desfija un clip.\n\nEstos clips de ejemplo son tuyos: puedes explorarlos, editarlos o eliminarlos.",
+      "imageTitle": "Fragmentos que conectan",
+      "codeTitle": "// Un clip listo para reutilizar",
+      "notesTitle": "Ideas para tu próximo proyecto",
+      "notes": "# Ideas para tu próximo proyecto\n\n- [ ] Reúne referencias en una carpeta.\n- [ ] Fija un fragmento que uses a menudo.\n- [ ] Ten a mano un enlace útil.\n\nTu historial del portapapeles permanece en este dispositivo. Las acciones opcionales de IA usan tu proveedor configurado solo cuando las solicitas."
+    },
+    "de": {
+      "welcomeTitle": "Willkommen bei CyberPaste",
+      "welcome": "Willkommen bei CyberPaste\n\nKopiere etwas und drücke {hotkey}, um es hier zu finden.\n\n• Tippe, um deine Clips zu durchsuchen.\n• Enter: ausgewählten Clip einfügen.\n• Ctrl+Enter: als reinen Text kopieren.\n• Ctrl+M: zwischen Kompakt und Vollansicht wechseln.\n• Alt+P: Clip anheften oder lösen.\n\nDu kannst diese Beispiel-Clips erkunden, bearbeiten oder löschen.",
+      "imageTitle": "Gesammelte Fragmente",
+      "codeTitle": "// Ein Clip zur Wiederverwendung",
+      "notesTitle": "Ideen für dein nächstes Projekt",
+      "notes": "# Ideen für dein nächstes Projekt\n\n- [ ] Referenzen in einem Ordner sammeln.\n- [ ] Einen häufig verwendeten Ausschnitt anheften.\n- [ ] Einen nützlichen Link griffbereit halten.\n\nDein Verlauf der Zwischenablage bleibt auf diesem Gerät. Optionale KI-Aktionen verwenden deinen konfigurierten Anbieter nur auf deine Anfrage."
+    },
+    "fr": {
+      "welcomeTitle": "Bienvenue dans CyberPaste",
+      "welcome": "Bienvenue dans CyberPaste\n\nCopiez quelque chose, puis appuyez sur {hotkey} pour le retrouver ici.\n\n• Tapez pour rechercher vos clips.\n• Enter : coller le clip sélectionné.\n• Ctrl+Enter : copier en texte brut.\n• Ctrl+M : alterner entre Compact et Complet.\n• Alt+P : épingler ou détacher un clip.\n\nVous pouvez explorer, modifier ou supprimer ces exemples.",
+      "imageTitle": "Fragments réunis",
+      "codeTitle": "// Un clip prêt à réutiliser",
+      "notesTitle": "Idées pour votre prochain projet",
+      "notes": "# Idées pour votre prochain projet\n\n- [ ] Regrouper les références dans un dossier.\n- [ ] Épingler un extrait souvent utilisé.\n- [ ] Garder un lien utile à portée de main.\n\nVotre historique du presse-papiers reste sur cet appareil. Les actions d’IA facultatives utilisent votre fournisseur configuré uniquement à votre demande."
+    },
+    "ja": {
+      "welcomeTitle": "CyberPasteへようこそ",
+      "welcome": "CyberPasteへようこそ\n\n何かをコピーしてから {hotkey} を押すと、ここで見つかります。\n\n• 入力してクリップを検索します。\n• Enter：選択したクリップを貼り付けます。\n• Ctrl+Enter：プレーンテキストとしてコピーします。\n• Ctrl+M：コンパクト表示と全体表示を切り替えます。\n• Alt+P：クリップの固定を切り替えます。\n\nサンプルクリップは自由に確認、編集、削除できます。",
+      "imageTitle": "集めたかけら",
+      "codeTitle": "// 再利用できるクリップ",
+      "notesTitle": "次のプロジェクトのアイデア",
+      "notes": "# 次のプロジェクトのアイデア\n\n- [ ] 参考資料をフォルダーにまとめる。\n- [ ] よく使うスニペットを固定する。\n- [ ] 便利なリンクを手元に置く。\n\nクリップボード履歴はこのデバイスに保存されます。オプションのAI機能は、リクエストしたときだけ設定済みのプロバイダーを使用します。"
+    },
+    "zh": {
+      "welcomeTitle": "欢迎使用 CyberPaste",
+      "welcome": "欢迎使用 CyberPaste\n\n复制一些内容，然后按 {hotkey}，即可在这里找到。\n\n• 输入文字即可搜索剪贴条目。\n• Enter：粘贴选中的条目。\n• Ctrl+Enter：复制为纯文本。\n• Ctrl+M：切换紧凑视图与完整视图。\n• Alt+P：固定或取消固定条目。\n\n你可以自由查看、编辑或删除这些示例条目。",
+      "imageTitle": "汇集的片段",
+      "codeTitle": "// 可重复使用的剪贴条目",
+      "notesTitle": "下一个项目的灵感",
+      "notes": "# 下一个项目的灵感\n\n- [ ] 将参考资料整理到文件夹中。\n- [ ] 固定经常使用的片段。\n- [ ] 将实用链接保存在手边。\n\n剪贴板历史保存在此设备上。可选的 AI 操作仅在你提出请求时使用已配置的服务提供商。"
+    }
+  }
+}

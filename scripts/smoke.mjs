@@ -162,6 +162,23 @@ if (APP === 'CyberPaste') {
   const appSource = fs.readFileSync('frontend/src/App.tsx', 'utf8');
   const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
   const nativeSource = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
+  const clipboardSource = fs.readFileSync('src-tauri/src/clipboard.rs', 'utf8');
+  if (!/pinned:\s*false/.test(modelsSource) ||
+      !/CLIPBOARD_MONITORING_PAUSED: AtomicBool = AtomicBool::new\(false\)/.test(clipboardSource)) {
+    problems.push('startup must leave capture active and the window unpinned');
+  }
+  const sampleImage = fs.readFileSync('frontend/src/assets/sample-collection.png');
+  const sampleCatalog = JSON.parse(fs.readFileSync('frontend/src/data/sampleClips.json', 'utf8'));
+  if (sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||
+      sampleImage.readUInt32BE(20) !== sampleCatalog.image.height ||
+      sampleImage.length !== sampleCatalog.image.size_bytes) {
+    problems.push('bundled sample image must match its size and dimensions');
+  }
+  for (const language of ['en', 'es', 'de', 'fr', 'ja', 'zh']) {
+    if (!sampleCatalog.locales[language]?.welcome.includes('{hotkey}')) {
+      problems.push(`missing localized starter clips: ${language}`);
+    }
+  }
   const resetFunction = appSource.match(
     /const resetViewBeforeWindowShow = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/
   );

@@ -649,7 +649,9 @@ function App() {
 
     const unlistenDemo = Promise.all([
       listen('load-demo-data', () => {
-        setClips(generateDemoClips());
+        setClips(
+          generateDemoClips(i18n.resolvedLanguage || i18n.language, settingsRef.current?.hotkey)
+        );
         setHasMore(false);
         toast.success(t('settings.demoClipsLoaded'));
       }),

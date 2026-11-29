@@ -829,92 +829,55 @@ impl Database {
 
         crate::progress::migrate(&self.pool).await?;
 
-        // Seed initial sample clips for brand new installations if database is empty
-        let clip_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM clips")
-            .fetch_one(&self.pool)
-            .await
-            .unwrap_or(0);
-
-        if clip_count == 0 {
-            let _ = self.seed_initial_clips().await;
-        }
-
         Ok(())
     }
 
-    pub async fn seed_initial_clips(&self) -> Result<(), sqlx::Error> {
+    /// Create localized samples only in an empty profile, or update exact,
+    /// untouched legacy samples. User edits and unrelated history are preserved.
+    pub async fn initialize_sample_clips(&self, language: &str, hotkey: &str) -> Result<(), sqlx::Error> {
         use sha2::{Digest, Sha256};
+        let samples = crate::sample_clips::clips(language, hotkey);
+        let mut transaction = self.pool.begin().await?;
+        let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM clips")
+            .fetch_one(&mut *transaction).await?;
 
-        let sample_clips: Vec<(&str, String, String, &str, Option<String>)> = vec![
-            (
-                "text",
-                "✨ Welcome to CyberPaste! / ¡Bienvenido a CyberPaste!\n\nEssential shortcuts / Atajos esenciales:\n• Ctrl+Shift+V : Toggle window / Alternar ventana\n• Ctrl+M       : Full & Compact modes / Vista Completa / Compacta\n• Type...      : Instant search / Búsqueda instantánea\n• Enter        : Paste selected clip / Pegar clip seleccionado\n• Ctrl+Enter   : Copy as plain text / Copiar como texto plano\n• Alt+P        : Pin or unpin clip / Fijar o desfijar clip\n• Del          : Delete clip / Eliminar clip".to_string(),
-                "✨ Welcome to CyberPaste! / ¡Bienvenido a CyberPaste!".to_string(),
-                "CyberPaste.exe",
-                None,
-            ),
-            (
-                "image",
-                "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zxPNMrFWBAv3nLv6j8b16mR9edHbHk1bmdBnwKI3r1z7d35+fu3Hqz/1xOOnL15RSsv39siXj9u5OVFOZ9epy2/l5jg0R6uG9e/8kZaXl5fv8dz/HtadTU1patf4gbs/PJ3+7tH49q2VUgNXvN06pt7Qzm17tW42aKXvLQ+nw9F1zupbObkOh9aqQV3r1KqAMXSWUppr2VizF2It+qwt3g+hORMsxJvu8MnY9/tJr3atEukdunu0+XHBhlJq+9ETs/v1eP/E5wWfOiMcHZ/+oVKq2zPNj3x29viZC11aNlFKdWgek9y9fZlHs3m9Ojv++GmVKGdUpPOR6KrvTR760dlL8cs2d2zW0PtydGgOTTt+9qsuP2nk3WeTHyTHtrPmM2QM9Z78okitQo9TQvjs+EPW92o/cXTRxGs3bn5z4z8j0n0vwcxjJ+bF90rZtLvg09s5OS+1apbYtf11l3vIso1Vo6KWDP51XMdnc/Pyh60o+1Wbsf/YwWkJn126eiPbfTsn93cn/3xo2nCHwzF75/tKqWNfXNya3Ddx3c4l/XvEPd8yNz9/2Gq/fyhlpTGGzfaOWkvHqDCmz9x851w+tINVIe3RWjG+2f3OxF7ihu+Xsjbunwkf3ij9IYo8VvE78fi3k6Av2I+deAL5qgNbcEV34nsBlLDgJ2vWSB/e+8XJaX4+Vvm+fD8X7AnN66qCT1PYNkufuTk0//mXuMGEhdL8skXjCa90Gbz4LQ5TKYzX53hHrSWjw+co6TM2VeZgVYgJiwmrjAmrxA0mrOIGAddim2dLn+G93iUY5ytMWIDZjOHzvCeJi0cp29Gnb1QmDFVFcEoIBJ8xfJ5H07LTku1xcPVpb5lyAvgwggWESnTCfKWU6Gzp0zZYoVOFCBYQWtGJqd5sLfLjR1xYgT51g5VK5UOwgMrK1p23n7MXjrTyEdenvHnvchnrIVhApYoesaDg22TZC0ZY59DrKetC/bdqgoJgAeaIHrmw8ILk7NQEExYweW3Bo9+9dFwAggWYLzoprfDbcNnzh4fwgSat8X6wxrf8AkCwAGuJHrX44esws+cO83s/EzNKu8JTJoIFCBA9ZllAF47bDT9eBoAYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAGAQLgBgEC4AYBAuAkuL/iJ2ThMaBhcIAAAAASUVORK5CYII=".to_string(),
-                "".to_string(),
-                "Figma.exe",
-                Some(r#"{"size_bytes":196608,"width":400,"height":240}"#.to_string()),
-            ),
-            (
-                "code",
-                "// 🚀 CyberPaste: The Ultimate Clipboard Manager\nexport interface ClipboardClip {\n  id: string;\n  type: 'text' | 'image' | 'code' | 'url';\n  content: string;\n  isPinned: boolean;\n  createdAt: Date;\n}".to_string(),
-                "// 🚀 CyberPaste: The Ultimate Clipboard Manager".to_string(),
-                "Code.exe",
-                None,
-            ),
-            (
-                "url",
-                "https://github.com/CyberGems/CyberPaste".to_string(),
-                "https://github.com/CyberGems/CyberPaste".to_string(),
-                "chrome.exe",
-                None,
-            ),
-            (
-                "text",
-                "# 💎 CyberPaste: Limitless Productivity\n\n- ⚡ **Ultra-fast**: Native Rust engine + local SQLite\n- 🔒 **Local history**: Clipboard content, images and settings stay on this device\n- 📁 **Folders**: Organize clips via drag & drop or menus\n- 👁️ **Peek Popover**: Hover in compact mode to preview\n- 🤖 **AI Actions**: Summarize, translate or analyze code with your configured provider only when you run an action".to_string(),
-                "# 💎 CyberPaste: Limitless Productivity".to_string(),
-                "Obsidian.exe",
-                None,
-            ),
-        ];
-
-        for (idx, (clip_type, content, preview, source_app, metadata)) in sample_clips.iter().enumerate() {
-            let clip_uuid = uuid::Uuid::new_v4().to_string();
-            let content_bytes = content.as_bytes();
-            let mut hasher = Sha256::new();
-            hasher.update(content_bytes);
-            let hash = format!("{:x}", hasher.finalize());
-            let sort_order = (idx + 1) as i64;
-
-            let _ = sqlx::query(
-                r#"
-                INSERT INTO clips (
-                    uuid, clip_type, content, text_preview, content_hash,
-                    folder_id, is_deleted, is_thumbnail, source_app, source_icon,
-                    metadata, sort_order, is_pinned, created_at, last_accessed
+        for (idx, sample) in samples.iter().enumerate() {
+            let hash = format!("{:x}", Sha256::digest(&sample.content));
+            if count == 0 {
+                sqlx::query(
+                    "INSERT INTO clips (uuid, clip_type, content, text_preview, content_hash,
+                     folder_id, is_deleted, is_thumbnail, source_app, source_icon, metadata,
+                     sort_order, is_pinned, created_at, last_accessed)
+                     VALUES (?, ?, ?, ?, ?, NULL, 0, 0, 'CyberPaste.exe', NULL, ?, ?, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
                 )
-                VALUES (?, ?, ?, ?, ?, NULL, 0, 0, ?, NULL, ?, ?, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                "#,
-            )
-            .bind(&clip_uuid)
-            .bind(clip_type)
-            .bind(content_bytes)
-            .bind(preview)
-            .bind(&hash)
-            .bind(source_app)
-            .bind(metadata)
-            .bind(sort_order)
-            .execute(&self.pool)
-            .await;
+                .bind(uuid::Uuid::new_v4().to_string()).bind(sample.clip_type)
+                .bind(&sample.content).bind(&sample.preview).bind(&hash)
+                .bind(&sample.metadata).bind((idx + 1) as i64)
+                .execute(&mut *transaction).await?;
+            } else if sample.clip_type != "url" {
+                let legacy_metadata = if sample.clip_type == "image" {
+                    Some(r#"{"size_bytes":196608,"width":400,"height":240}"#)
+                } else { None };
+                let updated: Vec<String> = sqlx::query_scalar(
+                    "UPDATE clips SET content = ?, text_preview = ?, content_hash = ?, metadata = ?,
+                     source_app = 'CyberPaste.exe', source_icon = NULL
+                     WHERE clip_type = ? AND content_hash = ? AND source_app = ?
+                     AND (metadata IS NULL OR metadata = ?) RETURNING uuid"
+                )
+                .bind(&sample.content).bind(&sample.preview).bind(&hash).bind(&sample.metadata)
+                .bind(sample.clip_type).bind(&sample.legacy_hash).bind(&sample.legacy_source)
+                .bind(legacy_metadata).fetch_all(&mut *transaction).await?;
+                if sample.clip_type == "image" {
+                    for clip_uuid in updated {
+                        sqlx::query("DELETE FROM clip_images WHERE clip_uuid = ?")
+                            .bind(clip_uuid).execute(&mut *transaction).await?;
+                    }
+                }
+            }
         }
-
-        Ok(())
+        transaction.commit().await
     }
+
 }
 
 async fn add_column_if_missing<'e>(
@@ -955,10 +918,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn fresh_database_seeds_a_concise_clip_set() {
+    async fn fresh_database_seeds_localized_sample_clips() {
         let path = std::env::temp_dir().join(format!("cyberpaste-seed-{}.db", uuid::Uuid::new_v4()));
         let db = Database::new(path.to_str().unwrap()).await;
         db.migrate().await.unwrap();
+
+        db.initialize_sample_clips("en", "Ctrl+Shift+V").await.unwrap();
 
         let clip_types: Vec<String> =
             sqlx::query_scalar("SELECT clip_type FROM clips ORDER BY sort_order")
@@ -976,7 +941,7 @@ mod tests {
         assert!(code_sample.contains("export interface ClipboardClip"));
 
         let seeded_content: Vec<String> =
-            sqlx::query_scalar("SELECT CAST(content AS TEXT) FROM clips")
+            sqlx::query_scalar("SELECT CAST(content AS TEXT) FROM clips WHERE clip_type != 'image'")
                 .fetch_all(&db.pool)
                 .await
                 .unwrap();
@@ -993,10 +958,54 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn sample_language_is_chosen_before_seeding() {
+        let path = std::env::temp_dir().join(format!("cyberpaste-samples-{}.db", uuid::Uuid::new_v4()));
+        let db = Database::new(path.to_str().unwrap()).await;
+        db.migrate().await.unwrap();
+        let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM clips").fetch_one(&db.pool).await.unwrap();
+        assert_eq!(count, 0);
+        db.initialize_sample_clips("es", "Alt+V").await.unwrap();
+        let welcome: String = sqlx::query_scalar("SELECT CAST(content AS TEXT) FROM clips WHERE sort_order = 1")
+            .fetch_one(&db.pool).await.unwrap();
+        assert!(welcome.starts_with("Te damos la bienvenida"));
+        assert!(welcome.contains("Alt+V"));
+        assert!(!welcome.contains("Welcome"));
+        db.pool.close().await;
+    }
+
+    #[tokio::test]
+    async fn legacy_samples_upgrade_but_user_edits_survive() {
+        let path = std::env::temp_dir().join(format!("cyberpaste-samples-{}.db", uuid::Uuid::new_v4()));
+        let db = Database::new(path.to_str().unwrap()).await;
+        db.migrate().await.unwrap();
+        let sample = crate::sample_clips::clips("es", "Alt+V").remove(1);
+        sqlx::query("INSERT INTO clips (uuid, clip_type, content, content_hash, source_app, metadata) VALUES ('old-sample', 'image', x'', ?, 'Figma.exe', ?)")
+            .bind(&sample.legacy_hash).bind(r#"{"size_bytes":196608,"width":400,"height":240}"#)
+            .execute(&db.pool).await.unwrap();
+        sqlx::query("INSERT INTO clips (uuid, clip_type, content, content_hash, source_app) VALUES ('edited-sample', 'text', 'My revised welcome', 'edited-hash', 'CyberPaste.exe')")
+            .execute(&db.pool).await.unwrap();
+        let link = crate::sample_clips::clips("es", "Alt+V").remove(3);
+        sqlx::query("INSERT INTO clips (uuid, clip_type, content, content_hash, source_app) VALUES ('user-link', 'url', ?, ?, 'chrome.exe')")
+            .bind(&link.content).bind(&link.legacy_hash).execute(&db.pool).await.unwrap();
+        db.initialize_sample_clips("es", "Alt+V").await.unwrap();
+        let image: Vec<u8> = sqlx::query_scalar("SELECT content FROM clips WHERE uuid = 'old-sample'")
+            .fetch_one(&db.pool).await.unwrap();
+        assert_eq!(image, crate::sample_clips::IMAGE);
+        let edited: String = sqlx::query_scalar("SELECT CAST(content AS TEXT) FROM clips WHERE uuid = 'edited-sample'")
+            .fetch_one(&db.pool).await.unwrap();
+        assert_eq!(edited, "My revised welcome");
+        let source: String = sqlx::query_scalar("SELECT source_app FROM clips WHERE uuid = 'user-link'")
+            .fetch_one(&db.pool).await.unwrap();
+        assert_eq!(source, "chrome.exe");
+        db.pool.close().await;
+    }
+
+    #[tokio::test]
     async fn existing_clips_are_not_replaced_by_initial_samples() {
         let path = std::env::temp_dir().join(format!("cyberpaste-seed-{}.db", uuid::Uuid::new_v4()));
         let db = Database::new(path.to_str().unwrap()).await;
         db.migrate().await.unwrap();
+        db.initialize_sample_clips("en", "Ctrl+Shift+V").await.unwrap();
         sqlx::query("DELETE FROM clips").execute(&db.pool).await.unwrap();
         sqlx::query(
             "INSERT INTO clips (uuid, clip_type, content, content_hash)
@@ -1009,6 +1018,7 @@ mod tests {
 
         let reopened = Database::new(path.to_str().unwrap()).await;
         reopened.migrate().await.unwrap();
+        reopened.initialize_sample_clips("es", "Ctrl+Shift+V").await.unwrap();
         let clips: Vec<(String, String)> =
             sqlx::query_as("SELECT uuid, CAST(content AS TEXT) FROM clips")
                 .fetch_all(&reopened.pool)
