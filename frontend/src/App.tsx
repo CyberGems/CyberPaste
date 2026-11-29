@@ -7,6 +7,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { flushSync } from 'react-dom';
 import { listen } from '@tauri-apps/api/event';
 import { EditClipModal } from './components/EditClipModal';
 import { MoveToFolderModal } from './components/MoveToFolderModal';
@@ -163,6 +164,9 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [initialDataReady, setInitialDataReady] = useState(false);
+  const [windowShowRequest, setWindowShowRequest] = useState<string | null>(null);
+  const [windowShowReady, setWindowShowReady] = useState<string | null>(null);
+  const preparedWindowRequestRef = useRef<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const hasMoreRef = useRef(hasMore);
   hasMoreRef.current = hasMore;
@@ -1117,7 +1121,10 @@ function App() {
         loadFolders(),
         loadClips(selectedFolder, false, searchQuery, clipLimit, fullTypeFilter, appFilter),
       ]).then(() => {
-        if (!cancelled) setInitialDataReady(true);
+        if (!cancelled) {
+          setInitialDataReady(true);
+          if (windowShowRequest) setWindowShowReady(windowShowRequest);
+        }
       });
     }, delay);
     return () => {
@@ -1134,6 +1141,7 @@ function App() {
     appFilter,
     lockReady,
     isLocked,
+    windowShowRequest,
   ]);
 
   // Handle global mouse events for simulated drag
@@ -2027,8 +2035,16 @@ function App() {
     refreshTotalCount();
   }, [isLocked, refreshTotalCount]);
 
-  const resetViewOnWindowShow = useCallback(() => {
+  const resetViewBeforeWindowShow = useCallback(() => {
     if (!settingsRef.current?.reset_view_on_paste) return;
+    // The native window is still hidden. Remove focus as well as text so the
+    // compact search cannot reopen its history menu or retain its focus ring.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    dismissAllTooltips();
+    contextMenuRef.current?.close();
+    ++latestLoadRequestRef.current;
+    setClips([]);
+    setIsLoading(true);
     setSearchQuery('');
     setShowSearch(false);
     setSelectedFolder(null);
@@ -2046,12 +2062,63 @@ function App() {
     window.dispatchEvent(new CustomEvent('cyberpaste-reset-view'));
   }, []);
 
-  // Reset search and view (if enabled) after the window becomes visible again.
+  // Acknowledge only after the replacement data and React layout are ready.
+  // The backend waits for this acknowledgement before calling window.show().
+  useEffect(() => {
+    const unlisten = listen<string>('prepare-window-show', (event) => {
+      flushSync(() => {
+        resetViewBeforeWindowShow();
+        setWindowShowReady(null);
+        setWindowShowRequest(event.payload);
+        // Locked windows have no clipboard list to reload.
+        if (isLockedRef.current) {
+          setIsLoading(false);
+          setWindowShowReady(event.payload);
+        }
+      });
+    });
+    return () => {
+      unlisten.then((u) => u());
+    };
+  }, [resetViewBeforeWindowShow]);
+
+  useEffect(() => {
+    if (
+      !windowShowReady ||
+      windowShowReady !== windowShowRequest ||
+      preparedWindowRequestRef.current === windowShowReady ||
+      isLoading
+    )
+      return;
+    let cancelled = false;
+    let frame = requestAnimationFrame(() => {
+      // Focus rings, disappearing menus and scroll transitions must also reach
+      // their final state before the first visible frame. Leave looping UI
+      // animations (such as status indicators) running.
+      for (const animation of document.getAnimations()) {
+        if (animation.effect?.getComputedTiming().endTime === Infinity) continue;
+        try {
+          animation.finish();
+        } catch {
+          // An idle animation has no resolved finish time.
+        }
+      }
+      frame = requestAnimationFrame(() => {
+        if (!cancelled) {
+          preparedWindowRequestRef.current = windowShowReady;
+          void getCurrentWindow().emit('window-show-prepared', windowShowReady);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [windowShowReady, windowShowRequest, isLoading]);
+
   useEffect(() => {
     const unlisten = listen<boolean>('window-visibility', (event) => {
-      if (event.payload) {
-        resetViewOnWindowShow();
-      } else {
+      if (!event.payload) {
         setShowCloseWindowDialog(false);
         setShowUndoWarning(false);
       }
@@ -2061,7 +2128,7 @@ function App() {
         if (typeof u === 'function') u();
       });
     };
-  }, [resetViewOnWindowShow]);
+  }, []);
 
   useEffect(() => {
     const unlistenClipboard = listen('clipboard-change', () => {

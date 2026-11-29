@@ -161,27 +161,34 @@ for (const rel of cfg.files) {
 if (APP === 'CyberPaste') {
   const appSource = fs.readFileSync('frontend/src/App.tsx', 'utf8');
   const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
-  const resetListener = appSource.match(
-    /const unlisten = listen<boolean>\('window-visibility', \(event\) => \{([\s\S]*?)\n    \}\);/
-  );
-  const showBranch = resetListener?.[1].match(
-    /if \(event\.payload\) \{([\s\S]*?)\n      \} else \{/
-  );
-  const hideBranch = resetListener?.[1].match(/else \{([\s\S]*?)\n      \}/);
+  const nativeSource = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
   const resetFunction = appSource.match(
-    /const resetViewOnWindowShow = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/
+    /const resetViewBeforeWindowShow = useCallback\(\(\) => \{([\s\S]*?)\n  \}, \[\]\);/
   );
-
-  if (!showBranch?.[1].includes('resetViewOnWindowShow()')) {
-    problems.push('search/view reset must run when the main window becomes visible');
+  const prepareListener = appSource.match(
+    /listen<string>\('prepare-window-show', \(event\) => \{([\s\S]*?)\n    \}\);/
+  );
+  if (!prepareListener?.[1].includes('resetViewBeforeWindowShow()') ||
+      !prepareListener[1].includes('flushSync')) {
+    problems.push('search/view reset must commit while the native window is still hidden');
   }
-  if (hideBranch?.[1].includes('resetViewOnWindowShow()')) {
-    problems.push('search/view reset must not run while the main window is hiding');
+  const nativeShow = nativeSource.slice(nativeSource.indexOf('pub fn animate_window_show('));
+  const prepareIndex = nativeShow.indexOf('if !prepare_main_window_show(&window)');
+  if (prepareIndex < 0 || prepareIndex > nativeShow.indexOf('window.show()') ||
+      !nativeSource.includes('receiver.recv_timeout') ||
+      !nativeSource.includes('"window-show-prepared"')) {
+    problems.push('native show must wait for the prepared-view acknowledgement');
+  }
+  if (!appSource.includes('if (windowShowRequest) setWindowShowReady(windowShowRequest)') ||
+      !appSource.includes("emit('window-show-prepared', windowShowReady)")) {
+    problems.push('show acknowledgement must follow the unfiltered clipboard load');
   }
   if (
     !resetFunction?.[1].includes('settingsRef.current?.reset_view_on_paste') ||
     !resetFunction[1].includes("setSearchQuery('')") ||
-    !resetFunction[1].includes('setShowSearch(false)')
+    !resetFunction[1].includes('setShowSearch(false)') ||
+    !resetFunction[1].includes('document.activeElement.blur()') ||
+    !resetFunction[1].includes('++latestLoadRequestRef.current')
   ) {
     problems.push('search/view reset must honor its setting and clear the search UI');
   }

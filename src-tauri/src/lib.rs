@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use tauri::{
     image::Image,
     tray::{TrayIcon, TrayIconBuilder},
-    Emitter, Manager,
+    Emitter, Listener, Manager,
 };
 #[cfg(not(any(feature = "app-store", feature = "portable")))]
 use tauri_plugin_autostart::MacosLauncher;
@@ -1614,6 +1614,35 @@ pub fn animate_view_mode_transition(window: &tauri::WebviewWindow) {
     force_window_foreground(window);
 }
 
+/// Keep the native window hidden until React has committed the unfiltered view.
+/// An event notification alone is not a barrier: showing immediately after it
+/// can expose the previous search while its replacement is still loading.
+fn prepare_main_window_show(window: &tauri::WebviewWindow) -> bool {
+    if window.label() != "main" || window.is_visible().unwrap_or(false) {
+        return true;
+    }
+    let manager = window.state::<Arc<crate::settings_manager::SettingsManager>>();
+    if !manager.get().reset_view_on_paste {
+        return true;
+    }
+
+    let request_id = uuid::Uuid::new_v4().to_string();
+    let expected_id = request_id.clone();
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    let listener = window.listen("window-show-prepared", move |event| {
+        if serde_json::from_str::<String>(event.payload()).ok().as_ref() == Some(&expected_id) {
+            let _ = sender.try_send(());
+        }
+    });
+    let prepared = window.emit("prepare-window-show", &request_id).is_ok()
+        && receiver.recv_timeout(std::time::Duration::from_secs(5)).is_ok();
+    window.unlisten(listener);
+    if !prepared {
+        log::error!("Main window preparation failed; keeping the previous view hidden.");
+    }
+    prepared
+}
+
 pub fn animate_window_show(window: &tauri::WebviewWindow) {
     // Safety guard to ensure IS_ANIMATING is always reset even on panic
     struct AnimationGuard;
@@ -1658,8 +1687,13 @@ pub fn animate_window_show(window: &tauri::WebviewWindow) {
             retries += 1;
         }
         if !acquired {
-            log::warn!("Animation lock acquire timeout in show, forcing lock");
-            IS_ANIMATING.store(true, Ordering::SeqCst);
+            log::warn!("Window show already in progress, skipping duplicate request");
+            return;
+        }
+
+        let _guard = AnimationGuard;
+        if !prepare_main_window_show(&window) {
+            return;
         }
 
         // Emit visibility AFTER acquiring the lock so that a concurrent
@@ -1668,7 +1702,6 @@ pub fn animate_window_show(window: &tauri::WebviewWindow) {
         let _ = window.emit("window-visibility", true);
         let _ = rebuild_tray_menu(window.app_handle());
 
-        let _guard = AnimationGuard;
         let (
             view_mode,
             saved_width,

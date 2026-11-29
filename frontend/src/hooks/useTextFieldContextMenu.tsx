@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardPaste, Copy, Redo2, Scissors, TextSelect, Trash2, Undo2 } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
@@ -43,6 +43,11 @@ export function useTextFieldContextMenu(
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   const [snapshot, setSnapshot] = useState<SelectionSnapshot | null>(null);
   const [clipboardAvailable, setClipboardAvailable] = useState(false);
+  useEffect(() => {
+    const closeOnViewReset = () => setMenuPos(null);
+    window.addEventListener('cyberpaste-reset-view', closeOnViewReset);
+    return () => window.removeEventListener('cyberpaste-reset-view', closeOnViewReset);
+  }, []);
   const historyRef = useRef<HistoryState>({ stack: [value], index: 0 });
   const clipboardTextRef = useRef<string | null>(null);
 
