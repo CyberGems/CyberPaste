@@ -86,6 +86,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { EmojiPickerView } from './EmojiPickerView';
 import { MarqueeHint } from './MarqueeHint';
+import { useCompactMarquee } from '../hooks/useCompactMarquee';
 import { EMOJI_CATEGORIES } from '../data/emojis';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -466,6 +467,7 @@ interface CompactViewProps {
   rowHeight?: number;
   // NUEVO: selección múltiple compact
   selectedClipIds?: Set<string>;
+  onBulkSelectChange?: (ids: Set<string>) => void;
   onToggleClipSelect?: (id: string, multi: boolean) => void;
   onClearSelection?: () => void;
   onBulkCopy?: () => void;
@@ -728,6 +730,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   // NUEVO
   rowHeight = 40,
   selectedClipIds,
+  onBulkSelectChange,
   onToggleClipSelect,
   onClearSelection,
   onBulkCopy: _onBulkCopy,
@@ -2262,6 +2265,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   }
                   onRowsRendered={handleRowsRendered}
                   selectedClipIds={selectedClipIds}
+                  onBulkSelectChange={onBulkSelectChange}
                   onToggleClipSelect={onToggleClipSelect}
                   rowHeight={rowHeight}
                   onRowMouseEnter={handleRowMouseEnter}
@@ -2677,6 +2681,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 }
                 onRowsRendered={handleRowsRendered}
                 selectedClipIds={selectedClipIds}
+                onBulkSelectChange={onBulkSelectChange}
                 onToggleClipSelect={onToggleClipSelect}
                 rowHeight={rowHeight}
                 onRowMouseEnter={handleRowMouseEnter}
@@ -3373,7 +3378,7 @@ function CompactListRow({
     <div
       style={style}
       {...ariaAttributes}
-      className="box-border py-0.5 pl-2 pr-1"
+      className="box-border py-px pl-2 pr-1"
       onMouseLeave={() => onRowMouseLeave?.()}
     >
       <ClipRow
@@ -3440,6 +3445,7 @@ function CompactClipList({
   emptyLabel,
   onRowsRendered,
   selectedClipIds,
+  onBulkSelectChange,
   onToggleClipSelect,
   rowHeight,
   onRowMouseEnter,
@@ -3483,6 +3489,7 @@ function CompactClipList({
     all: { startIndex: number; stopIndex: number }
   ) => void;
   selectedClipIds?: Set<string>;
+  onBulkSelectChange?: (ids: Set<string>) => void;
   onToggleClipSelect?: (id: string, multi: boolean) => void;
   rowHeight?: number;
   onRowMouseEnter?: (clip: AppClip, e: React.MouseEvent) => void;
@@ -3506,6 +3513,16 @@ function CompactClipList({
   // (Tauri windows often measure as 0px on the initial hidden/layout frame).
   const [height, setHeight] = useState(() => Math.max(120, LAYOUT.COMPACT_HEIGHT - 140));
   const lastScrolledResetTokenRef = useRef<number | null>(null);
+  const marquee = useCompactMarquee({
+    containerRef,
+    getScroller: () => listRef.current?.element ?? null,
+    ids: clips.map((clip) => clip.id),
+    rowHeight: rowHeight ?? 40,
+    selectedIds: selectedClipIds,
+    onChange: onBulkSelectChange,
+    onStart: onClosePeek,
+    resetToken,
+  });
 
   const timeColWidth = useMemo(
     () => (compactShowTime ? getCompactTimeColumnWidth(clips, i18n.language) : 0),
@@ -3579,7 +3596,7 @@ function CompactClipList({
       clipNumbering,
       selectedClipIds,
       onToggleClipSelect,
-      onRowMouseEnter,
+      onRowMouseEnter: marquee.selecting ? undefined : onRowMouseEnter,
       onRowMouseLeave,
       isPeekVisible,
       peekClipId,
@@ -3613,6 +3630,7 @@ function CompactClipList({
       clipNumbering,
       selectedClipIds,
       onToggleClipSelect,
+      marquee.selecting,
       onRowMouseEnter,
       onRowMouseLeave,
       isPeekVisible,
@@ -3639,7 +3657,13 @@ function CompactClipList({
   }
 
   return (
-    <div ref={containerRef} className="relative h-full min-h-0 w-full">
+    <div
+      ref={containerRef}
+      data-el="compact-clip-list"
+      className="relative h-full min-h-0 w-full overflow-hidden"
+      onMouseDownCapture={marquee.onMouseDownCapture}
+      onClickCapture={marquee.onClickCapture}
+    >
       <List
         className={cn('no-scrollbar', showScrollbar && 'compact-mode-scrollbar')}
         rowComponent={CompactListRow}
@@ -3652,6 +3676,20 @@ function CompactClipList({
         overscanCount={12}
         onRowsRendered={onRowsRendered}
       />
+      {marquee.box && (
+        <div
+          data-el="marquee-selection-box"
+          data-selection-mode="compact"
+          className="pointer-events-none absolute z-50 rounded border border-primary/80 bg-primary/15"
+          style={{
+            left: marquee.box.left,
+            top: marquee.box.top,
+            width: marquee.box.right - marquee.box.left,
+            height: marquee.box.bottom - marquee.box.top,
+            boxShadow: '0 0 12px hsl(var(--primary) / 0.25)',
+          }}
+        />
+      )}
       {isLoading && (
         <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-cyan-500/30 border-t-cyan-500" />

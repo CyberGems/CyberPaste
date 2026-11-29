@@ -4104,6 +4104,7 @@ function App() {
                 settings?.compact_row_height === 44 ? 40 : (settings?.compact_row_height ?? 40)
               }
               selectedClipIds={selectedClipIds}
+              onBulkSelectChange={setSelectedClipIds}
               onToggleClipSelect={handleToggleClipSelect}
               onClearSelection={handleClearBulkSelection}
               onBulkCopy={handleBulkCopy}
