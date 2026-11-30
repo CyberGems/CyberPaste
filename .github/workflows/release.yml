@@ -34,6 +34,9 @@ jobs:
             throw 'A stable release tag such as v1.34.0 is required.'
           }
 
+      - name: Preserve repository line endings
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
