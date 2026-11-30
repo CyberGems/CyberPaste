@@ -39,6 +39,11 @@ export const FullPeek: React.FC<FullPeekProps> = ({
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  const titleBarBottom = Math.max(
+    0,
+    document.querySelector('[data-el="full-titlebar"]')?.getBoundingClientRect().bottom ?? 0
+  );
+  const viewportTop = Math.max(VIEWPORT_MARGIN, titleBarBottom + VIEWPORT_MARGIN);
 
   const isImage = clip.clip_type === 'image';
   const textToShow = clip.content || clip.preview || '';
@@ -59,11 +64,11 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   })();
 
   const maxAvailableW = Math.min(1280, vw - VIEWPORT_MARGIN * 2);
-  const maxAvailableH = Math.min(800, vh - VIEWPORT_MARGIN * 2);
+  const maxAvailableH = Math.min(800, vh - viewportTop - VIEWPORT_MARGIN);
 
   let width = Math.min(720, maxAvailableW);
   const listRect = document.querySelector('[data-clip-list="true"]')?.getBoundingClientRect();
-  const textTop = Math.max(VIEWPORT_MARGIN, listRect?.top ?? VIEWPORT_MARGIN);
+  const textTop = Math.max(viewportTop, listRect?.top ?? viewportTop);
   const textBottom = Math.min(vh - VIEWPORT_MARGIN, listRect?.bottom ?? vh - VIEWPORT_MARGIN);
   let calculatedMaxHeight = isImage
     ? Math.min(500, maxAvailableH)
@@ -96,7 +101,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   if (left + width > vw - VIEWPORT_MARGIN) left = vw - VIEWPORT_MARGIN - width;
 
   let top = isImage ? cardCenterY - calculatedMaxHeight / 2 : textTop;
-  if (top < VIEWPORT_MARGIN) top = VIEWPORT_MARGIN;
+  if (top < viewportTop) top = viewportTop;
   if (top + calculatedMaxHeight > vh - VIEWPORT_MARGIN)
     top = vh - VIEWPORT_MARGIN - calculatedMaxHeight;
 
@@ -130,12 +135,14 @@ export const FullPeek: React.FC<FullPeekProps> = ({
         <>
           {/* Subtle dimming backdrop overlay */}
           <motion.div
+            data-el="full-peek-backdrop"
             key="full-peek-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.1, ease: 'easeOut' }}
-            className="pointer-events-none fixed inset-0 z-[90] bg-background/35 backdrop-blur-[3px]"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] bg-background/35 backdrop-blur-[3px]"
+            style={{ top: titleBarBottom }}
           />
 
           {/* Peek Popover Container */}

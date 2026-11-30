@@ -703,6 +703,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       {/* ═══ Header — logo, optional info, window actions ═══ */}
       <div
         ref={titleBarRef}
+        data-el="full-titlebar"
         className="relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm"
       >
         <HudKeyframes />
