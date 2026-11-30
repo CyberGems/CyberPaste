@@ -233,7 +233,7 @@ export const ClipCard = memo(
         return (
           <pre
             data-el="clip-card-text"
-            className="clip-text-font whitespace-pre-wrap break-all text-[13px] font-medium leading-tight text-foreground/80"
+            className="clip-text-font whitespace-pre-wrap break-words text-[13px] font-medium leading-tight text-foreground/80"
           >
             <span>{cardText(clip)}</span>
           </pre>
@@ -243,8 +243,10 @@ export const ClipCard = memo(
           <pre
             data-el="clip-card-text"
             className={clsx(
-              'whitespace-pre-wrap break-all text-[13px] leading-tight text-foreground',
-              clip.clip_type === 'text' ? 'clip-text-font font-medium' : 'font-mono'
+              'whitespace-pre-wrap text-[13px] leading-tight text-foreground',
+              clip.clip_type === 'text'
+                ? 'clip-text-font break-words font-medium'
+                : 'break-all font-mono'
             )}
           >
             <span>{cardText(clip)}</span>
