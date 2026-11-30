@@ -16,10 +16,14 @@ export function createPeekContentLoader(read: ReadClip) {
     cancel() {
       generation++;
     },
-    async load(clip: ClipboardItem): Promise<ClipboardItem | null> {
+    async load(
+      clip: ClipboardItem,
+      accepts?: (complete: ClipboardItem) => boolean
+    ): Promise<ClipboardItem | null> {
       const request = ++generation;
       const complete = await loadPeekContent(clip, read);
-      return request === generation ? complete : null;
+      if (request !== generation) return null;
+      return !accepts || accepts(complete) ? complete : null;
     },
   };
 }

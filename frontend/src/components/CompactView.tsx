@@ -125,6 +125,7 @@ import { List, useListRef, type RowComponentProps } from 'react-window';
 import { CONTEXT_MENU_EVENT, type ContextMenuEventDetail } from '../utils/contextMenuEvents';
 import { LAYOUT } from '../constants';
 import { CompactBulkBar } from './CompactBulkBar';
+import { formatCompactText, textOverflowsCompactRow } from '../utils/compactPeek';
 import { createPeekContentLoader } from '../utils/peekContent';
 import { dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
 import { CompactPeek } from './CompactPeek';
@@ -1450,42 +1451,43 @@ export const CompactView: React.FC<CompactViewProps> = ({
         return;
       }
 
-      // Evitar peek en textos, URLs o archivos individuales que ya caben enteros en la fila.
-      // Los clips de imagen SIEMPRE deben permitir el peek para ver el preview ampliado.
-      const isTextOrFileType =
-        clip.clip_type === 'text' ||
-        clip.clip_type === 'code' ||
-        clip.clip_type === 'url' ||
-        clip.clip_type === 'rtf' ||
-        clip.clip_type === 'file';
-      const previewText = (clip.preview || '').trim();
-      const isShortContent =
-        isTextOrFileType &&
-        !previewText.includes('\n') &&
-        !previewText.includes('\r') &&
-        previewText.length <= 50;
-      if (isShortContent) {
-        if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-        return;
+      const isTextType = ['text', 'code', 'url', 'rtf'].includes(clip.clip_type);
+      // File previews retain their existing eligibility; images always allow a peek.
+      if (clip.clip_type === 'file') {
+        const label = (clip.preview || '').trim();
+        if (label.length <= 50 && !/[\n\r]/.test(label)) {
+          if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+          return;
+        }
       }
 
       if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
       const rowEl =
         (e.currentTarget as HTMLElement).closest('[data-clip-id]') ||
         (e.currentTarget as HTMLElement);
-      const rect = rowEl.getBoundingClientRect();
       const startX = e.clientX;
       const startY = e.clientY;
       peekOriginMousePosRef.current = { x: startX, y: startY };
       peekTimerRef.current = setTimeout(async () => {
         try {
-          const complete = await peekContentLoader.load(clip);
+          const complete = await peekContentLoader.load(clip, (full) => {
+            if (!rowEl.isConnected || rowEl.getAttribute('data-clip-id') !== clip.id) return false;
+            return (
+              !isTextType || textOverflowsCompactRow(rowEl, full.content || full.preview || '')
+            );
+          });
           if (!complete || !rowEl.isConnected || rowEl.getAttribute('data-clip-id') !== clip.id)
             return;
           peekTimerRef.current = null;
           setLoadedPeekClip(complete);
           setPeekClipId(clip.id);
-          setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+          const currentRect = rowEl.getBoundingClientRect();
+          setPeekAnchor({
+            x: currentRect.left,
+            y: currentRect.top,
+            width: currentRect.width,
+            height: currentRect.height,
+          });
           peekOriginMousePosRef.current = { x: startX, y: startY };
         } catch (error) {
           console.warn('Compact peek content unavailable:', error);
@@ -3148,8 +3150,11 @@ const ClipRow = memo(function ClipRow({
                 </span>
               </span>
             ) : (
-              <span className="truncate py-0.5 text-xs font-medium leading-normal">
-                {clip.preview.replace(/[\n\r\t]+/g, ' ')}
+              <span
+                data-el="compact-clip-text"
+                className="min-w-0 flex-1 truncate py-0.5 text-xs font-medium leading-normal"
+              >
+                {formatCompactText(clip.preview)}
               </span>
             )}
           </div>
