@@ -31,3 +31,8 @@ bounds={left:300,top:20,right:500,bottom:220};gate.observePointer(inside);assert
 gate.shown('a',()=>null);assert.equal(gate.canOpen('a',inside),true,'A recycled virtual card cannot retain an old block');
 gate.shown('a',()=>bounds);gate.reset();assert.equal(gate.canOpen('a',{x:350,y:100}),true,'Navigation and window visibility start a fresh visit');
 console.log('Full peek reentry checks passed (physical exits, overlays, movement, virtual rows and navigation)');
+const rowGate=createPeekReentryGate();const row={left:10,top:100,right:610,bottom:136};
+rowGate.shown('row',()=>row);
+for(const point of [{x:100,y:118},{x:400,y:118},{x:101,y:118}])assert.equal(rowGate.canOpen('row',point),false,'Leaving a thumbnail or visiting row actions is still the same row visit');
+rowGate.observePointer({x:101,y:99});assert.equal(rowGate.canOpen('row',{x:101,y:118}),true,'Only leaving the whole Compact row rearms its peek');
+console.log('Compact row reentry checks passed (thumbnail, text, actions and physical row boundaries)');

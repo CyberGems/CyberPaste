@@ -127,7 +127,7 @@ import { LAYOUT } from '../constants';
 import { CompactBulkBar } from './CompactBulkBar';
 import { formatCompactText, textOverflowsCompactRow } from '../utils/compactPeek';
 import { createPeekContentLoader } from '../utils/peekContent';
-import { dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
+import { createPeekReentryGate, dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
 import { CompactPeek } from './CompactPeek';
 import { usePinFlash } from '../hooks/usePinFlash';
 import { useFolderFlash } from '../hooks/useFolderFlash';
@@ -963,6 +963,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
+  const peekReentry = useMemo(() => createPeekReentryGate(), []);
 
   const cancelPendingPeek = useCallback(() => {
     peekContentLoader.cancel();
@@ -978,11 +979,23 @@ export const CompactView: React.FC<CompactViewProps> = ({
     setPeekClipId(null);
     setPeekAnchor(null);
   }, [cancelPendingPeek]);
+  const resetPeek = useCallback(() => {
+    peekReentry.reset();
+    closePeek();
+  }, [peekReentry, closePeek]);
   const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(
-    closePeek,
+    resetPeek,
     cancelPendingPeek,
     peekContextKey
   );
+
+  useEffect(() => {
+    const trackPointer = (event: MouseEvent) => {
+      peekReentry.observePointer({ x: event.clientX, y: event.clientY });
+    };
+    window.addEventListener('mousemove', trackPointer, { capture: true, passive: true });
+    return () => window.removeEventListener('mousemove', trackPointer, true);
+  }, [peekReentry]);
 
   useEffect(
     () =>
@@ -1433,6 +1446,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
 
       notePeekPointer(e.screenX, e.screenY);
       if (!peekArmedRef.current) return;
+      if (!peekReentry.canOpen(clip.id, { x: e.clientX, y: e.clientY })) return;
 
       peekContentLoader.cancel();
       setLoadedPeekClip((previous) => (previous?.id === clip.id ? previous : null));
@@ -1480,6 +1494,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
           if (!complete || !rowEl.isConnected || rowEl.getAttribute('data-clip-id') !== clip.id)
             return;
           peekTimerRef.current = null;
+          peekReentry.shown(clip.id, () =>
+            rowEl.isConnected && rowEl.getAttribute('data-clip-id') === clip.id
+              ? rowEl.getBoundingClientRect()
+              : null
+          );
           setLoadedPeekClip(complete);
           setPeekClipId(clip.id);
           const currentRect = rowEl.getBoundingClientRect();
@@ -1495,7 +1514,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
         }
       }, 750); // delay de 750ms para menor invasión
     },
-    [compactPeekEnabled, isDragging, notePeekPointer, peekArmedRef, peekContentLoader]
+    [compactPeekEnabled, isDragging, notePeekPointer, peekArmedRef, peekContentLoader, peekReentry]
   );
 
   const handleRowMouseLeave = useCallback(() => {
