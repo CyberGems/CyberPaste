@@ -3972,6 +3972,21 @@ function App() {
     updateNavSelection(detailClipIndex + 1);
   }, [detailClipIndex, clips.length, hasMore, updateNavSelection]);
 
+  // Reset peeks when navigation starts, before debounced results or the view morph arrive.
+  const peekContextKey = JSON.stringify([
+    selectedFolder,
+    searchQuery,
+    fullTypeFilter,
+    compactTypeFilter,
+    appFilter,
+    clipListResetToken,
+    isEmojiMode,
+    viewModeFading,
+    settings?.view_mode,
+    settings?.compact_peek_enabled,
+    settings?.full_peek_enabled,
+  ]);
+
   return (
     <div
       data-el="app-root"
@@ -4055,6 +4070,7 @@ function App() {
               isLoading={isLoading}
               theme={effectiveTheme}
               resetToken={clipListResetToken}
+              peekContextKey={peekContextKey}
               isPinned={settings?.pinned}
               onTogglePin={handleTogglePin}
               lockEnabled={lockEnabled}
@@ -4247,6 +4263,7 @@ function App() {
                       isLoading={isLoading}
                       hasMore={hasMore}
                       resetToken={clipListResetToken}
+                      peekContextKey={peekContextKey}
                       selectedClipId={selectedClipId}
                       onPaste={handlePaste}
                       onCopy={handleCopy}

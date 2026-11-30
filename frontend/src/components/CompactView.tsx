@@ -464,6 +464,7 @@ interface CompactViewProps {
   sourceApps?: SourceAppItem[];
   searchFocusToken?: number;
   resetToken?: number;
+  peekContextKey: string;
   clipNumbering?: 'positional' | 'countdown';
   isWindowActive?: boolean;
   // NUEVO: densidad de fila
@@ -729,6 +730,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   sourceApps = [],
   searchFocusToken,
   resetToken = 0,
+  peekContextKey,
   clipNumbering = 'positional',
   // NUEVO
   rowHeight = 40,
@@ -962,18 +964,25 @@ export const CompactView: React.FC<CompactViewProps> = ({
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
 
-  const closePeek = useCallback(() => {
+  const cancelPendingPeek = useCallback(() => {
     peekContentLoader.cancel();
-    setLoadedPeekClip(null);
-    setPeekClipId(null);
-    setPeekAnchor(null);
     peekOriginMousePosRef.current = null;
     if (peekTimerRef.current) {
       clearTimeout(peekTimerRef.current);
       peekTimerRef.current = null;
     }
   }, [peekContentLoader]);
-  const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(closePeek);
+  const closePeek = useCallback(() => {
+    cancelPendingPeek();
+    setLoadedPeekClip(null);
+    setPeekClipId(null);
+    setPeekAnchor(null);
+  }, [cancelPendingPeek]);
+  const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(
+    closePeek,
+    cancelPendingPeek,
+    peekContextKey
+  );
 
   useEffect(
     () =>
@@ -1413,14 +1422,6 @@ export const CompactView: React.FC<CompactViewProps> = ({
       }
     },
     [onLoadMore, filteredClips.length]
-  );
-
-  useEffect(
-    () => () => {
-      peekContentLoader.cancel();
-      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-    },
-    [peekContentLoader]
   );
 
   // NUEVO: handlers para peek popover

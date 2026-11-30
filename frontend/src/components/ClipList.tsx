@@ -29,6 +29,7 @@ interface ClipListProps {
   selectedClipId: string | null;
   onCardContextMenu?: (e: React.MouseEvent, id: string) => void;
   resetToken?: number;
+  peekContextKey: string;
   viewMode?: 'full' | 'compact';
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
@@ -208,6 +209,7 @@ export const ClipList: React.FC<ClipListProps> = ({
   typeFilter,
   cardFormat = 'square',
   resetToken = 0,
+  peekContextKey,
   reorderTargetClipId,
   reorderTargetPosition,
   reorderEnabled,
@@ -254,17 +256,24 @@ export const ClipList: React.FC<ClipListProps> = ({
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
 
-  const closePeek = useCallback(() => {
+  const cancelPendingPeek = useCallback(() => {
     peekRequestRef.current++;
-    setPeekClip(null);
-    setPeekAnchor(null);
     peekOriginMousePosRef.current = null;
     if (peekTimerRef.current) {
       clearTimeout(peekTimerRef.current);
       peekTimerRef.current = null;
     }
   }, []);
-  const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(closePeek);
+  const closePeek = useCallback(() => {
+    cancelPendingPeek();
+    setPeekClip(null);
+    setPeekAnchor(null);
+  }, [cancelPendingPeek]);
+  const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(
+    closePeek,
+    cancelPendingPeek,
+    peekContextKey
+  );
 
   useEffect(
     () =>
