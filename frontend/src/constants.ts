@@ -63,4 +63,3 @@ export const LAYOUT = {
 export const CLIP_LIST_HEIGHT = LAYOUT.WINDOW_HEIGHT - LAYOUT.CONTROL_BAR_HEIGHT;
 // Width of each virtual grid column cell = card width + gap between cards
 export const COLUMN_WIDTH = LAYOUT.CARD_WIDTH + LAYOUT.CARD_GAP;
-export const PREVIEW_CHAR_LIMIT = 300;

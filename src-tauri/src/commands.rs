@@ -428,6 +428,8 @@ fn clip_to_list_item(clip: &Clip, image_path: Option<&str>, preview_only: bool) 
         clip_type: clip.clip_type.clone(),
         content: content_str,
         preview: clip.text_preview.clone(),
+        card_preview: (preview_only && matches!(clip.clip_type.as_str(), "text" | "code" | "url" | "rtf"))
+            .then(|| crate::card_preview::text(&clip.content)),
         content_length,
         folder_id: clip.folder_id.map(|id| id.to_string()),
         created_at: clip.created_at.to_rfc3339(),
@@ -461,6 +463,7 @@ fn clip_to_detail_item(
         clip_type: clip.clip_type.clone(),
         content: content_str,
         preview: clip.text_preview.clone(),
+        card_preview: None,
         content_length: String::from_utf8_lossy(&clip.content).chars().count(),
         folder_id: clip.folder_id.map(|id| id.to_string()),
         created_at: clip.created_at.to_rfc3339(),
@@ -6836,6 +6839,41 @@ pub fn open_text_in_system_viewer(text: String) -> Result<(), String> {
 #[cfg(test)]
 mod list_item_tests {
     use super::*;
+
+    #[test]
+    fn text_list_cards_receive_body_without_replacing_the_compact_label() {
+        for clip_type in ["text", "code", "url", "rtf"] {
+            let body = format!("First line\n\n{}", "More content for the card.\n".repeat(35));
+            let clip = Clip {
+                clip_type: clip_type.to_string(),
+                content: body.clone().into_bytes(),
+                text_preview: "Short list title".to_string(),
+                ..Clip::default()
+            };
+            let item = clip_to_list_item(&clip, None, true);
+            assert_eq!(item.preview, "Short list title");
+            assert_eq!(item.card_preview.as_deref(), Some(body.as_str()));
+            assert!(item.content.is_empty());
+            assert_eq!(item.content_length, body.chars().count());
+            let full = clip_to_detail_item(&clip, None, None);
+            assert_eq!(full.content, body);
+            assert!(full.card_preview.is_none());
+        }
+    }
+
+    #[test]
+    fn large_card_bodies_are_bounded_and_non_text_payloads_are_not_duplicated() {
+        let body = "😀".repeat(100_000);
+        let clip = Clip { clip_type: "text".into(), content: body.into_bytes(), ..Clip::default() };
+        let item = clip_to_list_item(&clip, None, true);
+        assert_eq!(item.card_preview.unwrap().chars().count(), crate::card_preview::MAX_CARD_PREVIEW_CHARS);
+        assert_eq!(item.content_length, 100_000);
+        assert!(item.content.is_empty());
+        for clip_type in ["file", "image"] {
+            let clip = Clip { clip_type: clip_type.into(), content: b"payload".to_vec(), ..Clip::default() };
+            assert!(clip_to_list_item(&clip, None, true).card_preview.is_none());
+        }
+    }
 
     fn test_png() -> Vec<u8> {
         use image::ImageEncoder;

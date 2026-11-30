@@ -332,3 +332,4 @@ execFileSync(process.execPath, ['scripts/check-view-scale-feedback.mjs'], { stdi
 execFileSync(process.execPath, ['scripts/check-peek-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-peek-content.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-peek-lifecycle.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-card-preview.mjs'], { stdio: 'inherit' });

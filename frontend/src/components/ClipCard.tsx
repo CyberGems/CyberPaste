@@ -3,7 +3,8 @@ import { clsx } from 'clsx';
 import { useMemo, memo, useState, forwardRef, useEffect, useRef, useCallback } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
-import { LAYOUT, PREVIEW_CHAR_LIMIT } from '../constants';
+import { LAYOUT } from '../constants';
+import { cardText } from '../utils/cardPreview';
 import {
   Check,
   MoveHorizontal,
@@ -230,23 +231,27 @@ export const ClipCard = memo(
         );
       } else if (clip.clip_type === 'rtf') {
         return (
-          <pre className="clip-text-font whitespace-pre-wrap break-all text-[13px] font-medium leading-tight text-foreground/80">
-            <span>{(clip.preview || clip.content).substring(0, PREVIEW_CHAR_LIMIT)}</span>
+          <pre
+            data-el="clip-card-text"
+            className="clip-text-font whitespace-pre-wrap break-all text-[13px] font-medium leading-tight text-foreground/80"
+          >
+            <span>{cardText(clip)}</span>
           </pre>
         );
       } else {
         return (
           <pre
+            data-el="clip-card-text"
             className={clsx(
               'whitespace-pre-wrap break-all text-[13px] leading-tight text-foreground',
               clip.clip_type === 'text' ? 'clip-text-font font-medium' : 'font-mono'
             )}
           >
-            <span>{(clip.content || clip.preview).substring(0, PREVIEW_CHAR_LIMIT)}</span>
+            <span>{cardText(clip)}</span>
           </pre>
         );
       }
-    }, [clip.clip_type, clip.content, clip.preview, imageSrc, filePaths]);
+    }, [clip.clip_type, clip.content, clip.preview, clip.card_preview, imageSrc, filePaths]);
 
     const [menuHighlight, setMenuHighlight] = useState(false);
     const menuHighlightRef = useRef(false);

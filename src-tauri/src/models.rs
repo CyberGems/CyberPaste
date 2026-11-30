@@ -462,6 +462,8 @@ pub struct ClipboardItem {
     pub clip_type: String,
     pub content: String,
     pub preview: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub card_preview: Option<String>,
     pub content_length: usize,
     pub folder_id: Option<String>,
     pub created_at: String,

@@ -3,6 +3,7 @@ export interface ClipboardItem {
   clip_type: string;
   content: string;
   preview: string;
+  card_preview?: string | null;
   content_length: number;
   folder_id: string | null;
   created_at: string;

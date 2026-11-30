@@ -2,6 +2,7 @@
 
 mod github_star;
 mod github_star_cli;
+mod card_preview;
 mod sample_clips;
 mod onboarding;
 use std::fs;
