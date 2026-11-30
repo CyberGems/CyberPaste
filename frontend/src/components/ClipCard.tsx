@@ -5,6 +5,7 @@ import { convertFileSrc } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
 import { LAYOUT } from '../constants';
 import { cardText } from '../utils/cardPreview';
+import { cardClickAction } from '../utils/cardInteraction';
 import {
   Check,
   MoveHorizontal,
@@ -132,6 +133,7 @@ export const ClipCard = memo(
       return t('clipType.text') === 'clipType.text' ? 'Text' : t('clipType.text');
     }, [clip.clip_type, t]);
     const [hovered, setHovered] = useState(false);
+    const [isOverContent, setIsOverContent] = useState(false);
     const hoverLocked = useListHoverLocked();
     const title = clip.source_app || clip.clip_type.toUpperCase();
 
@@ -336,7 +338,7 @@ export const ClipCard = memo(
       <Tooltip
         label={actionTooltip ? <span>{actionTooltip}</span> : undefined}
         placement="top"
-        disabled={!actionTooltip || isOverActions}
+        disabled={!actionTooltip || isOverActions || !isOverContent}
       >
         <div
           ref={ref}
@@ -371,12 +373,16 @@ export const ClipCard = memo(
               if (hoverLocked || isListHoverLocked() || foreignMenuOpenRef.current) return;
               leftWhileMenuRef.current = false;
               setHovered(true);
+              setIsOverContent(
+                Boolean((e.target as Element).closest('[data-el="clip-card-content"]'))
+              );
               onCardMouseEnter?.(e, clip);
             }}
             onMouseMove={(e) => {
               if (hoverLocked || isListHoverLocked() || foreignMenuOpenRef.current) return;
               setHovered(true);
               const target = e.target as HTMLElement;
+              setIsOverContent(Boolean(target.closest('[data-el="clip-card-content"]')));
               const over = Boolean(
                 target.closest('[data-el="clip-card-hover-actions"]') || target.closest('button')
               );
@@ -389,23 +395,36 @@ export const ClipCard = memo(
               onCardMouseMove?.(e, clip);
             }}
             onMouseLeave={() => {
+              setIsOverContent(false);
               setIsOverActions(false);
               if (menuHighlightRef.current) leftWhileMenuRef.current = true;
               else setHovered(false);
               onCardMouseLeave?.();
             }}
             onClick={(e) => {
-              if (onCardClick && (e.ctrlKey || e.metaKey || e.shiftKey)) {
-                onCardClick(clip.id, e);
-                return;
-              }
-              if (!singleClickPaste && onCardClick) {
-                onCardClick(clip.id, e);
-              } else {
-                onPaste(clip.id);
-              }
+              const action = cardClickAction(
+                Boolean((e.target as Element).closest('[data-el="clip-card-content"]')),
+                e.ctrlKey || e.metaKey || e.shiftKey,
+                singleClickPaste
+              );
+              if (action === 'select') onCardClick?.(clip.id, e);
+              else if (action === 'paste') onPaste(clip.id);
             }}
-            onDoubleClick={!singleClickPaste ? () => onPaste(clip.id) : undefined}
+            onDoubleClick={
+              !singleClickPaste
+                ? (e) => {
+                    if (
+                      cardClickAction(
+                        Boolean((e.target as Element).closest('[data-el="clip-card-content"]')),
+                        e.ctrlKey || e.metaKey || e.shiftKey,
+                        singleClickPaste,
+                        true
+                      ) === 'paste'
+                    )
+                      onPaste(clip.id);
+                  }
+                : undefined
+            }
             onContextMenu={handleContextMenu}
             className={clsx(
               'relative isolate flex h-full w-full cursor-pointer select-none flex-col overflow-hidden rounded-2xl border bg-card/85 transition-[border-color,box-shadow,opacity,transform] duration-150',
@@ -576,12 +595,7 @@ export const ClipCard = memo(
                 >
                   <span
                     ref={titleTextRef}
-                    onClick={(e) => {
-                      if (clip.source_app && onFilterByApp) {
-                        e.stopPropagation();
-                        onFilterByApp(clip.source_app);
-                      }
-                    }}
+                    data-el="clip-card-source"
                     style={
                       showHover && titleOverflow > 0
                         ? ({
@@ -595,8 +609,7 @@ export const ClipCard = memo(
                       showHover ? 'text-primary' : 'text-secondary-foreground',
                       showHover && titleOverflow > 0
                         ? 'inline-block will-change-transform'
-                        : 'min-w-0 flex-1 truncate',
-                      clip.source_app && onFilterByApp && 'cursor-pointer'
+                        : 'min-w-0 flex-1 truncate'
                     )}
                   >
                     {title}
