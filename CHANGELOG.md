@@ -2,6 +2,38 @@
 
 All notable changes to CyberPaste are documented here.
 
+## [1.34.0] - 2026-11-30
+
+### 🇺🇸 English
+
+- **Three-step first-run onboarding**: Guide new users through language, live theme selection and a ready screen, with optional localized starter clips and sample artwork.
+- **Independent portable profiles**: Store portable history, settings, images, sounds and backups in a `data` folder beside the executable, separate from the installed profile, with migration instructions from `%APPDATA%\CyberPaste`.
+- **Complete six-language coverage**: Add Italian and Portuguese (Brazil), complete German and French, and maintain full coverage in English, Spanish, German, French, Italian and Portuguese. Japanese and Chinese are no longer available.
+- **Accurate Full-mode hover previews**: Show complete text only when it overflows, keep previews open while reading and scrolling, dismiss them when context changes, and improve titlebar and image dismissal behavior.
+- **A clearer Compact list**: Load complete overflow text, show previews only for clipped rows, tighten row spacing and support marquee selection.
+- **A refined Full-mode grid**: Match Compact typography, improve card spacing, remove horizontal scrolling, open Details by default for new profiles and add reliable zoom shortcuts with key badges.
+- **More predictable selection and dragging**: Clear selection from empty space or search, and keep edge scrolling active while dragging at the viewport boundary.
+- **Cleaner search and startup**: Reset search by default when reopening the window and prepare the clean view before showing it.
+- **Clearer settings and shortcuts**: Move shared window placement to General, clarify folder shortcut badges and localized key names, and document Full-grid zoom shortcuts in both languages.
+- **More useful status and tray guidance**: Show the installed version in update notices, refine the up-to-date state in About, add a GitHub star action, and defer automatic tray guidance until onboarding is complete without stealing focus.
+- **Improved capture recognition and OCR**: Recognize marked captures even when the clipboard owner changes, and limit OCR diacritic repair to Spanish.
+- **Localized examples and refreshed documentation**: Refresh starter clips and sample artwork, use the app display name in generated examples, and add bilingual onboarding and tray screenshots.
+
+### 🇪🇸 Español
+
+- **Asistente inicial de tres pasos**: Guía a quienes empiezan por idioma, selección interactiva del tema y una pantalla final, con clips iniciales localizados y arte de ejemplo opcionales.
+- **Perfiles portátiles independientes**: Guarda historial, ajustes, imágenes, sonidos y copias de seguridad portátiles en una carpeta `data` junto al ejecutable, separada del perfil instalado, con instrucciones para migrar desde `%APPDATA%\CyberPaste`.
+- **Cobertura completa de seis idiomas**: Añade italiano y portugués de Brasil, completa alemán y francés y mantiene todas las traducciones en inglés, español, alemán, francés, italiano y portugués. Ya no están disponibles japonés ni chino.
+- **Vistas previas precisas en Pantalla Completa**: Muestra todo el texto solo cuando se desborda, mantiene la vista abierta mientras se lee o desplaza, la cierra al cambiar el contexto y mejora el cierre desde la barra de título y las imágenes.
+- **Lista Compacta más clara**: Carga el texto completo cuando se desborda, muestra vistas previas solo en filas recortadas, reduce el espacio entre filas y permite seleccionar mediante arrastre.
+- **Rejilla de Pantalla Completa refinada**: Iguala la tipografía de Compacto, ajusta el espacio de las tarjetas, elimina el desplazamiento horizontal, abre Detalles por defecto en perfiles nuevos y añade atajos de zoom fiables con indicadores de tecla.
+- **Selección y arrastre más previsibles**: Quita la selección al pulsar en un espacio vacío o en la búsqueda y mantiene el desplazamiento de borde mientras se arrastra junto al límite de la vista.
+- **Búsqueda e inicio más limpios**: Restablece la búsqueda por defecto al reabrir la ventana y prepara una vista limpia antes de mostrarla.
+- **Ajustes y atajos más claros**: Mueve la posición compartida de ventanas a General, aclara los indicadores de atajos de carpetas y los nombres localizados de teclas, y documenta los atajos de zoom de la rejilla en ambos idiomas.
+- **Estado y bandeja más útiles**: Muestra la versión instalada en los avisos, mejora el estado actualizado de Acerca de, añade una acción para destacar el proyecto en GitHub y espera a terminar el onboarding antes de mostrar la guía de bandeja sin robar el foco.
+- **Mejor reconocimiento de capturas y OCR**: Reconoce capturas marcadas aunque cambie el propietario del portapapeles y limita la reparación de diacríticos OCR al español.
+- **Ejemplos localizados y documentación renovada**: Actualiza clips y arte de ejemplo, usa el nombre visible de la app en los ejemplos generados y añade capturas bilingües del onboarding y la bandeja.
+
 ## [1.33.0] - 2026-11-26
 
 ### 🇺🇸 English

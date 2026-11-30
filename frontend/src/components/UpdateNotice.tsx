@@ -230,7 +230,9 @@ export function UpdateNotice({
             <span
               id="update-notice-version"
               className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary"
-              aria-label={t('settings.updatesAvailableVersion', { version: tag.replace(/^v/i, '') })}
+              aria-label={t('settings.updatesAvailableVersion', {
+                version: tag.replace(/^v/i, ''),
+              })}
             >
               {tag}
             </span>

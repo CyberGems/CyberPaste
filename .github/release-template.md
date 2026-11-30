@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds a reactive, layout-integrated Full-mode details panel with persistent preview settings, centered image zoom and pan, clearer bulk selection, predictable Explorer filenames, and polished tray branding, alongside refreshed bilingual privacy guidance.
+Adds guided first-run setup, richer overflow previews and smoother Full/Compact interactions, expands the app to six fully covered languages, and gives portable builds an independent data profile, alongside clearer app status, OCR handling and capture fixes.
 <!-- changelog-summary:end -->
 
 > **New to CyberPaste?** A fast, privacy-first Windows clipboard manager with history, folders, OCR, and optional AI actions.
@@ -18,20 +18,24 @@ Adds a reactive, layout-integrated Full-mode details panel with persistent previ
 
 ### ✨ Key Features & Highlights
 
-- **Reactive details in their own space**: Full mode gains a live clip preview, selected count, stacked-card bulk indicator, disabled Copy for multiple clips, previous/next navigation, and a dedicated layout column that never covers cards.
-- **Persistent, flexible previews**: Panel visibility and text zoom survive restarts, titles show the clip slot, text starts larger, images zoom independently, and deleting clips leaves the panel open.
-- **Centered image zoom and pan**: Scale images from 100% to 300% around the viewport center, then drag with grab/grabbing cursors to inspect any area.
-- **Clearer bulk selection**: Marquee drags highlight only the selected cards, even when the previously active clip is outside the selection.
-- **Predictable Explorer filenames**: Pasted history images use `Clipboard_image.png`, followed by `Clipboard_image(01).png`, `Clipboard_image(02).png`, and so on.
-- **More lively tray branding**: CyberPaste and CyberGems brand marks brighten together on hover, with a subtle zoom on both icons.
-- **Refreshed privacy guidance**: Bilingual documentation clarifies local storage paths, optional AI and update connections, installer names, and keyboard shortcuts.
+- **Three-step onboarding**: Set the language, preview a theme live and finish setup with optional localized starter clips and artwork.
+- **Independent portable profile**: Keep portable history, settings and media in `data` beside the executable, separate from the installed profile, with a migration path from `%APPDATA%\CyberPaste`.
+- **Six fully covered languages**: Use English, Spanish, German, French, Italian or Portuguese (Brazil), with complete app strings in each.
+- **More useful Full previews**: Read complete overflowing text, keep a peek open while scrolling, and dismiss it when the view context changes.
+- **A tighter Compact list**: See complete text only for rows that actually overflow, with reduced spacing and marquee selection.
+- **Smoother Full-mode browsing**: Get matching typography, reliable zoom shortcuts with key badges, edge scrolling during drag selection and Details open by default for new profiles.
+- **Simpler search and startup**: Search resets by default on reopen, and the clean view is ready before the window appears.
+- **Clearer settings and shortcut help**: Find shared window placement under General, with localized key names and bilingual Full-grid zoom guidance.
+- **Better app status and tray behavior**: See the installed version in update notices, a clearer About status and GitHub star action, plus tray guidance after onboarding without focus theft.
+- **Improved clipboard and OCR handling**: Recognize marked captures after clipboard ownership changes and limit OCR diacritic repair to Spanish.
+- **Refreshed localized examples**: Use updated starter clips and artwork, with the app display name in generated examples.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade un panel de detalles reactivo e integrado en Pantalla Completa, con ajustes persistentes, zoom centrado y paneo de imágenes, selección múltiple más clara, nombres predecibles en el Explorador y marca del tray pulida, además de documentación de privacidad bilingüe actualizada.
+Añade configuración inicial guiada, vistas previas más completas y mejoras en Completo y Compacto; amplía la app a seis idiomas con cobertura completa y separa los datos de la versión portable, además de aclarar el estado de la app y mejorar OCR y capturas.
 
 > **¿Nuevo en CyberPaste?** Un gestor de portapapeles rápido y privado para Windows, con historial, carpetas, OCR y acciones de IA opcionales.
 
@@ -39,13 +43,17 @@ Añade un panel de detalles reactivo e integrado en Pantalla Completa, con ajust
 
 ### ✨ Novedades destacadas
 
-- **Detalles reactivos en su propio espacio**: Pantalla Completa gana vista previa en vivo, contador de selección, indicador de tarjetas apiladas, Copiar desactivado para varios clips, navegación anterior/siguiente y una columna propia que nunca tapa las tarjetas.
-- **Vistas previas persistentes y flexibles**: La visibilidad del panel y el zoom del texto sobreviven a los reinicios, el título muestra la ranura, el texto empieza más grande, las imágenes tienen zoom independiente y borrar clips deja el panel abierto.
-- **Zoom centrado y paneo de imágenes**: Escala imágenes entre 100% y 300% desde el centro del visor y arrástralas con cursores de agarre para inspeccionar cualquier zona.
-- **Selección múltiple más clara**: El arrastre resalta solo las tarjetas elegidas, aunque el clip activo anterior quede fuera de la selección.
-- **Nombres predecibles en el Explorador**: Las imágenes pegadas desde el historial usan `Clipboard_image.png`, después `Clipboard_image(01).png`, `Clipboard_image(02).png`, etc.
-- **Marca del tray más viva**: Las marcas CyberPaste y CyberGems se iluminan juntas al pasar el cursor, con un zoom sutil en ambos iconos.
-- **Privacidad mejor documentada**: La documentación bilingüe aclara rutas locales, conexiones opcionales de IA y actualizaciones, nombres del instalador y atajos de teclado.
+- **Asistente inicial de tres pasos**: Elige el idioma, previsualiza temas al instante y termina la configuración con clips y arte localizados opcionales.
+- **Perfil portable independiente**: Guarda historial, ajustes y archivos multimedia en `data` junto al ejecutable, aparte del perfil instalado, con una guía para migrar desde `%APPDATA%\CyberPaste`.
+- **Seis idiomas completos**: Usa inglés, español, alemán, francés, italiano o portugués de Brasil, con todas las cadenas traducidas en cada uno.
+- **Vistas previas más útiles en Completo**: Lee el texto desbordado completo, mantén la vista abierta mientras desplazas y ciérrala al cambiar de contexto.
+- **Lista Compacta más ágil**: Muestra el texto completo solo cuando una fila se desborda, con menos espacio y selección múltiple mediante arrastre.
+- **Navegación más fluida en Completo**: Igualamos la tipografía, añadimos atajos de zoom con indicadores de tecla, mantenemos el desplazamiento de borde al arrastrar y abrimos Detalles por defecto en perfiles nuevos.
+- **Búsqueda e inicio más sencillos**: La búsqueda se restablece por defecto al reabrir y la vista limpia queda lista antes de mostrar la ventana.
+- **Ajustes y ayuda de atajos más claros**: Encuentra la posición compartida de ventanas en General, con nombres de teclas localizados y guía bilingüe para el zoom de la rejilla.
+- **Estado y bandeja mejorados**: Consulta la versión instalada y un estado más claro en Acerca de; destaca el proyecto en GitHub y recibe la guía de bandeja tras el onboarding sin perder el foco.
+- **Mejoras de portapapeles y OCR**: Reconoce capturas marcadas aunque cambie el propietario del portapapeles y limita al español la reparación OCR de diacríticos.
+- **Ejemplos localizados renovados**: Incluye clips y arte inicial actualizados y usa el nombre visible de la app en los ejemplos generados.
 
 ### ℹ️ Antes de instalar
 
