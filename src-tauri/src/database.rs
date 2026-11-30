@@ -866,7 +866,7 @@ impl Database {
                     "INSERT INTO clips (uuid, clip_type, content, text_preview, content_hash,
                      folder_id, is_deleted, is_thumbnail, source_app, source_icon, metadata,
                      sort_order, is_pinned, created_at, last_accessed)
-                     VALUES (?, ?, ?, ?, ?, NULL, 0, 0, 'CyberPaste.exe', NULL, ?, ?, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+                     VALUES (?, ?, ?, ?, ?, NULL, 0, 0, 'CyberPaste', NULL, ?, ?, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
                 )
                 .bind(uuid::Uuid::new_v4().to_string()).bind(sample.clip_type)
                 .bind(&sample.content).bind(&sample.preview).bind(&hash)
@@ -878,7 +878,7 @@ impl Database {
                 } else { None };
                 let updated: Vec<String> = sqlx::query_scalar(
                     "UPDATE clips SET content = ?, text_preview = ?, content_hash = ?, metadata = ?,
-                     source_app = 'CyberPaste.exe', source_icon = NULL
+                     source_app = 'CyberPaste', source_icon = NULL
                      WHERE clip_type = ? AND content_hash = ? AND source_app = ?
                      AND (metadata IS NULL OR metadata = ?) RETURNING uuid"
                 )
@@ -950,6 +950,10 @@ mod tests {
                 .unwrap();
         assert_eq!(clip_types, ["text", "image", "code", "url", "text"]);
 
+        let sources: Vec<String> = sqlx::query_scalar("SELECT source_app FROM clips ORDER BY sort_order")
+            .fetch_all(&db.pool).await.unwrap();
+        assert_eq!(sources, vec!["CyberPaste"; 5]);
+
         let code_sample: String = sqlx::query_scalar(
             "SELECT CAST(content AS TEXT) FROM clips WHERE clip_type = 'code'",
         )
@@ -1009,9 +1013,15 @@ mod tests {
         let image: Vec<u8> = sqlx::query_scalar("SELECT content FROM clips WHERE uuid = 'old-sample'")
             .fetch_one(&db.pool).await.unwrap();
         assert_eq!(image, crate::sample_clips::IMAGE);
+        let sample_source: String = sqlx::query_scalar("SELECT source_app FROM clips WHERE uuid = 'old-sample'")
+            .fetch_one(&db.pool).await.unwrap();
+        assert_eq!(sample_source, "CyberPaste");
         let edited: String = sqlx::query_scalar("SELECT CAST(content AS TEXT) FROM clips WHERE uuid = 'edited-sample'")
             .fetch_one(&db.pool).await.unwrap();
         assert_eq!(edited, "My revised welcome");
+        let edited_source: String = sqlx::query_scalar("SELECT source_app FROM clips WHERE uuid = 'edited-sample'")
+            .fetch_one(&db.pool).await.unwrap();
+        assert_eq!(edited_source, "CyberPaste.exe");
         let source: String = sqlx::query_scalar("SELECT source_app FROM clips WHERE uuid = 'user-link'")
             .fetch_one(&db.pool).await.unwrap();
         assert_eq!(source, "chrome.exe");

@@ -354,6 +354,9 @@ mod tests {
                 .unwrap();
         assert!(welcome.starts_with("Te damos la bienvenida"));
         assert!(welcome.contains("Alt+V"));
+        let sources: Vec<String> = sqlx::query_scalar("SELECT source_app FROM clips")
+            .fetch_all(&db.pool).await.unwrap();
+        assert_eq!(sources, vec!["CyberPaste"; 5]);
         let mut settings = AppSettings::default();
         assert!(
             migrate_state(&db.path.with_extension("json"), &db, &mut settings)

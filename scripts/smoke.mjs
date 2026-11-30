@@ -199,6 +199,14 @@ if (APP === 'CyberPaste') {
     }
   }
   const onboardingSource = fs.readFileSync('src-tauri/src/onboarding.rs', 'utf8');
+  const databaseSource = fs.readFileSync('src-tauri/src/database.rs', 'utf8');
+  const sampleWriter = databaseSource.slice(
+    databaseSource.indexOf('pub(crate) async fn write_sample_clips('),
+    databaseSource.indexOf('\nasync fn add_column_if_missing')
+  );
+  if (sampleWriter.includes("'CyberPaste.exe'") || !sampleWriter.includes("'CyberPaste'")) {
+    problems.push('generated samples must use the app display name, not an executable name');
+  }
   const trayTipSource = fs.readFileSync('src-tauri/src/tray_pin_tip.rs', 'utf8');
   if (!trayTipSource.includes('show_pin_tip(&app, false).await') ||
       !trayTipSource.includes('.focusable(request_focus)') ||
