@@ -144,7 +144,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 
 ### 🖥️ Integración con escritorio
 - **Atajo global**: alterna la ventana del portapapeles (predeterminado: `Ctrl+Shift+V`)
-- **Consciente de múltiples pantallas**: se abre automáticamente en el monitor activo según la posición del cursor
+- **Consciente de múltiples pantallas**: General comparte la posición Inteligente, Cursor o Caret entre ambas vistas; Completo usa esa opción para elegir el monitor
 - **Ecosistema de ventanas modulares**: ventanas optimizadas y separadas para el Portapapeles principal, el menú de la bandeja del sistema, Configuración con varias pestañas, el Visor de imágenes y OCR, y las notificaciones emergentes
 - **Marca animada en la bandeja**: las marcas CyberPaste y CyberGems se iluminan juntas al pasar el cursor, con un zoom sutil en ambos iconos
 - **Inyección de pegado automático**: pega los clips seleccionados directamente en la aplicación activa
@@ -222,6 +222,8 @@ CyberPaste guarda todo lo que copias y lo conserva en tu PC: sin cuenta y sin nu
 3. Búscalo o desplázate y haz clic para volver a pegarlo.
 
 Usa `Ctrl+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Puedes personalizar el atajo global en Configuración. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
+
+Los perfiles nuevos empiezan con Detalles abierto. Por defecto, reabrir CyberPaste limpia la búsqueda anterior y vuelve a la vista y carpeta configuradas; cambia **Restablecer vista al pegar** en Configuración para conservar el contexto de navegación.
 
 Consulta [¿Cómo se usa CyberPaste?](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas.
 

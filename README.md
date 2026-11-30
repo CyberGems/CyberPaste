@@ -144,7 +144,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 
 ### 🖥️ Desktop Integration
 - **Global Hotkey** — Toggle the clipboard window (default: `Ctrl+Shift+V`)
-- **Multi-Display Aware** — Automatically presents on the active monitor based on cursor position
+- **Multi-Display Aware**: General settings share Smart, Cursor or Caret positioning across both views; Full uses that choice to select the monitor
 - **Modular Window Ecosystem** — Separate optimized windows for Main Clipboard, System Tray Menu, Multi-tab Settings, Image Viewer & OCR, and Toast Notifications
 - **Animated Tray Branding** — CyberPaste and CyberGems marks brighten together on hover, with a subtle zoom on both icons
 - **Auto-Paste Injection** — Paste selected clips directly into the active application
@@ -222,6 +222,8 @@ CyberPaste records everything you copy and keeps it on your PC: no account, no c
 3. Search or scroll to the clip you need, then click to paste it back.
 
 Use `Ctrl+M` to switch between Full and Compact view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
+
+New profiles start with Details open. By default, reopening CyberPaste clears the previous search and returns to the configured view and folder; change **Reset view on paste** in Settings to keep your browsing context.
 
 See [How Do You Use CyberPaste?](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
