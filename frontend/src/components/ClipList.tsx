@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMe
 // @ts-ignore
 import { Grid, GridImperativeAPI, CellComponentProps } from 'react-window';
 import { invoke } from '@tauri-apps/api/core';
-import { dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
+import { createPeekReentryGate, dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
 import { textOverflowsCard } from '../utils/fullPeek';
 import { listen } from '@tauri-apps/api/event';
 import { ClipCard } from './ClipCard';
@@ -255,6 +255,7 @@ export const ClipList: React.FC<ClipListProps> = ({
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peekOriginMousePosRef = useRef<{ x: number; y: number } | null>(null);
   const searchHistoryOpenRef = useRef(false);
+  const peekReentry = useMemo(() => createPeekReentryGate(), []);
 
   const cancelPendingPeek = useCallback(() => {
     peekRequestRef.current++;
@@ -269,11 +270,23 @@ export const ClipList: React.FC<ClipListProps> = ({
     setPeekClip(null);
     setPeekAnchor(null);
   }, [cancelPendingPeek]);
+  const resetPeek = useCallback(() => {
+    peekReentry.reset();
+    closePeek();
+  }, [peekReentry, closePeek]);
   const { armedRef: peekArmedRef, notePointer: notePeekPointer } = usePeekPointerArm(
-    closePeek,
+    resetPeek,
     cancelPendingPeek,
     peekContextKey
   );
+
+  useEffect(() => {
+    const trackPointer = (event: MouseEvent) => {
+      peekReentry.observePointer({ x: event.clientX, y: event.clientY });
+    };
+    window.addEventListener('mousemove', trackPointer, { capture: true, passive: true });
+    return () => window.removeEventListener('mousemove', trackPointer, true);
+  }, [peekReentry]);
 
   useEffect(
     () =>
@@ -323,6 +336,7 @@ export const ClipList: React.FC<ClipListProps> = ({
 
       notePeekPointer(e.screenX, e.screenY);
       if (!peekArmedRef.current) return;
+      if (!peekReentry.canOpen(clip.id, { x: e.clientX, y: e.clientY })) return;
 
       if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
 
@@ -380,12 +394,18 @@ export const ClipList: React.FC<ClipListProps> = ({
           }
         }
         if (request !== peekRequestRef.current) return;
+        peekTimerRef.current = null;
+        peekReentry.shown(clip.id, () =>
+          cardEl.isConnected && cardEl.getAttribute('data-clip-id') === clip.id
+            ? cardEl.getBoundingClientRect()
+            : null
+        );
         setPeekClip(fullClip);
         setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
         peekOriginMousePosRef.current = { x: startX, y: startY };
       }, 750);
     },
-    [fullPeekEnabled, draggingClipId, notePeekPointer, peekArmedRef]
+    [fullPeekEnabled, draggingClipId, notePeekPointer, peekArmedRef, peekReentry]
   );
 
   const handleCardMouseMove = useCallback(
@@ -410,8 +430,8 @@ export const ClipList: React.FC<ClipListProps> = ({
 
   const handleCardMouseEnter = useCallback(
     (e: React.MouseEvent, clip: ClipboardItem) => {
-      // Cerrar peek si cambiamos a otro clip
-      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+      // Invalidate the previous card's pending timer/read, even on a header entry.
+      cancelPendingPeek();
       setPeekClip((prev) => {
         if (prev && prev.id !== clip.id) {
           setPeekAnchor(null);
@@ -422,7 +442,7 @@ export const ClipList: React.FC<ClipListProps> = ({
 
       armPeekForCard(e, clip);
     },
-    [armPeekForCard]
+    [armPeekForCard, cancelPendingPeek]
   );
 
   const handleCardMouseLeave = useCallback(() => {

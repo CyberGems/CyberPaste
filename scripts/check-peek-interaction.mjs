@@ -18,3 +18,16 @@ assert.equal(keepsPeekOpen('image',true),false,'Image wheel/click interactions d
 assert.equal(dismissPeekOnMove('image',null,origin,true),true);
 assert.equal(dismissPeekOnMove('text',null,origin,false),true);
 console.log('Peek interaction checks passed (image movement, jitter, text reading and dismissal boundaries)');
+const {createPeekReentryGate} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const gate=createPeekReentryGate();let bounds={left:10,top:20,right:210,bottom:220};
+const inside={x:80,y:100};assert.equal(gate.canOpen('a',inside),true);
+gate.shown('a',()=>bounds);
+for(let i=0;i<30;i++)assert.equal(gate.canOpen('a',{x:30+i*4,y:90}),false,'Moving inside a card never rearms its dismissed peek');
+assert.equal(gate.canOpen('b',inside),true,'A different card is independently eligible');
+assert.equal(gate.canOpen('a',inside),false,'Other card queries do not clear the current visit');
+gate.observePointer({x:210,y:100});assert.equal(gate.canOpen('a',inside),true,'Leaving and reentering permits the next appearance');
+gate.shown('a',()=>bounds);gate.observePointer(inside);assert.equal(gate.canOpen('a',inside),false,'Overlay removal and synthetic reentry do not count as a physical exit');
+bounds={left:300,top:20,right:500,bottom:220};gate.observePointer(inside);assert.equal(gate.canOpen('a',{x:350,y:100}),true,'Scrolling a card out from under the pointer ends the visit');
+gate.shown('a',()=>null);assert.equal(gate.canOpen('a',inside),true,'A recycled virtual card cannot retain an old block');
+gate.shown('a',()=>bounds);gate.reset();assert.equal(gate.canOpen('a',{x:350,y:100}),true,'Navigation and window visibility start a fresh visit');
+console.log('Full peek reentry checks passed (physical exits, overlays, movement, virtual rows and navigation)');
