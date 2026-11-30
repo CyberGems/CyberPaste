@@ -4,6 +4,14 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build (for example v1.34.0)
+        required: true
+        type: string
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
 
 jobs:
   publish-tauri:
@@ -19,7 +27,27 @@ jobs:
 
     runs-on: ${{ matrix.settings.platform }}
     steps:
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') {
+            throw 'A stable release tag such as v1.34.0 is required.'
+          }
+
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+
+      - name: Verify tagged versions
+        shell: pwsh
+        run: |
+          $version = $env:RELEASE_TAG.TrimStart('v')
+          $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargoVersion = [regex]::Match((Get-Content src-tauri/Cargo.toml -Raw), '(?m)^version = "([^"]+)"').Groups[1].Value
+          if ($packageVersion -ne $version -or $tauriVersion -ne $version -or $cargoVersion -ne $version) {
+            throw 'The selected tag must match the npm, Tauri and Cargo versions.'
+          }
 
       - name: Refresh About icons from official app repositories
         uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@80266c5b4ad7fa4c5768e2543a4c7c7a461fc8f7
@@ -45,7 +73,16 @@ jobs:
           workspaces: 'src-tauri -> target'
 
       - name: install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Validate tagged sources
+        run: |
+          npm run format:check
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend formatting failed.' }
+          npm run i18n:check
+          if ($LASTEXITCODE -ne 0) { throw 'Translation coverage failed.' }
+          node scripts/smoke.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Smoke checks failed.' }
 
       - name: Validate updater signing configuration
         env:
@@ -64,7 +101,7 @@ jobs:
         id: extract_notes
         shell: pwsh
         run: |
-          node scripts/extract-release-notes.js "${{ github.ref_name }}"
+          node scripts/extract-release-notes.js $env:RELEASE_TAG
           $notes = Get-Content RELEASE_NOTES.txt -Raw
           $eof = [Guid]::NewGuid().ToString()
           Add-Content -Path $env:GITHUB_OUTPUT -Value "notes<<$eof"
@@ -114,8 +151,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "CyberPaste ${{ github.ref_name }}"
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: "CyberPaste ${{ env.RELEASE_TAG }}"
           releaseBody: ${{ steps.extract_notes.outputs.notes }}
           releaseDraft: true
           prerelease: false
@@ -126,31 +163,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:RELEASE_TAG
           $versionNum = $tag.TrimStart("v")
 
           $installer = Get-ChildItem -Path "src-tauri/target" -Recurse -Filter "*-setup.exe" |
             Where-Object { $_.FullName -match '\\bundle\\nsis\\' } |
             Select-Object -First 1
-          $installerHash = if ($installer) { (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower() } else { "pending" }
+          if (-not $installer) { throw 'The NSIS installer is missing.' }
+          $installerHash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
 
           Write-Host "Setup Installer: $($installer.FullName) [SHA256: $installerHash]"
           if (Test-Path ".github/release-template.md") {
             $template = [System.IO.File]::ReadAllText(".github/release-template.md", [System.Text.Encoding]::UTF8)
-            $notes = $template.
-              Replace("{{VERSION_NUM}}", $versionNum).
-              Replace("{{VERSION}}", $tag).
-              Replace("{{INSTALLER_HASH}}", $installerHash).
-              Replace("{{PORTABLE_HASH}}", "pending").
+            $notes = $template.Replace("{{VERSION_NUM}}", $versionNum)
+            $notes = $notes.Replace("{{VERSION}}", $tag)
+            $notes = $notes.Replace("{{INSTALLER_HASH}}", $installerHash)
+            $notes = $notes.Replace("{{PORTABLE_HASH}}", "pending")
             $notes = [regex]::Replace($notes, '(?s)<!--.*?-->', '').Trim()
             [System.IO.File]::WriteAllText("FINAL_RELEASE_NOTES.md", $notes, [System.Text.Encoding]::UTF8)
 
-            try {
-              gh release edit $tag --notes-file "FINAL_RELEASE_NOTES.md"
-              Write-Host "Successfully updated release body with installer checksums."
-            } catch {
-              Write-Warning "Could not update release body via gh cli: $_"
-            }
+            gh release edit $tag --notes-file "FINAL_RELEASE_NOTES.md"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not update the release body with installer checksums.' }
           }
 
       - name: Build and publish portable package
@@ -160,16 +193,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:RELEASE_TAG
           $versionNum = $tag.TrimStart("v")
           $portableRoot = Join-Path $env:RUNNER_TEMP "CyberPaste-portable"
           $portableZip = Join-Path $env:RUNNER_TEMP "CyberPaste_${versionNum}_x64-portable.zip"
 
+          $portableRoot = [System.IO.Path]::GetFullPath($portableRoot)
+          $runnerTemp = [System.IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd([char]92) + '\'
+          if (-not $portableRoot.StartsWith($runnerTemp, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw 'The portable staging folder must stay inside RUNNER_TEMP.'
+          }
           if (Test-Path $portableRoot) { Remove-Item -LiteralPath $portableRoot -Recurse -Force }
           New-Item -ItemType Directory -Path $portableRoot | Out-Null
 
           npm run build
+          if ($LASTEXITCODE -ne 0) { throw 'The portable frontend build failed.' }
           cargo build --manifest-path src-tauri/Cargo.toml --release --features portable
+          if ($LASTEXITCODE -ne 0) { throw 'The portable native build failed.' }
 
           Copy-Item -LiteralPath "src-tauri/target/release/CyberPaste.exe" -Destination (Join-Path $portableRoot "CyberPaste.exe")
           Copy-Item -LiteralPath "LICENSE" -Destination (Join-Path $portableRoot "LICENSE")
@@ -179,11 +219,13 @@ jobs:
           $portableHash = (Get-FileHash $portableZip -Algorithm SHA256).Hash.ToLower()
           Write-Host "Portable package: $portableZip [SHA256: $portableHash]"
           gh release upload $tag $portableZip --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload the portable package.' }
 
           $installer = Get-ChildItem -Path "src-tauri/target" -Recurse -Filter "*-setup.exe" |
             Where-Object { $_.FullName -match '\\bundle\\nsis\\' } |
             Select-Object -First 1
-          $installerHash = if ($installer) { (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower() } else { "pending" }
+          if (-not $installer) { throw 'The NSIS installer is missing.' }
+          $installerHash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
           # Submit both artifacts to VirusTotal so the report links in the
           # release notes resolve immediately after publishing.
           if ($env:VIRUSTOTAL_API_KEY) {
@@ -216,28 +258,23 @@ jobs:
           }
 
           $template = [System.IO.File]::ReadAllText(".github/release-template.md", [System.Text.Encoding]::UTF8)
-          $notes = $template.
-            Replace("{{VERSION_NUM}}", $versionNum).
-            Replace("{{VERSION}}", $tag).
-            Replace("{{INSTALLER_HASH}}", $installerHash).
-            Replace("{{PORTABLE_HASH}}", $portableHash).
+          $notes = $template.Replace("{{VERSION_NUM}}", $versionNum)
+          $notes = $notes.Replace("{{VERSION}}", $tag)
+          $notes = $notes.Replace("{{INSTALLER_HASH}}", $installerHash)
+          $notes = $notes.Replace("{{PORTABLE_HASH}}", $portableHash)
           $notes = [regex]::Replace($notes, '(?s)<!--.*?-->', '').Trim()
           [System.IO.File]::WriteAllText("FINAL_RELEASE_NOTES.md", $notes, [System.Text.Encoding]::UTF8)
           gh release edit $tag --notes-file "FINAL_RELEASE_NOTES.md"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not update the release body with final checksums.' }
 
           # Update latest.json updater manifest with bilingual release notes
-          try {
-            gh release download $tag --pattern "latest.json" --clobber
-            if (Test-Path "latest.json") {
-              $lj = Get-Content "latest.json" -Raw | ConvertFrom-Json
-              $lj.notes = $notes
-              $lj | ConvertTo-Json -Depth 10 | Set-Content "latest.json" -Encoding UTF8
-              gh release upload $tag "latest.json" --clobber
-              Write-Host "Successfully updated latest.json with bilingual release notes."
-            }
-          } catch {
-            Write-Warning "Could not update latest.json with bilingual notes: $_"
-          }
+          gh release download $tag --pattern "latest.json" --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the updater manifest.' }
+          $lj = Get-Content "latest.json" -Raw | ConvertFrom-Json
+          $lj.notes = $notes
+          $lj | ConvertTo-Json -Depth 10 | Set-Content "latest.json" -Encoding UTF8
+          gh release upload $tag "latest.json" --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload the updater manifest.' }
 
           # winget manifests for the setup installer. winget versions carry no
           # 'v' prefix (1.31.0, not v1.31.0); URLs keep the tag's.
@@ -255,17 +292,17 @@ jobs:
           winget validate winget-pkg
           if ($LASTEXITCODE -ne 0) { throw "winget manifest validation failed." }
           gh release upload $tag winget-pkg/CyberGems.CyberPaste.yaml winget-pkg/CyberGems.CyberPaste.locale.en-US.yaml winget-pkg/CyberGems.CyberPaste.installer.yaml --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload the winget manifests.' }
           Write-Host "Generated, validated and uploaded winget manifests for $tag."
       # Publish a downloadable checksum file so users can verify assets with
       # sha256sum -c without copying hashes from the release notes.
       - name: Publish SHA256SUMS.txt
-        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:RELEASE_TAG
           $dir = Join-Path $env:RUNNER_TEMP 'sha256sums'
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
@@ -274,7 +311,7 @@ jobs:
           $portable = $assetNames | Where-Object { $_ -match 'portable' } | Select-Object -First 1
           $installer = $assetNames | Where-Object { $_ -match '\.exe$' -and $_ -notmatch 'portable' } | Select-Object -First 1
           $wanted = @($installer, $portable) | Where-Object { $_ }
-          if (-not $wanted) { throw "No installer or portable asset found for $tag." }
+          if ($wanted.Count -ne 2) { throw "Both installer and portable assets are required for $tag." }
 
           gh release download $tag --dir $dir --clobber $(foreach ($name in $wanted) { "--pattern=$name" })
           if ($LASTEXITCODE -ne 0) { throw "Could not download release assets for $tag." }
