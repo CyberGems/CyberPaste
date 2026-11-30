@@ -268,14 +268,35 @@ fn should_read_clipboard_image(
     has: impl Fn(ContentFormat) -> bool,
 ) -> bool {
     let (_, _, exe_name, _, is_explicit_owner) = source;
-    !has(ContentFormat::Files)
-        || (!is_cut
-            && (has(ContentFormat::Other(HISTORY_IMAGE_FORMAT.into()))
-                || (*is_explicit_owner
-                    && exe_name
-                        .as_deref()
-                        .is_some_and(|name| name.eq_ignore_ascii_case("CyberSnap.exe"))))
-            && has(ContentFormat::Other("PNG".into())))
+    crate::clipboard_image_intent::prefers_image(
+        crate::clipboard_image_intent::ImageFormats {
+            files: has(ContentFormat::Files),
+            png: has(ContentFormat::Other("PNG".into())),
+            capture_image: has(ContentFormat::Other(
+                crate::clipboard_image_intent::CAPTURE_IMAGE_FORMAT.into(),
+            )),
+            history_image: has(ContentFormat::Other(HISTORY_IMAGE_FORMAT.into())),
+        },
+        is_cut,
+        *is_explicit_owner
+            && exe_name.as_deref().is_some_and(|name| name.eq_ignore_ascii_case("CyberSnap.exe")),
+    )
+}
+
+fn source_with_image_intent(source: SourceAppInfo, clip_type: &str, capture_image: bool) -> SourceAppInfo {
+    if clip_type != "image" || !capture_image {
+        return source;
+    }
+    let (_, icon, exe, path, explicit_owner) = source;
+    let known_producer = exe.as_deref().is_some_and(|name| name.eq_ignore_ascii_case("CyberSnap.exe"));
+    // An ownerless OLE reannouncement must not attribute the capture to the taskbar.
+    (
+        Some("CyberSnap".into()),
+        if known_producer { icon } else { None },
+        Some("CyberSnap.exe".into()),
+        if known_producer { path } else { None },
+        explicit_owner,
+    )
 }
 
 pub fn normalize_file_path(p: &str) -> String {
@@ -405,9 +426,19 @@ async fn process_clipboard_change(
 
     // Explorer and Office can attach a thumbnail to a file copy. CyberSnap's
     // explicit PNG, on the other hand, is the actual capture alongside the file.
-    let read_image = ClipboardContext::new()
-        .map(|ctx| should_read_clipboard_image(&source_app_info, is_cut, |format| ctx.has(format)))
-        .unwrap_or(true);
+    let (read_image, capture_image) = ClipboardContext::new()
+        .map(|ctx| {
+            let capture_image = ctx.has(ContentFormat::Other(
+                crate::clipboard_image_intent::CAPTURE_IMAGE_FORMAT.into(),
+            ));
+            let read_image = should_read_clipboard_image(&source_app_info, is_cut, |format| ctx.has(format));
+            log::debug!("CLIPBOARD: Image intent: capture={} history={} png={} files={} read_image={} owner_explicit={}",
+                capture_image, ctx.has(ContentFormat::Other(HISTORY_IMAGE_FORMAT.into())),
+                ctx.has(ContentFormat::Other("PNG".into())), ctx.has(ContentFormat::Files),
+                read_image, source_app_info.4);
+            (read_image, capture_image)
+        })
+        .unwrap_or((true, false));
     log::debug!("CLIPBOARD: Attempting to read image from clipboard");
     let image_read_started = std::time::Instant::now();
     if read_image {
@@ -801,7 +832,8 @@ async fn process_clipboard_change(
     }
 
     // Source app info was captured at event time (before debounce) to avoid race conditions
-    let (source_app, source_icon, exe_name, full_path, is_explicit_owner) = source_app_info;
+    let (source_app, source_icon, exe_name, full_path, is_explicit_owner) =
+        source_with_image_intent(source_app_info, clip_type, capture_image);
     log::info!(
         "CLIPBOARD: Source app: {:?}, exe_name: {:?}, full_path: {:?}, explicit: {}",
         source_app,
@@ -3524,6 +3556,40 @@ mod tests {
         };
         assert!(should_read_clipboard_image(&source, false, formats));
         assert!(!should_read_clipboard_image(&source, true, formats));
+    }
+
+    #[test]
+    fn marked_capture_does_not_depend_on_the_taskbar_or_foreground_app() {
+        for exe in [None, Some("ActualMultipleMonitors.exe"), Some("Qoder.exe")] {
+            for explicit in [false, true] {
+                let source = (
+                    Some("Unrelated foreground app".into()),
+                    Some("unrelated icon".into()),
+                    exe.map(str::to_owned),
+                    Some("C:\\Unrelated.exe".into()),
+                    explicit,
+                );
+                let formats = |format| match format {
+                    ContentFormat::Files => true,
+                    ContentFormat::Other(name) => {
+                        name == crate::clipboard_image_intent::CAPTURE_IMAGE_FORMAT || name == "PNG"
+                    }
+                    _ => false,
+                };
+                assert!(should_read_clipboard_image(&source, false, formats));
+                assert!(!should_read_clipboard_image(&source, true, formats));
+                let normalized = source_with_image_intent(source.clone(), "image", true);
+                assert_eq!(normalized.0.as_deref(), Some("CyberSnap"));
+                assert_eq!(normalized.2.as_deref(), Some("CyberSnap.exe"));
+                assert!(normalized.1.is_none());
+                assert!(normalized.3.is_none());
+                assert_eq!(normalized.4, explicit);
+                assert_eq!(source_with_image_intent(source.clone(), "file", true), source);
+                assert_eq!(source_with_image_intent(source.clone(), "image", false), source);
+            }
+        }
+        let source = (Some("CyberSnap".into()), Some("icon".into()), Some("CyberSnap.exe".into()), Some("C:\\CyberSnap.exe".into()), true);
+        assert_eq!(source_with_image_intent(source.clone(), "image", true), source);
     }
 
     #[cfg(target_os = "windows")]
