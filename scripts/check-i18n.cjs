@@ -41,6 +41,11 @@ const TAB_LABEL_RE =
  * Per-category failure counts. Each check records what it found, so the run
  * ends with one summary instead of a dozen scattered messages. The exit code
  * is still driven by the checks themselves, never by this table.
+ *
+ * Shared contract with CyberSnap's scripts/Test-Localization.ps1, which prints
+ * the same block: "Localization: N problem(s) found:" followed by
+ * "  <category padded to 32> N", most frequent first. Keep both identical in
+ * shape when editing either one.
  */
 const failures = new Map();
 
