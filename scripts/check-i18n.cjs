@@ -37,6 +37,27 @@ const INDEX_EXTRA_RE = /extraKeys:\s*\[([^\]]*)\]/g;
 const TAB_LABEL_RE =
   /(?:general|clipboard|notifications|compact|full|security|folders|ai|maintenance|achievements):\s*'([^']+)'/g;
 
+/**
+ * Per-category failure counts. Each check records what it found, so the run
+ * ends with one summary instead of a dozen scattered messages. The exit code
+ * is still driven by the checks themselves, never by this table.
+ */
+const failures = new Map();
+
+function recordFailure(category, count = 1) {
+  if (count <= 0) return;
+  failures.set(category, (failures.get(category) ?? 0) + count);
+}
+
+function printFailureSummary() {
+  if (failures.size === 0) return;
+  const total = [...failures.values()].reduce((sum, count) => sum + count, 0);
+  console.error(`\ni18n:check: ${total} problem(s) found:`);
+  for (const [category, count] of [...failures.entries()].sort((a, b) => b[1] - a[1])) {
+    console.error(`  ${category.padEnd(32)} ${count}`);
+  }
+}
+
 function flatten(value, prefix = '', acc = new Set()) {
   for (const [key, child] of Object.entries(value)) {
     if (child && typeof child === 'object') {
@@ -176,6 +197,7 @@ function main() {
       for (const key of missing) {
         console.error(`  - ${key}`);
       }
+      recordFailure('Missing keys', missing.length);
       failed = true;
     } else {
       console.log(`i18n:check: ${locale}.json covers all ${used.size} referenced keys`);
@@ -195,6 +217,7 @@ function main() {
       for (const key of orphaned) {
         console.error(`  - ${key}`);
       }
+      recordFailure('Orphaned keys', orphaned.length);
       failed = true;
     }
 
@@ -231,6 +254,7 @@ function main() {
           `  - ${entry.key}: en has [${entry.expected}], ${locale} has [${entry.actual}]`
         );
       }
+      recordFailure('Placeholder mismatches', brokenPlaceholders.length);
       failed = true;
     }
   }
@@ -242,6 +266,7 @@ function main() {
   checkEmojiKeywords();
   checkPluralCategories();
   checkInlineUiText();
+  printFailureSummary();
 }
 
 /**
@@ -293,14 +318,17 @@ function checkErrorCodes() {
     const rust = valueOf(read(rustFile), rustName);
     if (ui === null) {
       console.error(`i18n:check: ${uiName} is not defined in ${uiFile}`);
+      recordFailure('Error code drift');
       failed = true;
     } else if (rust === null) {
       console.error(`i18n:check: ${rustName} is not defined in ${rustFile}`);
+      recordFailure('Error code drift');
       failed = true;
     } else if (ui !== rust) {
       console.error(
         `i18n:check: error code drift for ${uiName}: ui has "${ui}", rust has "${rust}"`
       );
+      recordFailure('Error code drift');
       failed = true;
     }
   }
@@ -319,6 +347,7 @@ function checkInstallerLanguages() {
     configured = JSON.parse(fs.readFileSync(confPath, 'utf8')).bundle.windows.nsis.languages;
   } catch (error) {
     console.error(`i18n:check: cannot read NSIS languages: ${error.message}`);
+    recordFailure('Installer language drift');
     process.exitCode = 1;
     return;
   }
@@ -336,6 +365,7 @@ function checkInstallerLanguages() {
         `i18n:check: NSIS languages in tauri.conf.json but not shipped: ${extra.join(', ')}`
       );
     }
+    recordFailure('Installer language drift', missing.length + extra.length);
     process.exitCode = 1;
   }
 }
@@ -367,6 +397,7 @@ function checkEmojiKeywords() {
   );
   if (arrays.length === 0) {
     console.error('i18n:check: no emoji keyword arrays found in emojis.ts');
+    recordFailure('Emoji keywords');
     process.exitCode = 1;
     return;
   }
@@ -384,6 +415,7 @@ function checkEmojiKeywords() {
   const translated = new Set([...kwSource.matchAll(ENTRY_RE)].map((m) => m[1].toLowerCase()));
   if (translated.size === 0) {
     console.error('i18n:check: no entries found in emojiKeywords.ts');
+    recordFailure('Emoji keywords');
     process.exitCode = 1;
     return;
   }
@@ -395,6 +427,7 @@ function checkEmojiKeywords() {
       `i18n:check: ${orphaned.length} emoji translation(s) name a keyword emojis.ts no longer has:`
     );
     for (const word of orphaned.slice(0, 20)) console.error(`  - ${word}`);
+    recordFailure('Emoji keywords', orphaned.length);
     failed = true;
   }
   // Each entry must carry all four languages, or one language silently loses a word.
@@ -403,6 +436,7 @@ function checkEmojiKeywords() {
     for (const lang of ['de', 'fr', 'it', 'pt']) {
       if (!new RegExp(`\\b${lang}:\\s*['"][^'"]+['"]`).test(body)) {
         console.error(`i18n:check: emoji keyword "${word}" has no ${lang} spelling`);
+        recordFailure('Emoji keywords');
         failed = true;
       }
     }
@@ -454,6 +488,7 @@ function checkPluralCategories() {
           console.error(
             `i18n:check: ${locale}.json: ${family}_${category} is missing (the language selects it)`
           );
+          recordFailure('Plural categories');
           failed = true;
         }
       }
@@ -517,6 +552,7 @@ function checkInlineUiText() {
       `i18n:check: ${problems.length} inline user-facing string(s) bypass the catalog (${checked} checked):`
     );
     for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
+    recordFailure('Inline UI strings', problems.length);
     process.exitCode = 1;
   }
 }
