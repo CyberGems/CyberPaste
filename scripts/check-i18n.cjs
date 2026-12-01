@@ -52,7 +52,7 @@ function recordFailure(category, count = 1) {
 function printFailureSummary() {
   if (failures.size === 0) return;
   const total = [...failures.values()].reduce((sum, count) => sum + count, 0);
-  console.error(`\ni18n:check: ${total} problem(s) found:`);
+  console.error(`\nLocalization: ${total} problem(s) found:`);
   for (const [category, count] of [...failures.entries()].sort((a, b) => b[1] - a[1])) {
     console.error(`  ${category.padEnd(32)} ${count}`);
   }
