@@ -405,6 +405,11 @@ export function ToastWindow() {
         ? t('toasts.storageQuotaUnmet')
         : t('toasts.storageQuotaPruned', { count: toast.removed_count ?? 0 });
     }
+    // The startup hint carries the saved hotkey, so it is localized here like
+    // the limit toasts instead of being assembled in Rust as an EN/ES pair.
+    if (toast.clip_type === 'welcome') {
+      return t('toasts.welcomeHint', { hotkey: toast.message });
+    }
     return toast.message;
   })();
 
