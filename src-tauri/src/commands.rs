@@ -7336,3 +7336,27 @@ mod error_code_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod export_filter_tests {
+    /// The renderer sends camelCase keys; these are the Rust parameter names on
+    /// the three commands that take them. A rename on either side would drop
+    /// the label silently, because the field is optional.
+    #[test]
+    fn commands_accept_translated_filter_labels() {
+        let source = include_str!("commands.rs");
+        for command in ["export_clip", "save_text_to_file"] {
+            let start = source
+                .find(&format!("pub async fn {command}("))
+                .unwrap_or_else(|| panic!("{command} must exist"));
+            let signature = &source[start..start + 900.min(source.len() - start)];
+            assert!(
+                signature.contains("filter_text: Option<String>"),
+                "{command} must take the translated text filter label"
+            );
+        }
+        for field in ["filter_all_files", "filter_png", "filter_html", "filter_rtf"] {
+            assert!(source.contains(&format!("{field}: Option<String>")), "{field} is missing");
+        }
+    }
+}
