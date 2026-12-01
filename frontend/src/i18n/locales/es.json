@@ -232,7 +232,8 @@
     "density": "Densidad",
     "densitySmall": "Pequeño",
     "densityMedium": "Mediano",
-    "densityLarge": "Grande"
+    "densityLarge": "Grande",
+    "footerWithSelection_other": "{{count}} seleccionados · SUPR ELIMINAR"
   },
   "full": {
     "actionCopy": "Mover al portapapeles",
@@ -892,7 +893,8 @@
         "title": "Todo en su lugar",
         "desc": "Captura los 7 tipos de clip compatibles."
       }
-    }
+    },
+    "searchResultsCount_many": "{{count}} resultados"
   },
   "editor": {
     "title": "Editor de Texto",
@@ -1157,7 +1159,8 @@
     },
     "count_one": "{{count}} emoji",
     "count_other": "{{count}} emojis",
-    "count": "{{count}} emoji"
+    "count": "{{count}} emoji",
+    "count_many": "{{count}} emojis"
   },
   "onboarding": {
     "eyebrow": "Espacio para buenas ideas",

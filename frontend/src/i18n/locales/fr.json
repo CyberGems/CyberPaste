@@ -232,7 +232,8 @@
     "density": "Densité",
     "densitySmall": "Petite",
     "densityMedium": "Moyenne",
-    "densityLarge": "Grande"
+    "densityLarge": "Grande",
+    "footerWithSelection_other": "{{count}} sélectionnés · SUPPR SUPPRIMER"
   },
   "full": {
     "actionCopy": "Copier dans le presse-papiers",
@@ -892,7 +893,8 @@
         "title": "Chaque chose à sa place",
         "desc": "Capturez les 7 types de clips pris en charge."
       }
-    }
+    },
+    "searchResultsCount_many": "{{count}} résultats"
   },
   "editor": {
     "title": "Éditeur de texte",
@@ -1157,7 +1159,8 @@
     },
     "count_one": "{{count}} emoji",
     "count_other": "{{count}} emojis",
-    "count": "{{count}} emoji"
+    "count": "{{count}} emoji",
+    "count_many": "{{count}} emojis"
   },
   "onboarding": {
     "eyebrow": "Place aux bonnes idées",

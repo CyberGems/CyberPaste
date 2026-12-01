@@ -232,7 +232,8 @@
     "density": "Density",
     "densitySmall": "Small",
     "densityMedium": "Medium",
-    "densityLarge": "Large"
+    "densityLarge": "Large",
+    "footerWithSelection_other": "{{count}} selected · DEL DELETE"
   },
   "full": {
     "actionCopy": "Copy to clipboard",

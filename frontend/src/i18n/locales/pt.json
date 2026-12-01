@@ -232,7 +232,8 @@
     "density": "Densidade",
     "densitySmall": "Pequena",
     "densityMedium": "Média",
-    "densityLarge": "Grande"
+    "densityLarge": "Grande",
+    "footerWithSelection_other": "{{count}} selecionados · DEL EXCLUIR"
   },
   "full": {
     "actionCopy": "Copiar para a área de transferência",
@@ -892,7 +893,8 @@
         "title": "Cada coisa em seu lugar",
         "desc": "Capture todos os 7 tipos de clipe suportados."
       }
-    }
+    },
+    "searchResultsCount_many": "{{count}} resultados"
   },
   "editor": {
     "title": "Editor de texto",
@@ -1157,7 +1159,8 @@
     },
     "count_one": "{{count}} emoji",
     "count_other": "{{count}} emojis",
-    "count": "{{count}} emoji"
+    "count": "{{count}} emoji",
+    "count_many": "{{count}} emojis"
   },
   "onboarding": {
     "eyebrow": "Espaço para boas ideias",

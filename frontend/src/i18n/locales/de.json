@@ -108,7 +108,7 @@
     "image": "Bild",
     "url": "URL",
     "file": "Datei",
-    "rtf": "Rich Text"
+    "rtf": "Formatierter Text"
   },
   "detailPanel": {
     "title": "Clip-Details",
@@ -232,7 +232,8 @@
     "density": "Dichte",
     "densitySmall": "Klein",
     "densityMedium": "Mittel",
-    "densityLarge": "Groß"
+    "densityLarge": "Groß",
+    "footerWithSelection_other": "{{count}} ausgewählt · ENTF LÖSCHEN"
   },
   "full": {
     "actionCopy": "In die Zwischenablage kopieren",
