@@ -7305,3 +7305,21 @@ mod toast_lifecycle_tests {
         ));
     }
 }
+
+#[cfg(test)]
+mod error_code_tests {
+    use super::*;
+
+    /// The renderer compares these exact strings (see frontend/src/utils/errors.ts).
+    /// A typo here would silently turn a handled error into a generic one.
+    #[test]
+    fn error_codes_match_the_renderer() {
+        assert_eq!(DUPLICATE_CLIP_ERROR, "duplicate_clip_in_folder");
+        assert_eq!(EXPORT_CANCELLED_ERROR, "export_cancelled");
+        assert_eq!(IMPORT_CANCELLED_ERROR, "import_cancelled");
+        assert_eq!(
+            crate::backup::BACKUP_IN_PROGRESS_ERROR,
+            "backup_already_in_progress"
+        );
+    }
+}

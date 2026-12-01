@@ -34,7 +34,8 @@ const DEFAULT_LOCALE = REGISTRY.defaultLanguage;
 const STATIC_KEY_RE = /\bt\(\s*['"]([a-zA-Z][a-zA-Z0-9_.-]*)['"]\s*[,)]/g;
 const INDEX_ENTRY_RE = /(?:labelKey|descKey|sectionKey):\s*'([^']+)'/g;
 const INDEX_EXTRA_RE = /extraKeys:\s*\[([^\]]*)\]/g;
-const TAB_LABEL_RE = /(?:general|clipboard|notifications|compact|full|security|folders|ai|maintenance|achievements):\s*'([^']+)'/g;
+const TAB_LABEL_RE =
+  /(?:general|clipboard|notifications|compact|full|security|folders|ai|maintenance|achievements):\s*'([^']+)'/g;
 
 function flatten(value, prefix = '', acc = new Set()) {
   for (const [key, child] of Object.entries(value)) {
@@ -179,7 +180,9 @@ function main() {
       .filter((key) => !reference.has(key) && !isExtraPluralForm(key, reference))
       .sort();
     if (orphaned.length > 0) {
-      console.error(`i18n:check: ${orphaned.length} orphaned key(s) in ${locale}.json (not in en.json):`);
+      console.error(
+        `i18n:check: ${orphaned.length} orphaned key(s) in ${locale}.json (not in en.json):`
+      );
       for (const key of orphaned) {
         console.error(`  - ${key}`);
       }
@@ -202,9 +205,7 @@ function main() {
         return null;
       })
       .filter((entry) => entry !== null)
-      .filter(
-        (entry) => placeholders(entry.expected) !== placeholders(values.get(entry.key))
-      )
+      .filter((entry) => placeholders(entry.expected) !== placeholders(values.get(entry.key)))
       .map((entry) => ({
         key: entry.key,
         expected: placeholders(entry.expected),
@@ -212,7 +213,9 @@ function main() {
       }))
       .sort((a, b) => a.key.localeCompare(b.key));
     if (brokenPlaceholders.length > 0) {
-      console.error(`i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${locale}.json:`);
+      console.error(
+        `i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${locale}.json:`
+      );
       for (const entry of brokenPlaceholders) {
         console.error(
           `  - ${entry.key}: en has [${entry.expected}], ${locale} has [${entry.actual}]`
@@ -225,6 +228,70 @@ function main() {
     process.exitCode = 1;
   }
   checkInstallerLanguages();
+  checkErrorCodes();
+}
+
+/**
+ * The renderer matches stable error tokens that Rust returns. They live in two
+ * files, so a rename on one side would silently turn a handled error into a
+ * generic toast: fail here instead.
+ */
+const ERROR_CODE_PAIRS = [
+  [
+    'frontend/src/utils/errors.ts',
+    'DUPLICATE_CLIP_ERROR',
+    'src-tauri/src/commands.rs',
+    'DUPLICATE_CLIP_ERROR',
+  ],
+  [
+    'frontend/src/utils/errors.ts',
+    'EXPORT_CANCELLED_ERROR',
+    'src-tauri/src/commands.rs',
+    'EXPORT_CANCELLED_ERROR',
+  ],
+  [
+    'frontend/src/utils/errors.ts',
+    'IMPORT_CANCELLED_ERROR',
+    'src-tauri/src/commands.rs',
+    'IMPORT_CANCELLED_ERROR',
+  ],
+  [
+    'frontend/src/utils/errors.ts',
+    'BACKUP_IN_PROGRESS_ERROR',
+    'src-tauri/src/backup.rs',
+    'BACKUP_IN_PROGRESS_ERROR',
+  ],
+];
+
+function checkErrorCodes() {
+  const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+  const valueOf = (source, name) => {
+    // Accepts single or double quotes, TypeScript's `export const`, and Rust's
+    // `pub const NAME: &str = "..."`.
+    const pattern = new RegExp(
+      '(?:export\\s+)?(?:pub\\s+)?const\\s+' + name + '\\s*(?::[^=]+)?=\\s*[\'"]([^\'"]+)[\'"]'
+    );
+    const match = source.match(pattern);
+    return match ? match[1] : null;
+  };
+  let failed = false;
+  for (const [uiFile, uiName, rustFile, rustName] of ERROR_CODE_PAIRS) {
+    const ui = valueOf(read(uiFile), uiName);
+    const rust = valueOf(read(rustFile), rustName);
+    if (ui === null) {
+      console.error(`i18n:check: ${uiName} is not defined in ${uiFile}`);
+      failed = true;
+    } else if (rust === null) {
+      console.error(`i18n:check: ${rustName} is not defined in ${rustFile}`);
+      failed = true;
+    } else if (ui !== rust) {
+      console.error(
+        `i18n:check: error code drift for ${uiName}: ui has "${ui}", rust has "${rust}"`
+      );
+      failed = true;
+    }
+  }
+  if (failed) process.exitCode = 1;
 }
 
 /**
@@ -236,8 +303,7 @@ function checkInstallerLanguages() {
   const confPath = path.join(root, 'src-tauri', 'tauri.conf.json');
   let configured;
   try {
-    configured = JSON.parse(fs.readFileSync(confPath, 'utf8'))
-      .bundle.windows.nsis.languages;
+    configured = JSON.parse(fs.readFileSync(confPath, 'utf8')).bundle.windows.nsis.languages;
   } catch (error) {
     console.error(`i18n:check: cannot read NSIS languages: ${error.message}`);
     process.exitCode = 1;
@@ -248,10 +314,14 @@ function checkInstallerLanguages() {
   const extra = configured.filter((name) => !expected.includes(name));
   if (missing.length || extra.length) {
     if (missing.length) {
-      console.error(`i18n:check: NSIS languages missing from tauri.conf.json: ${missing.join(', ')}`);
+      console.error(
+        `i18n:check: NSIS languages missing from tauri.conf.json: ${missing.join(', ')}`
+      );
     }
     if (extra.length) {
-      console.error(`i18n:check: NSIS languages in tauri.conf.json but not shipped: ${extra.join(', ')}`);
+      console.error(
+        `i18n:check: NSIS languages in tauri.conf.json but not shipped: ${extra.join(', ')}`
+      );
     }
     process.exitCode = 1;
   }
