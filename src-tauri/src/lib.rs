@@ -5,6 +5,7 @@ mod github_star_cli;
 mod card_preview;
 mod clipboard_image_intent;
 mod sample_clips;
+mod i18n_languages;
 mod onboarding;
 use std::fs;
 use std::str::FromStr;

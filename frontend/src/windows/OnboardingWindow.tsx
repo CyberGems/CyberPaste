@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useSettingsSnapshot } from '../hooks/useSettingsSnapshot';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
+import { LANGUAGES } from '../i18n/languages';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeCard, type ThemeMode } from '../components/ThemeCard';
 import Tooltip from '../components/Tooltip';
@@ -31,14 +32,6 @@ interface Draft {
   include_samples: boolean;
 }
 
-const LANGUAGES = [
-  ['en', 'English'],
-  ['es', 'Español'],
-  ['de', 'Deutsch'],
-  ['fr', 'Français'],
-  ['it', 'Italiano'],
-  ['pt', 'Português (Brasil)'],
-] as const;
 const THEMES: ThemeMode[] = ['cyberpaste', 'dark', 'light', 'system'];
 
 // Radio options keep the app's button styling and support standard arrow keys.
@@ -73,9 +66,8 @@ export function OnboardingWindow() {
 
   useEffect(() => {
     if (!settings || draftRef.current) return;
-    const language = resolveLanguage(settings.language);
     const initial: Draft = {
-      language: LANGUAGES.some(([code]) => code === language) ? language : 'en',
+      language: resolveLanguage(settings.language),
       theme: (THEMES.includes(settings.theme as ThemeMode)
         ? settings.theme
         : 'cyberpaste') as ThemeMode,
@@ -281,22 +273,24 @@ export function OnboardingWindow() {
                   aria-label={t('onboarding.languageTitle')}
                   onKeyDown={radioKeys}
                 >
-                  {LANGUAGES.map(([language, label]) => (
+                  {LANGUAGES.map((language) => (
                     <button
                       type="button"
-                      key={language}
+                      key={language.code}
                       role="radio"
-                      aria-checked={draft.language === language}
-                      tabIndex={draft.language === language ? 0 : -1}
+                      aria-checked={draft.language === language.code}
+                      tabIndex={draft.language === language.code ? 0 : -1}
                       className="onboarding-choice"
-                      onClick={() => update({ language })}
+                      onClick={() => update({ language: language.code })}
                     >
                       <Languages size={19} />
-                      <span lang={language}>{label}</span>
+                      <span lang={language.code}>{language.nativeName}</span>
                       <Check
                         size={16}
                         className={
-                          draft.language === language ? 'choice-check' : 'choice-check is-hidden'
+                          draft.language === language.code
+                            ? 'choice-check'
+                            : 'choice-check is-hidden'
                         }
                       />
                     </button>

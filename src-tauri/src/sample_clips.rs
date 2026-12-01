@@ -95,6 +95,10 @@ mod tests {
     #[test]
     fn every_supported_language_has_its_own_samples() {
         for language in ["en", "es", "de", "fr", "it", "pt"] {
+            assert!(
+                crate::i18n_languages::is_shipped(language),
+                "sample catalog and UI registry disagree about {language}"
+            );
             let samples = clips(language, "Alt+V");
             assert_eq!(samples.len(), 5);
             let welcome = String::from_utf8(samples[0].content.clone()).unwrap();

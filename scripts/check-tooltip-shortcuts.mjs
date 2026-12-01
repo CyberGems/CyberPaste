@@ -14,7 +14,11 @@ const badges = html => [...html.matchAll(/<kbd\b[^>]*>([\s\S]*?)<\/kbd>/g)].map(
 // expected prefix is read from the translation itself. The check is that the
 // whole combination stays in one badge and the arrows become icon spans.
 const KNOWN_MODIFIERS = ['Ctrl', 'Strg', 'Control'];
-for (const language of ['en','es','de','fr','it','pt']) {
+// Shipped codes come from the app registry, never from a copy in this script.
+const LANGUAGE_CODES = JSON.parse(
+  fs.readFileSync('frontend/src/i18n/languages.json', 'utf8')
+).languages.map((language) => language.code);
+for (const language of LANGUAGE_CODES) {
   const common = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).common;
   const ctrl = KNOWN_MODIFIERS.find(modifier => common.folderNavHintFull.includes(`${modifier}+`));
   assert.ok(ctrl, `Full folder hint in ${language} must name a modifier`);

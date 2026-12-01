@@ -1,39 +1,48 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AUTO_LANGUAGE, resolveLanguageSetting } from '../i18n/languages';
 
-const SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'pt'] as const;
-
+/** Language the operating system asks for, reduced to a shipped code. */
 export function resolveAutoLanguage(): string {
-  const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase();
-  const base = nav.split('-')[0];
-  return (SUPPORTED as readonly string[]).includes(base) ? base : 'en';
+  return resolveLanguageSetting(
+    AUTO_LANGUAGE,
+    typeof navigator !== 'undefined' ? navigator.language : null
+  );
 }
 
+/**
+ * Resolve a stored setting into a shipped code.
+ *
+ * Every path goes through the registry, so a code from an older profile (the
+ * removed `ja` and `zh`, or a regional `es-MX`) resolves to a language this
+ * build can render instead of reaching i18next unchanged.
+ */
 export function resolveLanguage(lang?: string | null): string {
-  if (!lang || lang === 'auto') return resolveAutoLanguage();
-  const base = lang.toLowerCase().split('-')[0];
-  return (SUPPORTED as readonly string[]).includes(base) ? base : lang;
+  return resolveLanguageSetting(lang, typeof navigator !== 'undefined' ? navigator.language : null);
 }
 
 export function useLanguage(language?: string) {
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    const target = !language || language === 'auto' ? resolveAutoLanguage() : language;
+    const target = resolveLanguage(language);
     document.documentElement.lang = target;
-    if (target && i18n.language !== target) {
+    if (i18n.language !== target) {
       i18n.changeLanguage(target);
-      localStorage.setItem('cyberpaste_language', target);
-    } else if (language === 'auto' || !language) {
-      localStorage.setItem('cyberpaste_language', i18n.language);
     }
+    localStorage.setItem('cyberpaste_language', target);
   }, [language, i18n]);
 
-  const changeLanguage = async (newLang: string) => {
-    const target = newLang === 'auto' ? resolveAutoLanguage() : newLang;
-    await i18n.changeLanguage(target);
-    localStorage.setItem('cyberpaste_language', target);
-  };
+  const changeLanguage = useCallback(
+    async (newLang: string) => {
+      // `auto` resolves before it reaches i18next, so the UI never flashes the
+      // fallback language on the way to the system one.
+      const target = resolveLanguage(newLang);
+      await i18n.changeLanguage(target);
+      localStorage.setItem('cyberpaste_language', target);
+    },
+    [i18n]
+  );
 
   return {
     currentLanguage: i18n.language,

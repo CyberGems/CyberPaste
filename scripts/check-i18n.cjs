@@ -25,7 +25,11 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const srcDir = path.join(root, 'frontend', 'src');
 const localesDir = path.join(root, 'frontend', 'src', 'i18n', 'locales');
-const LOCALES = ['de', 'en', 'es', 'fr', 'it', 'pt'];
+// The shipped codes come from the app's own registry, so this guard and the
+// runtime cannot disagree about which languages exist.
+const REGISTRY = JSON.parse(fs.readFileSync(path.join(srcDir, 'i18n', 'languages.json'), 'utf8'));
+const LOCALES = REGISTRY.languages.map((language) => language.code);
+const DEFAULT_LOCALE = REGISTRY.defaultLanguage;
 
 const STATIC_KEY_RE = /\bt\(\s*['"]([a-zA-Z][a-zA-Z0-9_.-]*)['"]\s*[,)]/g;
 const INDEX_ENTRY_RE = /(?:labelKey|descKey|sectionKey):\s*'([^']+)'/g;
@@ -132,12 +136,12 @@ function collectUsedKeys() {
 
 function main() {
   const used = collectUsedKeys();
-  const referenceFile = path.join(localesDir, 'en.json');
+  const referenceFile = path.join(localesDir, `${DEFAULT_LOCALE}.json`);
   let reference;
   try {
     reference = flattenValues(JSON.parse(fs.readFileSync(referenceFile, 'utf8')));
   } catch (error) {
-    console.error(`i18n:check: cannot parse en.json: ${error.message}`);
+    console.error(`i18n:check: cannot parse ${DEFAULT_LOCALE}.json: ${error.message}`);
     process.exitCode = 1;
     return;
   }
@@ -218,6 +222,37 @@ function main() {
     }
   }
   if (failed) {
+    process.exitCode = 1;
+  }
+  checkInstallerLanguages();
+}
+
+/**
+ * The NSIS bundle loads one language table per configured entry, and
+ * `onboarding.rs` reads the same registry. Keep `tauri.conf.json` aligned so a
+ * language cannot reach the UI but be missing from the installer (or vice versa).
+ */
+function checkInstallerLanguages() {
+  const confPath = path.join(root, 'src-tauri', 'tauri.conf.json');
+  let configured;
+  try {
+    configured = JSON.parse(fs.readFileSync(confPath, 'utf8'))
+      .bundle.windows.nsis.languages;
+  } catch (error) {
+    console.error(`i18n:check: cannot read NSIS languages: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  const expected = REGISTRY.languages.map((language) => language.nsisLanguage);
+  const missing = expected.filter((name) => !configured.includes(name));
+  const extra = configured.filter((name) => !expected.includes(name));
+  if (missing.length || extra.length) {
+    if (missing.length) {
+      console.error(`i18n:check: NSIS languages missing from tauri.conf.json: ${missing.join(', ')}`);
+    }
+    if (extra.length) {
+      console.error(`i18n:check: NSIS languages in tauri.conf.json but not shipped: ${extra.join(', ')}`);
+    }
     process.exitCode = 1;
   }
 }

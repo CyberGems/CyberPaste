@@ -65,6 +65,8 @@ import { useShortcutRecorder } from 'use-shortcut-recorder';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import { TitleBarMenu } from './TitleBarMenu';
+import { AUTO_LANGUAGE, LANGUAGES } from '../i18n/languages';
+import { resolveLanguage } from '../hooks/useLanguage';
 
 interface SettingsPanelProps {
   settings: Settings;
@@ -943,9 +945,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
   const handleLanguageChange = (newLanguage: string) => {
     updateSetting('language', newLanguage);
-    // Change language immediately
-    i18n.changeLanguage(newLanguage);
-    localStorage.setItem('cyberpaste_language', newLanguage);
+    // Resolve before changing: passing `auto` straight to i18next falls back to
+    // English, which flashes the wrong language until the settings round-trip.
+    const target = resolveLanguage(newLanguage);
+    i18n.changeLanguage(target);
+    localStorage.setItem('cyberpaste_language', target);
   };
 
   // Use use-shortcut-recorder for recording (shows current keys held in real-time)
@@ -1579,15 +1583,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             onChange={handleLanguageChange}
                             options={[
                               {
-                                value: 'auto',
+                                value: AUTO_LANGUAGE,
                                 label: `${t('settings.languageAuto')} (${t('settings.languageAutoDesc')})`,
                               },
-                              { value: 'de', label: 'Deutsch' },
-                              { value: 'en', label: 'English' },
-                              { value: 'es', label: 'Español' },
-                              { value: 'fr', label: 'Français' },
-                              { value: 'it', label: 'Italiano' },
-                              { value: 'pt', label: 'Português (Brasil)' },
+                              ...LANGUAGES.map((language) => ({
+                                value: language.code,
+                                label: language.nativeName,
+                              })),
                             ]}
                           />
                         </div>

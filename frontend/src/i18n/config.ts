@@ -8,34 +8,28 @@ import es from './locales/es.json';
 import fr from './locales/fr.json';
 import it from './locales/it.json';
 import pt from './locales/pt.json';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from './languages';
 
-const resources = {
-  de: {
-    translation: de,
-  },
-  en: {
-    translation: en,
-  },
-  es: {
-    translation: es,
-  },
-  fr: {
-    translation: fr,
-  },
-  it: {
-    translation: it,
-  },
-  pt: {
-    translation: pt,
-  },
-};
+/**
+ * Catalogs keyed by language code. The shipped code list comes from
+ * `languages.ts`; this file only maps each code to its bundled JSON.
+ */
+const CATALOGS: Record<string, Record<string, unknown>> = { de, en, es, fr, it, pt };
+
+const resources = Object.fromEntries(
+  LANGUAGE_CODES.map((code) => [code, { translation: CATALOGS[code] }])
+);
 
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
+    fallbackLng: DEFAULT_LANGUAGE,
+    // Without these, i18next keeps a regional tag such as `es-MX` and the
+    // persisted value can drift from the shipped code list.
+    supportedLngs: [...LANGUAGE_CODES],
+    load: 'languageOnly',
     interpolation: {
       escapeValue: false, // React already escapes
     },
