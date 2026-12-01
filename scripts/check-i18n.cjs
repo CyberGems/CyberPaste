@@ -229,6 +229,7 @@ function main() {
   }
   checkInstallerLanguages();
   checkErrorCodes();
+  checkEmojiKeywords();
 }
 
 /**
@@ -325,6 +326,76 @@ function checkInstallerLanguages() {
     }
     process.exitCode = 1;
   }
+}
+
+/**
+ * Emoji search widens `emojis.ts` keywords through `emojiKeywords.ts`. Both are
+ * plain source files, so a stale translation would only surface as an emoji that
+ * cannot be found in one language.
+ *
+ * Covered: a translation that names a keyword `emojis.ts` no longer has, and an
+ * entry missing one of the four languages.
+ *
+ * NOT covered: a brand new English keyword with no translation. `keywords`
+ * mixes English and Spanish with nothing marking which is which, so a missing
+ * word is indistinguishable from an already-Spanish one. Adding a keyword means
+ * adding its four spellings by hand; this script cannot tell you that you forgot.
+ */
+function checkEmojiKeywords() {
+  const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+  const emojiSource = read('frontend/src/data/emojis.ts');
+  const kwSource = read('frontend/src/data/emojiKeywords.ts');
+
+  // Words are quoted in both files; collect the keyword arrays only.
+  const arrays = [...emojiSource.matchAll(/keywords:\s*\[([^\]]*)\]/g)].map((m) =>
+    m[1]
+      .split(',')
+      .map((x) => x.trim().replace(/^['"]|['"]$/g, ''))
+      .filter(Boolean)
+  );
+  if (arrays.length === 0) {
+    console.error('i18n:check: no emoji keyword arrays found in emojis.ts');
+    process.exitCode = 1;
+    return;
+  }
+  // `keywords` mixes English and Spanish and nothing in the file marks which is
+  // which, so the check does not try to classify new words. It enforces the two
+  // invariants that matter: an existing translation must still point at a live
+  // keyword, and every keyword already translated must keep all four spellings.
+  const allKeywords = new Set();
+  for (const words of arrays) {
+    for (const word of words) allKeywords.add(word.toLowerCase());
+  }
+
+  // Prettier writes `word: { ... }`; an older hand-written file may quote it.
+  const ENTRY_RE = /^\s*["']?([A-Za-z][A-Za-z ]*)["']?:\s*\{([^}]*)\}/gm;
+  const translated = new Set([...kwSource.matchAll(ENTRY_RE)].map((m) => m[1].toLowerCase()));
+  if (translated.size === 0) {
+    console.error('i18n:check: no entries found in emojiKeywords.ts');
+    process.exitCode = 1;
+    return;
+  }
+
+  let failed = false;
+  const orphaned = [...translated].filter((word) => !allKeywords.has(word)).sort();
+  if (orphaned.length) {
+    console.error(
+      `i18n:check: ${orphaned.length} emoji translation(s) name a keyword emojis.ts no longer has:`
+    );
+    for (const word of orphaned.slice(0, 20)) console.error(`  - ${word}`);
+    failed = true;
+  }
+  // Each entry must carry all four languages, or one language silently loses a word.
+  for (const match of kwSource.matchAll(ENTRY_RE)) {
+    const [, word, body] = match;
+    for (const lang of ['de', 'fr', 'it', 'pt']) {
+      if (!new RegExp(`\\b${lang}:\\s*['"][^'"]+['"]`).test(body)) {
+        console.error(`i18n:check: emoji keyword "${word}" has no ${lang} spelling`);
+        failed = true;
+      }
+    }
+  }
+  if (failed) process.exitCode = 1;
 }
 
 main();
