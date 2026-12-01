@@ -57,6 +57,8 @@ import { getCurrentWindow, availableMonitors } from '@tauri-apps/api/window';
 import { getVersion } from '@tauri-apps/api/app';
 import { toast } from '../utils/toast';
 import { IS_PORTABLE_BUILD } from '../utils/build';
+import { isBackupInProgress, isImportCancelled } from '../utils/errors';
+import { isExportCancelled } from '../utils/export';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Select } from './ui/Select';
 import { Switch } from './ui/Switch';
@@ -920,7 +922,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
       });
     } catch (error) {
       console.error('Automatic backup failed:', error);
-      const isAlreadyRunning = String(error).toLowerCase().includes('already in progress');
+      const isAlreadyRunning = isBackupInProgress(error);
       setAutoBackupStatus({
         state: 'error',
         message: isAlreadyRunning
@@ -3997,7 +3999,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               await invoke('export_backup_to_file');
                               toast.success(t('settings.backupSaved'), { id });
                             } catch (error) {
-                              if (error === 'Export cancelled') {
+                              if (isExportCancelled(error)) {
                                 toast.dismiss(id);
                               } else {
                                 toast.error(t('settings.exportFailed', { error }), { id });
@@ -4025,7 +4027,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   });
                                   setTimeout(() => window.location.reload(), 1500);
                                 } catch (error) {
-                                  if (error === 'Import cancelled') {
+                                  if (isImportCancelled(error)) {
                                     toast.dismiss(id);
                                   } else {
                                     toast.error(t('settings.importFailed', { error }), { id });

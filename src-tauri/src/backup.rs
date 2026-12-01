@@ -10,6 +10,9 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 use tokio::time::{self, Duration};
 
+/// Stable token the renderer matches to show "already running".
+pub const BACKUP_IN_PROGRESS_ERROR: &str = "backup_already_in_progress";
+
 pub const BACKUP_VERSION: &str = "1.1.0";
 const BACKUP_PREFIX: &str = "CyberPaste Backup ";
 const BACKUP_TIMESTAMP_FORMAT: &str = "%Y-%m-%d_%H-%M-%S";
@@ -282,7 +285,7 @@ pub async fn run_automatic_backup(
     settings: &AppSettings,
 ) -> Result<PathBuf, String> {
     if AUTOMATIC_BACKUP_RUNNING.swap(true, Ordering::AcqRel) {
-        return Err("An automatic backup is already in progress".to_string());
+        return Err(BACKUP_IN_PROGRESS_ERROR.to_string());
     }
 
     let result = create_automatic_backup(pool, settings).await;

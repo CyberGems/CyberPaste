@@ -1000,7 +1000,8 @@
       "file_duplicate": "Fichier en double",
       "url_duplicate": "URL en double",
       "fallback_duplicate": "Clip en double"
-    }
+    },
+    "welcomeHint": "Appuyez sur {{hotkey}} pour ouvrir"
   },
   "notifications": {
     "clipDeleted": "Clip supprimé",

@@ -19,24 +19,17 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use std::sync::atomic::Ordering;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 
-fn duplicate_clip_error(app: &AppHandle) -> String {
-    let manager = app.state::<Arc<SettingsManager>>();
-    let language = manager.get().language;
-    let normalized = language.trim().to_lowercase();
-    let is_spanish = if normalized.is_empty() || normalized == "auto" {
-        sys_locale::get_locale()
-            .map(|locale| locale.to_lowercase().starts_with("es"))
-            .unwrap_or(false)
-    } else {
-        normalized.starts_with("es")
-    };
+/// Stable token for "the user cancelled the save dialog".
+pub const EXPORT_CANCELLED_ERROR: &str = "export_cancelled";
 
-    if is_spanish {
-        "El clip ya existe en esta carpeta".to_string()
-    } else {
-        "Clip already exists in this folder".to_string()
-    }
-}
+/// Stable token for "the user cancelled the open dialog".
+pub const IMPORT_CANCELLED_ERROR: &str = "import_cancelled";
+
+/// Stable token for "this clip already exists in the folder".
+///
+/// The renderer matches this code and shows its own localized toast, so the
+/// error is no longer an English/Spanish sentence that the UI had to sniff.
+pub const DUPLICATE_CLIP_ERROR: &str = "duplicate_clip_in_folder";
 
 /// Native clipboard read (avoids browser Clipboard API permission prompts).
 #[tauri::command]
@@ -2290,7 +2283,7 @@ pub async fn restore_clips(
 pub async fn copy_to_folder(
     clip_id: String,
     folder_id: Option<String>,
-    app: tauri::AppHandle,
+    _app: tauri::AppHandle,
     db: tauri::State<'_, Arc<Database>>,
 ) -> Result<String, String> {
     crate::app_lock::require_unlocked()?;
@@ -2356,7 +2349,7 @@ pub async fn copy_to_folder(
     };
 
     if existing_in_folder.is_some() {
-        return Err(duplicate_clip_error(&app));
+        return Err(DUPLICATE_CLIP_ERROR.to_string());
     }
 
     let new_uuid = uuid::Uuid::new_v4().to_string();
@@ -2627,7 +2620,7 @@ pub async fn move_clips_to_folder(
 pub async fn move_to_folder(
     clip_id: String,
     folder_id: Option<String>,
-    app: tauri::AppHandle,
+    _app: tauri::AppHandle,
     db: tauri::State<'_, Arc<Database>>,
 ) -> Result<(), String> {
     crate::app_lock::require_unlocked()?;
@@ -2671,7 +2664,7 @@ pub async fn move_to_folder(
         .map_err(|e| e.to_string())?;
 
         if existing_in_folder.is_some() {
-            return Err(duplicate_clip_error(&app));
+            return Err(DUPLICATE_CLIP_ERROR.to_string());
         }
     }
 
@@ -4394,7 +4387,7 @@ pub async fn export_clip(
                     .add_filter("All Files", &["*"])
                     .set_file_name(file_name)
                     .blocking_save_file()
-                    .ok_or_else(|| "Export cancelled".to_string())?
+                    .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
             };
             let target_path = Path::new(target.to_string().as_str()).to_path_buf();
             if target_path == source {
@@ -4409,7 +4402,7 @@ pub async fn export_clip(
             file_dialog()
                 .set_title(&dialog_title)
                 .blocking_pick_folder()
-                .ok_or_else(|| "Export cancelled".to_string())?
+                .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
         };
         let folder_string = folder.to_string();
         let folder_path = Path::new(&folder_string);
@@ -4444,7 +4437,7 @@ pub async fn export_clip(
                 .add_filter("PNG Image", &["png"])
                 .set_file_name(&file_name)
                 .blocking_save_file()
-                .ok_or_else(|| "Export cancelled".to_string())?
+                .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
         };
         let target_path = target.to_string();
         fs::write(&target_path, image_content).map_err(|error| error.to_string())?;
@@ -4469,7 +4462,7 @@ pub async fn export_clip(
             .add_filter("Text or Web File", &[extension])
             .set_file_name(&file_name)
             .blocking_save_file()
-            .ok_or_else(|| "Export cancelled".to_string())?
+            .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
     };
     let target_path = target.to_string();
     fs::write(&target_path, content).map_err(|error| error.to_string())?;
@@ -4509,7 +4502,7 @@ pub async fn save_text_to_file(
             .add_filter(filter_name, &[extension])
             .set_file_name(&file_name)
             .blocking_save_file()
-            .ok_or_else(|| "Export cancelled".to_string())?
+            .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
     };
     let target_path = target.to_string();
     fs::write(&target_path, content).map_err(|error| error.to_string())?;
@@ -4545,7 +4538,7 @@ pub async fn export_backup_to_file(
         std::fs::write(path.to_string(), json).map_err(|e| e.to_string())?;
         Ok(())
     } else {
-        Err("Export cancelled".to_string())
+        Err(EXPORT_CANCELLED_ERROR.to_string())
     }
 }
 
@@ -4577,7 +4570,7 @@ pub async fn import_backup_from_file(
         import_backup(data, db, app).await?;
         Ok(())
     } else {
-        Err("Import cancelled".to_string())
+        Err(IMPORT_CANCELLED_ERROR.to_string())
     }
 }
 

@@ -61,6 +61,7 @@ import { toast } from './utils/toast';
 import { Toaster } from 'sonner';
 import { exportClip, isExportCancelled } from './utils/export';
 import { IS_PORTABLE_BUILD } from './utils/build';
+import { isDuplicateClipError } from './utils/errors';
 import { LAYOUT } from './constants';
 import { generateDemoClips } from './debug/demoData';
 import {
@@ -1860,10 +1861,7 @@ function App() {
           } catch (e) {
             const errMsg = typeof e === 'string' ? e : t('toasts.clipCopyFailed');
             console.error('[finishDrag] Cross-folder drag failed:', e);
-            if (
-              typeof e === 'string' &&
-              (e.toLowerCase().includes('existe') || e.toLowerCase().includes('exist'))
-            ) {
+            if (isDuplicateClipError(e)) {
               toast.duplicate(t('toasts.duplicateMessage'));
             } else {
               toast.error(errMsg);
@@ -2820,10 +2818,7 @@ function App() {
       } catch (e) {
         console.error('Bulk copy failed:', e);
         const errMsg = typeof e === 'string' ? e : t('toasts.clipCopyFailed');
-        if (
-          typeof e === 'string' &&
-          (e.toLowerCase().includes('existe') || e.toLowerCase().includes('exist'))
-        ) {
+        if (isDuplicateClipError(e)) {
           toast.duplicate(t('toasts.duplicateMessage'));
         } else {
           toast.error(errMsg);
@@ -3089,10 +3084,7 @@ function App() {
     } catch (error) {
       console.error('Failed to copy clip:', error);
       const errMsg = typeof error === 'string' ? error : t('toasts.clipCopyFailed');
-      if (
-        typeof error === 'string' &&
-        (error.toLowerCase().includes('existe') || error.toLowerCase().includes('exist'))
-      ) {
+      if (isDuplicateClipError(error)) {
         toast.duplicate(t('toasts.duplicateMessage'));
       } else {
         toast.error(errMsg);
@@ -3793,10 +3785,7 @@ function App() {
       } catch (e) {
         console.error('Failed to copy clip to folder:', e);
         const errMsg = typeof e === 'string' ? e : t('toasts.clipCopyFailed');
-        if (
-          typeof e === 'string' &&
-          (e.toLowerCase().includes('existe') || e.toLowerCase().includes('exist'))
-        ) {
+        if (isDuplicateClipError(e)) {
           toast.duplicate(t('toasts.duplicateMessage'));
         } else {
           toast.error(errMsg);

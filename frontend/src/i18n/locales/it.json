@@ -1000,7 +1000,8 @@
       "file_duplicate": "File duplicato",
       "url_duplicate": "URL duplicato",
       "fallback_duplicate": "Clip duplicato"
-    }
+    },
+    "welcomeHint": "Premi {{hotkey}} per aprire"
   },
   "notifications": {
     "clipDeleted": "Clip eliminato",

@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { EXPORT_CANCELLED_ERROR } from './errors';
 
 export async function exportClip(
   clipId: string,
@@ -25,6 +26,5 @@ export async function saveTextToFile(
 }
 
 export function isExportCancelled(error: unknown): boolean {
-  const message = typeof error === 'string' ? error : String(error);
-  return message.includes('Export cancelled');
+  return typeof error === 'string' && error === EXPORT_CANCELLED_ERROR;
 }
