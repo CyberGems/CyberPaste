@@ -233,7 +233,8 @@
     "densitySmall": "Pequena",
     "densityMedium": "Média",
     "densityLarge": "Grande",
-    "footerWithSelection_other": "{{count}} selecionados · DEL EXCLUIR"
+    "footerWithSelection_other": "{{count}} selecionados · DEL EXCLUIR",
+    "footerWithSelection_many": "{{count}} selecionados · DEL EXCLUIR"
   },
   "full": {
     "actionCopy": "Copiar para a área de transferência",

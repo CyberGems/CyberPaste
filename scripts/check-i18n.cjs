@@ -92,12 +92,21 @@ function isExtraPluralForm(key, reference) {
   return [...reference.keys()].some((referenceKey) => pluralBase(referenceKey) === base);
 }
 
-/** Any reference sibling of the same plural family, used as placeholder source. */
-function pluralReference(reference, base) {
-  for (const [key, value] of reference) {
-    if (pluralBase(key) === base) return value;
-  }
-  return undefined;
+/**
+ * Reference value for the same placeholder comparison.
+ *
+ * The matching category wins, because `_one` and `_other` can legitimately carry
+ * different placeholders ("1 selected" vs "{{count}} selected"). Falling back to
+ * `_other` keeps the comparison meaningful when English lacks the exact form.
+ */
+function pluralReference(reference, base, category) {
+  const sameFamily = [...reference.entries()].filter(([key]) => pluralBase(key) === base);
+  if (sameFamily.length === 0) return undefined;
+  const exact = sameFamily.find(([key]) => key.endsWith(`_${category}`));
+  if (exact) return exact[1];
+  const other = sameFamily.find(([key]) => key.endsWith('_other'));
+  if (other) return other[1];
+  return sameFamily[0][1];
 }
 
 function* sourceFiles(dir, extensions) {
@@ -199,7 +208,8 @@ function main() {
         }
         const base = pluralBase(key);
         if (base !== null) {
-          const sibling = pluralReference(reference, base);
+          const category = key.slice(base.length + 1);
+          const sibling = pluralReference(reference, base, category);
           if (sibling !== undefined) return { key, expected: sibling };
         }
         return null;
@@ -230,6 +240,7 @@ function main() {
   checkInstallerLanguages();
   checkErrorCodes();
   checkEmojiKeywords();
+  checkPluralCategories();
 }
 
 /**
@@ -395,6 +406,59 @@ function checkEmojiKeywords() {
       }
     }
   }
+  if (failed) process.exitCode = 1;
+}
+
+/**
+ * Plural families must cover every category `Intl.PluralRules` can select for
+ * the language. i18next resolves `key_<category>` and falls back to the plain
+ * key, so a missing category silently shows the wrong form: French, Italian,
+ * Portuguese and Spanish select `many` at one million, and nothing shipped it
+ * until this check found it.
+ *
+ * The categories come from the runtime instead of a hand-written table, so they
+ * stay right if a language is added.
+ */
+function checkPluralCategories() {
+  const pluralSuffix = /_(zero|one|two|few|many|other)$/;
+  let failed = false;
+
+  for (const locale of LOCALES) {
+    const file = path.join(localesDir, `${locale}.json`);
+    const values = flattenValues(JSON.parse(fs.readFileSync(file, 'utf8')));
+    const keys = [...values.keys()];
+
+    // Families that declare at least one plural form, e.g. `emoji.count`.
+    const families = new Set(
+      keys.filter((key) => pluralSuffix.test(key)).map((key) => key.replace(pluralSuffix, ''))
+    );
+    if (families.size === 0) continue;
+
+    // Categories this language can actually select for small and large counts.
+    const rules = new Intl.PluralRules(locale);
+    const reachable = new Set();
+    for (const sample of [0, 1, 2, 5, 1000000, 2000000]) {
+      reachable.add(rules.select(sample));
+    }
+
+    for (const family of families) {
+      const present = new Set(
+        keys
+          .filter((key) => key.startsWith(`${family}_`))
+          .map((key) => key.slice(family.length + 1))
+      );
+      // `one` and `other` are mandatory in CLDR; anything else only if reachable.
+      for (const category of reachable) {
+        if (!present.has(category)) {
+          console.error(
+            `i18n:check: ${locale}.json: ${family}_${category} is missing (the language selects it)`
+          );
+          failed = true;
+        }
+      }
+    }
+  }
+
   if (failed) process.exitCode = 1;
 }
 

@@ -233,7 +233,8 @@
     "densitySmall": "Pequeño",
     "densityMedium": "Mediano",
     "densityLarge": "Grande",
-    "footerWithSelection_other": "{{count}} seleccionados · SUPR ELIMINAR"
+    "footerWithSelection_other": "{{count}} seleccionados · SUPR ELIMINAR",
+    "footerWithSelection_many": "{{count}} seleccionados · SUPR ELIMINAR"
   },
   "full": {
     "actionCopy": "Mover al portapapeles",

@@ -233,7 +233,8 @@
     "densitySmall": "Petite",
     "densityMedium": "Moyenne",
     "densityLarge": "Grande",
-    "footerWithSelection_other": "{{count}} sélectionnés · SUPPR SUPPRIMER"
+    "footerWithSelection_other": "{{count}} sélectionnés · SUPPR SUPPRIMER",
+    "footerWithSelection_many": "{{count}} sélectionnés · SUPPR SUPPRIMER"
   },
   "full": {
     "actionCopy": "Copier dans le presse-papiers",
