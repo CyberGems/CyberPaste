@@ -243,7 +243,9 @@ export function AboutWindow() {
     );
   }
 
-  const suiteLang = suiteLanguage(settings.language);
+  // Resolve from the active i18n language, not the raw setting: `auto` is not a
+  // language, so passing it through always fell back to English.
+  const suiteLang = suiteLanguage(i18n.language);
   const isUpToDate = checkStatus === 'upToDate';
 
   return (

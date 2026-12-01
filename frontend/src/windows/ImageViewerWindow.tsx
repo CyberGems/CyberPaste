@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
-import { de, enUS, es, fr, ja, zhCN } from 'date-fns/locale';
+import { dateFnsLocale } from '../i18n/languages';
 import { clsx } from 'clsx';
 import type { ClipboardItem, Settings } from '../types';
 import { ContextMenu } from '../components/ContextMenu';
@@ -49,15 +49,6 @@ const ZOOM_STEP = 1.15;
 const DRAWER_MIN = 240;
 const DRAWER_MAX = 560;
 const DRAWER_DEFAULT = 340;
-
-const localeMap: Record<string, typeof enUS> = {
-  de,
-  en: enUS,
-  es,
-  fr,
-  ja,
-  zh: zhCN,
-};
 
 function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
   let timeoutId: ReturnType<typeof setTimeout>;
@@ -132,8 +123,7 @@ function formatBytes(bytes: number): string {
 }
 
 function getRelativeTime(dateStr: string, lang: string) {
-  const code = lang?.substring(0, 2) || 'en';
-  const locale = localeMap[code] || enUS;
+  const locale = dateFnsLocale(lang);
   try {
     let formatted = formatDistanceToNow(new Date(dateStr), { addSuffix: true, locale });
     formatted = formatted.replace(/\b(alrededor de|about|environ|ca\.?|etwa|almost|casi)\b/gi, '~');

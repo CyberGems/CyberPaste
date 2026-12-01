@@ -120,7 +120,7 @@ import {
   buildShortcutHints,
   hintWithHotkey,
 } from '../utils/shortcutHints';
-import { de, enUS, es, fr, ja, zhCN } from 'date-fns/locale';
+import { dateFnsLocale } from '../i18n/languages';
 import { List, useListRef, type RowComponentProps } from 'react-window';
 import { CONTEXT_MENU_EVENT, type ContextMenuEventDetail } from '../utils/contextMenuEvents';
 import { LAYOUT } from '../constants';
@@ -143,18 +143,8 @@ import {
   useListHoverLocked,
 } from '../hooks/useListHoverLock';
 
-const localeMap: Record<string, any> = {
-  de,
-  en: enUS,
-  es,
-  fr,
-  ja,
-  zh: zhCN,
-};
-
 const getRelativeTime = (dateStr: string, lang: string) => {
-  const code = lang?.substring(0, 2) || 'en';
-  const locale = localeMap[code] || enUS;
+  const locale = dateFnsLocale(lang);
   try {
     let formatted = formatDistanceToNow(new Date(dateStr), { addSuffix: true, locale });
     // Replace verbal approximations with "~"

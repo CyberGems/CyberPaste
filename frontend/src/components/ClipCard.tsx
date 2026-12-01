@@ -23,24 +23,14 @@ import {
 } from 'lucide-react';
 import Tooltip, { dismissAllTooltips } from './Tooltip';
 import { formatDistanceToNow } from 'date-fns';
-import { de, enUS, es, fr, ja, zhCN } from 'date-fns/locale';
+import { dateFnsLocale } from '../i18n/languages';
 import { CONTEXT_MENU_EVENT, type ContextMenuEventDetail } from '../utils/contextMenuEvents';
 import { usePinFlash } from '../hooks/usePinFlash';
 import { useDeleteFlash } from '../hooks/useDeleteFlash';
 import { isListHoverLocked, useListHoverLocked } from '../hooks/useListHoverLock';
 
-const localeMap: Record<string, any> = {
-  de,
-  en: enUS,
-  es,
-  fr,
-  ja,
-  zh: zhCN,
-};
-
 const getRelativeTime = (dateStr: string, lang: string) => {
-  const code = lang?.substring(0, 2) || 'en';
-  const locale = localeMap[code] || enUS;
+  const locale = dateFnsLocale(lang);
   try {
     let formatted = formatDistanceToNow(new Date(dateStr), { addSuffix: true, locale });
     formatted = formatted.replace(/\b(alrededor de|about|environ|ca\.?|etwa|almost|casi)\b/gi, '~');

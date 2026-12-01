@@ -19,26 +19,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
-import {
-  de as dfDe,
-  enUS,
-  es as dfEs,
-  fr as dfFr,
-  it as dfIt,
-  ptBR as dfPt,
-} from 'date-fns/locale';
 import { ClipboardItem, FolderItem, CLIP_TYPE_LABELS, type ClipType } from '../types';
 import { resolveImageSrc } from '../utils/image';
+import { dateFnsLocale } from '../i18n/languages';
 import Tooltip from './Tooltip';
-
-const localeMap: Record<string, any> = {
-  de: dfDe,
-  en: enUS,
-  es: dfEs,
-  fr: dfFr,
-  it: dfIt,
-  pt: dfPt,
-};
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -114,7 +98,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
     scrollLeft: number;
     scrollTop: number;
   } | null>(null);
-  const locale = localeMap[(i18n.language || 'en').substring(0, 2)] || enUS;
+  const locale = dateFnsLocale(i18n.language);
   const isMultiSelect = selectedCount > 1;
   const isImagePreview = clip?.clip_type === 'image';
   const normalizedTextZoom = clampPreviewZoom(textZoom, PREVIEW_TEXT_MIN_ZOOM);
