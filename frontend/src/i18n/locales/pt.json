@@ -1091,7 +1091,15 @@
     "saveAs": "Salvar como...",
     "dialogTitle": "Salvar conteúdo do CyberPaste",
     "saved": "Conteúdo salvo com sucesso",
-    "failed": "Não foi possível salvar o conteúdo"
+    "failed": "Não foi possível salvar o conteúdo",
+    "filters": {
+      "allFiles": "Todos os arquivos",
+      "png": "Imagem PNG",
+      "text": "Texto ou arquivo web",
+      "html": "Arquivo HTML",
+      "rtf": "Texto rico",
+      "textFile": "Arquivo de texto"
+    }
   },
   "appLock": {
     "unlockTitle": "O CyberPaste está bloqueado",
@@ -1135,7 +1143,7 @@
     "hintPin": "Fixe a janela para inserir vários emojis",
     "hintPinned": "Janela fixada: clique nos emojis para inseri-los em sequência",
     "hintNavigate": "Setas para navegar, Enter para inserir",
-    "hintSearch": "Pesquise em português ou inglês",
+    "hintSearch": "Pesquise em qualquer idioma do app",
     "hintToggle": "{{emojiHotkey}} ou Esc para sair do painel de emojis",
     "enterToInsert": "ENTER PARA INSERIR",
     "escToExit": "ESC PARA SAIR",
@@ -1146,7 +1154,10 @@
       "work": "Trabalho e tecnologia",
       "symbols": "Símbolos e alertas",
       "arrows": "Setas e distintivos"
-    }
+    },
+    "count_one": "{{count}} emoji",
+    "count_other": "{{count}} emojis",
+    "count": "{{count}} emoji"
   },
   "onboarding": {
     "eyebrow": "Espaço para boas ideias",

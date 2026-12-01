@@ -1091,7 +1091,15 @@
     "saveAs": "Speichern unter...",
     "dialogTitle": "CyberPaste-Inhalt speichern",
     "saved": "Inhalt erfolgreich gespeichert",
-    "failed": "Inhalt konnte nicht gespeichert werden"
+    "failed": "Inhalt konnte nicht gespeichert werden",
+    "filters": {
+      "allFiles": "Alle Dateien",
+      "png": "PNG-Bild",
+      "text": "Text- oder Webdatei",
+      "html": "HTML-Datei",
+      "rtf": "Rich-Text-Datei",
+      "textFile": "Textdatei"
+    }
   },
   "appLock": {
     "unlockTitle": "CyberPaste ist gesperrt",
@@ -1135,7 +1143,7 @@
     "hintPin": "Fenster anheften, um mehrere Emojis einzufügen",
     "hintPinned": "Fenster angeheftet: Emojis nacheinander per Klick einfügen",
     "hintNavigate": "Pfeiltasten zum Navigieren, Enter zum Einfügen",
-    "hintSearch": "Auf Deutsch oder Englisch suchen",
+    "hintSearch": "In jeder unterstützten Sprache suchen",
     "hintToggle": "{{emojiHotkey}} oder Esc zum Beenden des Emoji-Fensters",
     "enterToInsert": "ENTER ZUM EINFÜGEN",
     "escToExit": "ESC ZUM BEENDEN",
@@ -1146,7 +1154,10 @@
       "work": "Arbeit & Technik",
       "symbols": "Symbole & Hinweise",
       "arrows": "Pfeile & Zeichen"
-    }
+    },
+    "count_one": "{{count}} Emoji",
+    "count_other": "{{count}} Emojis",
+    "count": "{{count}} Emoji"
   },
   "onboarding": {
     "eyebrow": "Platz für gute Ideen",

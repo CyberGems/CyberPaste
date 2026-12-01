@@ -1091,7 +1091,15 @@
     "saveAs": "Save as...",
     "dialogTitle": "Save CyberPaste content",
     "saved": "Content saved successfully",
-    "failed": "Could not save the content"
+    "failed": "Could not save the content",
+    "filters": {
+      "allFiles": "All Files",
+      "png": "PNG Image",
+      "text": "Text or Web File",
+      "html": "HTML File",
+      "rtf": "Rich Text File",
+      "textFile": "Text File"
+    }
   },
   "appLock": {
     "unlockTitle": "CyberPaste is locked",
@@ -1135,7 +1143,7 @@
     "hintPin": "Pin window to insert multiple emojis",
     "hintPinned": "Window pinned: click emojis to insert sequentially",
     "hintNavigate": "Arrow keys to navigate, Enter to insert",
-    "hintSearch": "Search in English or Spanish",
+    "hintSearch": "Search in any language the app ships",
     "hintToggle": "{{emojiHotkey}} or Esc to exit emoji panel",
     "enterToInsert": "ENTER TO INSERT",
     "escToExit": "ESC TO EXIT",
@@ -1146,7 +1154,10 @@
       "work": "Work & Tech",
       "symbols": "Symbols & Alerts",
       "arrows": "Arrows & Badges"
-    }
+    },
+    "count_one": "{{count}} emoji",
+    "count_other": "{{count}} emojis",
+    "count": "{{count}} emoji"
   },
   "onboarding": {
     "eyebrow": "Make room for good ideas",

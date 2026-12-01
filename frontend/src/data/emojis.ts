@@ -1,3 +1,5 @@
+import { EMOJI_KEYWORD_TRANSLATIONS } from './emojiKeywords';
+
 export interface EmojiCategory {
   id: string;
   labelKey: string;
@@ -1461,6 +1463,23 @@ export function saveRecentEmoji(char: string): string[] {
   }
 }
 
+/**
+ * Keywords that match this emoji in any shipped language.
+ *
+ * `keywords` mixes English and Spanish, which is what previous builds searched.
+ * German, French, Italian and Portuguese words are looked up from
+ * `EMOJI_KEYWORD_TRANSLATIONS` by their English keyword, so the search box
+ * honors the language the user picked elsewhere in the UI.
+ */
+export function emojiSearchTerms(item: EmojiItem): string[] {
+  const terms = [...item.keywords, item.name, item.nameEs];
+  for (const keyword of item.keywords) {
+    const translated = EMOJI_KEYWORD_TRANSLATIONS[keyword.toLowerCase()];
+    if (translated) terms.push(...Object.values(translated));
+  }
+  return terms;
+}
+
 export function searchEmojis(query: string, category?: string | null): EmojiItem[] {
   const q = query.trim().toLowerCase();
 
@@ -1473,9 +1492,7 @@ export function searchEmojis(query: string, category?: string | null): EmojiItem
     }
     return EMOJI_LIST.filter((item) => {
       if (item.char.includes(normalizedQuery)) return true;
-      if (item.name.toLowerCase().includes(normalizedQuery)) return true;
-      if (item.nameEs.toLowerCase().includes(normalizedQuery)) return true;
-      return item.keywords.some((k) => k.toLowerCase().includes(normalizedQuery));
+      return emojiSearchTerms(item).some((term) => term.toLowerCase().includes(normalizedQuery));
     });
   }
 

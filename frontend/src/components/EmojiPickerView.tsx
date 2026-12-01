@@ -47,8 +47,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   onPasteEmoji,
   showCategoryTabs = true,
 }) => {
-  const { t, i18n } = useTranslation();
-  const isSpanish = (i18n.language || 'en').startsWith('es');
+  const { t } = useTranslation();
 
   const [internalCategory, setInternalCategory] = useState<string>('recent');
   const activeCategory = propCategory !== undefined ? propCategory : internalCategory;
@@ -226,7 +225,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
         ) : (
           displayedEmojis.map((item, index) => {
             const isSelected = index === selectedIndex;
-            const title = isSpanish ? item.nameEs : item.name;
+            const title = item.name;
 
             return (
               <Tooltip key={`${item.char}-${index}`} label={title} placement="top">
@@ -264,16 +263,14 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
           {hoveredEmoji ? (
             <>
               <span className="text-base leading-none">{hoveredEmoji.char}</span>
-              <span className="truncate font-medium text-foreground">
-                {isSpanish ? hoveredEmoji.nameEs : hoveredEmoji.name}
-              </span>
+              <span className="truncate font-medium text-foreground">{hoveredEmoji.name}</span>
             </>
           ) : (
             <span className="opacity-70">{t('emoji.hint')}</span>
           )}
         </div>
         <span className="shrink-0 text-[10px] tabular-nums opacity-60">
-          {displayedEmojis.length} emojis
+          {t('emoji.count', { count: displayedEmojis.length })}
         </span>
       </div>
     </div>
