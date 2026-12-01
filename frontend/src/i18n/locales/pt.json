@@ -1013,7 +1013,8 @@
     "clipMoveFailed": "Falha ao mover o clipe",
     "clipRestored": "Clipe restaurado",
     "clipsRestored": "{{count}} clipes restaurados",
-    "restoreFailed": "Falha ao restaurar"
+    "restoreFailed": "Falha ao restaurar",
+    "welcomeTitle": "CyberPaste{{version}} está pronto"
   },
   "confirm": {
     "deletePinnedTitle": "Excluir clipe fixado?",
@@ -1191,5 +1192,54 @@
     "reopenDesc": "Reveja a recepção e escolha seu idioma, tema e visualização.",
     "reopen": "Abrir recepção",
     "openError": "Não foi possível abrir a recepção."
+  },
+  "githubStar": {
+    "idle": "Adicionar uma estrela no GitHub",
+    "busy": "Adicionando estrela…",
+    "starred": "Estrela adicionada, obrigado",
+    "opened": "Conclua a estrela no GitHub",
+    "error": "Não foi possível abrir o GitHub. Tentar novamente"
+  },
+  "suite": {
+    "cyberclock": {
+      "short": "Relógio de desktop",
+      "tagline": "Relógio, calendário, timer, cronômetro, relaxamento e ferramentas flutuantes compactas para Windows."
+    },
+    "cyberfeeds": {
+      "short": "Leitor RSS",
+      "tagline": "Um leitor RSS e Atom local-first feito para velocidade, privacidade e leitura limpa."
+    },
+    "cyberlauncher": {
+      "short": "Iniciador de apps",
+      "tagline": "Iniciador de aplicativos do Windows com cantos ativos, agendador, monitor do sistema, interface vítrea e terminal integrado."
+    },
+    "cybermanager": {
+      "short": "Gerenciador de tarefas",
+      "tagline": "Gerenciador de tarefas virtualizado, leve e de alta capacidade, com busca instantânea e modo compacto."
+    },
+    "cybernotes": {
+      "short": "Anotações",
+      "tagline": "App de anotações focada em privacidade com texto rico, pastas, abas e notas flutuantes."
+    },
+    "cyberpaste": {
+      "short": "Área de transferência",
+      "tagline": "Recupere tudo o que você já copiou: texto, código, imagens e arquivos, 100% local."
+    },
+    "cybersnap": {
+      "short": "Captura de tela",
+      "tagline": "Suíte de captura e anotação com ferramentas vetoriais, OCR de alta velocidade, gravação de tela e conta-gotas."
+    },
+    "cybertray": {
+      "short": "Atalhos",
+      "tagline": "Iniciador de bandeja de alto desempenho com pontos ativos, monitoramento do sistema, gerenciador de processos e cofre protegido por PIN."
+    },
+    "cyberviewer": {
+      "short": "Visualizador",
+      "tagline": "Um visualizador de imagens rápido e leve com as ferramentas essenciais de edição integradas."
+    },
+    "cyberwall": {
+      "short": "Firewall",
+      "tagline": "Um firewall por aplicativo movido pelo motor de kernel WFP. Bloqueio padrão, avisos em tempo real."
+    }
   }
 }

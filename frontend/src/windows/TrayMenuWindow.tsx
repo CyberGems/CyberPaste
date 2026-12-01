@@ -1,4 +1,3 @@
-import { githubStarLabels } from '../useGitHubStar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -32,7 +31,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import Tooltip from '../components/Tooltip';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
 import type { Settings as AppSettings } from '../types';
-import { RECOMMENDED_SUITE_APPS, suiteLanguage } from '../data/suiteApps';
+import { RECOMMENDED_SUITE_APPS, suiteShortKey } from '../data/suiteApps';
 
 /** Resolve the effective palette class for the tray menu (mirrors useTheme). */
 function trayThemeClass(theme: string | undefined): 'cyberpaste' | 'dark' | 'light' {
@@ -490,7 +489,6 @@ export function TrayMenuWindow() {
   const pauseLabel = state?.is_paused
     ? t('tray.resumeMonitoring', { defaultValue: 'Resume Monitoring' })
     : t('tray.pauseMonitoring', { defaultValue: 'Pause Monitoring' });
-  const suiteLocale = suiteLanguage(i18n.language);
 
   const notificationsPausedLabel = (() => {
     if (state?.notifications_pause_permanent) {
@@ -783,7 +781,7 @@ export function TrayMenuWindow() {
               <TrayItem
                 compact
                 icon={<Star size={14} strokeWidth={1.75} />}
-                label={githubStarLabels[i18n.language.startsWith('es') ? 'es' : 'en'].idle}
+                label={t('githubStar.idle')}
                 onClick={() => {
                   void invoke('hide_tray_menu')
                     .then(() => invoke('star_repository'))
@@ -875,7 +873,7 @@ export function TrayMenuWindow() {
                       <img src={app.icon} alt="" className="h-4 w-4 rounded-[4px] object-contain" />
                     }
                     label={app.name}
-                    description={app.short[suiteLocale]}
+                    description={t(suiteShortKey(app.slug))}
                     onClick={() => hideThenOpen(app.site)}
                   />
                 ))}

@@ -1,24 +1,16 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-export const githubStarLabels = {
-  es: {
-    idle: 'Dar una estrella en GitHub',
-    busy: 'Enviando estrella…',
-    starred: 'Estrella añadida, gracias',
-    opened: 'Completa la estrella en GitHub',
-    error: 'No se pudo abrir GitHub. Reintentar',
-  },
-  en: {
-    idle: 'Star on GitHub',
-    busy: 'Starring…',
-    starred: 'Starred, thank you',
-    opened: 'Complete your star on GitHub',
-    error: 'Could not open GitHub. Retry',
-  },
-};
-type StarState = keyof typeof githubStarLabels.en;
+type StarState = 'idle' | 'busy' | 'starred' | 'opened' | 'error';
 
-export function useGitHubStar(request: () => Promise<string>, spanish: boolean) {
+/**
+ * GitHub star action shared by About, the title-bar menu and the tray.
+ *
+ * The labels come from the `githubStar` catalog keys, so the action speaks
+ * every shipped language instead of the English/Spanish pair it used to carry.
+ */
+export function useGitHubStar(request: () => Promise<string>) {
+  const { t } = useTranslation();
   const [state, setState] = useState<StarState>('idle');
   const giveStar = async () => {
     if (state === 'busy') return;
@@ -30,5 +22,9 @@ export function useGitHubStar(request: () => Promise<string>, spanish: boolean) 
       setState('error');
     }
   };
-  return { giveStar, starState: state, starLabel: githubStarLabels[spanish ? 'es' : 'en'][state] };
+  return {
+    giveStar,
+    starState: state,
+    starLabel: t(`githubStar.${state}`, { defaultValue: t('githubStar.idle') }),
+  };
 }

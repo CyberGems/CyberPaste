@@ -1013,7 +1013,8 @@
     "clipMoveFailed": "Impossibile spostare il clip",
     "clipRestored": "Clip ripristinato",
     "clipsRestored": "{{count}} clip ripristinati",
-    "restoreFailed": "Impossibile ripristinare"
+    "restoreFailed": "Impossibile ripristinare",
+    "welcomeTitle": "CyberPaste{{version}} è pronto"
   },
   "confirm": {
     "deletePinnedTitle": "Eliminare il clip fissato?",
@@ -1191,5 +1192,54 @@
     "reopenDesc": "Rivedi il benvenuto e scegli lingua, tema e vista.",
     "reopen": "Apri il benvenuto",
     "openError": "Impossibile aprire il benvenuto."
+  },
+  "githubStar": {
+    "idle": "Aggiungi una stella su GitHub",
+    "busy": "Aggiunta della stella…",
+    "starred": "Stella aggiunta, grazie",
+    "opened": "Completa la stella su GitHub",
+    "error": "Impossibile aprire GitHub. Riprova"
+  },
+  "suite": {
+    "cyberclock": {
+      "short": "Orologio desktop",
+      "tagline": "Orologio, calendario, timer, cronometro, rilassamento e strumenti flottanti compatti per Windows."
+    },
+    "cyberfeeds": {
+      "short": "Lettore RSS",
+      "tagline": "Un lettore RSS e Atom local-first pensato per velocità, privacy e lettura pulita."
+    },
+    "cyberlauncher": {
+      "short": "Avvio app",
+      "tagline": "Launcher di applicazioni Windows con angoli attivi, pianificatore, monitor di sistema, interfaccia vitrea e terminale integrato."
+    },
+    "cybermanager": {
+      "short": "Gestione attività",
+      "tagline": "Gestore attività virtualizzato, leggero e ad alta capacità, con ricerca istantanea e modalità compatta."
+    },
+    "cybernotes": {
+      "short": "Note",
+      "tagline": "App per prendere note attenta alla privacy con testo formattato, cartelle, schede e note flottanti."
+    },
+    "cyberpaste": {
+      "short": "Appunti",
+      "tagline": "Recupera tutto ciò che hai copiato: testo, codice, immagini e file, 100% in locale."
+    },
+    "cybersnap": {
+      "short": "Cattura schermo",
+      "tagline": "Suite di cattura e annotazione con strumenti vettoriali, OCR veloce, registrazione schermo e contagocce."
+    },
+    "cybertray": {
+      "short": "Scorciatoie",
+      "tagline": "Launcher della tray ad alte prestazioni con hotspot, monitoraggio sistema, gestione processi e cassaforte protetta da PIN."
+    },
+    "cyberviewer": {
+      "short": "Visualizzatore",
+      "tagline": "Un visualizzatore di immagini rapido e leggero con gli strumenti di modifica essenziali integrati."
+    },
+    "cyberwall": {
+      "short": "Firewall",
+      "tagline": "Un firewall per applicazione basato sul motore kernel WFP. Blocco predefinito, avvisi in tempo reale."
+    }
   }
 }

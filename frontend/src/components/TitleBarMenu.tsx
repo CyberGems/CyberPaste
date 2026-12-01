@@ -1,4 +1,3 @@
-import { githubStarLabels } from '../useGitHubStar';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -61,7 +60,7 @@ export function TitleBarMenu({
   onUndo?: () => void;
   canUndo?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [menuPointerActive, setMenuPointerActive] = useState(false);
@@ -605,7 +604,7 @@ export function TitleBarMenu({
                   }
                 >
                   <Star size={14} className={iconClass} />
-                  <span>{githubStarLabels[i18n.language.startsWith('es') ? 'es' : 'en'].idle}</span>
+                  <span>{t('githubStar.idle')}</span>
                 </button>
                 <div role="separator" className="my-1 border-t border-border" />
                 <button

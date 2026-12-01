@@ -1013,7 +1013,8 @@
     "clipMoveFailed": "Failed to move clip",
     "clipRestored": "Clip restored",
     "clipsRestored": "{{count}} clips restored",
-    "restoreFailed": "Failed to restore"
+    "restoreFailed": "Failed to restore",
+    "welcomeTitle": "CyberPaste{{version}} is ready"
   },
   "confirm": {
     "deletePinnedTitle": "Delete pinned clip?",
@@ -1191,5 +1192,54 @@
     "reopenDesc": "Revisit the welcome and choose your language, theme and view.",
     "reopen": "Open welcome",
     "openError": "Could not open the welcome."
+  },
+  "githubStar": {
+    "idle": "Star on GitHub",
+    "busy": "Starring…",
+    "starred": "Starred, thank you",
+    "opened": "Complete your star on GitHub",
+    "error": "Could not open GitHub. Retry"
+  },
+  "suite": {
+    "cyberclock": {
+      "short": "Desktop Clock",
+      "tagline": "Clock, calendar, timer, stopwatch, relaxation, and compact floating time tools for Windows."
+    },
+    "cyberfeeds": {
+      "short": "RSS Reader",
+      "tagline": "A local-first RSS and Atom reader built for speed, privacy and clean reading."
+    },
+    "cyberlauncher": {
+      "short": "App Launcher",
+      "tagline": "Windows application launcher with hot corners, scheduler, system monitor, glassmorphic UI and integrated terminal."
+    },
+    "cybermanager": {
+      "short": "Task Manager",
+      "tagline": "Lightweight, high-capacity virtualized task manager with instant search and compact mode."
+    },
+    "cybernotes": {
+      "short": "Note Taking",
+      "tagline": "Privacy-focused note-taking app with rich text, folders, tabs and floating notes."
+    },
+    "cyberpaste": {
+      "short": "Clipboard Manager",
+      "tagline": "Recall anything you have ever copied: text, code, images and files, 100% local."
+    },
+    "cybersnap": {
+      "short": "Screen Capture",
+      "tagline": "Screen capture and annotation suite with vector tools, high-speed OCR, screen recording and color picker."
+    },
+    "cybertray": {
+      "short": "Shortcut Manager",
+      "tagline": "High-performance tray launcher with hotspots, system monitoring, process manager and PIN-protected file vault."
+    },
+    "cyberviewer": {
+      "short": "Image Viewer",
+      "tagline": "A fast, lightweight image viewer with the essential editing tools built in."
+    },
+    "cyberwall": {
+      "short": "Firewall",
+      "tagline": "A per-application firewall powered by the WFP kernel engine. Default deny, real-time prompts."
+    }
   }
 }

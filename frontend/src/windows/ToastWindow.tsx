@@ -5,16 +5,18 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, emit } from '@tauri-apps/api/event';
 import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
+import { useLanguage } from '../hooks/useLanguage';
 import Tooltip from '../components/Tooltip';
 
-function getWelcomeTitle(version: string, lang?: string): string {
-  const vStr = version ? ` v${version}` : '';
-  const resolved = resolveLanguage(lang);
-  if (resolved === 'es') {
-    return `CyberPaste${vStr} está listo`;
-  }
-  return `CyberPaste${vStr} is ready`;
+/**
+ * Welcome toast title. Localized through the catalog: `{{version}}` carries the
+ * " vX.Y.Z" suffix, empty when the version is unknown.
+ */
+function getWelcomeTitle(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  version?: string
+): string {
+  return t('notifications.welcomeTitle', { version: version ? ` v${version}` : '' });
 }
 
 import {
@@ -980,7 +982,7 @@ export function ToastWindow() {
                   className={`truncate text-[12.75px] font-semibold leading-tight ${tv.title}`}
                   style={{ fontFamily: "'Segoe UI Variable Text', -apple-system, sans-serif" }}
                 >
-                  {getWelcomeTitle(version, settings?.language)}
+                  {getWelcomeTitle(t, version)}
                 </h4>
                 <p
                   className={`mt-0.5 text-[11.5px] font-normal leading-normal ${tv.body}`}

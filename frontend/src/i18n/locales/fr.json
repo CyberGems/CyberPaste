@@ -1013,7 +1013,8 @@
     "clipMoveFailed": "Impossible de déplacer le clip",
     "clipRestored": "Clip restauré",
     "clipsRestored": "{{count}} clips restaurés",
-    "restoreFailed": "Impossible de restaurer"
+    "restoreFailed": "Impossible de restaurer",
+    "welcomeTitle": "CyberPaste{{version}} est prêt"
   },
   "confirm": {
     "deletePinnedTitle": "Supprimer le clip épinglé ?",
@@ -1191,5 +1192,54 @@
     "reopenDesc": "Revoyez l'accueil et choisissez votre langue, thème et vue.",
     "reopen": "Ouvrir l'accueil",
     "openError": "Impossible d'ouvrir l'accueil."
+  },
+  "githubStar": {
+    "idle": "Ajouter une étoile sur GitHub",
+    "busy": "Ajout de l’étoile…",
+    "starred": "Étoile ajoutée, merci",
+    "opened": "Terminer l’étoile sur GitHub",
+    "error": "Impossible d’ouvrir GitHub. Réessayer"
+  },
+  "suite": {
+    "cyberclock": {
+      "short": "Horloge de bureau",
+      "tagline": "Horloge, calendrier, minuteur, chronomètre, relaxation et outils flottants compacts pour Windows."
+    },
+    "cyberfeeds": {
+      "short": "Lecteur RSS",
+      "tagline": "Un lecteur RSS et Atom local-first conçu pour la vitesse, la confidentialité et une lecture épurée."
+    },
+    "cyberlauncher": {
+      "short": "Lanceur d’apps",
+      "tagline": "Lanceur d’applications Windows avec coins actifs, planificateur, moniteur système, interface vitrée et terminal intégré."
+    },
+    "cybermanager": {
+      "short": "Gestionnaire de tâches",
+      "tagline": "Gestionnaire de tâches virtualisé, léger et à grande capacité, avec recherche instantanée et mode compact."
+    },
+    "cybernotes": {
+      "short": "Prise de notes",
+      "tagline": "Application de notes axée sur la confidentialité, avec texte enrichi, dossiers, onglets et notes flottantes."
+    },
+    "cyberpaste": {
+      "short": "Presse-papiers",
+      "tagline": "Retrouvez tout ce que vous avez copié : texte, code, images et fichiers, 100 % local."
+    },
+    "cybersnap": {
+      "short": "Capture d’écran",
+      "tagline": "Suite de capture et d’annotation avec outils vectoriels, OCR rapide, enregistrement d’écran et pipette de couleur."
+    },
+    "cybertray": {
+      "short": "Raccourcis",
+      "tagline": "Lanceur de zone de notification performant avec zones actives, surveillance système, gestionnaire de processus et coffre protégé par PIN."
+    },
+    "cyberviewer": {
+      "short": "Visionneuse d’images",
+      "tagline": "Une visionneuse d’images rapide et légère avec les outils d’édition essentiels intégrés."
+    },
+    "cyberwall": {
+      "short": "Pare-feu",
+      "tagline": "Un pare-feu par application propulsé par le moteur noyau WFP. Refus par défaut, alertes en temps réel."
+    }
   }
 }

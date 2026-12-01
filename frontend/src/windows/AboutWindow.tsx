@@ -32,7 +32,7 @@ import {
   type UpdateCheckResult,
 } from '../utils/updater';
 import Tooltip from '../components/Tooltip';
-import { RECOMMENDED_SUITE_APPS, suiteLanguage } from '../data/suiteApps';
+import { RECOMMENDED_SUITE_APPS, suiteTaglineKey } from '../data/suiteApps';
 
 const REPO_URL = 'https://github.com/CyberGems/CyberPaste';
 const WEBSITE_URL = 'https://cybergems.org';
@@ -87,11 +87,8 @@ export function AboutWindow() {
     'idle' | 'checking' | 'available' | 'upToDate' | 'networkError' | 'error'
   >('idle');
   const [recommendedSuiteApps] = useState(pickRecommendedSuiteApps);
-  const { t, i18n } = useTranslation();
-  const { giveStar, starState, starLabel } = useGitHubStar(
-    () => invoke<string>('star_repository'),
-    i18n.language.startsWith('es')
-  );
+  const { t } = useTranslation();
+  const { giveStar, starState, starLabel } = useGitHubStar(() => invoke<string>('star_repository'));
 
   useLanguage(settings?.language);
   useTheme(settings?.theme ?? 'cyberpaste');
@@ -243,9 +240,6 @@ export function AboutWindow() {
     );
   }
 
-  // Resolve from the active i18n language, not the raw setting: `auto` is not a
-  // language, so passing it through always fell back to English.
-  const suiteLang = suiteLanguage(i18n.language);
   const isUpToDate = checkStatus === 'upToDate';
 
   return (
@@ -375,13 +369,13 @@ export function AboutWindow() {
                   {recommendedSuiteApps.map((app) => (
                     <Tooltip
                       key={app.slug}
-                      label={`${app.name}: ${app.tagline[suiteLang]}`}
+                      label={`${app.name}: ${t(suiteTaglineKey(app.slug))}`}
                       placement="top"
                     >
                       <button
                         type="button"
                         onClick={() => openUrl(app.site).catch(console.error)}
-                        aria-label={`${app.name}: ${app.tagline[suiteLang]}`}
+                        aria-label={`${app.name}: ${t(suiteTaglineKey(app.slug))}`}
                         className="group flex h-11 w-11 items-center justify-center rounded-lg border border-border/80 bg-card p-1 opacity-50 transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:opacity-100"
                       >
                         <img

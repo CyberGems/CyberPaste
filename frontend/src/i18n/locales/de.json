@@ -1013,7 +1013,8 @@
     "clipMoveFailed": "Clip konnte nicht verschoben werden",
     "clipRestored": "Clip wiederhergestellt",
     "clipsRestored": "{{count}} Clips wiederhergestellt",
-    "restoreFailed": "Wiederherstellung fehlgeschlagen"
+    "restoreFailed": "Wiederherstellung fehlgeschlagen",
+    "welcomeTitle": "CyberPaste{{version}} ist bereit"
   },
   "confirm": {
     "deletePinnedTitle": "Angehefteten Clip löschen?",
@@ -1191,5 +1192,54 @@
     "reopenDesc": "Sieh dir die Begrüßung erneut an und wähle Sprache, Design und Ansicht.",
     "reopen": "Begrüßung öffnen",
     "openError": "Die Begrüßung konnte nicht geöffnet werden."
+  },
+  "githubStar": {
+    "idle": "Auf GitHub mit Stern markieren",
+    "busy": "Wird markiert…",
+    "starred": "Markiert, danke",
+    "opened": "Stern auf GitHub abschließen",
+    "error": "GitHub konnte nicht geöffnet werden. Erneut versuchen"
+  },
+  "suite": {
+    "cyberclock": {
+      "short": "Desktop-Uhr",
+      "tagline": "Uhr, Kalender, Timer, Stoppuhr, Entspannung und kompakte schwebende Zeitwerkzeuge für Windows."
+    },
+    "cyberfeeds": {
+      "short": "RSS-Reader",
+      "tagline": "Ein lokal arbeitender RSS- und Atom-Reader für Geschwindigkeit, Datenschutz und sauberes Lesen."
+    },
+    "cyberlauncher": {
+      "short": "App-Launcher",
+      "tagline": "Anwendungsstarter für Windows mit Hot Corners, Zeitplaner, Systemmonitor, gläserner Oberfläche und integriertem Terminal."
+    },
+    "cybermanager": {
+      "short": "Task-Manager",
+      "tagline": "Leichter, virtualisierter Task-Manager mit hoher Kapazität, Sofortsuche und Kompaktmodus."
+    },
+    "cybernotes": {
+      "short": "Notizen",
+      "tagline": "Datenschutzorientierte Notiz-App mit Rich Text, Ordnern, Tabs und schwebenden Notizen."
+    },
+    "cyberpaste": {
+      "short": "Zwischenablage",
+      "tagline": "Rufe alles ab, was du je kopiert hast: Text, Code, Bilder und Dateien, 100 % lokal."
+    },
+    "cybersnap": {
+      "short": "Bildschirmaufnahme",
+      "tagline": "Screenshot- und Annotationssuite mit Vektorwerkzeugen, schnellem OCR, Bildschirmaufzeichnung und Farbpipette."
+    },
+    "cybertray": {
+      "short": "Tastenkürzel",
+      "tagline": "Leistungsstarker Tray-Launcher mit Hotspots, Systemüberwachung, Prozessmanager und PIN-geschütztem Dateitresor."
+    },
+    "cyberviewer": {
+      "short": "Bildbetrachter",
+      "tagline": "Ein schneller, leichter Bildbetrachter mit den wichtigsten Bearbeitungswerkzeugen an Bord."
+    },
+    "cyberwall": {
+      "short": "Firewall",
+      "tagline": "Eine anwendungsbezogene Firewall auf Basis der WFP-Kernel-Engine. Standardmäßig blockiert, Hinweise in Echtzeit."
+    }
   }
 }
