@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '../utils/toast';
 import { ContextMenu } from './ContextMenu';
 import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
-import { isExportCancelled, saveTextToFile } from '../utils/export';
+import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
 import Tooltip from './Tooltip';
 import { Switch } from './ui/Switch';
@@ -88,7 +88,12 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
 
   const handleExport = async () => {
     try {
-      await saveTextToFile(editedText, t('export.dialogTitle'), 'CyberPaste_OCR.txt');
+      await saveTextToFile(
+        editedText,
+        t('export.dialogTitle'),
+        'CyberPaste_OCR.txt',
+        exportFilterLabels(t)
+      );
       toast.success(t('export.saved'));
     } catch (err) {
       if (!isExportCancelled(err)) {

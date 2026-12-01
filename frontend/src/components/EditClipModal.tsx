@@ -8,7 +8,7 @@ import Tooltip from './Tooltip';
 import { ModalIcon } from './ModalIcon';
 import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
 import { toast } from '../utils/toast';
-import { isExportCancelled, saveTextToFile } from '../utils/export';
+import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 
 interface EditClipModalProps {
   isOpen: boolean;
@@ -144,7 +144,8 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
       await saveTextToFile(
         editedContent,
         t('export.dialogTitle'),
-        `CyberPaste_Content.${extension}`
+        `CyberPaste_Content.${extension}`,
+        exportFilterLabels(t)
       );
       toast.success(t('export.saved'));
     } catch (err) {

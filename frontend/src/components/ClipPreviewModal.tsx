@@ -7,7 +7,7 @@ import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import type { ClipboardItem } from '../types';
 import { toast } from '../utils/toast';
-import { exportClip, isExportCancelled } from '../utils/export';
+import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
 
 interface ClipPreviewModalProps {
   isOpen: boolean;
@@ -88,7 +88,7 @@ export const ClipPreviewModal: React.FC<ClipPreviewModalProps> = ({
 
   const handleExport = async () => {
     try {
-      await exportClip(clip.id, t('export.dialogTitle'));
+      await exportClip(clip.id, t('export.dialogTitle'), exportFilterLabels(t));
       toast.success(t('export.saved'));
     } catch (err) {
       if (!isExportCancelled(err)) {

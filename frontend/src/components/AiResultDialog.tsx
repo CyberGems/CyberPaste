@@ -2,7 +2,7 @@ import { X, Copy, Download, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
-import { isExportCancelled, saveTextToFile } from '../utils/export';
+import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 
 interface AiResultDialogProps {
   isOpen: boolean;
@@ -48,7 +48,12 @@ export function AiResultDialog({ isOpen, title, content, onClose }: AiResultDial
 
   const handleExport = async () => {
     try {
-      await saveTextToFile(content, t('export.dialogTitle'), 'CyberPaste_AI_Result.txt');
+      await saveTextToFile(
+        content,
+        t('export.dialogTitle'),
+        'CyberPaste_AI_Result.txt',
+        exportFilterLabels(t)
+      );
       toast.success(t('export.saved'));
     } catch (err) {
       if (!isExportCancelled(err)) {

@@ -59,7 +59,7 @@ import { triggerDeleteFlash, cancelDeleteFlash } from './hooks/useDeleteFlash';
 import { useTranslation } from 'react-i18next';
 import { toast } from './utils/toast';
 import { Toaster } from 'sonner';
-import { exportClip, isExportCancelled } from './utils/export';
+import { exportClip, exportFilterLabels, isExportCancelled } from './utils/export';
 import { IS_PORTABLE_BUILD } from './utils/build';
 import { isDuplicateClipError } from './utils/errors';
 import { LAYOUT } from './constants';
@@ -3297,7 +3297,7 @@ function App() {
   const handleExportClip = useCallback(
     async (clipId: string) => {
       try {
-        await exportClip(clipId, t('export.dialogTitle'));
+        await exportClip(clipId, t('export.dialogTitle'), exportFilterLabels(t));
         toast.success(t('export.saved'));
       } catch (error) {
         if (!isExportCancelled(error)) {

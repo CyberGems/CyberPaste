@@ -4342,10 +4342,19 @@ pub async fn export_clip(
     clip_id: String,
     dialog_title: String,
     suggested_file_name: Option<String>,
+    // Translated filter labels. The renderer sends them because it owns the
+    // catalogs; the English literals below only cover an older caller.
+    filter_all_files: Option<String>,
+    filter_png: Option<String>,
+    filter_text: Option<String>,
     db: tauri::State<'_, Arc<Database>>,
 ) -> Result<String, String> {
     crate::app_lock::require_unlocked()?;
     use tauri_plugin_dialog::DialogExt;
+
+    let label_all_files = filter_all_files.as_deref().unwrap_or("All Files");
+    let label_png = filter_png.as_deref().unwrap_or("PNG Image");
+    let label_text = filter_text.as_deref().unwrap_or("Text or Web File");
 
     let file_dialog = || {
         let dialog = app.dialog().file();
@@ -4384,7 +4393,7 @@ pub async fn export_clip(
                 let _dialog_guard = crate::NativeDialogGuard::new();
                 file_dialog()
                     .set_title(&dialog_title)
-                    .add_filter("All Files", &["*"])
+                    .add_filter(label_all_files, &["*"])
                     .set_file_name(file_name)
                     .blocking_save_file()
                     .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
@@ -4434,7 +4443,7 @@ pub async fn export_clip(
             let _dialog_guard = crate::NativeDialogGuard::new();
             file_dialog()
                 .set_title(&dialog_title)
-                .add_filter("PNG Image", &["png"])
+                .add_filter(label_png, &["png"])
                 .set_file_name(&file_name)
                 .blocking_save_file()
                 .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
@@ -4459,7 +4468,7 @@ pub async fn export_clip(
         let _dialog_guard = crate::NativeDialogGuard::new();
         file_dialog()
             .set_title(&dialog_title)
-            .add_filter("Text or Web File", &[extension])
+            .add_filter(label_text, &[extension])
             .set_file_name(&file_name)
             .blocking_save_file()
             .ok_or_else(|| EXPORT_CANCELLED_ERROR.to_string())?
@@ -4476,6 +4485,10 @@ pub async fn save_text_to_file(
     content: String,
     dialog_title: String,
     suggested_file_name: String,
+    // Translated filter labels, sent by the renderer like the dialog title.
+    filter_html: Option<String>,
+    filter_rtf: Option<String>,
+    filter_text: Option<String>,
 ) -> Result<String, String> {
     crate::app_lock::require_unlocked()?;
     use tauri_plugin_dialog::DialogExt;
@@ -4491,9 +4504,9 @@ pub async fn save_text_to_file(
         .and_then(|value| value.to_str())
         .unwrap_or("txt");
     let filter_name = match extension {
-        "html" | "htm" => "HTML File",
-        "rtf" => "Rich Text File",
-        _ => "Text File",
+        "html" | "htm" => filter_html.as_deref().unwrap_or("HTML File"),
+        "rtf" => filter_rtf.as_deref().unwrap_or("Rich Text File"),
+        _ => filter_text.as_deref().unwrap_or("Text File"),
     };
     let target = {
         let _dialog_guard = crate::NativeDialogGuard::new();

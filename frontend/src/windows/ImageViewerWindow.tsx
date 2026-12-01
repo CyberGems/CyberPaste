@@ -41,7 +41,7 @@ import type { ClipboardItem, Settings } from '../types';
 import { ContextMenu } from '../components/ContextMenu';
 import Tooltip from '../components/Tooltip';
 import { TitleBarMenu } from '../components/TitleBarMenu';
-import { exportClip, isExportCancelled } from '../utils/export';
+import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
 
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 8;
@@ -604,7 +604,7 @@ export function ImageViewerWindow() {
     const current = clipRef.current;
     if (!current) return;
     try {
-      await exportClip(current.id, t('export.dialogTitle'));
+      await exportClip(current.id, t('export.dialogTitle'), exportFilterLabels(t));
       showStatus(t('export.saved'));
     } catch (err) {
       if (!isExportCancelled(err)) {
