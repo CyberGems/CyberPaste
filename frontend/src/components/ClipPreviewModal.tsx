@@ -171,7 +171,7 @@ export const ClipPreviewModal: React.FC<ClipPreviewModalProps> = ({
               {imageSrc ? (
                 <img
                   src={imageSrc}
-                  alt="Clipboard preview"
+                  alt={t('a11y.clipboardPreview')}
                   className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
                 />
               ) : (

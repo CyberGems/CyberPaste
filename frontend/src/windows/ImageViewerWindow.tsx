@@ -1597,7 +1597,7 @@ export function ImageViewerWindow() {
             <div className="relative flex h-full w-full flex-col">
               {viewModeHtml === 'rendered' ? (
                 <iframe
-                  title="Rendered Preview"
+                  title={t('a11y.renderedPreview')}
                   sandbox="allow-same-origin"
                   srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:24px;font-family:sans-serif;color:${isDark ? '#e4e4e7' : '#18181b'};background:transparent;line-height:1.6;}</style></head><body>${clip.content || clip.preview}</body></html>`}
                   className="h-full w-full border-0 bg-transparent"

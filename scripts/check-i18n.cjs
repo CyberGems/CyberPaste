@@ -241,6 +241,7 @@ function main() {
   checkErrorCodes();
   checkEmojiKeywords();
   checkPluralCategories();
+  checkInlineUiText();
 }
 
 /**
@@ -460,6 +461,64 @@ function checkPluralCategories() {
   }
 
   if (failed) process.exitCode = 1;
+}
+
+/**
+ * User-facing text written inline instead of through the catalog.
+ *
+ * The key checks below only see strings that already have a key, so an English
+ * literal in JSX ships untranslated to all six languages and nothing noticed.
+ * This follows CyberSnap's Test-HardcodedUiText idea: scan only the attributes
+ * that render text to the user, and accept a value when it is an expression
+ * (already localized) or an exact catalog value (a translation that exists but
+ * was not wired up).
+ *
+ * Empty `alt=""` is deliberate decoration and is skipped.
+ */
+function checkInlineUiText() {
+  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'alt'];
+  const attributePattern = new RegExp(`\\b(${ATTRIBUTES.join('|')})="([^"]*)"`, 'g');
+
+  // Product and brand names are not translated on purpose.
+  const BRAND_ONLY = /^(CyberPaste|CyberGems)( Logo)?$/;
+
+  // Every string value in the reference catalog, to tell "key exists but not
+  // wired" apart from "no key at all".
+  const referenceValues = new Set(
+    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8')))
+      .values()
+      .map((value) => String(value))
+  );
+
+  const problems = [];
+  let checked = 0;
+  for (const file of sourceFiles(srcDir, ['.tsx'])) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^\s*(\/\/|\*)/.test(line)) continue;
+      for (const match of line.matchAll(attributePattern)) {
+        const [, attribute, value] = match;
+        if (value === '') continue; // decorative alt=""
+        checked++;
+        // A jsx expression never reaches here: it uses braces, not quotes.
+        if (!/[A-Za-zÀ-ÿ]/.test(value)) continue;
+        if (BRAND_ONLY.test(value)) continue;
+        const key = referenceValues.has(value)
+          ? 'key exists but not wired'
+          : 'no catalog key';
+        problems.push(`${path.relative(root, file)}:${i + 1}  ${attribute}  ${key}  "${value}"`);
+      }
+    }
+  }
+
+  if (problems.length) {
+    console.error(
+      `i18n:check: ${problems.length} inline user-facing string(s) bypass the catalog (${checked} checked):`
+    );
+    for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+  }
 }
 
 main();

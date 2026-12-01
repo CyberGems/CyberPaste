@@ -1257,5 +1257,12 @@
       "short": "Firewall",
       "tagline": "Um firewall por aplicativo movido pelo motor de kernel WFP. Bloqueio padrão, avisos em tempo real."
     }
+  },
+  "a11y": {
+    "openOcrText": "Abrir texto OCR",
+    "renderedPreview": "Prévia renderizada",
+    "clipboardPreview": "Prévia da área de transferência",
+    "preview": "Prévia da imagem",
+    "clip": "Imagem do clipe"
   }
 }

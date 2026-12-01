@@ -1257,5 +1257,12 @@
       "short": "Firewall",
       "tagline": "Un firewall por aplicación impulsado por el motor kernel WFP. Denegación por defecto, avisos en tiempo real."
     }
+  },
+  "a11y": {
+    "openOcrText": "Abrir texto extraído",
+    "renderedPreview": "Vista previa renderizada",
+    "clipboardPreview": "Vista previa del portapapeles",
+    "preview": "Vista previa de la imagen",
+    "clip": "Imagen del clip"
   }
 }

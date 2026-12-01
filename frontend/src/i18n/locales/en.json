@@ -1254,5 +1254,12 @@
       "short": "Firewall",
       "tagline": "A per-application firewall powered by the WFP kernel engine. Default deny, real-time prompts."
     }
+  },
+  "a11y": {
+    "openOcrText": "Open OCR text",
+    "renderedPreview": "Rendered Preview",
+    "clipboardPreview": "Clipboard preview",
+    "preview": "Image preview",
+    "clip": "Clip image"
   }
 }

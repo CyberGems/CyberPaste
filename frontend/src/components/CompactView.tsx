@@ -3118,7 +3118,7 @@ const ClipRow = memo(function ClipRow({
                   {clip.content ? (
                     <img
                       src={getClipImageSrc(clip.content)}
-                      alt="clip"
+                      alt={t('a11y.clip')}
                       draggable="false"
                       className="h-full w-full object-cover"
                     />

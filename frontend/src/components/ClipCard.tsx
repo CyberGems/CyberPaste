@@ -196,7 +196,7 @@ export const ClipCard = memo(
             {clip.content ? (
               <img
                 src={imageSrc ?? undefined}
-                alt="Clipboard Image"
+                alt={t('a11y.clip')}
                 draggable="false"
                 className="max-h-full max-w-full object-contain"
               />
@@ -693,7 +693,7 @@ export const ClipCard = memo(
                             onRunOcr(clip.id);
                           }}
                           className="flex h-[24px] w-[24px] items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25 active:scale-95"
-                          aria-label="Open OCR text"
+                          aria-label={t('a11y.openOcrText')}
                         >
                           <ScanText size={11} />
                         </button>
@@ -797,7 +797,7 @@ export const ClipCard = memo(
                               onRunOcr(clip.id);
                             }}
                             className="flex h-5 w-5 items-center justify-center rounded-md border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25"
-                            aria-label="Open OCR text"
+                            aria-label={t('a11y.openOcrText')}
                           >
                             <ScanText size={10} />
                           </button>

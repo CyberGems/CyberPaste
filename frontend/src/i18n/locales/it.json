@@ -1257,5 +1257,12 @@
       "short": "Firewall",
       "tagline": "Un firewall per applicazione basato sul motore kernel WFP. Blocco predefinito, avvisi in tempo reale."
     }
+  },
+  "a11y": {
+    "openOcrText": "Apri testo OCR",
+    "renderedPreview": "Anteprima renderizzata",
+    "clipboardPreview": "Anteprima degli appunti",
+    "preview": "Anteprima immagine",
+    "clip": "Immagine del clip"
   }
 }

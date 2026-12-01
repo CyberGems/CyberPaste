@@ -1257,5 +1257,12 @@
       "short": "Pare-feu",
       "tagline": "Un pare-feu par application propulsé par le moteur noyau WFP. Refus par défaut, alertes en temps réel."
     }
+  },
+  "a11y": {
+    "openOcrText": "Ouvrir le texte OCR",
+    "renderedPreview": "Aperçu rendu",
+    "clipboardPreview": "Aperçu du presse-papiers",
+    "preview": "Aperçu de l’image",
+    "clip": "Image du clip"
   }
 }

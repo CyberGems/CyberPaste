@@ -191,7 +191,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
                   >
                     <img
                       src={imageSrc}
-                      alt="preview"
+                      alt={t('a11y.preview')}
                       className="block max-h-full max-w-full rounded-lg object-contain shadow-md"
                       style={{ maxHeight: calculatedMaxHeight - 54 }}
                     />

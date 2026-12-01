@@ -1254,5 +1254,12 @@
       "short": "Firewall",
       "tagline": "Eine anwendungsbezogene Firewall auf Basis der WFP-Kernel-Engine. Standardmäßig blockiert, Hinweise in Echtzeit."
     }
+  },
+  "a11y": {
+    "openOcrText": "OCR-Text öffnen",
+    "renderedPreview": "Gerenderte Vorschau",
+    "clipboardPreview": "Vorschau der Zwischenablage",
+    "preview": "Bildvorschau",
+    "clip": "Clip-Bild"
   }
 }
