@@ -423,29 +423,40 @@ function checkInstallerLanguages() {
  */
 function checkEmojiKeywords() {
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-  const emojiSource = read('frontend/src/data/emojis.ts');
   const kwSource = read('frontend/src/data/emojiKeywords.ts');
 
-  // Words are quoted in both files; collect the keyword arrays only.
-  const arrays = [...emojiSource.matchAll(/keywords:\s*\[([^\]]*)\]/g)].map((m) =>
-    m[1]
-      .split(',')
-      .map((x) => x.trim().replace(/^['"]|['"]$/g, ''))
-      .filter(Boolean)
-  );
-  if (arrays.length === 0) {
-    console.error('i18n:check: no emoji keyword arrays found in emojis.ts');
+  // The keyword lists now live in the generated catalog, one `search` string per
+  // row, instead of a hand-written array per emoji.
+  const catalogPath = path.join(root, 'frontend/src/data/emoji-catalog.json');
+  let catalog;
+  try {
+    catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  } catch (error) {
+    console.error(`i18n:check: cannot read emoji-catalog.json: ${error.message}`);
     recordFailure('Emoji keywords');
     process.exitCode = 1;
     return;
   }
-  // `keywords` mixes English and Spanish and nothing in the file marks which is
-  // which, so the check does not try to classify new words. It enforces the two
-  // invariants that matter: an existing translation must still point at a live
-  // keyword, and every keyword already translated must keep all four spellings.
+  const rows = Array.isArray(catalog.rows) ? catalog.rows : [];
+  if (rows.length === 0) {
+    console.error('i18n:check: no emoji rows found in emoji-catalog.json');
+    recordFailure('Emoji keywords');
+    process.exitCode = 1;
+    return;
+  }
+
+  // `search` is the pre-normalized keyword bag the picker filters on.
   const allKeywords = new Set();
-  for (const words of arrays) {
-    for (const word of words) allKeywords.add(word.toLowerCase());
+  for (const row of rows) {
+    for (const word of String(row.search ?? '').split(/\s+/)) {
+      if (word) allKeywords.add(word.toLowerCase());
+    }
+  }
+  if (allKeywords.size === 0) {
+    console.error('i18n:check: emoji-catalog.json carries no search keywords');
+    recordFailure('Emoji keywords');
+    process.exitCode = 1;
+    return;
   }
 
   // Prettier writes `word: { ... }`; an older hand-written file may quote it.

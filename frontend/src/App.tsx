@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useState,
   useCallback,
@@ -22,13 +24,16 @@ import {
 import { ClipList } from './components/ClipList';
 import { ControlBar } from './components/ControlBar';
 import { TypeFilterChipRow, type FullTypeFilter } from './components/TypeFilterChips';
-import { EmojiPickerView } from './components/EmojiPickerView';
+// The picker carries the emoji catalog, so it loads the first time it opens.
+const EmojiPickerView = lazy(() =>
+  import('./components/EmojiPickerView').then((module) => ({ default: module.EmojiPickerView }))
+);
 import {
   saveRecentEmoji,
   getRecentEmojiSearches,
   saveRecentEmojiSearch,
   clearRecentEmojiSearches,
-} from './data/emojis';
+} from './data/emojiShared';
 import { ClipPreviewModal } from './components/ClipPreviewModal';
 import { BulkActionBar } from './components/BulkActionBar';
 import { ClipDetailPanel } from './components/ClipDetailPanel';
@@ -4235,12 +4240,14 @@ function App() {
               >
                 {isEmojiMode ? (
                   <div className="min-w-0 flex-1 overflow-hidden">
-                    <EmojiPickerView
-                      mode="full"
-                      searchQuery={searchQuery}
-                      onPasteEmoji={handlePasteEmoji}
-                      showCategoryTabs={true}
-                    />
+                    <Suspense fallback={null}>
+                      <EmojiPickerView
+                        mode="full"
+                        searchQuery={searchQuery}
+                        onPasteEmoji={handlePasteEmoji}
+                        showCategoryTabs={true}
+                      />
+                    </Suspense>
                   </div>
                 ) : (
                   <div

@@ -1199,7 +1199,9 @@
     "count_one": "{{count}} emoji",
     "count_other": "{{count}} emoji",
     "count": "{{count}} emoji",
-    "count_many": "{{count}} emoji"
+    "count_many": "{{count}} emoji",
+    "tones": "Tonalità della pelle",
+    "tonesTitle": "Tonalità"
   },
   "onboarding": {
     "eyebrow": "Spazio alle buone idee",

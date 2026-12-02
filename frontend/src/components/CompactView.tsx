@@ -1,4 +1,6 @@
 import React, {
+  lazy,
+  Suspense,
   useRef,
   useEffect,
   useLayoutEffect,
@@ -84,10 +86,13 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { EmojiPickerView } from './EmojiPickerView';
+// The picker carries the emoji catalog, so it loads the first time it opens.
+const EmojiPickerView = lazy(() =>
+  import('./EmojiPickerView').then((module) => ({ default: module.EmojiPickerView }))
+);
 import { MarqueeHint } from './MarqueeHint';
 import { useMarqueeSelection } from '../hooks/useMarqueeSelection';
-import { EMOJI_CATEGORIES } from '../data/emojis';
+import { EMOJI_CATEGORIES } from '../data/emojiShared';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTranslation } from 'react-i18next';
@@ -2263,18 +2268,20 @@ export const CompactView: React.FC<CompactViewProps> = ({
             {/* List */}
             <div data-clip-list="true" className="min-h-0 flex-1 overflow-hidden px-0 pb-0">
               {isEmojiMode ? (
-                <EmojiPickerView
-                  mode="compact"
-                  searchQuery={searchQuery}
-                  selectedCategory={emojiCategory}
-                  onSelectCategory={setEmojiCategory}
-                  onPasteEmoji={(emoji) => {
-                    if (onPasteEmoji) {
-                      onPasteEmoji(emoji);
-                    }
-                  }}
-                  showCategoryTabs={false}
-                />
+                <Suspense fallback={null}>
+                  <EmojiPickerView
+                    mode="compact"
+                    searchQuery={searchQuery}
+                    selectedCategory={emojiCategory}
+                    onSelectCategory={setEmojiCategory}
+                    onPasteEmoji={(emoji) => {
+                      if (onPasteEmoji) {
+                        onPasteEmoji(emoji);
+                      }
+                    }}
+                    showCategoryTabs={false}
+                  />
+                </Suspense>
               ) : (
                 <CompactClipList
                   clips={filteredClips}
@@ -2684,18 +2691,20 @@ export const CompactView: React.FC<CompactViewProps> = ({
 
           <div data-clip-list="true" className="min-h-0 flex-1 overflow-hidden">
             {isEmojiMode ? (
-              <EmojiPickerView
-                mode="compact"
-                searchQuery={searchQuery}
-                selectedCategory={emojiCategory}
-                onSelectCategory={setEmojiCategory}
-                onPasteEmoji={(emoji) => {
-                  if (onPasteEmoji) {
-                    onPasteEmoji(emoji);
-                  }
-                }}
-                showCategoryTabs={true}
-              />
+              <Suspense fallback={null}>
+                <EmojiPickerView
+                  mode="compact"
+                  searchQuery={searchQuery}
+                  selectedCategory={emojiCategory}
+                  onSelectCategory={setEmojiCategory}
+                  onPasteEmoji={(emoji) => {
+                    if (onPasteEmoji) {
+                      onPasteEmoji(emoji);
+                    }
+                  }}
+                  showCategoryTabs={true}
+                />
+              </Suspense>
             ) : (
               <CompactClipList
                 clips={filteredClips}

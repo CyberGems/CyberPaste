@@ -1174,7 +1174,9 @@
     },
     "count_one": "{{count}} emoji",
     "count_other": "{{count}} emojis",
-    "count": "{{count}} emoji"
+    "count": "{{count}} emoji",
+    "tones": "Skin tones",
+    "tonesTitle": "Skin tone"
   },
   "onboarding": {
     "eyebrow": "Make room for good ideas",

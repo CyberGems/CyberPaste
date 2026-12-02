@@ -1174,7 +1174,9 @@
     },
     "count_one": "{{count}} Emoji",
     "count_other": "{{count}} Emojis",
-    "count": "{{count}} Emoji"
+    "count": "{{count}} Emoji",
+    "tones": "Hauttöne",
+    "tonesTitle": "Hautton"
   },
   "onboarding": {
     "eyebrow": "Platz für gute Ideen",

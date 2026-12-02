@@ -14,6 +14,8 @@ import {
 import {
   EMOJI_CATEGORIES,
   EMOJI_LIST,
+  emojiBaseOf,
+  emojiTones,
   getRecentEmojis,
   saveRecentEmoji,
   searchEmojis,
@@ -66,6 +68,8 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   const [frozenRecentEmojis, setFrozenRecentEmojis] = useState<string[]>(() => getRecentEmojis());
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [hoveredEmoji, setHoveredEmoji] = useState<EmojiItem | null>(null);
+  /** The exact character the last click inserted: a tone variant, or the base. */
+  const [selectedChar, setSelectedChar] = useState<string | null>(null);
   const gridContainerRef = useRef<HTMLDivElement>(null);
 
   // Refresh recent snapshot only when switching to 'recent' category
@@ -93,11 +97,15 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
     }
 
     if (activeCategory === 'recent') {
-      const recentsSet = new Set(frozenRecentEmojis);
+      // A recent may be a skin-tone variant, which folds into its family row;
+      // resolve it so the chip keeps showing the exact emoji that was used.
+      const recentsSet = new Set(frozenRecentEmojis.map((char) => emojiBaseOf(char)));
       const matched = EMOJI_LIST.filter((item) => recentsSet.has(item.char));
       // Sort in order of frozenRecentEmojis array
       matched.sort(
-        (a, b) => frozenRecentEmojis.indexOf(a.char) - frozenRecentEmojis.indexOf(b.char)
+        (a, b) =>
+          frozenRecentEmojis.findIndex((char) => emojiBaseOf(char) === a.char) -
+          frozenRecentEmojis.findIndex((char) => emojiBaseOf(char) === b.char)
       );
       // If no recents recorded yet, return a starter selection
       if (matched.length === 0) {
@@ -168,6 +176,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
 
   const handleSelectEmoji = useCallback(
     (char: string) => {
+      setSelectedChar(char);
       saveRecentEmoji(char);
       onPasteEmoji(char);
     },
@@ -259,16 +268,43 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
 
       {/* Footer Info Strip */}
       <div className="flex shrink-0 items-center justify-between border-t border-border/40 bg-secondary/30 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur-md">
-        <div className="flex items-center gap-2 truncate">
+        <div className="flex min-w-0 items-center gap-2 truncate">
           {hoveredEmoji ? (
             <>
-              <span className="text-base leading-none">{hoveredEmoji.char}</span>
-              <span className="truncate font-medium text-foreground">{hoveredEmoji.name}</span>
+              <span className="text-base leading-none">{selectedChar ?? hoveredEmoji.char}</span>
+              <span className="truncate font-medium text-foreground">
+                {selectedChar ? t('emoji.tonesTitle') : hoveredEmoji.name}
+              </span>
             </>
           ) : (
             <span className="opacity-70">{t('emoji.hint')}</span>
           )}
         </div>
+        {/* Skin tones fold into their family row, so the grid stays scannable;
+            the variants stay one click away here. */}
+        {hoveredEmoji && hoveredEmoji.tones.length > 0 && (
+          <div
+            className="flex shrink-0 items-center gap-0.5"
+            role="group"
+            aria-label={t('emoji.tones')}
+          >
+            {emojiTones(hoveredEmoji).map((tone) => (
+              <button
+                key={tone}
+                type="button"
+                aria-pressed={selectedChar === tone}
+                title={t('emoji.tonesTitle')}
+                onClick={() => handleSelectEmoji(tone)}
+                className={clsx(
+                  'flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-base transition-colors',
+                  selectedChar === tone ? 'border-primary bg-primary/20' : 'hover:bg-accent/60'
+                )}
+              >
+                {tone}
+              </button>
+            ))}
+          </div>
+        )}
         <span className="shrink-0 text-[10px] tabular-nums opacity-60">
           {t('emoji.count', { count: displayedEmojis.length })}
         </span>
