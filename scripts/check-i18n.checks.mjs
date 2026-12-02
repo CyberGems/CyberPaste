@@ -16,6 +16,9 @@ const {
   pluralBase,
   isExtraPluralForm,
   pluralReference,
+  isKeyReferenced,
+  referencePrefixes,
+  referenceSuffixes,
   flatten,
   flattenValues,
 } = require('./check-i18n.cjs');
@@ -87,4 +90,31 @@ test('importing the guard does not run the check', async () => {
   const specifier = `${pathToFileURL(path.resolve('scripts/check-i18n.cjs')).href}?side-effect-probe`;
   await import(specifier);
   assert.equal(process.exitCode, before, 'importing the guard must not set an exit code');
+});
+
+// The unused-key scan is heuristic on purpose: a false failure blocks every PR,
+// so these pin the shapes it has to accept. If one starts reporting, the guard
+// is wrong, not the catalog.
+test('a key written as a literal anywhere is referenced', () => {
+  const corpus = "const label = t('folders.newFolder');";
+  assert.equal(isKeyReferenced('folders.newFolder', corpus, [], []), true);
+});
+
+test('a key covered by a runtime prefix is referenced', () => {
+  // `settings.theme${mode}` builds themeCyberpaste, themeDark and the rest.
+  const corpus = 'const label = t(`settings.theme${mode}`);';
+  const { prefixes } = referencePrefixes(corpus);
+  assert.equal(isKeyReferenced('settings.themeLight', corpus, prefixes, []), true);
+});
+
+test('a key covered by a runtime suffix is referenced', () => {
+  // `settings.${key}` plus `Desc` builds autoDeleteNeverDesc.
+  const corpus = 't(`settings.${key}`); t(`settings.${key}Desc`);';
+  const { suffixes } = referenceSuffixes(corpus);
+  assert.equal(isKeyReferenced('settings.autoDeleteNeverDesc', corpus, [], suffixes), true);
+});
+
+test('a key nothing reaches is reported', () => {
+  const corpus = "const label = t('folders.newFolder');";
+  assert.equal(isKeyReferenced('common.rename', corpus, [], []), false);
 });

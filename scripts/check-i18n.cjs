@@ -304,6 +304,7 @@ function main() {
   checkEmojiKeywords();
   checkPluralCategories();
   checkInlineUiText();
+  checkUnusedKeys();
   printFailureSummary();
 }
 
@@ -648,6 +649,113 @@ function checkInlineUiText() {
   }
 }
 
+/**
+ * Reference keys for keys that are resolved through data rather than a literal.
+ *
+ * `checkInlineUiText` below scans the rendered attributes. This one asks a
+ * different question: can anything in the source reach this catalog key at all?
+ *
+ * Why it exists: a label that loses its UI keeps its key, gets translated six
+ * times, and nobody notices until someone greps for it. CyberViewer shipped a
+ * snooze string whose only caller had been deleted, and the same drift is
+ * possible here, where the catalog is the largest in the suite.
+ *
+ * The detection has to stay conservative. A false failure blocks every pull
+ * request, and this app resolves keys through constructions a static scan
+ * cannot follow, so a key is kept alive when any of these hold:
+ *
+ *   - the key appears as a whole word anywhere outside the catalogs;
+ *   - a runtime-built prefix covers it (`settings.theme${mode}`);
+ *   - a runtime-built suffix covers it (`.title`, `Desc`);
+ *   - its plural base is referenced (`common.more` covers `common.more_one`).
+ *
+ * `scripts/unused-keys.json` holds an allow list for the odd key this still
+ * cannot follow; every entry there needs a reason in the same file.
+ */
+/**
+ * Runtime-built key prefixes and suffixes found in a corpus of source files.
+ *
+ * `settings.theme${mode}` contributes the prefix `settings.theme`;
+ * `settings.${key}Desc` contributes `Desc` as a suffix. Together they let the
+ * unused-key scan follow keys no literal names.
+ */
+function referencePrefixes(corpus) {
+  const prefixes = new Set();
+  for (const match of corpus.matchAll(/`([A-Za-z][\w.]*)\$\{[^}]*}([\w.]*)`/g)) {
+    prefixes.add(match[1]);
+  }
+  for (const match of corpus.matchAll(/(['"])([A-Za-z][\w.]*\.?)\1\s*\+/g)) prefixes.add(match[2]);
+  return { prefixes: [...prefixes].filter((prefix) => prefix.length > 2) };
+}
+
+function referenceSuffixes(corpus) {
+  const suffixes = new Set();
+  for (const match of corpus.matchAll(/`([A-Za-z][\w.]*)\$\{[^}]*}([\w.]*)`/g)) {
+    if (match[2]) suffixes.add(match[2]);
+  }
+  for (const match of corpus.matchAll(/\+\s*(['"])(\.?[A-Za-z][\w.]*)\1/g)) {
+    suffixes.add(match[2].replace(/^\./, ''));
+  }
+  return { suffixes: [...suffixes].filter((suffix) => suffix.length > 1) };
+}
+
+/**
+ * True when the corpus can reach `key`: as a whole word, through a runtime
+ * prefix, or through a runtime suffix.
+ */
+function isKeyReferenced(key, corpus, prefixes, suffixes) {
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const whole = new RegExp(`(^|[^A-Za-z0-9_.])${escape(key)}([^A-Za-z0-9_.]|$)`);
+  if (whole.test(corpus)) return true;
+  if (prefixes.some((prefix) => key.startsWith(prefix))) return true;
+  if (suffixes.some((suffix) => key.endsWith(suffix))) return true;
+  return false;
+}
+
+function checkUnusedKeys() {
+  const allowPath = path.join(root, 'scripts', 'unused-keys.json');
+  const allowed = fs.existsSync(allowPath)
+    ? new Set(JSON.parse(fs.readFileSync(allowPath, 'utf8')).allowUnusedKeys ?? [])
+    : new Set();
+
+  const sources = [...sourceFiles(srcDir, ['.ts', '.tsx'])];
+  if (sources.length === 0) {
+    // Same invariant as every other check here: no source means a broken scan,
+    // not a clean tree.
+    console.error(
+      `i18n:check: no source file found under ${path.relative(root, srcDir)}; the unused-key scan cannot be trusted.`
+    );
+    recordFailure('Unused keys');
+    process.exitCode = 1;
+    return;
+  }
+  const contents = sources.map((file) => fs.readFileSync(file, 'utf8'));
+  const corpus = contents.join('\n');
+  const { prefixes } = referencePrefixes(corpus);
+  const { suffixes } = referenceSuffixes(corpus);
+
+  const reference = flattenValues(
+    JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8'))
+  );
+  const unused = [];
+  for (const key of reference.keys()) {
+    if (allowed.has(key)) continue;
+    if (isKeyReferenced(key, corpus, prefixes, suffixes)) continue;
+    const base = pluralBase(key);
+    if (base !== null && isKeyReferenced(base, corpus, prefixes, suffixes)) continue;
+    unused.push(key);
+  }
+  if (unused.length === 0) return;
+
+  console.error(`i18n:check: ${unused.length} catalog key(s) no source can reach:`);
+  for (const key of unused.sort()) console.error(`  - ${key}`);
+  console.error(
+    '  Remove them from every locale, or list them in scripts/unused-keys.json with a reason.'
+  );
+  recordFailure('Unused keys', unused.length);
+  process.exitCode = 1;
+}
+
 // Run only as a CLI. Importing this file to test its helpers must not scan the
 // tree, print anything or set an exit code.
 module.exports = {
@@ -658,6 +766,9 @@ module.exports = {
   flatten,
   flattenValues,
   collectUsedKeys,
+  referencePrefixes,
+  referenceSuffixes,
+  isKeyReferenced,
   recordFailure,
   printFailureSummary,
 };
