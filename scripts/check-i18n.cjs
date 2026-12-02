@@ -172,6 +172,18 @@ function collectUsedKeys() {
 
 function main() {
   const used = collectUsedKeys();
+  // A scan that finds no key at all means the source tree moved or the call
+  // pattern changed, not that every locale is complete: each of the six files
+  // would report "covers all 0 referenced keys" and the run would exit 0,
+  // hiding the fact that nothing was checked. Fail loudly instead.
+  if (used.size === 0) {
+    console.error(
+      `i18n:check: no t() key was found under ${path.relative(root, srcDir)}. ` +
+        'The renderer moved or the call pattern changed, so the guard checked nothing.'
+    );
+    process.exitCode = 1;
+    return;
+  }
   const referenceFile = path.join(localesDir, `${DEFAULT_LOCALE}.json`);
   let reference;
   try {
