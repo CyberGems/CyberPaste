@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberPaste a Star](#-give-cyberpaste-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -355,6 +356,18 @@ This project also builds on open-source components including Tauri, React, SQLit
 | `Tab` | Insert 2 spaces |
 | `Ctrl+S` / `Ctrl+Enter` | Save |
 | `Escape` | Cancel |
+
+---
+
+## ⭐ Give CyberPaste a Star
+
+Enjoying **CyberPaste**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberPaste">
+    <img src="https://cybergems.org/media/star/cyberpaste-star-en.gif" alt="Give CyberPaste a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

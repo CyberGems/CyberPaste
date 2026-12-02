@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberPaste](#-dale-una-estrella-a-cyberpaste)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -355,6 +356,18 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 | `Tab` | Insertar 2 espacios |
 | `Ctrl+S` / `Ctrl+Intro` | Guardar |
 | `Escape` | Cancelar |
+
+---
+
+## ⭐ Dale una estrella a CyberPaste
+
+¿Te sirve **CyberPaste**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberPaste">
+    <img src="https://cybergems.org/media/star/cyberpaste-star-es.gif" alt="Dale una estrella a CyberPaste en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
