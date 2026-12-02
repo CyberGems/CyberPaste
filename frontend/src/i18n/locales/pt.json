@@ -47,7 +47,6 @@
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Recolher barra lateral",
     "files": "Arquivos",
-    "more": "+{{count}} mais",
     "moreActions": "Mais ações",
     "moreActionsHint": "Mais ações (Espaço)",
     "openAbout": "Sobre o CyberPaste",
@@ -79,7 +78,10 @@
     "deselect": "Desmarcar",
     "undoDelete": "Desfazer exclusão",
     "pauseMonitoring": "Pausar monitoramento",
-    "resumeMonitoring": "Retomar monitoramento"
+    "resumeMonitoring": "Retomar monitoramento",
+    "more_one": "+{{count}} mais",
+    "more_other": "+{{count}} mais",
+    "more_many": "+{{count}} mais"
   },
   "closeDialog": {
     "title": "Fechar janela",
@@ -91,16 +93,21 @@
   },
   "undoWarning": {
     "title": "Ações de desfazer pendentes",
-    "message": "Ações de desfazer pendentes: {{count}}. Se continuar, essas ações serão perdidas.",
     "keepOpen": "Voltar",
-    "continue": "Descartar"
+    "continue": "Descartar",
+    "message_one": "Ação de desfazer pendente: {{count}}. Se continuar, essa ação será perdida.",
+    "message_other": "Ações de desfazer pendentes: {{count}}. Se continuar, essas ações serão perdidas.",
+    "message_many": "Ações de desfazer pendentes: {{count}}. Se continuar, essas ações serão perdidas."
   },
   "bulk": {
-    "selectedSingle": "selecionado",
-    "selectedPlural": "selecionados",
     "moveToFolder": "Mover para pasta",
     "delete": "Excluir",
-    "selectedAll": "Todos os {{count}} clipes selecionados"
+    "selectedAll_one": "Todos os {{count}} clipes selecionados",
+    "selectedAll_other": "Todos os {{count}} clipes selecionados",
+    "selectedAll_many": "Todos os {{count}} clipes selecionados",
+    "selected_one": "selecionado",
+    "selected_other": "selecionados",
+    "selected_many": "selecionados"
   },
   "clipType": {
     "text": "Texto",
@@ -218,8 +225,6 @@
     "bulkMove": "Mover",
     "bulkDelete": "Excluir",
     "bulkClear": "Limpar seleção",
-    "bulkCountSingle": "1 clipe selecionado",
-    "bulkCountPlural": "{{count}} clipes selecionados",
     "peekCopy": "Copiar",
     "peekPin": "Fixar",
     "peekUnpin": "Desafixar",
@@ -227,14 +232,19 @@
     "footerWithSelection": "{{count}} selecionados · DEL EXCLUIR",
     "footerWithSelection_one": "1 selecionado · DEL EXCLUIR",
     "escToClear": "ESC PARA DESMARCAR",
-    "footerTotalClips": "{{count}} clipes",
     "footerFilteredBy": "filtro: {{type}}",
     "density": "Densidade",
     "densitySmall": "Pequena",
     "densityMedium": "Média",
     "densityLarge": "Grande",
     "footerWithSelection_other": "{{count}} selecionados · DEL EXCLUIR",
-    "footerWithSelection_many": "{{count}} selecionados · DEL EXCLUIR"
+    "footerWithSelection_many": "{{count}} selecionados · DEL EXCLUIR",
+    "footerTotalClips_one": "{{count}} clipe",
+    "footerTotalClips_other": "{{count}} clipes",
+    "footerTotalClips_many": "{{count}} clipes",
+    "bulkCount_one": "1 clipe selecionado",
+    "bulkCount_other": "{{count}} clipes selecionados",
+    "bulkCount_many": "{{count}} clipes selecionados"
   },
   "full": {
     "actionCopy": "Copiar para a área de transferência",
@@ -249,7 +259,9 @@
     "noResultsDesc": "Tente outra pesquisa ou limpe a pesquisa ativa.",
     "loadingClips": "Carregando clipes...",
     "imageSize": "{{width}}x{{height}} • {{size}}KB",
-    "textLength": "{{count}} caracteres"
+    "textLength_one": "{{count}} caractere",
+    "textLength_other": "{{count}} caracteres",
+    "textLength_many": "{{count}} caracteres"
   },
   "folders": {
     "all": "[Área de transferência]",
@@ -267,7 +279,6 @@
     "moveToFolder": "Mover para pasta",
     "copyToFolder": "Copiar para pasta",
     "mainClipboard": "Área de transferência principal",
-    "itemCount": "{{count}} itens",
     "noFoldersCreated": "Nenhuma pasta criada ainda",
     "noOtherFolders": "Nenhuma outra pasta",
     "filterFolders": "Filtrar pastas",
@@ -281,7 +292,10 @@
     "rename": "Editar pasta",
     "iconLabel": "Ícone",
     "iconHelper": "Selecione um ícone para sua pasta",
-    "defaultIcon": "Pasta"
+    "defaultIcon": "Pasta",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens",
+    "itemCount_many": "{{count}} itens"
   },
   "contextMenu": {
     "view": "Visão rápida",
@@ -299,7 +313,6 @@
     "paste": "Colar",
     "selectAll": "Selecionar tudo",
     "delete": "Excluir",
-    "deleteCount": "Excluir ({{count}})",
     "rename": "Renomear",
     "moveToFolder": "Mover para pasta...",
     "copyToFolder": "Copiar para pasta...",
@@ -317,7 +330,10 @@
     "openInSystemViewer": "Abrir no visualizador do sistema",
     "closeToast": "Fechar",
     "openWindow": "Abrir janela",
-    "donate": "Doar"
+    "donate": "Doar",
+    "deleteCount_one": "Excluir ({{count}})",
+    "deleteCount_other": "Excluir ({{count}})",
+    "deleteCount_many": "Excluir ({{count}})"
   },
   "settings": {
     "title": "Configurações",
@@ -451,7 +467,6 @@
     "fullGridColumns": "Colunas da grade",
     "fullGridColumnsDesc": "Usar um número automático de colunas ou manter uma largura de grade fixa",
     "fullGridColumnsAuto": "Automático",
-    "fullGridColumnsCount": "{{count}} colunas",
     "fullVisibility": "Visibilidade do modo tela cheia",
     "fullPeekEnabled": "Mostrar prévia ao passar o mouse no cartão",
     "fullPeekEnabledDesc": "Exibir uma prévia expandida com imagem em alta resolução e metadados ao passar o mouse sobre os cartões",
@@ -503,7 +518,6 @@
     "clearHistoryMessage": "Isto excluirá todos os clipes da área de transferência principal. Os clipes dentro das suas pastas estão seguros e NÃO serão excluídos.",
     "clearHistorySuccess": "Histórico limpo. O conteúdo das pastas foi preservado.",
     "removeDuplicates": "Remover duplicados",
-    "removeDuplicatesSuccess": "{{count}} clipes duplicados removidos",
     "provider": "Provedor",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -725,7 +739,6 @@
     "autoBackupFolderOpenFailed": "Não foi possível abrir a pasta de backup.",
     "autoBackupRetention": "Backups a manter",
     "autoBackupRetentionDesc": "Backups automáticos mais antigos são removidos apenas depois que um novo backup é salvo com sucesso.",
-    "autoBackupRetentionOption": "{{count}} backups",
     "autoBackupFolderSelectFailed": "Não foi possível selecionar a pasta de backup: {{error}}",
     "autoBackupNow": "Fazer backup agora",
     "autoBackupNowDesc": "Criar um backup novo sem esperar pela programação diária.",
@@ -804,8 +817,6 @@
     "progressUnlocked": "Conquistas desbloqueadas",
     "progressInstalledOn": "Atividade iniciada em",
     "progressInstalledOnDesc": "Registra sua atividade desde o primeiro clipe salvo no CyberPaste.",
-    "progressTotalDays": "{{count}} dias no total",
-    "progressTotalCaptured": "{{count}} clipes capturados",
     "progressCurrentStreak": "Sequência atual",
     "progressDays": "dias",
     "achievementsList": "Conquistas",
@@ -895,7 +906,19 @@
         "desc": "Capture todos os 7 tipos de clipe suportados."
       }
     },
-    "searchResultsCount_many": "{{count}} resultados"
+    "searchResultsCount_many": "{{count}} resultados",
+    "autoBackupRetentionOption_one": "{{count}} backup",
+    "autoBackupRetentionOption_other": "{{count}} backups",
+    "autoBackupRetentionOption_many": "{{count}} backups",
+    "fullGridColumnsCount_one": "{{count}} coluna",
+    "fullGridColumnsCount_other": "{{count}} colunas",
+    "fullGridColumnsCount_many": "{{count}} colunas",
+    "progressTotalDays_one": "{{count}} dia no total",
+    "progressTotalDays_other": "{{count}} dias no total",
+    "progressTotalDays_many": "{{count}} dias no total",
+    "progressTotalCaptured_one": "{{count}} clipe capturado",
+    "progressTotalCaptured_other": "{{count}} clipes capturados",
+    "progressTotalCaptured_many": "{{count}} clipes capturados"
   },
   "editor": {
     "title": "Editor de texto",
@@ -960,16 +983,9 @@
     "tooltipOpen": "Abrir clipe",
     "tooltipWithContextMenu": "{{action}} - Clique com o botão direito para o menu",
     "configureNotifications": "Configurar notificações",
-    "clipsDeleted": "{{count}} clipes excluídos",
-    "clipsMovedToFolder": "{{count}} clipes movidos",
-    "clipsMovedToMain": "{{count}} clipes movidos para a área de transferência",
-    "clipsCopiedToFolder": "{{count}} clipes copiados para a pasta",
-    "clipsCopiedToFolderNamed": "{{count}} clipes copiados para a pasta \"{{name}}\"",
-    "clipsCopiedToMain": "{{count}} clipes copiados para a área de transferência",
     "contentLimitExceeded": "Este conteúdo da área de transferência não foi salvo porque excede o limite de captura de texto de {{limit}}.",
     "imageLimitExceeded": "Esta imagem ({{size}}) não foi salva porque excede o limite de captura de imagem de {{limit}}.",
     "imagePixelLimitExceeded": "Esta imagem ({{width}} × {{height}}) não foi salva porque excede o limite de segurança de 50 megapixels.",
-    "storageQuotaPruned": "Cota de armazenamento atingida. {{count}} clipes elegíveis mais antigos foram removidos. Pastas e clipes fixados foram preservados.",
     "storageQuotaUnmet": "A cota de armazenamento ainda está excedida. Nenhum outro clipe elegível pode ser removido porque pastas e clipes fixados estão protegidos.",
     "titles": {
       "success": "Sucesso",
@@ -1004,7 +1020,19 @@
       "url_duplicate": "URL duplicada",
       "fallback_duplicate": "Clipe duplicado"
     },
-    "welcomeHint": "Pressione {{hotkey}} para abrir"
+    "welcomeHint": "Pressione {{hotkey}} para abrir",
+    "clipsCopiedToFolder_one": "{{count}} clipe copiado para a pasta",
+    "clipsCopiedToFolder_other": "{{count}} clipes copiados para a pasta",
+    "clipsCopiedToFolder_many": "{{count}} clipes copiados para a pasta",
+    "clipsCopiedToFolderNamed_one": "{{count}} clipe copiado para a pasta \"{{name}}\"",
+    "clipsCopiedToFolderNamed_other": "{{count}} clipes copiados para a pasta \"{{name}}\"",
+    "clipsCopiedToFolderNamed_many": "{{count}} clipes copiados para a pasta \"{{name}}\"",
+    "clipsCopiedToMain_one": "{{count}} clipe copiado para a área de transferência",
+    "clipsCopiedToMain_other": "{{count}} clipes copiados para a área de transferência",
+    "clipsCopiedToMain_many": "{{count}} clipes copiados para a área de transferência",
+    "storageQuotaPruned_one": "Cota de armazenamento atingida. {{count}} clipe elegível mais antigo foi removido. Pastas e clipes fixados foram preservados.",
+    "storageQuotaPruned_other": "Cota de armazenamento atingida. {{count}} clipes elegíveis mais antigos foram removidos. Pastas e clipes fixados foram preservados.",
+    "storageQuotaPruned_many": "Cota de armazenamento atingida. {{count}} clipes elegíveis mais antigos foram removidos. Pastas e clipes fixados foram preservados."
   },
   "notifications": {
     "clipDeleted": "Clipe excluído",
@@ -1016,9 +1044,11 @@
     "clipMoved": "Clipe movido com sucesso",
     "clipMoveFailed": "Falha ao mover o clipe",
     "clipRestored": "Clipe restaurado",
-    "clipsRestored": "{{count}} clipes restaurados",
     "restoreFailed": "Falha ao restaurar",
-    "welcomeTitle": "CyberPaste{{version}} está pronto"
+    "welcomeTitle": "CyberPaste{{version}} está pronto",
+    "clipsRestored_one": "{{count}} clipe restaurado",
+    "clipsRestored_other": "{{count}} clipes restaurados",
+    "clipsRestored_many": "{{count}} clipes restaurados"
   },
   "confirm": {
     "deletePinnedTitle": "Excluir clipe fixado?",
@@ -1027,7 +1057,9 @@
     "deletePinnedBulkMessage": "A seleção contém clipes fixados. Tem certeza de que deseja excluí-los?",
     "deleteFolderTitle": "Excluir pasta?",
     "deleteFolderEmptyMessage": "Tem certeza de que deseja excluir a pasta \"{{name}}\"?",
-    "deleteFolderWithClipsMessage": "A pasta \"{{name}}\" contém {{count}} clipes. Se for excluída, seus clipes serão mantidos na área de transferência principal. Deseja continuar?"
+    "deleteFolderWithClipsMessage_one": "A pasta \"{{name}}\" contém {{count}} clipe. Se for excluída, seus clipes serão mantidos na área de transferência principal. Deseja continuar?",
+    "deleteFolderWithClipsMessage_other": "A pasta \"{{name}}\" contém {{count}} clipes. Se for excluída, seus clipes serão mantidos na área de transferência principal. Deseja continuar?",
+    "deleteFolderWithClipsMessage_many": "A pasta \"{{name}}\" contém {{count}} clipes. Se for excluída, seus clipes serão mantidos na área de transferência principal. Deseja continuar?"
   },
   "viewer": {
     "title": "Visualizador de clipes",
@@ -1081,14 +1113,20 @@
     "copyPath": "Copiar caminho",
     "copiedPath": "Caminho copiado para a área de transferência",
     "clipInfo": "Detalhes do clipe",
-    "linesCount": "{{count}} linhas",
-    "charsCount": "{{count}} caracteres",
-    "wordsCount": "{{count}} palavras",
     "linesLabel": "Linhas",
     "wordsLabel": "Palavras",
     "charsLabel": "Caracteres",
     "sizeLabel": "Tamanho",
-    "colorCopied": "Cor copiada para a área de transferência"
+    "colorCopied": "Cor copiada para a área de transferência",
+    "charsCount_one": "{{count}} caractere",
+    "charsCount_other": "{{count}} caracteres",
+    "charsCount_many": "{{count}} caracteres",
+    "linesCount_one": "{{count}} linha",
+    "linesCount_other": "{{count}} linhas",
+    "linesCount_many": "{{count}} linhas",
+    "wordsCount_one": "{{count}} palavra",
+    "wordsCount_other": "{{count}} palavras",
+    "wordsCount_many": "{{count}} palavras"
   },
   "export": {
     "saveAs": "Salvar como...",

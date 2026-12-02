@@ -58,14 +58,10 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
           <div className="flex items-center gap-2 rounded-xl border border-primary/25 bg-popover/90 py-2 pl-3 pr-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),0_0_16px_rgba(6,182,212,0.25)] backdrop-blur-md">
             {/* Count badge */}
             <Tooltip
-              label={
-                count === 1
-                  ? t('compact.bulkCountSingle', { count, defaultValue: '1 clip seleccionado' })
-                  : t('compact.bulkCountPlural', {
-                      count,
-                      defaultValue: `${count} clips seleccionados`,
-                    })
-              }
+              label={t('compact.bulkCount', {
+                count,
+                defaultValue: `${count} clips seleccionados`,
+              })}
               placement="top"
             >
               <div className="flex cursor-default items-center gap-1.5">
@@ -73,7 +69,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
                   {count}
                 </span>
                 <span className="text-xs font-medium text-foreground/70">
-                  {count === 1 ? t('bulk.selectedSingle') : t('bulk.selectedPlural')}
+                  {t('bulk.selected', { count, defaultValue: 'seleccionados' })}
                 </span>
               </div>
             </Tooltip>

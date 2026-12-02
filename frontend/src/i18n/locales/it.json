@@ -47,7 +47,6 @@
     "expandSidebar": "Espandi barra laterale",
     "collapseSidebar": "Riduci barra laterale",
     "files": "File",
-    "more": "+{{count}} altri",
     "moreActions": "Altre azioni",
     "moreActionsHint": "Altre azioni (Spazio)",
     "openAbout": "Informazioni su CyberPaste",
@@ -79,7 +78,10 @@
     "deselect": "Deseleziona",
     "undoDelete": "Annulla eliminazione",
     "pauseMonitoring": "Sospendi monitoraggio",
-    "resumeMonitoring": "Riprendi monitoraggio"
+    "resumeMonitoring": "Riprendi monitoraggio",
+    "more_one": "+{{count}} altri",
+    "more_other": "+{{count}} altri",
+    "more_many": "+{{count}} altri"
   },
   "closeDialog": {
     "title": "Chiudi finestra",
@@ -91,16 +93,21 @@
   },
   "undoWarning": {
     "title": "Azioni di annullamento in sospeso",
-    "message": "Azioni di annullamento in sospeso: {{count}}. Se continui, queste azioni andranno perse.",
     "keepOpen": "Indietro",
-    "continue": "Ignora"
+    "continue": "Ignora",
+    "message_one": "Azione di annullamento in sospeso: {{count}}. Se continui, questa azione andrà persa.",
+    "message_other": "Azioni di annullamento in sospeso: {{count}}. Se continui, queste azioni andranno perse.",
+    "message_many": "Azioni di annullamento in sospeso: {{count}}. Se continui, queste azioni andranno perse."
   },
   "bulk": {
-    "selectedSingle": "selezionato",
-    "selectedPlural": "selezionati",
     "moveToFolder": "Sposta nella cartella",
     "delete": "Elimina",
-    "selectedAll": "Tutti i {{count}} clip selezionati"
+    "selectedAll_one": "Tutti i {{count}} clip selezionati",
+    "selectedAll_other": "Tutti i {{count}} clip selezionati",
+    "selectedAll_many": "Tutti i {{count}} clip selezionati",
+    "selected_one": "selezionato",
+    "selected_other": "selezionati",
+    "selected_many": "selezionati"
   },
   "clipType": {
     "text": "Testo",
@@ -218,8 +225,6 @@
     "bulkMove": "Sposta",
     "bulkDelete": "Elimina",
     "bulkClear": "Deseleziona tutto",
-    "bulkCountSingle": "1 clip selezionato",
-    "bulkCountPlural": "{{count}} clip selezionati",
     "peekCopy": "Copia",
     "peekPin": "Fissa",
     "peekUnpin": "Sblocca",
@@ -227,14 +232,19 @@
     "footerWithSelection": "{{count}} selezionati · CANC ELIMINA",
     "footerWithSelection_one": "1 selezionato · CANC ELIMINA",
     "escToClear": "ESC PER DESELEZIONARE",
-    "footerTotalClips": "{{count}} clip",
     "footerFilteredBy": "filtro: {{type}}",
     "density": "Densità",
     "densitySmall": "Piccola",
     "densityMedium": "Media",
     "densityLarge": "Grande",
     "footerWithSelection_other": "{{count}} selezionati · CANC ELIMINA",
-    "footerWithSelection_many": "{{count}} selezionati · CANC ELIMINA"
+    "footerWithSelection_many": "{{count}} selezionati · CANC ELIMINA",
+    "footerTotalClips_one": "{{count}} clip",
+    "footerTotalClips_other": "{{count}} clip",
+    "footerTotalClips_many": "{{count}} clip",
+    "bulkCount_one": "1 clip selezionato",
+    "bulkCount_other": "{{count}} clip selezionati",
+    "bulkCount_many": "{{count}} clip selezionati"
   },
   "full": {
     "actionCopy": "Copia negli appunti",
@@ -249,7 +259,9 @@
     "noResultsDesc": "Prova un'altra ricerca o cancella quella attiva.",
     "loadingClips": "Caricamento clip...",
     "imageSize": "{{width}}x{{height}} • {{size}}KB",
-    "textLength": "{{count}} caratteri"
+    "textLength_one": "{{count}} carattere",
+    "textLength_other": "{{count}} caratteri",
+    "textLength_many": "{{count}} caratteri"
   },
   "folders": {
     "all": "[Appunti]",
@@ -267,7 +279,6 @@
     "moveToFolder": "Sposta nella cartella",
     "copyToFolder": "Copia nella cartella",
     "mainClipboard": "Appunti principali",
-    "itemCount": "{{count}} elementi",
     "noFoldersCreated": "Nessuna cartella creata",
     "noOtherFolders": "Nessun'altra cartella",
     "filterFolders": "Filtra cartelle",
@@ -281,7 +292,10 @@
     "rename": "Modifica cartella",
     "iconLabel": "Icona",
     "iconHelper": "Scegli un'icona per la cartella",
-    "defaultIcon": "Cartella"
+    "defaultIcon": "Cartella",
+    "itemCount_one": "{{count}} elemento",
+    "itemCount_other": "{{count}} elementi",
+    "itemCount_many": "{{count}} elementi"
   },
   "contextMenu": {
     "view": "Anteprima rapida",
@@ -299,7 +313,6 @@
     "paste": "Incolla",
     "selectAll": "Seleziona tutto",
     "delete": "Elimina",
-    "deleteCount": "Elimina ({{count}})",
     "rename": "Rinomina",
     "moveToFolder": "Sposta nella cartella...",
     "copyToFolder": "Copia nella cartella...",
@@ -317,7 +330,10 @@
     "openInSystemViewer": "Apri nel visualizzatore di sistema",
     "closeToast": "Chiudi",
     "openWindow": "Apri finestra",
-    "donate": "Dona"
+    "donate": "Dona",
+    "deleteCount_one": "Elimina ({{count}})",
+    "deleteCount_other": "Elimina ({{count}})",
+    "deleteCount_many": "Elimina ({{count}})"
   },
   "settings": {
     "title": "Impostazioni",
@@ -451,7 +467,6 @@
     "fullGridColumns": "Colonne griglia",
     "fullGridColumnsDesc": "Usa un numero automatico di colonne o mantieni una larghezza griglia fissa",
     "fullGridColumnsAuto": "Automatico",
-    "fullGridColumnsCount": "{{count}} colonne",
     "fullVisibility": "Visibilità modalità schermo intero",
     "fullPeekEnabled": "Mostra anteprima al passaggio del mouse sulla scheda",
     "fullPeekEnabledDesc": "Mostra un'anteprima espansa con immagine ad alta risoluzione e metadati quando passi il mouse sulle schede",
@@ -503,7 +518,6 @@
     "clearHistoryMessage": "Questo eliminerà tutti i clip negli Appunti principali. I clip nelle tue cartelle sono al sicuro e NON verranno eliminati.",
     "clearHistorySuccess": "Cronologia cancellata. Il contenuto delle cartelle è stato conservato.",
     "removeDuplicates": "Rimuovi duplicati",
-    "removeDuplicatesSuccess": "{{count}} clip duplicati rimossi",
     "provider": "Provider",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -725,7 +739,6 @@
     "autoBackupFolderOpenFailed": "Impossibile aprire la cartella di backup.",
     "autoBackupRetention": "Backup da conservare",
     "autoBackupRetentionDesc": "I backup automatici più vecchi vengono rimossi solo dopo che un nuovo backup è stato salvato correttamente.",
-    "autoBackupRetentionOption": "{{count}} backup",
     "autoBackupFolderSelectFailed": "Impossibile selezionare la cartella di backup: {{error}}",
     "autoBackupNow": "Esegui backup ora",
     "autoBackupNowDesc": "Crea un nuovo backup senza attendere la programmazione giornaliera.",
@@ -804,8 +817,6 @@
     "progressUnlocked": "Obiettivi sbloccati",
     "progressInstalledOn": "Attività iniziata il",
     "progressInstalledOnDesc": "Registra la tua attività dal primo clip salvato in CyberPaste.",
-    "progressTotalDays": "{{count}} giorni totali",
-    "progressTotalCaptured": "{{count}} clip catturati",
     "progressCurrentStreak": "Serie attuale",
     "progressDays": "giorni",
     "achievementsList": "Obiettivi",
@@ -895,7 +906,19 @@
         "desc": "Cattura tutti i 7 tipi di clip supportati."
       }
     },
-    "searchResultsCount_many": "{{count}} risultati"
+    "searchResultsCount_many": "{{count}} risultati",
+    "autoBackupRetentionOption_one": "{{count}} backup",
+    "autoBackupRetentionOption_other": "{{count}} backup",
+    "autoBackupRetentionOption_many": "{{count}} backup",
+    "fullGridColumnsCount_one": "{{count}} colonna",
+    "fullGridColumnsCount_other": "{{count}} colonne",
+    "fullGridColumnsCount_many": "{{count}} colonne",
+    "progressTotalDays_one": "{{count}} giorno totale",
+    "progressTotalDays_other": "{{count}} giorni totali",
+    "progressTotalDays_many": "{{count}} giorni totali",
+    "progressTotalCaptured_one": "{{count}} clip catturato",
+    "progressTotalCaptured_other": "{{count}} clip catturati",
+    "progressTotalCaptured_many": "{{count}} clip catturati"
   },
   "editor": {
     "title": "Editor di testo",
@@ -960,16 +983,9 @@
     "tooltipOpen": "Apri clip",
     "tooltipWithContextMenu": "{{action}} - Clic destro per il menu",
     "configureNotifications": "Configura notifiche",
-    "clipsDeleted": "{{count}} clip eliminati",
-    "clipsMovedToFolder": "{{count}} clip spostati",
-    "clipsMovedToMain": "{{count}} clip spostati negli appunti",
-    "clipsCopiedToFolder": "{{count}} clip copiati nella cartella",
-    "clipsCopiedToFolderNamed": "{{count}} clip copiati nella cartella \"{{name}}\"",
-    "clipsCopiedToMain": "{{count}} clip copiati negli appunti",
     "contentLimitExceeded": "Questo contenuto degli appunti non è stato salvato perché supera il limite di cattura testo di {{limit}}.",
     "imageLimitExceeded": "Questa immagine ({{size}}) non è stata salvata perché supera il limite di cattura immagini di {{limit}}.",
     "imagePixelLimitExceeded": "Questa immagine ({{width}} × {{height}}) non è stata salvata perché supera il limite di sicurezza di 50 megapixel.",
-    "storageQuotaPruned": "Quota di archiviazione raggiunta. Rimossi i {{count}} clip idonei più vecchi. Cartelle e clip fissati sono stati conservati.",
     "storageQuotaUnmet": "La quota di archiviazione è ancora superata. Non è possibile rimuovere altri clip idonei perché cartelle e clip fissati sono protetti.",
     "titles": {
       "success": "Operazione riuscita",
@@ -1004,7 +1020,19 @@
       "url_duplicate": "URL duplicato",
       "fallback_duplicate": "Clip duplicato"
     },
-    "welcomeHint": "Premi {{hotkey}} per aprire"
+    "welcomeHint": "Premi {{hotkey}} per aprire",
+    "clipsCopiedToFolder_one": "{{count}} clip copiato nella cartella",
+    "clipsCopiedToFolder_other": "{{count}} clip copiati nella cartella",
+    "clipsCopiedToFolder_many": "{{count}} clip copiati nella cartella",
+    "clipsCopiedToFolderNamed_one": "{{count}} clip copiato nella cartella \"{{name}}\"",
+    "clipsCopiedToFolderNamed_other": "{{count}} clip copiati nella cartella \"{{name}}\"",
+    "clipsCopiedToFolderNamed_many": "{{count}} clip copiati nella cartella \"{{name}}\"",
+    "clipsCopiedToMain_one": "{{count}} clip copiato negli appunti",
+    "clipsCopiedToMain_other": "{{count}} clip copiati negli appunti",
+    "clipsCopiedToMain_many": "{{count}} clip copiati negli appunti",
+    "storageQuotaPruned_one": "Quota di archiviazione raggiunta. Rimosso {{count}} clip idoneo più vecchio. Cartelle e clip fissati sono stati conservati.",
+    "storageQuotaPruned_other": "Quota di archiviazione raggiunta. Rimossi i {{count}} clip idonei più vecchi. Cartelle e clip fissati sono stati conservati.",
+    "storageQuotaPruned_many": "Quota di archiviazione raggiunta. Rimossi i {{count}} clip idonei più vecchi. Cartelle e clip fissati sono stati conservati."
   },
   "notifications": {
     "clipDeleted": "Clip eliminato",
@@ -1016,9 +1044,11 @@
     "clipMoved": "Clip spostato correttamente",
     "clipMoveFailed": "Impossibile spostare il clip",
     "clipRestored": "Clip ripristinato",
-    "clipsRestored": "{{count}} clip ripristinati",
     "restoreFailed": "Impossibile ripristinare",
-    "welcomeTitle": "CyberPaste{{version}} è pronto"
+    "welcomeTitle": "CyberPaste{{version}} è pronto",
+    "clipsRestored_one": "{{count}} clip ripristinato",
+    "clipsRestored_other": "{{count}} clip ripristinati",
+    "clipsRestored_many": "{{count}} clip ripristinati"
   },
   "confirm": {
     "deletePinnedTitle": "Eliminare il clip fissato?",
@@ -1027,7 +1057,9 @@
     "deletePinnedBulkMessage": "La selezione contiene clip fissati. Vuoi davvero eliminarli?",
     "deleteFolderTitle": "Eliminare la cartella?",
     "deleteFolderEmptyMessage": "Vuoi davvero eliminare la cartella \"{{name}}\"?",
-    "deleteFolderWithClipsMessage": "La cartella \"{{name}}\" contiene {{count}} clip. Se la elimini, i clip resteranno negli appunti principali. Vuoi continuare?"
+    "deleteFolderWithClipsMessage_one": "La cartella \"{{name}}\" contiene {{count}} clip. Se la elimini, i clip resteranno negli appunti principali. Vuoi continuare?",
+    "deleteFolderWithClipsMessage_other": "La cartella \"{{name}}\" contiene {{count}} clip. Se la elimini, i clip resteranno negli appunti principali. Vuoi continuare?",
+    "deleteFolderWithClipsMessage_many": "La cartella \"{{name}}\" contiene {{count}} clip. Se la elimini, i clip resteranno negli appunti principali. Vuoi continuare?"
   },
   "viewer": {
     "title": "Visualizzatore clip",
@@ -1081,14 +1113,20 @@
     "copyPath": "Copia percorso",
     "copiedPath": "Percorso copiato negli appunti",
     "clipInfo": "Dettagli clip",
-    "linesCount": "{{count}} righe",
-    "charsCount": "{{count}} caratteri",
-    "wordsCount": "{{count}} parole",
     "linesLabel": "Righe",
     "wordsLabel": "Parole",
     "charsLabel": "Caratteri",
     "sizeLabel": "Dimensione",
-    "colorCopied": "Colore copiato negli appunti"
+    "colorCopied": "Colore copiato negli appunti",
+    "charsCount_one": "{{count}} carattere",
+    "charsCount_other": "{{count}} caratteri",
+    "charsCount_many": "{{count}} caratteri",
+    "linesCount_one": "{{count}} riga",
+    "linesCount_other": "{{count}} righe",
+    "linesCount_many": "{{count}} righe",
+    "wordsCount_one": "{{count}} parola",
+    "wordsCount_other": "{{count}} parole",
+    "wordsCount_many": "{{count}} parole"
   },
   "export": {
     "saveAs": "Salva come...",

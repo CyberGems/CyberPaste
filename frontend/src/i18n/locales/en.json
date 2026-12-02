@@ -47,7 +47,6 @@
     "expandSidebar": "Expand Sidebar",
     "collapseSidebar": "Collapse Sidebar",
     "files": "Files",
-    "more": "+{{count}} more",
     "moreActions": "More actions",
     "moreActionsHint": "More actions (Space)",
     "openAbout": "About CyberPaste",
@@ -79,7 +78,9 @@
     "deselect": "Deselect",
     "undoDelete": "Undo deletion",
     "pauseMonitoring": "Pause Monitoring",
-    "resumeMonitoring": "Resume Monitoring"
+    "resumeMonitoring": "Resume Monitoring",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more"
   },
   "closeDialog": {
     "title": "Close Window",
@@ -91,16 +92,18 @@
   },
   "undoWarning": {
     "title": "Pending undo actions",
-    "message": "You have {{count}} deletion action(s) that can still be undone. If you continue, these undo actions will be lost.",
     "keepOpen": "Back",
-    "continue": "Discard"
+    "continue": "Discard",
+    "message_one": "You have {{count}} deletion action that can still be undone. If you continue, this undo action will be lost.",
+    "message_other": "You have {{count}} deletion action(s) that can still be undone. If you continue, these undo actions will be lost."
   },
   "bulk": {
-    "selectedSingle": "selected",
-    "selectedPlural": "selected",
     "moveToFolder": "Move to Folder",
     "delete": "Delete",
-    "selectedAll": "All {{count}} clips selected"
+    "selectedAll_one": "All {{count}} clip selected",
+    "selectedAll_other": "All {{count}} clips selected",
+    "selected_one": "selected",
+    "selected_other": "selected"
   },
   "clipType": {
     "text": "Text",
@@ -218,8 +221,6 @@
     "bulkMove": "Move",
     "bulkDelete": "Delete",
     "bulkClear": "Clear selection",
-    "bulkCountSingle": "1 clip selected",
-    "bulkCountPlural": "{{count}} clips selected",
     "peekCopy": "Copy",
     "peekPin": "Pin",
     "peekUnpin": "Unpin",
@@ -227,13 +228,16 @@
     "footerWithSelection": "{{count}} selected · DEL DELETE",
     "footerWithSelection_one": "1 selected · DEL DELETE",
     "escToClear": "ESC TO DESELECT",
-    "footerTotalClips": "{{count}} clips",
     "footerFilteredBy": "filter: {{type}}",
     "density": "Density",
     "densitySmall": "Small",
     "densityMedium": "Medium",
     "densityLarge": "Large",
-    "footerWithSelection_other": "{{count}} selected · DEL DELETE"
+    "footerWithSelection_other": "{{count}} selected · DEL DELETE",
+    "footerTotalClips_one": "{{count}} clip",
+    "footerTotalClips_other": "{{count}} clips",
+    "bulkCount_one": "1 clip selected",
+    "bulkCount_other": "{{count}} clips selected"
   },
   "full": {
     "actionCopy": "Copy to clipboard",
@@ -248,7 +252,8 @@
     "noResultsDesc": "Try another search or clear the active search.",
     "loadingClips": "Loading clips...",
     "imageSize": "{{width}}x{{height}} • {{size}}KB",
-    "textLength": "{{count}} characters"
+    "textLength_one": "{{count}} character",
+    "textLength_other": "{{count}} characters"
   },
   "folders": {
     "all": "[Clipboard]",
@@ -266,7 +271,6 @@
     "moveToFolder": "Move to folder",
     "copyToFolder": "Copy to folder",
     "mainClipboard": "Main clipboard",
-    "itemCount": "{{count}} items",
     "noFoldersCreated": "No folders created yet",
     "noOtherFolders": "No other folders",
     "filterFolders": "Filter folders",
@@ -280,7 +284,9 @@
     "rename": "Edit folder",
     "iconLabel": "Icon",
     "iconHelper": "Select an icon for your folder",
-    "defaultIcon": "Folder"
+    "defaultIcon": "Folder",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
   },
   "contextMenu": {
     "view": "Quick view",
@@ -298,7 +304,6 @@
     "paste": "Paste",
     "selectAll": "Select All",
     "delete": "Delete",
-    "deleteCount": "Delete ({{count}})",
     "rename": "Rename",
     "moveToFolder": "Move to Folder...",
     "copyToFolder": "Copy to Folder...",
@@ -316,7 +321,9 @@
     "openInSystemViewer": "Open in system viewer",
     "closeToast": "Close",
     "openWindow": "Open Window",
-    "donate": "Donate"
+    "donate": "Donate",
+    "deleteCount_one": "Delete ({{count}})",
+    "deleteCount_other": "Delete ({{count}})"
   },
   "settings": {
     "title": "Configuration",
@@ -450,7 +457,6 @@
     "fullGridColumns": "Grid Columns",
     "fullGridColumnsDesc": "Use an automatic number of columns or keep a fixed grid width",
     "fullGridColumnsAuto": "Automatic",
-    "fullGridColumnsCount": "{{count}} columns",
     "fullVisibility": "Full Screen Mode Visibility",
     "fullPeekEnabled": "Show Card Hover Peek",
     "fullPeekEnabledDesc": "Display an expanded overlay preview with high-res image and metadata when hovering over cards",
@@ -502,7 +508,6 @@
     "clearHistoryMessage": "This will delete all clips in the main Clipboard. Clips inside your folders are safe and will NOT be deleted.",
     "clearHistorySuccess": "Clipboard history cleared. Folder contents preserved.",
     "removeDuplicates": "Remove Duplicates",
-    "removeDuplicatesSuccess": "Removed {{count}} duplicate clips",
     "provider": "Provider",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -724,7 +729,6 @@
     "autoBackupFolderOpenFailed": "Could not open the backup folder.",
     "autoBackupRetention": "Backups to keep",
     "autoBackupRetentionDesc": "Older automatic backups are removed only after a new backup is saved successfully.",
-    "autoBackupRetentionOption": "{{count}} backups",
     "autoBackupFolderSelectFailed": "Could not select backup folder: {{error}}",
     "autoBackupNow": "Back up now",
     "autoBackupNowDesc": "Create a fresh backup without waiting for the daily schedule.",
@@ -803,8 +807,6 @@
     "progressUnlocked": "Achievements unlocked",
     "progressInstalledOn": "Activity started",
     "progressInstalledOnDesc": "Records your activity since the very first clip saved in CyberPaste.",
-    "progressTotalDays": "{{count}} total days",
-    "progressTotalCaptured": "{{count}} clips captured",
     "progressCurrentStreak": "Current streak",
     "progressDays": "days",
     "achievementsList": "Achievements",
@@ -893,7 +895,15 @@
         "title": "Everything in its place",
         "desc": "Capture all 7 supported clip types."
       }
-    }
+    },
+    "autoBackupRetentionOption_one": "{{count}} backup",
+    "autoBackupRetentionOption_other": "{{count}} backups",
+    "fullGridColumnsCount_one": "{{count}} column",
+    "fullGridColumnsCount_other": "{{count}} columns",
+    "progressTotalDays_one": "{{count}} total day",
+    "progressTotalDays_other": "{{count}} total days",
+    "progressTotalCaptured_one": "{{count}} clip captured",
+    "progressTotalCaptured_other": "{{count}} clips captured"
   },
   "editor": {
     "title": "Text Editor",
@@ -958,16 +968,9 @@
     "tooltipOpen": "Open clip",
     "tooltipWithContextMenu": "{{action}} - Right-click for menu",
     "configureNotifications": "Configure notifications",
-    "clipsDeleted": "{{count}} clips deleted",
-    "clipsMovedToFolder": "{{count}} clips moved",
-    "clipsMovedToMain": "{{count}} clips moved to clipboard",
-    "clipsCopiedToFolder": "{{count}} clips copied to folder",
-    "clipsCopiedToFolderNamed": "{{count}} clips copied to folder \"{{name}}\"",
-    "clipsCopiedToMain": "{{count}} clips copied to clipboard",
     "contentLimitExceeded": "This clipboard content was not saved because it exceeds the {{limit}} text capture limit.",
     "imageLimitExceeded": "This image ({{size}}) was not saved because it exceeds the {{limit}} image capture limit.",
     "imagePixelLimitExceeded": "This image ({{width}} × {{height}}) was not saved because it exceeds the 50 megapixel safety limit.",
-    "storageQuotaPruned": "Storage quota reached. Removed {{count}} oldest eligible clips. Folders and pinned clips were preserved.",
     "storageQuotaUnmet": "Storage quota is still exceeded. No more eligible clips can be removed because folders and pinned clips are protected.",
     "titles": {
       "success": "Success",
@@ -1002,7 +1005,15 @@
       "url_duplicate": "Duplicate URL",
       "fallback_duplicate": "Duplicate clip"
     },
-    "welcomeHint": "Press {{hotkey}} to open"
+    "welcomeHint": "Press {{hotkey}} to open",
+    "clipsCopiedToFolder_one": "{{count}} clip copied to folder",
+    "clipsCopiedToFolder_other": "{{count}} clips copied to folder",
+    "clipsCopiedToFolderNamed_one": "{{count}} clip copied to folder \"{{name}}\"",
+    "clipsCopiedToFolderNamed_other": "{{count}} clips copied to folder \"{{name}}\"",
+    "clipsCopiedToMain_one": "{{count}} clip copied to clipboard",
+    "clipsCopiedToMain_other": "{{count}} clips copied to clipboard",
+    "storageQuotaPruned_one": "Storage quota reached. Removed {{count}} oldest eligible clip. Folders and pinned clips were preserved.",
+    "storageQuotaPruned_other": "Storage quota reached. Removed {{count}} oldest eligible clips. Folders and pinned clips were preserved."
   },
   "notifications": {
     "clipDeleted": "Clip deleted",
@@ -1014,9 +1025,10 @@
     "clipMoved": "Clip moved successfully",
     "clipMoveFailed": "Failed to move clip",
     "clipRestored": "Clip restored",
-    "clipsRestored": "{{count}} clips restored",
     "restoreFailed": "Failed to restore",
-    "welcomeTitle": "CyberPaste{{version}} is ready"
+    "welcomeTitle": "CyberPaste{{version}} is ready",
+    "clipsRestored_one": "{{count}} clip restored",
+    "clipsRestored_other": "{{count}} clips restored"
   },
   "confirm": {
     "deletePinnedTitle": "Delete pinned clip?",
@@ -1025,7 +1037,8 @@
     "deletePinnedBulkMessage": "The selection contains pinned clips. Are you sure you want to delete them?",
     "deleteFolderTitle": "Delete folder?",
     "deleteFolderEmptyMessage": "Are you sure you want to delete the folder \"{{name}}\"?",
-    "deleteFolderWithClipsMessage": "The folder \"{{name}}\" contains {{count}} clips. If deleted, its clips will be kept in the main clipboard. Do you want to continue?"
+    "deleteFolderWithClipsMessage_one": "The folder \"{{name}}\" contains {{count}} clip. If deleted, its clips will be kept in the main clipboard. Do you want to continue?",
+    "deleteFolderWithClipsMessage_other": "The folder \"{{name}}\" contains {{count}} clips. If deleted, its clips will be kept in the main clipboard. Do you want to continue?"
   },
   "viewer": {
     "title": "Clip Viewer",
@@ -1079,14 +1092,17 @@
     "copyPath": "Copy path",
     "copiedPath": "Path copied to clipboard",
     "clipInfo": "Clip details",
-    "linesCount": "{{count}} lines",
-    "charsCount": "{{count}} characters",
-    "wordsCount": "{{count}} words",
     "linesLabel": "Lines",
     "wordsLabel": "Words",
     "charsLabel": "Characters",
     "sizeLabel": "Size",
-    "colorCopied": "Color copied to clipboard"
+    "colorCopied": "Color copied to clipboard",
+    "charsCount_one": "{{count}} character",
+    "charsCount_other": "{{count}} characters",
+    "linesCount_one": "{{count}} line",
+    "linesCount_other": "{{count}} lines",
+    "wordsCount_one": "{{count}} word",
+    "wordsCount_other": "{{count}} words"
   },
   "export": {
     "saveAs": "Save as...",

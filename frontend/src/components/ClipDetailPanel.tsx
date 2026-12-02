@@ -243,7 +243,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
       <div className="flex items-center gap-1 border-b border-border/60 bg-muted/40 px-2 py-2 dark:border-white/5 dark:bg-black/25">
         <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-[0.12em] text-primary dark:text-cyan-300">
           {isMultiSelect && clip
-            ? t('compact.bulkCountPlural', { count: selectedCount })
+            ? t('compact.bulkCount', { count: selectedCount })
             : clip && slotNumber
               ? `${t('detailPanel.title')} #${slotNumber}`
               : t('detailPanel.title')}
@@ -395,7 +395,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       </div>
                     </div>
                     <span className="text-xs font-medium text-muted-foreground dark:text-white/55">
-                      {t('compact.bulkCountPlural', { count: selectedCount })}
+                      {t('compact.bulkCount', { count: selectedCount })}
                     </span>
                   </div>
                 ) : clip.clip_type === 'image' ? (

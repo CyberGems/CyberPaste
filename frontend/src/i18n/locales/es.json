@@ -47,7 +47,6 @@
     "expandSidebar": "Expandir Barra Lateral",
     "collapseSidebar": "Colapsar Barra Lateral",
     "files": "Archivos",
-    "more": "+{{count}} más",
     "moreActions": "Más acciones",
     "moreActionsHint": "Más acciones (Espacio)",
     "openAbout": "Acerca de CyberPaste",
@@ -79,7 +78,10 @@
     "deselect": "Deseleccionar",
     "undoDelete": "Deshacer eliminación",
     "pauseMonitoring": "Pausar monitoreo",
-    "resumeMonitoring": "Reanudar monitoreo"
+    "resumeMonitoring": "Reanudar monitoreo",
+    "more_one": "+{{count}} más",
+    "more_other": "+{{count}} más",
+    "more_many": "+{{count}} más"
   },
   "closeDialog": {
     "title": "Cerrar ventana",
@@ -91,16 +93,21 @@
   },
   "undoWarning": {
     "title": "Acciones de deshacer pendientes",
-    "message": "Tienes {{count}} acciones de borrado que todavía puedes deshacer. Si continúas, perderás estas acciones de deshacer.",
     "keepOpen": "Regresar",
-    "continue": "Descartar"
+    "continue": "Descartar",
+    "message_one": "Tienes {{count}} acción de borrado que todavía puedes deshacer. Si continúas, perderás esta acción de deshacer.",
+    "message_other": "Tienes {{count}} acciones de borrado que todavía puedes deshacer. Si continúas, perderás estas acciones de deshacer.",
+    "message_many": "Tienes {{count}} acciones de borrado que todavía puedes deshacer. Si continúas, perderás estas acciones de deshacer."
   },
   "bulk": {
-    "selectedSingle": "seleccionado",
-    "selectedPlural": "seleccionados",
     "moveToFolder": "Mover a Carpeta",
     "delete": "Eliminar",
-    "selectedAll": "Todos los {{count}} clips seleccionados"
+    "selectedAll_one": "Todos los {{count}} clips seleccionados",
+    "selectedAll_other": "Todos los {{count}} clips seleccionados",
+    "selectedAll_many": "Todos los {{count}} clips seleccionados",
+    "selected_one": "seleccionado",
+    "selected_other": "seleccionados",
+    "selected_many": "seleccionados"
   },
   "clipType": {
     "text": "Texto",
@@ -218,8 +225,6 @@
     "bulkMove": "Mover",
     "bulkDelete": "Eliminar",
     "bulkClear": "Limpiar selección",
-    "bulkCountSingle": "1 clip seleccionado",
-    "bulkCountPlural": "{{count}} clips seleccionados",
     "peekCopy": "Copiar",
     "peekPin": "Fijar",
     "peekUnpin": "Desfijar",
@@ -227,14 +232,19 @@
     "footerWithSelection": "{{count}} seleccionados · SUPR ELIMINAR",
     "footerWithSelection_one": "1 seleccionado · SUPR ELIMINAR",
     "escToClear": "ESC PARA DESMARCAR",
-    "footerTotalClips": "{{count}} clips",
     "footerFilteredBy": "filtro: {{type}}",
     "density": "Densidad",
     "densitySmall": "Pequeño",
     "densityMedium": "Mediano",
     "densityLarge": "Grande",
     "footerWithSelection_other": "{{count}} seleccionados · SUPR ELIMINAR",
-    "footerWithSelection_many": "{{count}} seleccionados · SUPR ELIMINAR"
+    "footerWithSelection_many": "{{count}} seleccionados · SUPR ELIMINAR",
+    "footerTotalClips_one": "{{count}} clip",
+    "footerTotalClips_other": "{{count}} clips",
+    "footerTotalClips_many": "{{count}} clips",
+    "bulkCount_one": "1 clip seleccionado",
+    "bulkCount_other": "{{count}} clips seleccionados",
+    "bulkCount_many": "{{count}} clips seleccionados"
   },
   "full": {
     "actionCopy": "Mover al portapapeles",
@@ -249,7 +259,9 @@
     "noResultsDesc": "Prueba con otra búsqueda o limpia la búsqueda activa.",
     "loadingClips": "Cargando clips...",
     "imageSize": "{{width}}x{{height}} • {{size}}KB",
-    "textLength": "{{count}} caracteres"
+    "textLength_one": "{{count}} carácter",
+    "textLength_other": "{{count}} caracteres",
+    "textLength_many": "{{count}} caracteres"
   },
   "folders": {
     "all": "[Clipboard]",
@@ -267,7 +279,6 @@
     "moveToFolder": "Mover a carpeta",
     "copyToFolder": "Copiar a carpeta",
     "mainClipboard": "Portapapeles principal",
-    "itemCount": "{{count}} elementos",
     "noFoldersCreated": "No hay carpetas creadas aún",
     "noOtherFolders": "No hay otras carpetas",
     "filterFolders": "Filtrar carpetas",
@@ -281,7 +292,10 @@
     "rename": "Editar carpeta",
     "iconLabel": "Icono",
     "iconHelper": "Selecciona un ícono para tu carpeta",
-    "defaultIcon": "Carpeta"
+    "defaultIcon": "Carpeta",
+    "itemCount_one": "{{count}} elemento",
+    "itemCount_other": "{{count}} elementos",
+    "itemCount_many": "{{count}} elementos"
   },
   "contextMenu": {
     "view": "Vista rápida",
@@ -299,7 +313,6 @@
     "paste": "Pegar",
     "selectAll": "Seleccionar todo",
     "delete": "Eliminar",
-    "deleteCount": "Eliminar ({{count}})",
     "rename": "Renombrar",
     "moveToFolder": "Mover a carpeta...",
     "copyToFolder": "Copiar a carpeta...",
@@ -317,7 +330,10 @@
     "openInSystemViewer": "Abrir en visor de sistema",
     "closeToast": "Cerrar",
     "openWindow": "Abrir ventana",
-    "donate": "Donar"
+    "donate": "Donar",
+    "deleteCount_one": "Eliminar ({{count}})",
+    "deleteCount_other": "Eliminar ({{count}})",
+    "deleteCount_many": "Eliminar ({{count}})"
   },
   "settings": {
     "title": "Configuración",
@@ -448,7 +464,6 @@
     "fullGridColumns": "Columnas de la cuadrícula",
     "fullGridColumnsDesc": "Usa un número automático de columnas o fija el ancho de la cuadrícula",
     "fullGridColumnsAuto": "Automático",
-    "fullGridColumnsCount": "{{count}} columnas",
     "fullVisibility": "Visibilidad del Modo Pantalla Completa",
     "fullPeekEnabled": "Mostrar Vista Previa al Hover",
     "fullPeekEnabledDesc": "Muestra un panel flotante ampliado con imagen en alta resolución y metadatos al pasar el ratón sobre las tarjetas",
@@ -500,7 +515,6 @@
     "clearHistoryMessage": "Esto eliminará todos los clips del Portapapeles principal. Los clips dentro de tus carpetas están seguros y NO serán eliminados.",
     "clearHistorySuccess": "Historial limpiado. Contenido de carpetas preservado.",
     "removeDuplicates": "Eliminar Duplicados",
-    "removeDuplicatesSuccess": "Eliminados {{count}} clips duplicados",
     "provider": "Proveedor",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -725,7 +739,6 @@
     "autoBackupFolderOpenFailed": "No se pudo abrir la carpeta de respaldos.",
     "autoBackupRetention": "Copias a conservar",
     "autoBackupRetentionDesc": "Las copias automáticas antiguas solo se eliminan después de guardar correctamente una nueva.",
-    "autoBackupRetentionOption": "{{count}} copias",
     "autoBackupFolderSelectFailed": "No se pudo seleccionar la carpeta de respaldos: {{error}}",
     "autoBackupNow": "Crear copia ahora",
     "autoBackupNowDesc": "Crea una copia nueva sin esperar a la programación diaria.",
@@ -804,8 +817,6 @@
     "progressUnlocked": "Logros desbloqueados",
     "progressInstalledOn": "Inicio de actividad",
     "progressInstalledOnDesc": "Registra tu actividad desde la primera captura guardada en CyberPaste.",
-    "progressTotalDays": "{{count}} días totales",
-    "progressTotalCaptured": "{{count}} clips capturados",
     "progressCurrentStreak": "Racha actual",
     "progressDays": "días",
     "achievementsList": "Logros",
@@ -895,7 +906,19 @@
         "desc": "Captura los 7 tipos de clip compatibles."
       }
     },
-    "searchResultsCount_many": "{{count}} resultados"
+    "searchResultsCount_many": "{{count}} resultados",
+    "autoBackupRetentionOption_one": "{{count}} copia",
+    "autoBackupRetentionOption_other": "{{count}} copias",
+    "autoBackupRetentionOption_many": "{{count}} copias",
+    "fullGridColumnsCount_one": "{{count}} columna",
+    "fullGridColumnsCount_other": "{{count}} columnas",
+    "fullGridColumnsCount_many": "{{count}} columnas",
+    "progressTotalDays_one": "{{count}} día total",
+    "progressTotalDays_other": "{{count}} días totales",
+    "progressTotalDays_many": "{{count}} días totales",
+    "progressTotalCaptured_one": "{{count}} clip capturado",
+    "progressTotalCaptured_other": "{{count}} clips capturados",
+    "progressTotalCaptured_many": "{{count}} clips capturados"
   },
   "editor": {
     "title": "Editor de Texto",
@@ -960,16 +983,9 @@
     "tooltipOpen": "Abrir clip",
     "tooltipWithContextMenu": "{{action}} - Clic derecho para menú",
     "configureNotifications": "Configurar notificaciones",
-    "clipsDeleted": "{{count}} clips eliminados",
-    "clipsMovedToFolder": "{{count}} clips movidos",
-    "clipsMovedToMain": "{{count}} clips movidos al portapapeles",
-    "clipsCopiedToFolder": "{{count}} clips copiados a la carpeta",
-    "clipsCopiedToFolderNamed": "{{count}} clips copiados a la carpeta \"{{name}}\"",
-    "clipsCopiedToMain": "{{count}} clips copiados al portapapeles",
     "contentLimitExceeded": "Este contenido del portapapeles no se guardó porque supera el límite de captura de texto de {{limit}}.",
     "imageLimitExceeded": "Esta imagen ({{size}}) no se guardó porque supera el límite de captura de imágenes de {{limit}}.",
     "imagePixelLimitExceeded": "Esta imagen ({{width}} × {{height}}) no se guardó porque supera el límite de seguridad de 50 megapíxeles.",
-    "storageQuotaPruned": "Se alcanzó la cuota de almacenamiento. Se eliminaron {{count}} clips elegibles más antiguos. Las carpetas y los clips fijados se conservaron.",
     "storageQuotaUnmet": "La cuota de almacenamiento aún se supera. No se pueden eliminar más clips elegibles porque las carpetas y los clips fijados están protegidos.",
     "titles": {
       "success": "Éxito",
@@ -1004,7 +1020,19 @@
       "url_duplicate": "URL duplicada",
       "fallback_duplicate": "Clip duplicado"
     },
-    "welcomeHint": "Presiona {{hotkey}} para abrir"
+    "welcomeHint": "Presiona {{hotkey}} para abrir",
+    "clipsCopiedToFolder_one": "{{count}} clip copiado a la carpeta",
+    "clipsCopiedToFolder_other": "{{count}} clips copiados a la carpeta",
+    "clipsCopiedToFolder_many": "{{count}} clips copiados a la carpeta",
+    "clipsCopiedToFolderNamed_one": "{{count}} clip copiado a la carpeta \"{{name}}\"",
+    "clipsCopiedToFolderNamed_other": "{{count}} clips copiados a la carpeta \"{{name}}\"",
+    "clipsCopiedToFolderNamed_many": "{{count}} clips copiados a la carpeta \"{{name}}\"",
+    "clipsCopiedToMain_one": "{{count}} clip copiado al portapapeles",
+    "clipsCopiedToMain_other": "{{count}} clips copiados al portapapeles",
+    "clipsCopiedToMain_many": "{{count}} clips copiados al portapapeles",
+    "storageQuotaPruned_one": "Se alcanzó la cuota de almacenamiento. Se eliminó {{count}} clip elegible más antiguo. Las carpetas y los clips fijados se conservaron.",
+    "storageQuotaPruned_other": "Se alcanzó la cuota de almacenamiento. Se eliminaron {{count}} clips elegibles más antiguos. Las carpetas y los clips fijados se conservaron.",
+    "storageQuotaPruned_many": "Se alcanzó la cuota de almacenamiento. Se eliminaron {{count}} clips elegibles más antiguos. Las carpetas y los clips fijados se conservaron."
   },
   "notifications": {
     "clipDeleted": "Clip eliminado",
@@ -1016,9 +1044,11 @@
     "clipMoved": "Clip movido correctamente",
     "clipMoveFailed": "Error al mover el clip",
     "clipRestored": "Clip restaurado",
-    "clipsRestored": "{{count}} clips restaurados",
     "restoreFailed": "Error al restaurar",
-    "welcomeTitle": "CyberPaste{{version}} está listo"
+    "welcomeTitle": "CyberPaste{{version}} está listo",
+    "clipsRestored_one": "{{count}} clip restaurado",
+    "clipsRestored_other": "{{count}} clips restaurados",
+    "clipsRestored_many": "{{count}} clips restaurados"
   },
   "confirm": {
     "deletePinnedTitle": "¿Eliminar clip fijado?",
@@ -1027,7 +1057,9 @@
     "deletePinnedBulkMessage": "La selección contiene clips fijados. ¿Estás seguro de que deseas eliminarlos?",
     "deleteFolderTitle": "¿Eliminar carpeta?",
     "deleteFolderEmptyMessage": "¿Estás seguro de que deseas eliminar la carpeta \"{{name}}\"?",
-    "deleteFolderWithClipsMessage": "La carpeta \"{{name}}\" contiene {{count}} clips. Al eliminarla, sus clips se conservarán en el portapapeles principal. ¿Deseas continuar?"
+    "deleteFolderWithClipsMessage_one": "La carpeta \"{{name}}\" contiene {{count}} clip. Al eliminarla, sus clips se conservarán en el portapapeles principal. ¿Deseas continuar?",
+    "deleteFolderWithClipsMessage_other": "La carpeta \"{{name}}\" contiene {{count}} clips. Al eliminarla, sus clips se conservarán en el portapapeles principal. ¿Deseas continuar?",
+    "deleteFolderWithClipsMessage_many": "La carpeta \"{{name}}\" contiene {{count}} clips. Al eliminarla, sus clips se conservarán en el portapapeles principal. ¿Deseas continuar?"
   },
   "viewer": {
     "title": "Visor de clips",
@@ -1081,14 +1113,20 @@
     "copyPath": "Copiar ruta",
     "copiedPath": "Ruta copiada al portapapeles",
     "clipInfo": "Detalles del clip",
-    "linesCount": "{{count}} líneas",
-    "charsCount": "{{count}} caracteres",
-    "wordsCount": "{{count}} palabras",
     "linesLabel": "Líneas",
     "wordsLabel": "Palabras",
     "charsLabel": "Caracteres",
     "sizeLabel": "Tamaño",
-    "colorCopied": "Color copiado al portapapeles"
+    "colorCopied": "Color copiado al portapapeles",
+    "charsCount_one": "{{count}} carácter",
+    "charsCount_other": "{{count}} caracteres",
+    "charsCount_many": "{{count}} caracteres",
+    "linesCount_one": "{{count}} línea",
+    "linesCount_other": "{{count}} líneas",
+    "linesCount_many": "{{count}} líneas",
+    "wordsCount_one": "{{count}} palabra",
+    "wordsCount_other": "{{count}} palabras",
+    "wordsCount_many": "{{count}} palabras"
   },
   "export": {
     "saveAs": "Guardar como...",

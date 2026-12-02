@@ -47,7 +47,6 @@
     "expandSidebar": "Développer la barre latérale",
     "collapseSidebar": "Réduire la barre latérale",
     "files": "Fichiers",
-    "more": "+{{count}} de plus",
     "moreActions": "Plus d'actions",
     "moreActionsHint": "Plus d'actions (Espace)",
     "openAbout": "À propos de CyberPaste",
@@ -79,7 +78,10 @@
     "deselect": "Désélectionner",
     "undoDelete": "Annuler la suppression",
     "pauseMonitoring": "Suspendre la surveillance",
-    "resumeMonitoring": "Reprendre la surveillance"
+    "resumeMonitoring": "Reprendre la surveillance",
+    "more_one": "+{{count}} de plus",
+    "more_other": "+{{count}} de plus",
+    "more_many": "+{{count}} de plus"
   },
   "closeDialog": {
     "title": "Fermer la fenêtre",
@@ -91,16 +93,21 @@
   },
   "undoWarning": {
     "title": "Actions d'annulation en attente",
-    "message": "Actions d'annulation en attente : {{count}}. Si vous continuez, ces actions seront perdues.",
     "keepOpen": "Retour",
-    "continue": "Ignorer"
+    "continue": "Ignorer",
+    "message_one": "Action d'annulation en attente : {{count}}. Si vous continuez, cette action sera perdue.",
+    "message_other": "Actions d'annulation en attente : {{count}}. Si vous continuez, ces actions seront perdues.",
+    "message_many": "Actions d'annulation en attente : {{count}}. Si vous continuez, ces actions seront perdues."
   },
   "bulk": {
-    "selectedSingle": "sélectionné",
-    "selectedPlural": "sélectionnés",
     "moveToFolder": "Déplacer vers le dossier",
     "delete": "Supprimer",
-    "selectedAll": "Les {{count}} clips sont sélectionnés"
+    "selectedAll_one": "Les {{count}} clips sont sélectionnés",
+    "selectedAll_other": "Les {{count}} clips sont sélectionnés",
+    "selectedAll_many": "Les {{count}} clips sont sélectionnés",
+    "selected_one": "sélectionné",
+    "selected_other": "sélectionnés",
+    "selected_many": "sélectionnés"
   },
   "clipType": {
     "text": "Texte",
@@ -218,8 +225,6 @@
     "bulkMove": "Déplacer",
     "bulkDelete": "Supprimer",
     "bulkClear": "Effacer la sélection",
-    "bulkCountSingle": "1 clip sélectionné",
-    "bulkCountPlural": "{{count}} clips sélectionnés",
     "peekCopy": "Copier",
     "peekPin": "Épingler",
     "peekUnpin": "Détacher",
@@ -227,14 +232,19 @@
     "footerWithSelection": "{{count}} sélectionnés · SUPPR SUPPRIMER",
     "footerWithSelection_one": "1 sélectionné · SUPPR SUPPRIMER",
     "escToClear": "ÉCHAP POUR DÉSÉLECTIONNER",
-    "footerTotalClips": "{{count}} clips",
     "footerFilteredBy": "filtre : {{type}}",
     "density": "Densité",
     "densitySmall": "Petite",
     "densityMedium": "Moyenne",
     "densityLarge": "Grande",
     "footerWithSelection_other": "{{count}} sélectionnés · SUPPR SUPPRIMER",
-    "footerWithSelection_many": "{{count}} sélectionnés · SUPPR SUPPRIMER"
+    "footerWithSelection_many": "{{count}} sélectionnés · SUPPR SUPPRIMER",
+    "footerTotalClips_one": "{{count}} clip",
+    "footerTotalClips_other": "{{count}} clips",
+    "footerTotalClips_many": "{{count}} clips",
+    "bulkCount_one": "1 clip sélectionné",
+    "bulkCount_other": "{{count}} clips sélectionnés",
+    "bulkCount_many": "{{count}} clips sélectionnés"
   },
   "full": {
     "actionCopy": "Copier dans le presse-papiers",
@@ -249,7 +259,9 @@
     "noResultsDesc": "Essayez une autre recherche ou effacez la recherche active.",
     "loadingClips": "Chargement des clips...",
     "imageSize": "{{width}}x{{height}} • {{size}} Ko",
-    "textLength": "{{count}} caractères"
+    "textLength_one": "{{count}} caractère",
+    "textLength_other": "{{count}} caractères",
+    "textLength_many": "{{count}} caractères"
   },
   "folders": {
     "all": "[Presse-papiers]",
@@ -267,7 +279,6 @@
     "moveToFolder": "Déplacer vers le dossier",
     "copyToFolder": "Copier vers le dossier",
     "mainClipboard": "Presse-papiers principal",
-    "itemCount": "{{count}} éléments",
     "noFoldersCreated": "Aucun dossier créé",
     "noOtherFolders": "Aucun autre dossier",
     "filterFolders": "Filtrer les dossiers",
@@ -281,7 +292,10 @@
     "rename": "Modifier le dossier",
     "iconLabel": "Icône",
     "iconHelper": "Choisissez une icône pour votre dossier",
-    "defaultIcon": "Dossier"
+    "defaultIcon": "Dossier",
+    "itemCount_one": "{{count}} élément",
+    "itemCount_other": "{{count}} éléments",
+    "itemCount_many": "{{count}} éléments"
   },
   "contextMenu": {
     "view": "Aperçu rapide",
@@ -299,7 +313,6 @@
     "paste": "Coller",
     "selectAll": "Tout sélectionner",
     "delete": "Supprimer",
-    "deleteCount": "Supprimer ({{count}})",
     "rename": "Renommer",
     "moveToFolder": "Déplacer vers le dossier...",
     "copyToFolder": "Copier vers le dossier...",
@@ -317,7 +330,10 @@
     "openInSystemViewer": "Ouvrir dans le visualiseur système",
     "closeToast": "Fermer",
     "openWindow": "Ouvrir la fenêtre",
-    "donate": "Faire un don"
+    "donate": "Faire un don",
+    "deleteCount_one": "Supprimer ({{count}})",
+    "deleteCount_other": "Supprimer ({{count}})",
+    "deleteCount_many": "Supprimer ({{count}})"
   },
   "settings": {
     "title": "Paramètres",
@@ -451,7 +467,6 @@
     "fullGridColumns": "Colonnes de la grille",
     "fullGridColumnsDesc": "Utiliser un nombre automatique de colonnes ou conserver une largeur de grille fixe",
     "fullGridColumnsAuto": "Automatique",
-    "fullGridColumnsCount": "{{count}} colonnes",
     "fullVisibility": "Visibilité du mode plein écran",
     "fullPeekEnabled": "Afficher l'aperçu au survol d'une carte",
     "fullPeekEnabledDesc": "Afficher un aperçu agrandi avec une image haute résolution et les métadonnées au survol des cartes",
@@ -503,7 +518,6 @@
     "clearHistoryMessage": "Cela supprimera tous les clips du Presse-papiers principal. Les clips dans vos dossiers sont en sécurité et ne seront PAS supprimés.",
     "clearHistorySuccess": "Historique effacé. Contenu des dossiers préservé.",
     "removeDuplicates": "Supprimer les doublons",
-    "removeDuplicatesSuccess": "{{count}} clips en double supprimés",
     "provider": "Fournisseur",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -725,7 +739,6 @@
     "autoBackupFolderOpenFailed": "Impossible d'ouvrir le dossier de sauvegarde.",
     "autoBackupRetention": "Sauvegardes à conserver",
     "autoBackupRetentionDesc": "Les anciennes sauvegardes automatiques ne sont supprimées qu'après l'enregistrement réussi d'une nouvelle sauvegarde.",
-    "autoBackupRetentionOption": "{{count}} sauvegardes",
     "autoBackupFolderSelectFailed": "Impossible de sélectionner le dossier de sauvegarde : {{error}}",
     "autoBackupNow": "Sauvegarder maintenant",
     "autoBackupNowDesc": "Créer une nouvelle sauvegarde sans attendre la planification quotidienne.",
@@ -804,8 +817,6 @@
     "progressUnlocked": "Succès débloqués",
     "progressInstalledOn": "Activité démarrée le",
     "progressInstalledOnDesc": "Enregistre votre activité depuis le tout premier clip enregistré dans CyberPaste.",
-    "progressTotalDays": "{{count}} jours au total",
-    "progressTotalCaptured": "{{count}} clips capturés",
     "progressCurrentStreak": "Série actuelle",
     "progressDays": "jours",
     "achievementsList": "Succès",
@@ -895,7 +906,19 @@
         "desc": "Capturez les 7 types de clips pris en charge."
       }
     },
-    "searchResultsCount_many": "{{count}} résultats"
+    "searchResultsCount_many": "{{count}} résultats",
+    "autoBackupRetentionOption_one": "{{count}} sauvegarde",
+    "autoBackupRetentionOption_other": "{{count}} sauvegardes",
+    "autoBackupRetentionOption_many": "{{count}} sauvegardes",
+    "fullGridColumnsCount_one": "{{count}} colonne",
+    "fullGridColumnsCount_other": "{{count}} colonnes",
+    "fullGridColumnsCount_many": "{{count}} colonnes",
+    "progressTotalDays_one": "{{count}} jour au total",
+    "progressTotalDays_other": "{{count}} jours au total",
+    "progressTotalDays_many": "{{count}} jours au total",
+    "progressTotalCaptured_one": "{{count}} clip capturé",
+    "progressTotalCaptured_other": "{{count}} clips capturés",
+    "progressTotalCaptured_many": "{{count}} clips capturés"
   },
   "editor": {
     "title": "Éditeur de texte",
@@ -960,16 +983,9 @@
     "tooltipOpen": "Ouvrir le clip",
     "tooltipWithContextMenu": "{{action}} - Clic droit pour le menu",
     "configureNotifications": "Configurer les notifications",
-    "clipsDeleted": "{{count}} clips supprimés",
-    "clipsMovedToFolder": "{{count}} clips déplacés",
-    "clipsMovedToMain": "{{count}} clips déplacés vers le presse-papiers",
-    "clipsCopiedToFolder": "{{count}} clips copiés dans le dossier",
-    "clipsCopiedToFolderNamed": "{{count}} clips copiés dans le dossier \"{{name}}\"",
-    "clipsCopiedToMain": "{{count}} clips copiés vers le presse-papiers",
     "contentLimitExceeded": "Ce contenu du presse-papiers n'a pas été enregistré car il dépasse la limite de capture de texte de {{limit}}.",
     "imageLimitExceeded": "Cette image ({{size}}) n'a pas été enregistrée car elle dépasse la limite de capture d'image de {{limit}}.",
     "imagePixelLimitExceeded": "Cette image ({{width}} × {{height}}) n'a pas été enregistrée car elle dépasse la limite de sécurité de 50 mégapixels.",
-    "storageQuotaPruned": "Quota de stockage atteint. {{count}} anciens clips éligibles ont été supprimés. Les dossiers et les clips épinglés ont été préservés.",
     "storageQuotaUnmet": "Le quota de stockage est toujours dépassé. Aucun autre clip éligible ne peut être supprimé car les dossiers et les clips épinglés sont protégés.",
     "titles": {
       "success": "Réussi",
@@ -1004,7 +1020,19 @@
       "url_duplicate": "URL en double",
       "fallback_duplicate": "Clip en double"
     },
-    "welcomeHint": "Appuyez sur {{hotkey}} pour ouvrir"
+    "welcomeHint": "Appuyez sur {{hotkey}} pour ouvrir",
+    "clipsCopiedToFolder_one": "{{count}} clip copié dans le dossier",
+    "clipsCopiedToFolder_other": "{{count}} clips copiés dans le dossier",
+    "clipsCopiedToFolder_many": "{{count}} clips copiés dans le dossier",
+    "clipsCopiedToFolderNamed_one": "{{count}} clip copié dans le dossier \"{{name}}\"",
+    "clipsCopiedToFolderNamed_other": "{{count}} clips copiés dans le dossier \"{{name}}\"",
+    "clipsCopiedToFolderNamed_many": "{{count}} clips copiés dans le dossier \"{{name}}\"",
+    "clipsCopiedToMain_one": "{{count}} clip copié vers le presse-papiers",
+    "clipsCopiedToMain_other": "{{count}} clips copiés vers le presse-papiers",
+    "clipsCopiedToMain_many": "{{count}} clips copiés vers le presse-papiers",
+    "storageQuotaPruned_one": "Quota de stockage atteint. {{count}} ancien clip éligible a été supprimé. Les dossiers et les clips épinglés ont été préservés.",
+    "storageQuotaPruned_other": "Quota de stockage atteint. {{count}} anciens clips éligibles ont été supprimés. Les dossiers et les clips épinglés ont été préservés.",
+    "storageQuotaPruned_many": "Quota de stockage atteint. {{count}} anciens clips éligibles ont été supprimés. Les dossiers et les clips épinglés ont été préservés."
   },
   "notifications": {
     "clipDeleted": "Clip supprimé",
@@ -1016,9 +1044,11 @@
     "clipMoved": "Clip déplacé avec succès",
     "clipMoveFailed": "Impossible de déplacer le clip",
     "clipRestored": "Clip restauré",
-    "clipsRestored": "{{count}} clips restaurés",
     "restoreFailed": "Impossible de restaurer",
-    "welcomeTitle": "CyberPaste{{version}} est prêt"
+    "welcomeTitle": "CyberPaste{{version}} est prêt",
+    "clipsRestored_one": "{{count}} clip restauré",
+    "clipsRestored_other": "{{count}} clips restaurés",
+    "clipsRestored_many": "{{count}} clips restaurés"
   },
   "confirm": {
     "deletePinnedTitle": "Supprimer le clip épinglé ?",
@@ -1027,7 +1057,9 @@
     "deletePinnedBulkMessage": "La sélection contient des clips épinglés. Voulez-vous vraiment les supprimer ?",
     "deleteFolderTitle": "Supprimer le dossier ?",
     "deleteFolderEmptyMessage": "Voulez-vous vraiment supprimer le dossier \"{{name}}\" ?",
-    "deleteFolderWithClipsMessage": "Le dossier \"{{name}}\" contient {{count}} clips. En le supprimant, ses clips seront conservés dans le presse-papiers principal. Voulez-vous continuer ?"
+    "deleteFolderWithClipsMessage_one": "Le dossier \"{{name}}\" contient {{count}} clip. En le supprimant, ses clips seront conservés dans le presse-papiers principal. Voulez-vous continuer ?",
+    "deleteFolderWithClipsMessage_other": "Le dossier \"{{name}}\" contient {{count}} clips. En le supprimant, ses clips seront conservés dans le presse-papiers principal. Voulez-vous continuer ?",
+    "deleteFolderWithClipsMessage_many": "Le dossier \"{{name}}\" contient {{count}} clips. En le supprimant, ses clips seront conservés dans le presse-papiers principal. Voulez-vous continuer ?"
   },
   "viewer": {
     "title": "Visualiseur de clips",
@@ -1081,14 +1113,20 @@
     "copyPath": "Copier le chemin",
     "copiedPath": "Chemin copié dans le presse-papiers",
     "clipInfo": "Détails du clip",
-    "linesCount": "{{count}} lignes",
-    "charsCount": "{{count}} caractères",
-    "wordsCount": "{{count}} mots",
     "linesLabel": "Lignes",
     "wordsLabel": "Mots",
     "charsLabel": "Caractères",
     "sizeLabel": "Taille",
-    "colorCopied": "Couleur copiée dans le presse-papiers"
+    "colorCopied": "Couleur copiée dans le presse-papiers",
+    "charsCount_one": "{{count}} caractère",
+    "charsCount_other": "{{count}} caractères",
+    "charsCount_many": "{{count}} caractères",
+    "linesCount_one": "{{count}} ligne",
+    "linesCount_other": "{{count}} lignes",
+    "linesCount_many": "{{count}} lignes",
+    "wordsCount_one": "{{count}} mot",
+    "wordsCount_other": "{{count}} mots",
+    "wordsCount_many": "{{count}} mots"
   },
   "export": {
     "saveAs": "Enregistrer sous...",

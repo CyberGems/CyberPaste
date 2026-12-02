@@ -119,6 +119,21 @@ function isExtraPluralForm(key, reference) {
 }
 
 /**
+ * True when the catalog ships `key` as a plural family instead of a flat key.
+ *
+ * i18next resolves `t('folders.itemCount', { count })` to `folders.itemCount_one`
+ * or `_other`, so a catalog that has the family and not the bare key is complete.
+ * The source keeps calling the base name because that is how i18next is asked
+ * for the counted form.
+ */
+function hasPluralFamily(key, available) {
+  for (const category of ['zero', 'one', 'two', 'few', 'many', 'other']) {
+    if (available.has(`${key}_${category}`)) return true;
+  }
+  return false;
+}
+
+/**
  * Reference value for the same placeholder comparison.
  *
  * The matching category wins, because `_one` and `_other` can legitimately carry
@@ -208,7 +223,13 @@ function main() {
     const available = flatten(parsed);
     const values = flattenValues(parsed);
 
-    const missing = [...used].filter((key) => !available.has(key)).sort();
+    // A counted string resolves through its plural family: i18next picks
+    // `<key>_one`, `<key>_other` and so on. The source still calls it as
+    // `t('folders.itemCount', { count })`, so requiring the unsuffixed key
+    // would fail every catalog that replaced it with a family.
+    const missing = [...used]
+      .filter((key) => !available.has(key) && !hasPluralFamily(key, available))
+      .sort();
     if (missing.length > 0) {
       console.error(`i18n:check: ${missing.length} key(s) missing in ${locale}.json:`);
       for (const key of missing) {
@@ -512,7 +533,49 @@ function checkPluralCategories() {
     }
   }
 
+  if (checkUncountedFamilies()) failed = true;
   if (failed) process.exitCode = 1;
+}
+
+/**
+ * A string that interpolates `{{count}}` is counted, so it needs a plural family:
+ * i18next has no other way to choose between "1 item" and "2 items". Before this
+ * check, a catalog could ship a single `{{count}} items` form and English would
+ * read "1 items" with nothing failing.
+ *
+ * English is the reference: every counted key it declares must resolve to a
+ * family, either `key_one`/`key_other` directly or, for a key the source still
+ * calls by name, a family that replaces it.
+ */
+function checkUncountedFamilies() {
+  const file = path.join(localesDir, `${DEFAULT_LOCALE}.json`);
+  const values = flattenValues(JSON.parse(fs.readFileSync(file, 'utf8')));
+  const keys = [...values.keys()];
+  const counted = /\{\{\s*count\s*\}\}/;
+
+  // Bases that already carry a family, so the base itself no longer needs one.
+  // `pluralBase` returns group 1; replacing the match with '' would drop the key.
+  const withFamily = new Set(keys.map((key) => pluralBase(key)).filter(Boolean));
+
+  const uncounted = keys
+    .filter((key) => !PLURAL_SUFFIX_RE.test(key))
+    .filter((key) => counted.test(values.get(key)))
+    .filter((key) => !withFamily.has(key))
+    .sort();
+
+  if (uncounted.length === 0) return false;
+
+  console.error(
+    `i18n:check: ${uncounted.length} counted string(s) in ${DEFAULT_LOCALE}.json have no plural family:`
+  );
+  for (const key of uncounted) {
+    console.error(`  - ${key}: "${values.get(key)}"`);
+  }
+  console.error(
+    `  Add ${DEFAULT_LOCALE} forms for every category each language selects, e.g. "${uncounted[0]}_one".`
+  );
+  recordFailure('Counted strings without a family', uncounted.length);
+  return true;
 }
 
 /**

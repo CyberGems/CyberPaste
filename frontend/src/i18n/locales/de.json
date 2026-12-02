@@ -47,7 +47,6 @@
     "expandSidebar": "Seitenleiste ausklappen",
     "collapseSidebar": "Seitenleiste einklappen",
     "files": "Dateien",
-    "more": "+{{count}} weitere",
     "moreActions": "Weitere Aktionen",
     "moreActionsHint": "Weitere Aktionen (Leertaste)",
     "openAbout": "Über CyberPaste",
@@ -79,7 +78,9 @@
     "deselect": "Auswahl aufheben",
     "undoDelete": "Löschen rückgängig machen",
     "pauseMonitoring": "Überwachung pausieren",
-    "resumeMonitoring": "Überwachung fortsetzen"
+    "resumeMonitoring": "Überwachung fortsetzen",
+    "more_one": "+{{count}} weitere",
+    "more_other": "+{{count}} weitere"
   },
   "closeDialog": {
     "title": "Fenster schließen",
@@ -91,16 +92,18 @@
   },
   "undoWarning": {
     "title": "Ausstehende Rückgängig-Aktionen",
-    "message": "Ausstehende Rückgängig-Aktionen: {{count}}. Wenn du fortfährst, gehen diese Aktionen verloren.",
     "keepOpen": "Zurück",
-    "continue": "Verwerfen"
+    "continue": "Verwerfen",
+    "message_one": "Ausstehende Rückgängig-Aktion: {{count}}. Wenn du fortfährst, geht diese Aktion verloren.",
+    "message_other": "Ausstehende Rückgängig-Aktionen: {{count}}. Wenn du fortfährst, gehen diese Aktionen verloren."
   },
   "bulk": {
-    "selectedSingle": "ausgewählt",
-    "selectedPlural": "ausgewählt",
     "moveToFolder": "In Ordner verschieben",
     "delete": "Löschen",
-    "selectedAll": "Alle {{count}} Clips ausgewählt"
+    "selectedAll_one": "Alle {{count}} Clips ausgewählt",
+    "selectedAll_other": "Alle {{count}} Clips ausgewählt",
+    "selected_one": "ausgewählt",
+    "selected_other": "ausgewählt"
   },
   "clipType": {
     "text": "Text",
@@ -218,8 +221,6 @@
     "bulkMove": "Verschieben",
     "bulkDelete": "Löschen",
     "bulkClear": "Auswahl aufheben",
-    "bulkCountSingle": "1 Clip ausgewählt",
-    "bulkCountPlural": "{{count}} Clips ausgewählt",
     "peekCopy": "Kopieren",
     "peekPin": "Anheften",
     "peekUnpin": "Lösen",
@@ -227,13 +228,16 @@
     "footerWithSelection": "{{count}} ausgewählt · ENTF LÖSCHEN",
     "footerWithSelection_one": "1 ausgewählt · ENTF LÖSCHEN",
     "escToClear": "ESC ZUM AUFHEBEN",
-    "footerTotalClips": "{{count}} Clips",
     "footerFilteredBy": "Filter: {{type}}",
     "density": "Dichte",
     "densitySmall": "Klein",
     "densityMedium": "Mittel",
     "densityLarge": "Groß",
-    "footerWithSelection_other": "{{count}} ausgewählt · ENTF LÖSCHEN"
+    "footerWithSelection_other": "{{count}} ausgewählt · ENTF LÖSCHEN",
+    "footerTotalClips_one": "{{count}} Clip",
+    "footerTotalClips_other": "{{count}} Clips",
+    "bulkCount_one": "1 Clip ausgewählt",
+    "bulkCount_other": "{{count}} Clips ausgewählt"
   },
   "full": {
     "actionCopy": "In die Zwischenablage kopieren",
@@ -248,7 +252,8 @@
     "noResultsDesc": "Versuche eine andere Suche oder setze die aktive Suche zurück.",
     "loadingClips": "Clips werden geladen...",
     "imageSize": "{{width}}x{{height}} • {{size}} KB",
-    "textLength": "{{count}} Zeichen"
+    "textLength_one": "{{count}} Zeichen",
+    "textLength_other": "{{count}} Zeichen"
   },
   "folders": {
     "all": "[Zwischenablage]",
@@ -266,7 +271,6 @@
     "moveToFolder": "In Ordner verschieben",
     "copyToFolder": "In Ordner kopieren",
     "mainClipboard": "Haupt-Zwischenablage",
-    "itemCount": "{{count}} Elemente",
     "noFoldersCreated": "Noch keine Ordner erstellt",
     "noOtherFolders": "Keine weiteren Ordner",
     "filterFolders": "Ordner filtern",
@@ -280,7 +284,9 @@
     "rename": "Ordner bearbeiten",
     "iconLabel": "Symbol",
     "iconHelper": "Wähle ein Symbol für deinen Ordner",
-    "defaultIcon": "Ordner"
+    "defaultIcon": "Ordner",
+    "itemCount_one": "{{count}} Element",
+    "itemCount_other": "{{count}} Elemente"
   },
   "contextMenu": {
     "view": "Schnellansicht",
@@ -298,7 +304,6 @@
     "paste": "Einfügen",
     "selectAll": "Alles auswählen",
     "delete": "Löschen",
-    "deleteCount": "Löschen ({{count}})",
     "rename": "Umbenennen",
     "moveToFolder": "In Ordner verschieben...",
     "copyToFolder": "In Ordner kopieren...",
@@ -316,7 +321,9 @@
     "openInSystemViewer": "Im System-Viewer öffnen",
     "closeToast": "Schließen",
     "openWindow": "Fenster öffnen",
-    "donate": "Spenden"
+    "donate": "Spenden",
+    "deleteCount_one": "Löschen ({{count}})",
+    "deleteCount_other": "Löschen ({{count}})"
   },
   "settings": {
     "title": "Einstellungen",
@@ -450,7 +457,6 @@
     "fullGridColumns": "Rasterspalten",
     "fullGridColumnsDesc": "Eine automatische Anzahl von Spalten verwenden oder eine feste Rasterbreite beibehalten",
     "fullGridColumnsAuto": "Automatisch",
-    "fullGridColumnsCount": "{{count}} Spalten",
     "fullVisibility": "Sichtbarkeit in der Vollbildansicht",
     "fullPeekEnabled": "Hover-Vorschau der Karte anzeigen",
     "fullPeekEnabledDesc": "Beim Überfahren einer Karte eine erweiterte Vorschau mit hochauflösendem Bild und Metadaten anzeigen",
@@ -502,7 +508,6 @@
     "clearHistoryMessage": "Dies löscht alle Clips in der Haupt-Zwischenablage. Clips in deinen Ordnern sind sicher und werden NICHT gelöscht.",
     "clearHistorySuccess": "Verlauf gelöscht. Ordnerinhalte wurden beibehalten.",
     "removeDuplicates": "Duplikate entfernen",
-    "removeDuplicatesSuccess": "{{count}} doppelte Clips entfernt",
     "provider": "Anbieter",
     "providerOpenAI": "OpenAI",
     "providerDeepSeek": "DeepSeek",
@@ -724,7 +729,6 @@
     "autoBackupFolderOpenFailed": "Der Backup-Ordner konnte nicht geöffnet werden.",
     "autoBackupRetention": "Aufzubewahrende Backups",
     "autoBackupRetentionDesc": "Ältere automatische Backups werden erst entfernt, nachdem ein neues Backup erfolgreich gespeichert wurde.",
-    "autoBackupRetentionOption": "{{count}} Backups",
     "autoBackupFolderSelectFailed": "Backup-Ordner konnte nicht ausgewählt werden: {{error}}",
     "autoBackupNow": "Jetzt sichern",
     "autoBackupNowDesc": "Ein frisches Backup erstellen, ohne auf den täglichen Zeitplan zu warten.",
@@ -803,8 +807,6 @@
     "progressUnlocked": "Erfolge freigeschaltet",
     "progressInstalledOn": "Aktivität seit",
     "progressInstalledOnDesc": "Zeichnet deine Aktivität seit dem allerersten in CyberPaste gespeicherten Clip auf.",
-    "progressTotalDays": "{{count}} Tage insgesamt",
-    "progressTotalCaptured": "{{count}} Clips erfasst",
     "progressCurrentStreak": "Aktuelle Serie",
     "progressDays": "Tage",
     "achievementsList": "Erfolge",
@@ -893,7 +895,15 @@
         "title": "Alles an seinem Platz",
         "desc": "Erfasse alle 7 unterstützten Clip-Typen."
       }
-    }
+    },
+    "autoBackupRetentionOption_one": "{{count}} Backup",
+    "autoBackupRetentionOption_other": "{{count}} Backups",
+    "fullGridColumnsCount_one": "{{count}} Spalte",
+    "fullGridColumnsCount_other": "{{count}} Spalten",
+    "progressTotalDays_one": "{{count}} Tag insgesamt",
+    "progressTotalDays_other": "{{count}} Tage insgesamt",
+    "progressTotalCaptured_one": "{{count}} Clip erfasst",
+    "progressTotalCaptured_other": "{{count}} Clips erfasst"
   },
   "editor": {
     "title": "Texteditor",
@@ -958,16 +968,9 @@
     "tooltipOpen": "Clip öffnen",
     "tooltipWithContextMenu": "{{action}} – Rechtsklick für das Menü",
     "configureNotifications": "Benachrichtigungen konfigurieren",
-    "clipsDeleted": "{{count}} Clips gelöscht",
-    "clipsMovedToFolder": "{{count}} Clips verschoben",
-    "clipsMovedToMain": "{{count}} Clips in die Zwischenablage verschoben",
-    "clipsCopiedToFolder": "{{count}} Clips in einen Ordner kopiert",
-    "clipsCopiedToFolderNamed": "{{count}} Clips in Ordner \"{{name}}\" kopiert",
-    "clipsCopiedToMain": "{{count}} Clips in die Zwischenablage kopiert",
     "contentLimitExceeded": "Dieser Zwischenablage-Inhalt wurde nicht gespeichert, weil er das Textlimit von {{limit}} überschreitet.",
     "imageLimitExceeded": "Dieses Bild ({{size}}) wurde nicht gespeichert, weil es das Bildlimit von {{limit}} überschreitet.",
     "imagePixelLimitExceeded": "Dieses Bild ({{width}} × {{height}}) wurde nicht gespeichert, weil es das Sicherheitslimit von 50 Megapixeln überschreitet.",
-    "storageQuotaPruned": "Speicherkontingent erreicht. {{count}} älteste geeignete Clips entfernt. Ordner und angeheftete Clips wurden beibehalten.",
     "storageQuotaUnmet": "Das Speicherkontingent wird weiterhin überschritten. Es können keine weiteren geeigneten Clips entfernt werden, da Ordner und angeheftete Clips geschützt sind.",
     "titles": {
       "success": "Erfolg",
@@ -1002,7 +1005,15 @@
       "url_duplicate": "Doppelte URL",
       "fallback_duplicate": "Doppelter Clip"
     },
-    "welcomeHint": "Drücke {{hotkey}} zum Öffnen"
+    "welcomeHint": "Drücke {{hotkey}} zum Öffnen",
+    "clipsCopiedToFolder_one": "{{count}} Clip in einen Ordner kopiert",
+    "clipsCopiedToFolder_other": "{{count}} Clips in einen Ordner kopiert",
+    "clipsCopiedToFolderNamed_one": "{{count}} Clip in Ordner \"{{name}}\" kopiert",
+    "clipsCopiedToFolderNamed_other": "{{count}} Clips in Ordner \"{{name}}\" kopiert",
+    "clipsCopiedToMain_one": "{{count}} Clip in die Zwischenablage kopiert",
+    "clipsCopiedToMain_other": "{{count}} Clips in die Zwischenablage kopiert",
+    "storageQuotaPruned_one": "Speicherkontingent erreicht. {{count}} ältester geeigneter Clip entfernt. Ordner und angeheftete Clips wurden beibehalten.",
+    "storageQuotaPruned_other": "Speicherkontingent erreicht. {{count}} älteste geeignete Clips entfernt. Ordner und angeheftete Clips wurden beibehalten."
   },
   "notifications": {
     "clipDeleted": "Clip gelöscht",
@@ -1014,9 +1025,10 @@
     "clipMoved": "Clip erfolgreich verschoben",
     "clipMoveFailed": "Clip konnte nicht verschoben werden",
     "clipRestored": "Clip wiederhergestellt",
-    "clipsRestored": "{{count}} Clips wiederhergestellt",
     "restoreFailed": "Wiederherstellung fehlgeschlagen",
-    "welcomeTitle": "CyberPaste{{version}} ist bereit"
+    "welcomeTitle": "CyberPaste{{version}} ist bereit",
+    "clipsRestored_one": "{{count}} Clip wiederhergestellt",
+    "clipsRestored_other": "{{count}} Clips wiederhergestellt"
   },
   "confirm": {
     "deletePinnedTitle": "Angehefteten Clip löschen?",
@@ -1025,7 +1037,8 @@
     "deletePinnedBulkMessage": "Die Auswahl enthält angeheftete Clips. Möchtest du sie wirklich löschen?",
     "deleteFolderTitle": "Ordner löschen?",
     "deleteFolderEmptyMessage": "Möchtest du den Ordner \"{{name}}\" wirklich löschen?",
-    "deleteFolderWithClipsMessage": "Der Ordner \"{{name}}\" enthält {{count}} Clips. Wenn du ihn löschst, bleiben die Clips in der Haupt-Zwischenablage erhalten. Möchtest du fortfahren?"
+    "deleteFolderWithClipsMessage_one": "Der Ordner \"{{name}}\" enthält {{count}} Clip. Wenn du ihn löschst, bleibt der Clip in der Haupt-Zwischenablage erhalten. Möchtest du fortfahren?",
+    "deleteFolderWithClipsMessage_other": "Der Ordner \"{{name}}\" enthält {{count}} Clips. Wenn du ihn löschst, bleiben die Clips in der Haupt-Zwischenablage erhalten. Möchtest du fortfahren?"
   },
   "viewer": {
     "title": "Clip-Viewer",
@@ -1079,14 +1092,17 @@
     "copyPath": "Pfad kopieren",
     "copiedPath": "Pfad in die Zwischenablage kopiert",
     "clipInfo": "Clip-Details",
-    "linesCount": "{{count}} Zeilen",
-    "charsCount": "{{count}} Zeichen",
-    "wordsCount": "{{count}} Wörter",
     "linesLabel": "Zeilen",
     "wordsLabel": "Wörter",
     "charsLabel": "Zeichen",
     "sizeLabel": "Größe",
-    "colorCopied": "Farbe in die Zwischenablage kopiert"
+    "colorCopied": "Farbe in die Zwischenablage kopiert",
+    "charsCount_one": "{{count}} Zeichen",
+    "charsCount_other": "{{count}} Zeichen",
+    "linesCount_one": "{{count}} Zeile",
+    "linesCount_other": "{{count}} Zeilen",
+    "wordsCount_one": "{{count}} Wort",
+    "wordsCount_other": "{{count}} Wörter"
   },
   "export": {
     "saveAs": "Speichern unter...",

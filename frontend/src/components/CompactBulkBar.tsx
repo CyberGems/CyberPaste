@@ -58,14 +58,10 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
           <div className="flex items-center gap-1.5 rounded-lg border border-primary/25 bg-popover py-1 pl-2 pr-1 shadow-2xl backdrop-blur-md">
             {/* Count badge with informative tooltip */}
             <Tooltip
-              label={
-                count === 1
-                  ? t('compact.bulkCountSingle', { count, defaultValue: '1 clip seleccionado' })
-                  : t('compact.bulkCountPlural', {
-                      count,
-                      defaultValue: `${count} clips seleccionados`,
-                    })
-              }
+              label={t('compact.bulkCount', {
+                count,
+                defaultValue: `${count} clips seleccionados`,
+              })}
               placement="top"
             >
               <span className="flex h-5 min-w-[20px] cursor-default items-center justify-center rounded bg-primary/20 px-1 font-mono text-[10px] font-bold text-primary">
