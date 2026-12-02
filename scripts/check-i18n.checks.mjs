@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/**
+ * Tests for the pure helpers behind i18n:check.
+ *
+ * The guard used to call main() at load time, so importing it ran the whole
+ * check and no helper could be tested on its own. It now exports the helpers
+ * and only runs when invoked as a script, which is what these assertions need.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const {
+  placeholders,
+  pluralBase,
+  isExtraPluralForm,
+  pluralReference,
+  flatten,
+  flattenValues,
+} = require('./check-i18n.cjs');
+
+test('placeholders keeps {{double}} and {single} forms, sorted', () => {
+  assert.equal(placeholders('{{count}} of {total}'), 'count,total');
+  assert.equal(placeholders('{b} then {a}'), 'a,b');
+  assert.equal(placeholders('no tokens'), '');
+});
+
+test('placeholders ignores prose braces that are not tokens', () => {
+  assert.equal(placeholders('use { } carefully'), '');
+});
+
+test('pluralBase returns the base key of a plural form', () => {
+  assert.equal(pluralBase('items_one'), 'items');
+  assert.equal(pluralBase('items_many'), 'items');
+  assert.equal(pluralBase('items'), null);
+  assert.equal(pluralBase('items_seconds'), null);
+});
+
+test('isExtraPluralForm accepts a category English lacks but the family has', () => {
+  // Plural forms are flat keys ending in _category, not nested objects.
+  const reference = flatten({ count_one: '1 item', count_other: '{{count}} items' });
+  assert.equal(isExtraPluralForm('count_many', reference), true);
+  assert.equal(isExtraPluralForm('count_one', reference), true);
+});
+
+test('isExtraPluralForm rejects a family that no longer exists', () => {
+  const reference = flatten({ count_one: '1 item', count_other: '{{count}} items' });
+  assert.equal(isExtraPluralForm('gone_many', reference), false);
+  assert.equal(isExtraPluralForm('count', reference), false);
+});
+
+test('pluralReference prefers the matching category', () => {
+  const reference = flattenValues({ count_one: '1 item', count_other: '{{count}} items' });
+  assert.equal(pluralReference(reference, 'count', 'one'), '1 item');
+  assert.equal(pluralReference(reference, 'count', 'other'), '{{count}} items');
+});
+
+test('pluralReference falls back to _other when the target category is missing', () => {
+  const reference = flattenValues({ count_one: '1 item', count_other: '{{count}} items' });
+  // German needs one/other, but Russian adds few/many, which en.json lacks.
+  assert.equal(pluralReference(reference, 'count', 'many'), '{{count}} items');
+});
+
+test('pluralReference returns undefined for an unknown family', () => {
+  const reference = flattenValues({ count_other: 'x' });
+  assert.equal(pluralReference(reference, 'gone', 'other'), undefined);
+});
+
+test('flatten nests keys with dots and keeps values in flattenValues', () => {
+  const tree = { a: { b: 'one' }, c: 'two' };
+  assert.deepEqual([...flatten(tree)].sort(), ['a.b', 'c']);
+  assert.deepEqual([...flattenValues(tree)].sort(), [['a.b', 'one'], ['c', 'two']]);
+});
+
+test('flatten treats an empty object as no keys', () => {
+  assert.equal(flatten({}).size, 0);
+  assert.equal(flattenValues({}).size, 0);
+});
+
+test('importing the guard does not run the check', async () => {
+  // A guard that executed on import would set exitCode or print. Import it a
+  // second time from a fresh specifier and confirm the module is side-effect free.
+  const before = process.exitCode;
+  const path = await import('node:path');
+  const { pathToFileURL } = await import('node:url');
+  const specifier = `${pathToFileURL(path.resolve('scripts/check-i18n.cjs')).href}?side-effect-probe`;
+  await import(specifier);
+  assert.equal(process.exitCode, before, 'importing the guard must not set an exit code');
+});

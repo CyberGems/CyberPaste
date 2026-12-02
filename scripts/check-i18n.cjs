@@ -574,4 +574,18 @@ function checkInlineUiText() {
   }
 }
 
-main();
+// Run only as a CLI. Importing this file to test its helpers must not scan the
+// tree, print anything or set an exit code.
+module.exports = {
+  placeholders,
+  pluralBase,
+  isExtraPluralForm,
+  pluralReference,
+  flatten,
+  flattenValues,
+  collectUsedKeys,
+  recordFailure,
+  printFailureSummary,
+};
+
+if (require.main === module) main();

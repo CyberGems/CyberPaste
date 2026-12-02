@@ -17,6 +17,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Guard helper tests
+        run: node --test scripts/check-i18n.checks.mjs
       - run: npm run i18n:check
       - run: npm run tooltip:check
       - run: node scripts/smoke.mjs
