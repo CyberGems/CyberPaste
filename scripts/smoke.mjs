@@ -331,6 +331,7 @@ execFileSync(process.execPath, ['scripts/check-zoom-shortcuts.mjs'], { stdio: 'i
 execFileSync(process.execPath, ['scripts/check-compact-marquee.mjs'], { stdio: 'inherit' });
 
 execFileSync(process.execPath, ['scripts/check-view-scale-feedback.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-search-history-focus.mjs'], { stdio: 'inherit' });
 
 execFileSync(process.execPath, ['scripts/check-peek-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-peek-content.mjs'], { stdio: 'inherit' });

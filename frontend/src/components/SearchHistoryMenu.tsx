@@ -74,7 +74,7 @@ export function SearchHistoryMenu({
     if (!enabled || !input) return;
 
     const handleFocus = () => {
-      if (suppressFocusOpenRef.current) return;
+      if (suppressFocusOpenRef.current || input.value.length > 0) return;
       focusMenuOnOpenRef.current = false;
       setOpen(true);
     };
