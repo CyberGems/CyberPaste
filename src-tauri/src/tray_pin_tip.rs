@@ -20,7 +20,7 @@ const SHADOW_PAD: f64 = 20.0;
 /// Speech-bubble tail pointing at the tray.
 const TAIL: f64 = 10.0;
 /// Estimated logical height of the card body before the webview measures.
-const EST_CARD_HEIGHT: f64 = 210.0;
+const EST_CARD_HEIGHT: f64 = 336.0;
 
 static PENDING_SHOW: AtomicBool = AtomicBool::new(false);
 static FOCUS_REQUESTED: AtomicBool = AtomicBool::new(false);

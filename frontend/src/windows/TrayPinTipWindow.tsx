@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronUp, X } from 'lucide-react';
+import { TrayPinAnimation } from '../components/TrayPinAnimation';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
 import type { Settings } from '../types';
@@ -161,6 +162,9 @@ export function TrayPinTipWindow() {
               bodyParts[0]
             )}
           </p>
+          <div className="mt-3">
+            <TrayPinAnimation iconSrc="/logo.png" />
+          </div>
           <label className="group mt-3 inline-flex cursor-pointer items-center gap-2 text-[12px] text-muted-foreground transition-colors hover:text-foreground">
             <input
               type="checkbox"
