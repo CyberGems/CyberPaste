@@ -177,6 +177,7 @@
   },
   "compact": {
     "enterToPaste": "ENTER PARA COLAR",
+    "badge": "Compacta",
     "arrowsFolders": "←→ PASTAS",
     "typeToSearch": "DIGITE PARA PESQUISAR",
     "peekHint": "{{hotkey}} PRÉVIA",

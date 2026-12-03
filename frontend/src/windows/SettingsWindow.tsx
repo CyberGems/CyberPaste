@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { useTranslation } from 'react-i18next';
 import { useSettingsSnapshot } from '../hooks/useSettingsSnapshot';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Settings } from '../types';
@@ -10,6 +11,7 @@ import { useTheme } from '../hooks/useTheme';
 import { Toaster } from 'sonner';
 
 export function SettingsWindow() {
+  const { t } = useTranslation();
   const settings = useSettingsSnapshot();
   const settingsRef = useRef<Settings | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -117,7 +119,7 @@ export function SettingsWindow() {
   if (!settings) {
     return (
       <div className="flex h-screen items-center justify-center bg-background text-foreground">
-        Loading...
+        {t('common.loading')}
       </div>
     );
   }

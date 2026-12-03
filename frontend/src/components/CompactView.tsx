@@ -1701,7 +1701,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 CyberPaste
               </span>
               <span className="inline-flex shrink-0 items-center justify-center rounded border border-primary/30 bg-primary/10 px-1 py-px text-[8px] font-semibold uppercase leading-none tracking-wide text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.15)]">
-                Compact
+                {t('compact.badge')}
               </span>
             </button>
           </Tooltip>

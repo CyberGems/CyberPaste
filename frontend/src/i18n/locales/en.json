@@ -173,6 +173,7 @@
   },
   "compact": {
     "enterToPaste": "ENTER TO PASTE",
+    "badge": "Compact",
     "arrowsFolders": "←→ FOLDERS",
     "typeToSearch": "TYPE TO SEARCH",
     "peekHint": "{{hotkey}} PREVIEW",

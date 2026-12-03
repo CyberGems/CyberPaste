@@ -177,6 +177,7 @@
   },
   "compact": {
     "enterToPaste": "ENTRÉE POUR COLLER",
+    "badge": "Compacte",
     "arrowsFolders": "←→ DOSSIERS",
     "typeToSearch": "SAISISSEZ POUR CHERCHER",
     "peekHint": "{{hotkey}} APERÇU",

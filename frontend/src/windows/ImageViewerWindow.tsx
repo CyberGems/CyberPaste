@@ -1906,7 +1906,7 @@ export function ImageViewerWindow() {
                   <div
                     className={`rounded border p-2 ${isDark ? 'border-[#FF00D0]/20 bg-[#FF00D0]/5 text-[#FF00D0]/80' : 'border-rose-200 bg-rose-50 text-rose-600'}`}
                   >
-                    ERROR: {ocrError}
+                    {t('toasts.ocrError', { error: ocrError })}
                   </div>
                 ) : ocrText ? (
                   <pre

@@ -304,6 +304,7 @@ function main() {
   checkEmojiKeywords();
   checkPluralCategories();
   checkInlineUiText();
+  checkInlineJsxText();
   checkUnusedKeys();
   printFailureSummary();
 }
@@ -645,6 +646,99 @@ function checkInlineUiText() {
     );
     for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
     recordFailure('Inline UI strings', problems.length);
+    process.exitCode = 1;
+  }
+}
+
+/**
+ * Visible JSX text written straight into the markup.
+ *
+ * `checkInlineUiText` above only sees attributes. A node such as
+ * `<span>Loading...</span>` never reaches the catalog either, and ships in one
+ * language to all six. This is the gap CyberClock closed first; here it needs a
+ * parser, because a regex over `.tsx` cannot tell a text node from a TypeScript
+ * generic (`Promise<void>`) or a comparison (`count < 5`).
+ *
+ * Two kinds of literal are accepted:
+ *  - brand names, shortcut chips and format tokens, listed below;
+ *  - nothing else. A literal whose words happen to match a catalog value is
+ *    still untranslated: `Loading...` in the markup stays English in all six
+ *    however many catalogs define `common.loading`. The attribute scan makes
+ *    the same distinction, so both report it as "key exists but not wired".
+ */
+const JSX_TEXT_SKIP = new Set([
+  // Product and brand names are not translated on purpose.
+  'Cyber', 'Paste', 'CyberPaste', 'CyberGems',
+  // Physical keys and shortcut chips rendered as glyphs.
+  'Esc', 'Ctrl+Z', 'Enter', 'Space',
+  // Formats and units that carry no prose.
+  'UTF-8', 'HEX', 'ID', 'KB', 'MB', 'GB', 'px',
+  // Brand copyright line; the product name is not translated.
+  '© 2026 CyberGems'
+]);
+
+function checkInlineJsxText() {
+  const ts = require('typescript');
+  const referenceValues = new Set(
+    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8')))
+      .values()
+      .map((value) => String(value))
+  );
+
+  const files = [...sourceFiles(srcDir, ['.tsx'])];
+  if (files.length === 0) {
+    console.error(
+      `i18n:check: no .tsx file found under ${path.relative(root, srcDir)}; the inline-text scan cannot be trusted.`
+    );
+    recordFailure('Inline markup text');
+    process.exitCode = 1;
+    return;
+  }
+
+  const problems = [];
+  let checked = 0;
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    // A file the parser cannot read would silently contribute nothing.
+    if ((sf.parseDiagnostics ?? []).length > 0) {
+      console.error(
+        `i18n:check: ${path.relative(root, file)} has ${sf.parseDiagnostics.length} syntax error(s); the inline-text scan skipped it.`
+      );
+      recordFailure('Unparseable TSX');
+      process.exitCode = 1;
+      continue;
+    }
+    (function visit(node) {
+      if (node.kind === ts.SyntaxKind.JsxText) {
+        const text = node
+          .getText(sf)
+          .replace(/&[a-z0-9#]+;/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (text && /[A-Za-zÀ-ÿ]{3,}/.test(text)) {
+          checked++;
+          if (!JSX_TEXT_SKIP.has(text)) {
+            const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+            const reason = referenceValues.has(text)
+              ? 'key exists but not wired'
+              : 'no catalog key';
+            problems.push(
+              `${path.relative(root, file)}:${line + 1}  "${text}" is written in the markup and has ${reason}`
+            );
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    })(sf);
+  }
+
+  if (problems.length) {
+    console.error(
+      `i18n:check: ${problems.length} inline markup text(s) bypass the catalog (${checked} checked):`
+    );
+    for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
+    recordFailure('Inline markup text', problems.length);
     process.exitCode = 1;
   }
 }
