@@ -88,7 +88,8 @@ function isElementBlockedByMenuOrModal(el: HTMLElement | null): boolean {
   if (typeof document === 'undefined') return false;
   if (
     document.body.dataset.titlebarMenuOpen === 'true' ||
-    document.body.dataset.searchHistoryOpen === 'true'
+    (document.body.dataset.searchHistoryOpen === 'true' &&
+      !el?.closest('[data-search-history-menu]'))
   ) {
     return true;
   }

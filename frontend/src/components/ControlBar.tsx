@@ -1098,14 +1098,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                 ref={searchBarRef}
                 className="flex h-8 flex-1 items-center gap-2 rounded-lg border border-primary/30 bg-popover px-4 shadow-[0_0_25px_rgba(var(--primary-rgb),0.15)] backdrop-blur-md"
               >
-                <div className="flex flex-1 items-center gap-2 overflow-hidden">
-                  <span className="whitespace-nowrap text-[10px] font-medium text-muted-foreground/70">
-                    {t('common.searchIn')}{' '}
-                    <span className="text-primary/80">
-                      {isEmojiMode ? 'Emojis' : currentFolderName}
-                    </span>
-                  </span>
-                  <div className="mx-1 h-4 w-px flex-shrink-0 bg-border" />
+                <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                   <input
                     autoFocus
                     ref={searchInputRef}
@@ -1150,6 +1143,15 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                       }
                     }}
                   />
+                  <label
+                    htmlFor="search-input"
+                    className="flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] font-medium text-muted-foreground/70"
+                  >
+                    <span className="shrink-0">{t('common.searchIn')}</span>
+                    <span className="min-w-0 truncate text-primary/80">
+                      {isEmojiMode ? 'Emojis' : currentFolderName}
+                    </span>
+                  </label>
                 </div>
                 <Tooltip
                   label={`${t('common.clearSearch')} (${t('common.esc')})`}

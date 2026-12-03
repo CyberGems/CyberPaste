@@ -921,6 +921,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   const clipListApiRef = useListRef(null);
   const isClipboardFlashing = useFolderFlash(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBarRef = useRef<HTMLDivElement>(null);
   const didFocusRef = useRef(false);
   const clearSearchFocus = useCallback(() => {
     searchInputRef.current?.blur();
@@ -2096,23 +2097,14 @@ export const CompactView: React.FC<CompactViewProps> = ({
             {/* Search */}
             <div className={cn('flex-shrink-0 p-2', isPeekVisible && 'blur-[3px]')}>
               <div className="flex items-center gap-1.5">
-                <div className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background">
+                <div
+                  ref={searchBarRef}
+                  className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background"
+                >
                   <Search
                     className="ml-2.5 shrink-0 text-muted-foreground/60 transition-all group-focus-within:text-primary group-focus-within:opacity-100"
                     size={14}
                   />
-                  {!isEmojiMode && (
-                    <label
-                      htmlFor="search-input"
-                      onPointerDown={handleSearchScopePointerDown}
-                      className="ml-2 flex min-w-0 max-w-[55%] cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
-                    >
-                      <span className="shrink-0">{t('common.searchIn')}</span>
-                      <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
-                        {currentFolderName}
-                      </span>
-                    </label>
-                  )}
                   <input
                     type="text"
                     name="cyberpaste-search"
@@ -2167,9 +2159,21 @@ export const CompactView: React.FC<CompactViewProps> = ({
                     }}
                     className={cn(
                       'min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70',
-                      'pr-8'
+                      isEmojiMode && 'pr-8'
                     )}
                   />
+                  {!isEmojiMode && (
+                    <label
+                      htmlFor="search-input"
+                      onPointerDown={handleSearchScopePointerDown}
+                      className="ml-2 mr-8 flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
+                    >
+                      <span className="shrink-0">{t('common.searchIn')}</span>
+                      <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
+                        {currentFolderName}
+                      </span>
+                    </label>
+                  )}
                   {searchQuery && (
                     <Tooltip label={t('common.clearSearch') || 'Clear search'} placement="bottom">
                       <button
@@ -2182,6 +2186,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   )}
                   <SearchHistoryMenu
                     focusRef={searchInputRef}
+                    anchorRef={searchBarRef}
                     enabled={isWindowActive}
                     history={recentSearches}
                     toggleToken={searchHistoryToggleToken}
@@ -2378,23 +2383,14 @@ export const CompactView: React.FC<CompactViewProps> = ({
         <>
           <div className={cn('flex-shrink-0 space-y-2 p-2', isPeekVisible && 'blur-[3px]')}>
             <div className="flex items-center gap-1.5">
-              <div className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background">
+              <div
+                ref={searchBarRef}
+                className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background"
+              >
                 <Search
                   className="ml-2.5 shrink-0 text-muted-foreground/60 transition-all group-focus-within:text-primary group-focus-within:opacity-100"
                   size={14}
                 />
-                {!isEmojiMode && (
-                  <label
-                    htmlFor="search-input"
-                    onPointerDown={handleSearchScopePointerDown}
-                    className="ml-2 flex min-w-0 max-w-[55%] cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
-                  >
-                    <span className="shrink-0">{t('common.searchIn')}</span>
-                    <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
-                      {currentFolderName}
-                    </span>
-                  </label>
-                )}
                 <input
                   type="text"
                   name="cyberpaste-search"
@@ -2449,9 +2445,21 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   }}
                   className={cn(
                     'min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70',
-                    'pr-8'
+                    isEmojiMode && 'pr-8'
                   )}
                 />
+                {!isEmojiMode && (
+                  <label
+                    htmlFor="search-input"
+                    onPointerDown={handleSearchScopePointerDown}
+                    className="ml-2 mr-8 flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
+                  >
+                    <span className="shrink-0">{t('common.searchIn')}</span>
+                    <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
+                      {currentFolderName}
+                    </span>
+                  </label>
+                )}
                 {searchQuery && (
                   <Tooltip label={t('common.clearSearch') || 'Clear search'} placement="bottom">
                     <button
@@ -2464,6 +2472,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 )}
                 <SearchHistoryMenu
                   focusRef={searchInputRef}
+                  anchorRef={searchBarRef}
                   enabled={isWindowActive}
                   history={recentSearches}
                   toggleToken={searchHistoryToggleToken}

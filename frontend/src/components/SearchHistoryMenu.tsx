@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { History, Search, Trash2 } from 'lucide-react';
+import { History, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from './Tooltip';
 
@@ -36,6 +36,7 @@ export function SearchHistoryMenu({
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const clearButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lastToggleTokenRef = useRef(toggleToken);
   const focusMenuOnOpenRef = useRef(false);
@@ -46,7 +47,7 @@ export function SearchHistoryMenu({
 
   const focusFirstItem = () => {
     const firstItem = itemRefs.current.find((item) => item !== null);
-    (firstItem ?? menuRef.current)?.focus();
+    (firstItem ?? closeButtonRef.current)?.focus();
   };
 
   const closeMenu = (restoreFocus = true) => {
@@ -205,10 +206,13 @@ export function SearchHistoryMenu({
   }, [open, focusRef]);
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = itemRefs.current.filter((item): item is HTMLButtonElement => item !== null);
+    const items = [
+      ...itemRefs.current.slice(0, history.length),
+      ...(history.length > 0 ? [clearButtonRef.current] : []),
+      closeButtonRef.current,
+    ].filter((item): item is HTMLButtonElement => item !== null);
     const active = document.activeElement;
     const currentIndex = items.indexOf(active as HTMLButtonElement);
-    const clearIndex = clearButtonRef.current === active ? items.length : -1;
 
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -231,7 +235,7 @@ export function SearchHistoryMenu({
         return;
       }
 
-      let nextIndex = currentIndex >= 0 ? currentIndex : clearIndex;
+      let nextIndex = currentIndex;
       if (event.key === 'ArrowDown') {
         nextIndex = nextIndex >= items.length - 1 ? 0 : nextIndex + 1;
       } else if (event.key === 'ArrowUp') {
@@ -260,6 +264,7 @@ export function SearchHistoryMenu({
       ref={menuRef}
       style={menuPosition}
       role="menu"
+      data-search-history-menu
       tabIndex={-1}
       aria-label={t('common.searchHistory')}
       onKeyDown={handleMenuKeyDown}
@@ -273,24 +278,37 @@ export function SearchHistoryMenu({
           <Search size={13} className="text-primary" />
           {t('common.searchHistory')}
         </div>
-        <Tooltip label={t('common.clearSearchHistory')} placement="left">
-          <button
-            type="button"
-            ref={clearButtonRef}
-            onClick={() => {
-              closeMenu();
-              onClear();
-            }}
-            disabled={history.length === 0}
-            aria-label={t('common.clearSearchHistory')}
-            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-35"
-          >
-            <Trash2 size={13} />
-          </button>
-        </Tooltip>
+        <div className="flex shrink-0 items-center gap-1">
+          <Tooltip label={t('common.clearSearchHistory')} placement="bottom">
+            <button
+              type="button"
+              ref={clearButtonRef}
+              onClick={() => {
+                closeMenu();
+                onClear();
+              }}
+              disabled={history.length === 0}
+              aria-label={t('common.clearSearchHistory')}
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-35"
+            >
+              <Trash2 size={13} />
+            </button>
+          </Tooltip>
+          <Tooltip label={t('common.close')} placement="bottom">
+            <button
+              type="button"
+              ref={closeButtonRef}
+              onClick={() => closeMenu()}
+              aria-label={t('common.close')}
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X size={13} />
+            </button>
+          </Tooltip>
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-1">
+      <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-1">
         {history.length > 0 ? (
           history.map((query, index) => (
             <button
