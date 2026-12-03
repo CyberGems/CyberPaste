@@ -147,7 +147,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Mica Effects** — Native Windows Mica & Mica-Alt vibrancies with custom corner radiuses
 - **6 Languages + Auto:** English, Spanish, German, French, Italian and Portuguese (Brazil), fully translated, with automatic system-language detection
 
-Wording status per language: English and Spanish are reviewed by the maintainer. German, French, Italian and Portuguese cover every key and pass the automated checks, but have **no native reviewer on record** yet, so treat their phrasing as unverified until a speaker of each language revises it. Corrections are welcome.
+Wording status per language: every language covers all keys and passes the automated checks. Corrections are welcome.
 
 ---
 

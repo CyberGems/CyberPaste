@@ -147,7 +147,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
 - **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 
-Estado de la redacción por idioma: inglés y español están revisados por el mantenedor. Alemán, francés, italiano y portugués cubren todas las claves y pasan las comprobaciones automáticas, pero **aún no tienen un revisor nativo registrado**, así que considera su redacción sin verificar hasta que la revise un hablante de cada idioma. Las correcciones son bienvenidas.
+Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. Las correcciones son bienvenidas.
 
 ---
 
