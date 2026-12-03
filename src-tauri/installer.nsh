@@ -15,16 +15,25 @@
 
 !include LogicLib.nsh
 
-; The language dialog's informational line. `MUI_LANGDLL_DISPLAY` runs from
-; `.onInit`, after this file is included, and reads `MUI_LANGDLL_INFO`. LangDLL
-; draws it on one line, so it has to stay short. It names the scope because the
-; app keeps its own language setting and this choice only covers the wizard.
-LangString CYBERPASTE_LANGDLL_INFO 1033 "Applies to the installer only"
-LangString CYBERPASTE_LANGDLL_INFO 1034 "Solo se aplica al instalador"
-LangString CYBERPASTE_LANGDLL_INFO 1031 "Gilt nur für den Installer"
-LangString CYBERPASTE_LANGDLL_INFO 1036 "S'applique uniquement à l'installateur"
-LangString CYBERPASTE_LANGDLL_INFO 1040 "Vale solo per il programma di installazione"
-LangString CYBERPASTE_LANGDLL_INFO 1046 "Aplica-se apenas ao instalador"
+; The installer language dialog. MUI defaults the title to "Installer
+; Language" and the text to a single English line, so both are set here
+; for every shipped locale. The text uses two lines because LangDLL
+; reserves a 140x27 box above the dropdown and draws at its top, which
+; leaves a visible gap with one short line.
+LangString CYBERPASTE_LANGDLL_TITLE 1033 "CyberPaste Setup"
+LangString CYBERPASTE_LANGDLL_TITLE 1031 "CyberPaste-Installation"
+LangString CYBERPASTE_LANGDLL_TITLE 1036 "Installation de CyberPaste"
+LangString CYBERPASTE_LANGDLL_TITLE 1040 "Installazione di CyberPaste"
+LangString CYBERPASTE_LANGDLL_TITLE 1046 "Instalador do CyberPaste"
+LangString CYBERPASTE_LANGDLL_TITLE 1034 "Instalador de CyberPaste"
+!define MUI_LANGDLL_WINDOWTITLE "$(CYBERPASTE_LANGDLL_TITLE)"
+
+LangString CYBERPASTE_LANGDLL_INFO 1033 "Select the installer language.$\r$\nIt applies to the installer only."
+LangString CYBERPASTE_LANGDLL_INFO 1031 "Wählen Sie die Sprache des Installers.$\r$\nSie gilt nur für den Installer."
+LangString CYBERPASTE_LANGDLL_INFO 1036 "Choisissez la langue de l'installateur.$\r$\nElle s'applique uniquement à l'installateur."
+LangString CYBERPASTE_LANGDLL_INFO 1040 "Scegli la lingua del programma di installazione.$\r$\nVale solo per il programma di installazione."
+LangString CYBERPASTE_LANGDLL_INFO 1046 "Selecione o idioma do instalador.$\r$\nAplica-se apenas ao instalador."
+LangString CYBERPASTE_LANGDLL_INFO 1034 "Selecciona el idioma del instalador.$\r$\nSolo se aplica al instalador."
 !define MUI_LANGDLL_INFO "$(CYBERPASTE_LANGDLL_INFO)"
 
 ; Keep the header layout unchanged (text left, artwork right) now that a
