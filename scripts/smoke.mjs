@@ -318,6 +318,16 @@ if (fs.existsSync('src-tauri/Cargo.toml')) {
 
 if (!fs.existsSync('LICENSE')) problems.push('missing: LICENSE');
 
+// `src-tauri/gen/schemas/` is build output: Tauri writes it on every build and
+// ships a src-tauri/.gitignore that excludes it. This project tracked it until
+// recently, so a stale copy would look like an ordinary diff and come back.
+if (fs.existsSync(path.join('src-tauri', 'gen'))) {
+  const tracked = execFileSync('git', ['ls-files', 'src-tauri/gen'], { encoding: 'utf8' })
+    .split(/\r?\n/)
+    .filter(Boolean);
+  for (const file of tracked) problems.push(`generated Tauri schema is tracked: ${file}`);
+}
+
 if (problems.length) {
   console.error(`SMOKE FAIL ${APP}`);
   for (const problem of problems) console.error(` - ${problem}`);
