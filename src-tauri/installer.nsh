@@ -15,6 +15,18 @@
 
 !include LogicLib.nsh
 
+; The language dialog's informational line. `MUI_LANGDLL_DISPLAY` runs from
+; `.onInit`, after this file is included, and reads `MUI_LANGDLL_INFO`. LangDLL
+; draws it on one line, so it has to stay short. It names the scope because the
+; app keeps its own language setting and this choice only covers the wizard.
+LangString CYBERPASTE_LANGDLL_INFO 1033 "Applies to the installer only"
+LangString CYBERPASTE_LANGDLL_INFO 1034 "Solo se aplica al instalador"
+LangString CYBERPASTE_LANGDLL_INFO 1031 "Gilt nur für den Installer"
+LangString CYBERPASTE_LANGDLL_INFO 1036 "S'applique uniquement à l'installateur"
+LangString CYBERPASTE_LANGDLL_INFO 1040 "Vale solo per il programma di installazione"
+LangString CYBERPASTE_LANGDLL_INFO 1046 "Aplica-se apenas ao instalador"
+!define MUI_LANGDLL_INFO "$(CYBERPASTE_LANGDLL_INFO)"
+
 ; Keep the header layout unchanged (text left, artwork right) now that a
 ; branded header bitmap replaces the default NSIS header icon control, which
 ; rendered the app icon distorted at non-default DPI settings.
