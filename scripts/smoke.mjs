@@ -318,14 +318,19 @@ if (fs.existsSync('src-tauri/Cargo.toml')) {
 
 if (!fs.existsSync('LICENSE')) problems.push('missing: LICENSE');
 
-// `src-tauri/gen/schemas/` is build output: Tauri writes it on every build and
-// ships a src-tauri/.gitignore that excludes it. This project tracked it until
-// recently, so a stale copy would look like an ordinary diff and come back.
+// A file that is both ignored and tracked is always a mistake: the ignore rule
+// says it is generated, and git keeps shipping it anyway. Tracking
+// `src-tauri/gen/schemas` was undone twice in this suite that way, so this asks
+// git for the whole class instead of naming one folder.
 if (fs.existsSync(path.join('src-tauri', 'gen'))) {
-  const tracked = execFileSync('git', ['ls-files', 'src-tauri/gen'], { encoding: 'utf8' })
+  const trackedIgnored = execFileSync('git', ['ls-files', '-ci', '--exclude-standard'], {
+    encoding: 'utf8',
+  })
     .split(/\r?\n/)
     .filter(Boolean);
-  for (const file of tracked) problems.push(`generated Tauri schema is tracked: ${file}`);
+  for (const file of trackedIgnored) {
+    problems.push(`file is ignored but still tracked: ${file} (run git rm -r --cached ${file})`);
+  }
 }
 
 if (problems.length) {
