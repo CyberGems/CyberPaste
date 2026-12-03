@@ -333,6 +333,12 @@ if (fs.existsSync(path.join('src-tauri', 'gen'))) {
   }
 }
 
+// The file the query above depends on: if it disappears while nothing is
+// tracked, the query stays clean and the next build reintroduces the problem.
+if (fs.existsSync(path.join('src-tauri', 'Cargo.toml')) && !fs.existsSync(path.join('src-tauri', '.gitignore'))) {
+  problems.push('src-tauri/.gitignore is missing, so gen/schemas is not ignored (restore /target/ and /gen/schemas)');
+}
+
 if (problems.length) {
   console.error(`SMOKE FAIL ${APP}`);
   for (const problem of problems) console.error(` - ${problem}`);
