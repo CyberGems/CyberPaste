@@ -19,6 +19,7 @@ const {
   isKeyReferenced,
   referencePrefixes,
   referenceSuffixes,
+  scanJsxText,
   flatten,
   flattenValues,
 } = require('./check-i18n.cjs');
@@ -117,4 +118,59 @@ test('a key covered by a runtime suffix is referenced', () => {
 test('a key nothing reaches is reported', () => {
   const corpus = "const label = t('folders.newFolder');";
   assert.equal(isKeyReferenced('common.rename', corpus, [], []), false);
+});
+
+// Inline JSX text: the scan replaced a regex that could not tell a text node
+// from a TypeScript generic, so these pin the cases the parser must separate.
+test('scanJsxText reports visible text with no t() call', () => {
+  const source = 'const A = () => <span>Loading clips...</span>;';
+  const { problems, checked } = scanJsxText(source);
+  assert.deepEqual(problems, [{ line: 1, text: 'Loading clips...', reason: 'no catalog key' }]);
+  assert.equal(checked, 1);
+});
+
+test('scanJsxText keeps TypeScript generics out of the results', () => {
+  // `<void>` and `<AppSettings>` sit where a text node would be in JSX; the
+  // parser turns them into type arguments, not visible copy.
+  const source = [
+    'const f = () => invoke<void>("save");',
+    'const g = async (): Promise<AppSettings> => invoke<AppSettings>("get_settings");',
+    'const h = count < 5 && ok;',
+  ].join('\n');
+  const { problems, checked } = scanJsxText(source);
+  assert.deepEqual(problems, []);
+  assert.equal(checked, 0);
+});
+
+test('scanJsxText reports a nested text node that has no key', () => {
+  const source = 'const A = () => <p>Please <b>restart</b> the app</p>;';
+  const { problems } = scanJsxText(source);
+  const texts = problems.map((problem) => problem.text);
+  assert.deepEqual(texts, ['Please', 'restart', 'the app']);
+});
+
+test('scanJsxText accepts the skip list and catalog values it is given', () => {
+  const source = 'const A = () => <><span>CyberPaste</span><span>Esc</span><span>Loading...</span></>;';
+  // Loading... exists in en.json, which is exactly why a literal is dangerous:
+  // it renders in English for every language. Only the skip list saves it.
+  const { problems } = scanJsxText(source, {
+    referenceValues: new Set(['Loading...']),
+    skip: new Set(['CyberPaste', 'Esc']),
+  });
+  assert.deepEqual(problems, [
+    { line: 1, text: 'Loading...', reason: 'key exists but not wired' },
+  ]);
+});
+
+test('scanJsxText ignores text that is only whitespace or punctuation', () => {
+  const source = 'const A = () => <><span>  </span><span>·</span><span>{t("x")}</span></>;';
+  const { problems, checked } = scanJsxText(source);
+  assert.deepEqual(problems, []);
+  assert.equal(checked, 0);
+});
+
+test('scanJsxText throws on a snippet that does not parse', () => {
+  // A guard that silently skipped an unparseable file would report a clean run
+  // for a file it never inspected.
+  assert.throws(() => scanJsxText('const A = () => <span>oops</span'), /cannot parse/);
 });

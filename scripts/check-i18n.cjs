@@ -677,8 +677,52 @@ const JSX_TEXT_SKIP = new Set([
   '© 2026 CyberGems'
 ]);
 
-function checkInlineJsxText() {
+/**
+ * Text nodes of one JSX/TSX source that no test can render in six languages.
+ *
+ * Split out from `checkInlineJsxText` so the detection can be tested with a
+ * small snippet instead of the whole tree. Returns one entry per offending
+ * node (`line`, `text`, `reason`), plus `checked`, the number of text nodes
+ * that carried real words. `reason` separates a literal that has a catalog key
+ * from one that has none, the same distinction `checkInlineUiText` draws for
+ * attributes.
+ *
+ * Throws when the snippet does not parse, so the caller can fail the run rather
+ * than report a clean file that was never inspected.
+ */
+function scanJsxText(source, options = {}) {
   const ts = require('typescript');
+  const skip = options.skip ?? JSX_TEXT_SKIP;
+  const referenceValues = options.referenceValues ?? new Set();
+  const sf = ts.createSourceFile('snippet.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  if ((sf.parseDiagnostics ?? []).length > 0) {
+    throw new Error(`cannot parse the JSX source: ${sf.parseDiagnostics[0].messageText}`);
+  }
+
+  const problems = [];
+  let checked = 0;
+  (function visit(node) {
+    if (node.kind === ts.SyntaxKind.JsxText) {
+      const text = node
+        .getText(sf)
+        .replace(/&[a-z0-9#]+;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (text && /[A-Za-zÀ-ÿ]{3,}/.test(text)) {
+        checked++;
+        if (!skip.has(text)) {
+          const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+          const reason = referenceValues.has(text) ? 'key exists but not wired' : 'no catalog key';
+          problems.push({ line: line + 1, text, reason });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  })(sf);
+  return { problems, checked };
+}
+
+function checkInlineJsxText() {
   const referenceValues = new Set(
     flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8')))
       .values()
@@ -699,38 +743,22 @@ function checkInlineJsxText() {
   let checked = 0;
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
-    const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    // A file the parser cannot read would silently contribute nothing.
-    if ((sf.parseDiagnostics ?? []).length > 0) {
-      console.error(
-        `i18n:check: ${path.relative(root, file)} has ${sf.parseDiagnostics.length} syntax error(s); the inline-text scan skipped it.`
-      );
+    let result;
+    try {
+      result = scanJsxText(source, { referenceValues });
+    } catch (error) {
+      // A file the parser cannot read would silently contribute nothing.
+      console.error(`i18n:check: ${path.relative(root, file)}: ${error.message}`);
       recordFailure('Unparseable TSX');
       process.exitCode = 1;
       continue;
     }
-    (function visit(node) {
-      if (node.kind === ts.SyntaxKind.JsxText) {
-        const text = node
-          .getText(sf)
-          .replace(/&[a-z0-9#]+;/gi, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (text && /[A-Za-zÀ-ÿ]{3,}/.test(text)) {
-          checked++;
-          if (!JSX_TEXT_SKIP.has(text)) {
-            const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-            const reason = referenceValues.has(text)
-              ? 'key exists but not wired'
-              : 'no catalog key';
-            problems.push(
-              `${path.relative(root, file)}:${line + 1}  "${text}" is written in the markup and has ${reason}`
-            );
-          }
-        }
-      }
-      ts.forEachChild(node, visit);
-    })(sf);
+    checked += result.checked;
+    for (const problem of result.problems) {
+      problems.push(
+        `${path.relative(root, file)}:${problem.line}  "${problem.text}" is written in the markup and has ${problem.reason}`
+      );
+    }
   }
 
   if (problems.length) {
@@ -863,6 +891,7 @@ module.exports = {
   referencePrefixes,
   referenceSuffixes,
   isKeyReferenced,
+  scanJsxText,
   recordFailure,
   printFailureSummary,
 };
