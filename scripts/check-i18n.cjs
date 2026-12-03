@@ -150,6 +150,67 @@ function pluralReference(reference, base, category) {
   return sameFamily[0][1];
 }
 
+/**
+ * Typographic defects the automatic translation passes left behind. They pass
+ * every key and placeholder check and only show up when the interface is read
+ * in the app, so each one is spelled out as a rule scoped to its language.
+ *
+ * Italian: a space after an elision ("un' istanza", "l' elenco"), or an ASCII
+ * "e'" standing in for "è". Ported from CyberFiles' guard.
+ */
+const TYPOGRAPHY_RULES = [
+  {
+    codes: ['it'],
+    rule: 'space after an apostrophe',
+    // Only elided particles take an apostrophe directly before a word. The
+    // list is explicit because a bare match also hits the apocope "un po' e",
+    // which is correct Italian.
+    re: /\b(?:l|un|una|uno|all|dall|nell|sull|coll|dell|quest|quell|anch|dov|com|n|m|t|s|c|v|gl)' [A-Za-zÀ-ÿ]/i,
+    hint: "Italian elides without a space: un'istanza, All'avvio.",
+  },
+  {
+    codes: ['it'],
+    rule: 'ASCII "e\'" for "è"',
+    re: /\b[EAea]'(?=\s|$|[.,;:!?])/,
+    hint: 'Write è (or the correct accented vowel), not an apostrophe.',
+  },
+];
+
+/** The sort menu's two labels, identical in every shipped language. */
+const SORT_LABELS = { quickAccessSortName: 'A–Z', quickAccessSortNameDescending: 'Z–A' };
+
+/** Every typographic defect in one catalog, as {key, rule, hint, value}. */
+function typographyProblems(locale, values) {
+  const problems = [];
+  // `values` is the flattened [key, value] map main() already built, so a
+  // nested catalog and a flat one reach this the same way.
+  for (const [key, value] of values) {
+    if (typeof value !== 'string') continue;
+    for (const rule of TYPOGRAPHY_RULES) {
+      if (!rule.codes.includes(locale)) continue;
+      if (rule.re.test(value)) {
+        problems.push({ key, rule: rule.rule, hint: rule.hint, value });
+      }
+    }
+    const leaf = key.split('.').pop();
+    if (leaf in SORT_LABELS && value !== SORT_LABELS[leaf]) {
+      // The separator is an en dash, not a hyphen: `A-Z` reads as a range of
+      // three characters next to the app's typography, so it is reported
+      // separately instead of as a garbage label.
+      const ascii = /^[A-Za-z]-[A-Za-z]$/.test(value);
+      problems.push({
+        key,
+        rule: ascii ? 'ASCII hyphen in a sort label' : 'corrupted sort label',
+        hint: ascii
+          ? `Use an en dash: ${SORT_LABELS[leaf]}, not ${value}.`
+          : `The sort buttons read ${SORT_LABELS[leaf]} in every language.`,
+        value,
+      });
+    }
+  }
+  return problems;
+}
+
 function* sourceFiles(dir, extensions) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -293,6 +354,17 @@ function main() {
         );
       }
       recordFailure('Placeholder mismatches', brokenPlaceholders.length);
+      failed = true;
+    }
+
+    const typographic = typographyProblems(locale, values);
+    if (typographic.length > 0) {
+      console.error(`i18n:check: ${typographic.length} typographic defect(s) in ${locale}.json:`);
+      for (const { key, rule, hint, value } of typographic) {
+        console.error(`  - ${key} [${rule}] ${JSON.stringify(value)}`);
+        console.error(`      ${hint}`);
+      }
+      recordFailure('Typography', typographic.length);
       failed = true;
     }
   }
@@ -893,6 +965,9 @@ function checkUnusedKeys() {
 // Run only as a CLI. Importing this file to test its helpers must not scan the
 // tree, print anything or set an exit code.
 module.exports = {
+  typographyProblems,
+  TYPOGRAPHY_RULES,
+  SORT_LABELS,
   placeholders,
   pluralBase,
   isExtraPluralForm,
