@@ -15,18 +15,10 @@
 
 !include LogicLib.nsh
 
-; The installer language dialog. MUI defaults the title to "Installer
-; Language" and the text to a single English line, so both are set here
-; for every shipped locale. The text uses two lines because LangDLL
-; reserves a 140x27 box above the dropdown and draws at its top, which
-; leaves a visible gap with one short line.
-LangString CYBERPASTE_LANGDLL_TITLE 1033 "CyberPaste Setup"
-LangString CYBERPASTE_LANGDLL_TITLE 1031 "CyberPaste-Installation"
-LangString CYBERPASTE_LANGDLL_TITLE 1036 "Installation de CyberPaste"
-LangString CYBERPASTE_LANGDLL_TITLE 1040 "Installazione di CyberPaste"
-LangString CYBERPASTE_LANGDLL_TITLE 1046 "Instalador do CyberPaste"
-LangString CYBERPASTE_LANGDLL_TITLE 1034 "Instalador de CyberPaste"
-!define MUI_LANGDLL_WINDOWTITLE "$(CYBERPASTE_LANGDLL_TITLE)"
+; The dialog title is a fixed literal, not a LangString: NSIS resolves
+; `$(Name)` once when the installer starts and caches it, so a translated
+; title would keep the launch language even after a choice in this dialog.
+!define MUI_LANGDLL_WINDOWTITLE "CyberPaste"
 
 LangString CYBERPASTE_LANGDLL_INFO 1033 "Select the installer language.$\r$\nIt applies to the installer only."
 LangString CYBERPASTE_LANGDLL_INFO 1031 "Wählen Sie die Sprache des Installers.$\r$\nSie gilt nur für den Installer."
