@@ -492,6 +492,30 @@ function checkInstallerLanguages() {
     recordFailure('Installer language drift', missing.length + extra.length);
     process.exitCode = 1;
   }
+
+  // Every LangString in the hook must be shown somewhere outside its own
+  // definition lines. A string added and never used keeps six translations
+  // alive for text no user reads, and a rename looks like a new string.
+  const hookPath = path.join(root, 'src-tauri', 'installer.nsh');
+  if (fs.existsSync(hookPath)) {
+    const hook = fs.readFileSync(hookPath, 'utf8');
+    const withoutDefinitions = hook
+      .split('\n')
+      .filter((line) => !/^\s*LangString\s/.test(line))
+      .join('\n');
+    const definitions = new Set(
+      [...hook.matchAll(/^\s*LangString\s+([A-Za-z_][\w]*)\s+\d+/gm)].map((match) => match[1])
+    );
+    const references = new Set(
+      [...withoutDefinitions.matchAll(/\$\(([A-Za-z_][\w]*)\)/g)].map((match) => match[1])
+    );
+    for (const name of definitions) {
+      if (references.has(name)) continue;
+      console.error(`i18n:check: installer.nsh defines LangString ${name} but never shows it`);
+      recordFailure('Installer strings');
+      process.exitCode = 1;
+    }
+  }
 }
 
 /**
