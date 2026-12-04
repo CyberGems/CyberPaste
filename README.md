@@ -282,6 +282,10 @@ npm run tauri dev
 npm run tauri build
 ```
 
+### 🌍 Help translate
+
+Found a wording issue or a better translation? Open a pull request against one language catalog in this repository. Change only the translated value, keep one language per pull request, and run the localization check before submitting. See the [translation guide](https://cybergems.org/translations/) or the [catalog path and check command](https://github.com/CyberGems/CyberPaste/wiki/Languages-and-Localization).
+
 ### 🤝 Contributing
 
 Contributions are welcome. Please open an issue describing the change before starting large work, and submit pull requests against the main branch.
