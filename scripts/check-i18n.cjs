@@ -515,6 +515,27 @@ function checkInstallerLanguages() {
       recordFailure('Installer strings');
       process.exitCode = 1;
     }
+
+    // Every LangString must cover as many LCIDs as the installer offers
+    // languages. A language a string lacks falls back to English in the wizard,
+    // which looks like a translation gap rather than a missing line. Comparing
+    // against the configured count works even when the hook has one string.
+    const configuredCount = Array.isArray(configured) ? configured.length : 0;
+    const lcidsByName = new Map();
+    for (const match of hook.matchAll(/^\s*LangString\s+([A-Za-z_][\w]*)\s+(\d+)/gm)) {
+      if (!lcidsByName.has(match[1])) lcidsByName.set(match[1], new Set());
+      lcidsByName.get(match[1]).add(match[2]);
+    }
+    if (configuredCount > 0) {
+      for (const [name, lcids] of lcidsByName) {
+        if (lcids.size >= configuredCount) continue;
+        console.error(
+          `i18n:check: installer.nsh has ${name} for ${lcids.size} of ${configuredCount} installer languages, so the rest fall back to English`
+        );
+        recordFailure('Installer strings', configuredCount - lcids.size);
+        process.exitCode = 1;
+      }
+    }
   }
 }
 
