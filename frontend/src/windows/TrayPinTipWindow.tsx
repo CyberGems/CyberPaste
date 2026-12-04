@@ -32,7 +32,7 @@ export function TrayPinTipWindow() {
   const closingRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  useTheme(settings?.theme ?? 'cyberpaste');
+  useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
   useLanguage(settings?.language);
 
   useEffect(() => {

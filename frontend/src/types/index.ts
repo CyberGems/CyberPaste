@@ -46,6 +46,8 @@ export interface Settings {
   hotkey: string;
   view_mode_hotkey?: string;
   theme: string;
+  /** Accent tint. Older profiles have no value; the hook falls back to cyan. */
+  tint?: string;
   language?: string;
   mica_effect?: string;
   round_corners?: boolean;

@@ -414,7 +414,7 @@ function App() {
     lastClientY: 0,
   });
 
-  const effectiveTheme = useTheme(theme);
+  const effectiveTheme = useTheme(theme, settings?.tint);
   useLanguage(settings?.language);
   const { t, i18n } = useTranslation();
 

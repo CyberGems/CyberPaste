@@ -155,3 +155,37 @@ assert.match(
   /useState\(true\);\s*\n\s*const dontShowAgainRef = useRef\(true\);/,
   'the pin tip does not start with "do not show again" checked',
 );
+
+// ── Accent tints ──────────────────────────────────────────────────────────
+// The tint table is the accent the app paints, per face. Every entry is set as
+// text on its face and, on the pale one, also carries a white label, so both
+// directions are measured. A new tint cannot ship without clearing 4.5:1.
+const tintsSource = read('frontend/src/lib/tints.ts');
+const tints = [];
+const tintEntry = /id: '([a-z]+)',\s*cyberpaste: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \},\s*light: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \}/g;
+for (const match of tintsSource.matchAll(tintEntry)) {
+  tints.push({ id: match[1], dark: hslToRgb(match[2], match[3], match[4]), darkRgb: match[5], light: hslToRgb(match[6], match[7], match[8]), lightRgb: match[9] });
+}
+assert.ok(tints.length >= 6, `expected at least 6 tints in frontend/src/lib/tints.ts, found ${tints.length}`);
+
+const PASTE_DARK_SURFACES = ['#0D0F17', '#171A28', '#21263A', '#15181C'].map(hexToRgb);
+const PASTE_LIGHT_SURFACES = ['#E0E9EB', '#EEF5F7', '#D7E2E5', '#DEE6E8', '#ffffff'].map(hexToRgb);
+const worstOn = (color, surfaces) => Math.min(...surfaces.map((surface) => contrast(color, surface)));
+
+for (const tint of tints) {
+  const darkMin = worstOn(tint.dark, PASTE_DARK_SURFACES);
+  assert.ok(darkMin >= 4.5, `tint ${tint.id} is ${darkMin.toFixed(2)}:1 as text on the dark face`);
+  const lightMin = worstOn(tint.light, PASTE_LIGHT_SURFACES);
+  assert.ok(lightMin >= 4.5, `tint ${tint.id} is ${lightMin.toFixed(2)}:1 as text on the pale face`);
+  assert.ok(contrast([255, 255, 255], tint.light) >= 4.5, `white on the pale ${tint.id} fill misses 4.5:1`);
+}
+
+// The default has to be the one the CSS ships, or every window flashes the
+// other colour before the hook runs.
+const defaultTint = /DEFAULT_TINT: TintId = '([a-z]+)'/.exec(tintsSource);
+assert.ok(defaultTint, 'the tint table has no default');
+const firstTint = tints[0];
+assert.equal(defaultTint[1], firstTint.id, 'the default tint is not the first entry');
+assert.deepEqual(firstTint.light, primaryRgb, 'the default light tint is not the light --primary');
+
+console.log(`Accent tint checks passed (${tints.length} tints, ${firstTint.id} by default, 4.5:1 on both faces)`);

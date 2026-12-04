@@ -8,6 +8,12 @@ fn default_true() -> bool {
     true
 }
 
+/// The accent shipped by the app. The identifier has to match the frontend
+/// table in frontend/src/lib/tints.ts.
+fn default_tint() -> String {
+    "cyan".to_string()
+}
+
 fn default_backup_retention() -> i64 {
     3
 }
@@ -27,6 +33,10 @@ pub struct AppSettings {
     pub onboarding_samples: bool,
     pub onboarding_revision: u64,
     pub theme: String,
+    /// Accent tint. Missing in older profiles; an unknown id falls back to the
+    /// default in the frontend, which owns the tint table.
+    #[serde(default = "default_tint")]
+    pub tint: String,
     pub mica_effect: String,
     pub language: String,
     pub max_items: i64,
@@ -227,6 +237,7 @@ impl Default for AppSettings {
             onboarding_samples: true,
             onboarding_revision: 0,
             theme: "cyberpaste".to_string(),
+            tint: default_tint(),
             mica_effect: "mica".to_string(),
             language: "auto".to_string(),
             max_items: 300,

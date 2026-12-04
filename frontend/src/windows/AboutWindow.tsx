@@ -91,7 +91,7 @@ export function AboutWindow() {
   const { giveStar, starState, starLabel } = useGitHubStar(() => invoke<string>('star_repository'));
 
   useLanguage(settings?.language);
-  useTheme(settings?.theme ?? 'cyberpaste');
+  useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
 
   useEffect(() => {
     getVersion().then(setAppVersion).catch(console.error);

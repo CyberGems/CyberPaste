@@ -633,6 +633,16 @@
     "aboutReleasesTooltip": "Ver versões e notas de versão",
     "aboutLicenseTooltip": "Ver a licença GPL-3.0",
     "themeTitle": "Tema do aplicativo",
+    "tintTitle": "Tom de destaque",
+    "tintDesc": "Muda a cor de destaque nos temas CyberPaste e Claro. O cinza mantém o seu tom neutro.",
+    "tints": {
+      "cyan": "Ciano",
+      "blue": "Azul",
+      "violet": "Violeta",
+      "green": "Verde",
+      "amber": "Âmbar",
+      "rose": "Rosa"
+    },
     "themeDesc": "Escolha a aparência característica do CyberPaste, cinza, claro ou siga o tema do Windows.",
     "clipboardCapture": "Área de transferência e captura",
     "layoutNavigation": "Layout e navegação",

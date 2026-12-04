@@ -623,6 +623,16 @@
     "aboutReleasesTooltip": "Releases und Änderungsprotokolle ansehen",
     "aboutLicenseTooltip": "Die GPL-3.0-Lizenz ansehen",
     "themeTitle": "Anwendungsdesign",
+    "tintTitle": "Akzentfarbe",
+    "tintDesc": "Ändert die Akzentfarbe in den Designs CyberPaste und Hell. Grau behält seinen neutralen Ton.",
+    "tints": {
+      "cyan": "Türkis",
+      "blue": "Blau",
+      "violet": "Violett",
+      "green": "Grün",
+      "amber": "Bernstein",
+      "rose": "Rosé"
+    },
     "themeDesc": "Wähle das unverwechselbare Erscheinungsbild von CyberPaste, Grau, Hell oder folge deinem Windows-Design.",
     "clipboardCapture": "Zwischenablage & Erfassung",
     "layoutNavigation": "Layout & Navigation",

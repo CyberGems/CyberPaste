@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tintVars } from '../lib/tints';
 
 export type ThemeId = 'cyberpaste' | 'dark' | 'light' | 'system';
 
@@ -15,7 +16,7 @@ const resolveTheme = (theme: string): 'cyberpaste' | 'dark' | 'light' => {
   return getSystemIsDark() ? 'cyberpaste' : 'light';
 };
 
-export function useTheme(theme: string) {
+export function useTheme(theme: string, tint?: string) {
   const [effectiveTheme, setEffectiveTheme] = useState<'cyberpaste' | 'dark' | 'light'>(() =>
     resolveTheme(theme)
   );
@@ -27,6 +28,13 @@ export function useTheme(theme: string) {
       const resolved = resolveTheme(t);
       root.classList.remove(...THEME_CLASSES);
       root.classList.add(resolved);
+      // The tint writes the accent family on top of the class, so every window
+      // that calls this hook follows the choice without its own copy. The
+      // neutral face keeps the silver from the stylesheet and gets nothing.
+      const vars = tintVars(tint, resolved);
+      if (vars) {
+        for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+      }
       setEffectiveTheme(resolved);
     };
 
@@ -40,7 +48,7 @@ export function useTheme(theme: string) {
       mediaQuery.addEventListener('change', handleChange);
       return () => mediaQuery.removeEventListener('change', handleChange);
     }
-  }, [theme]);
+  }, [theme, tint]);
 
   return effectiveTheme;
 }

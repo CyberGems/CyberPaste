@@ -27,6 +27,7 @@ import './OnboardingWindow.css';
 interface Draft {
   language: string;
   theme: ThemeMode;
+  tint?: string;
   view_mode: 'compact' | 'full';
   step: number;
   include_samples: boolean;
@@ -61,7 +62,7 @@ export function OnboardingWindow() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownRef = useRef(false);
   const replay = settings?.onboarding_completed === true;
-  const effectiveTheme = useTheme(draft?.theme ?? settings?.theme ?? 'cyberpaste');
+  const effectiveTheme = useTheme(draft?.theme ?? settings?.theme ?? 'cyberpaste', draft?.tint ?? settings?.tint);
   useLanguage(draft?.language ?? settings?.language);
 
   useEffect(() => {

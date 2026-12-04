@@ -49,6 +49,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { useTheme } from '../hooks/useTheme';
+import { TINTS } from '../lib/tints';
 import { matchSettings, normalizeForSearch, SETTINGS_TAB_LABEL_KEYS } from './settingsSearchIndex';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
@@ -503,7 +504,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   }, []);
 
   // Apply theme immediately when settings.theme changes
-  useTheme(settings.theme);
+  useTheme(settings.theme, settings.tint);
 
   // i18n hook
   const { i18n, t } = useTranslation();
@@ -1631,6 +1632,54 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               />
                             )
                           )}
+                        </div>
+                        <div className="flex flex-col gap-3 border-t border-border/60 pt-4">
+                          <div className="flex gap-3">
+                            <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                            <div>
+                              <span className="block text-sm font-medium text-foreground">
+                                {t('settings.tintTitle')}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-muted-foreground">
+                                {t('settings.tintDesc')}
+                              </span>
+                            </div>
+                          </div>
+                          <div
+                            role="radiogroup"
+                            aria-label={t('settings.tintTitle')}
+                            className="flex flex-wrap gap-2 sm:pl-8"
+                          >
+                            {TINTS.map((tint) => (
+                              <button
+                                key={tint.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={(settings.tint ?? 'cyan') === tint.id}
+                                aria-label={t(`settings.tints.${tint.id}`)}
+                                title={t(`settings.tints.${tint.id}`)}
+                                disabled={settings.theme === 'dark'}
+                                onClick={() => updateSetting('tint', tint.id)}
+                                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                                  (settings.tint ?? 'cyan') === tint.id
+                                    ? 'border-primary bg-primary/10 text-foreground'
+                                    : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                                }`}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="h-3 w-3 rounded-full ring-1 ring-black/30"
+                                  style={{
+                                    background:
+                                      settings.theme === 'light'
+                                        ? `hsl(${tint.light.hsl})`
+                                        : `hsl(${tint.cyberpaste.hsl})`,
+                                  }}
+                                />
+                                {t(`settings.tints.${tint.id}`)}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </div>
