@@ -384,19 +384,77 @@ function main() {
 }
 
 /**
- * A user-facing string kept as an inline `{ es, en }` map bypasses the catalog.
+ * A per-language table that misses a language the app ships.
  *
  * Two apps in the suite shipped one, and both read it with a language index:
- * the other four shipped languages got undefined and rendered nothing. The
- * string never reaches a key, so no other check can see it.
+ * the other four shipped languages got undefined and rendered nothing. No
+ * catalog key is involved, so no other check can see it.
  *
- * `emojiKeywords.ts` writes per-language anchor terms, but it lists de/fr/it/pt
- * without es or en, so the shape below never matches it and no exception is
- * needed. The skip map stays empty for a file that would need one.
+ * The rule counts languages, it does not match a shape. A correct six-language
+ * table still writes `en: '…', es: '…'` on one line, so a pair match would fail
+ * the fix along with the bug. Each entry is checked on its own: reading the
+ * codes for a whole block passes as soon as one entry names them all, which is
+ * how a partial revert slips through.
+ *
+ * `emojiKeywords.ts` lists de/fr/it/pt and the search reads them together with
+ * the English row it already carries, so the four are deliberate rather than a
+ * missing pair. That is a data table, so it goes in the skip map with the reason
+ * here instead of being reported 238 times.
  */
-const INLINE_LANGUAGE_MAP_SKIP = new Map();
-const INLINE_LANGUAGE_MAP_RE =
-  /\{\s*(?:es|en)\s*:\s*['"`][^'"`]*['"`]\s*,\s*(?:es|en)\s*:\s*['"`]/g;
+const INLINE_LANGUAGE_MAP_SKIP = new Map([
+  [
+    'frontend/src/data/emojiKeywords.ts',
+    'Emoji search terms for the non-English catalogs; English rows are already searched.',
+  ],
+]);
+// A typed table writes `: Record<…>` between the name and the initializer, so
+// the annotation is skipped instead of requiring a bare `NAME = {`.
+const DESC_BLOCK_RE = /\bconst\s+([A-Z_]+)\s*(?::\s*[^=\n]+)?=\s*\{/g;
+const ENTRY_HEAD_RE = /([A-Za-z][\w]*)\s*:\s*\{/g;
+const LANGUAGE_KEY_RE = /(?:^|[\s{,])([a-z]{2})\s*:\s*['"`]/g;
+
+/** Index of the `}` that closes the `{` at `open`, or -1 when unbalanced. */
+function closingBrace(source, open) {
+  let depth = 0;
+  for (let i = open; i < source.length; i += 1) {
+    const char = source[i];
+    if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function inlineLanguageMapProblems(source, locales = LOCALES) {
+  const problems = [];
+  const shipped = new Set(locales);
+  for (const block of source.matchAll(DESC_BLOCK_RE)) {
+    const [, name] = block;
+    const open = block.index + block[0].length - 1;
+    const close = closingBrace(source, open);
+    if (close === -1) continue;
+    const body = source.slice(open + 1, close);
+    for (const entry of body.matchAll(ENTRY_HEAD_RE)) {
+      const entryOpen = entry.index + entry[0].length - 1;
+      const entryClose = closingBrace(body, entryOpen);
+      const entryBody =
+        entryClose === -1 ? body.slice(entryOpen + 1) : body.slice(entryOpen + 1, entryClose);
+      const present = new Set([...entryBody.matchAll(LANGUAGE_KEY_RE)].map((m) => m[1]));
+      // A per-language entry names a shipped code anywhere inside it.
+      if (![...present].some((code) => shipped.has(code))) continue;
+      const missing = locales.filter((code) => !present.has(code));
+      if (missing.length === 0) continue;
+      const line = source.slice(0, open + 1 + entry.index).split('\n').length;
+      // A nested entry repeats what its parent already carries; report the
+      // outermost one only.
+      if (problems.some((problem) => problem.line === line)) continue;
+      problems.push({ name, entry: entry[1], missing, line });
+    }
+  }
+  return problems;
+}
 
 function checkInlineLanguageMaps() {
   const files = [...sourceFiles(srcDir, ['.ts', '.tsx'])].filter(
@@ -407,17 +465,16 @@ function checkInlineLanguageMaps() {
     const relative = path.relative(root, file).split(path.sep).join('/');
     if (INLINE_LANGUAGE_MAP_SKIP.has(relative)) continue;
     const source = fs.readFileSync(file, 'utf8');
-    // A comment can quote the shape; only look at code.
-    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    for (const match of code.matchAll(INLINE_LANGUAGE_MAP_RE)) {
-      const line = code.slice(0, match.index).split('\n').length;
-      problems.push(`${relative}:${line}`);
+    for (const problem of inlineLanguageMapProblems(source)) {
+      problems.push(
+        `${relative}:${problem.line}  ${problem.name}.${problem.entry} lacks ${problem.missing.join(', ')}`
+      );
     }
   }
   if (problems.length === 0) return;
-  console.error(`i18n:check: ${problems.length} inline { es, en } literal(s) bypass the catalog:`);
+  console.error(`i18n:check: ${problems.length} per-language table(s) miss a shipped language:`);
   for (const problem of problems) console.error(`  - ${problem}`);
-  console.error('  Move the text into every shipped catalog.');
+  console.error('  Add the missing languages, or move the text into every shipped catalog.');
   recordFailure('Inline language maps', problems.length);
   process.exitCode = 1;
 }
@@ -1024,6 +1081,7 @@ module.exports = {
   scanJsxText,
   recordFailure,
   printFailureSummary,
+  inlineLanguageMapProblems,
 };
 
 if (require.main === module) main();

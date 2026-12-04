@@ -23,6 +23,7 @@ const {
   flatten,
   flattenValues,
   typographyProblems,
+  inlineLanguageMapProblems,
 } = require('./check-i18n.cjs');
 const { findUnreachableKeys } = require('./lib/key-reachability.cjs');
 const ts = require('typescript');
@@ -403,4 +404,74 @@ test('typography reports an ASCII hyphen in a sort label as its own defect', () 
   assert.equal(found.length, 2);
   assert.ok(found.every((item) => item.rule === 'ASCII hyphen in a sort label'));
   assert.match(found[0].hint, /en dash/);
+});
+
+// Per-language tables. CyberPaste shipped one in its suite list and read it with
+// a language index, so the four other languages got undefined. No key is
+// involved, which is why no other check sees it. The rule counts languages
+// rather than matching a shape: a correct six-language table still writes
+// `en, es` on one line.
+const LOCALES = ['en', 'es', 'de', 'fr', 'it', 'pt'];
+const table = (body) => `const TABLE = {
+${body}
+};
+`;
+const entry = (name, value) => `  ${name}: { ${value} },`;
+const tableProblems = (code) => inlineLanguageMapProblems(code, LOCALES);
+const SIX = "en: 'Clock', es: 'Reloj', de: 'Uhr', fr: 'Horloge', it: 'Orologio', pt: 'Relógio'";
+
+test('a two-language entry is reported with the codes it lacks', () => {
+  const found = tableProblems(table(entry('cyberpaste', "es: 'Pegar', en: 'Paste'")));
+  assert.equal(found.length, 1);
+  assert.equal(found[0].entry, 'cyberpaste');
+  assert.deepEqual(found[0].missing, ['de', 'fr', 'it', 'pt']);
+});
+
+test('a correct six-language table passes', () => {
+  assert.deepEqual(tableProblems(table(entry('cyberpaste', SIX))), []);
+});
+
+test('a partial revert is reported even when a sibling entry is complete', () => {
+  const source = `${table(entry('cyberpaste', SIX))}
+${table(entry('cyberwall', "en: 'Wall', es: 'Muro'"))}`;
+  const found = tableProblems(source);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].entry, 'cyberwall');
+});
+
+test('a single shipped code on its own is reported too', () => {
+  // Stricter than the pair match this replaced: `{ en: 'Clock' }` works in one
+  // language out of six, which is the same defect as `{ es, en }`.
+  const found = tableProblems(table(entry('label', "en: 'Clock'")));
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].missing, ['es', 'de', 'fr', 'it', 'pt']);
+});
+
+test('a catalog lookup is not a per-language table', () => {
+  // Moving the text into the catalog is the fix, so the check must accept it.
+  assert.deepEqual(tableProblems(table(entry('x', 't.suite.apps[slug]'))), []);
+});
+
+test('a typed declaration is read through its annotation', () => {
+  // `: Record<…>` between the name and the initializer is how emojiKeywords.ts
+  // declares its table; missing it would hide every entry.
+  const source = `const TABLE: Record<string, Record<Lang, string>> = {
+  x: { en: 'A', es: 'B' },
+};
+`;
+  const found = tableProblems(source);
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].missing, ['de', 'fr', 'it', 'pt']);
+});
+
+test('an entry nested two levels deep is still found', () => {
+  assert.deepEqual(tableProblems(`const TABLE = {
+  x: { short: { ${SIX} } },
+};
+`), []);
+  const partial = `const TABLE = {
+  x: { short: { en: 'A', es: 'B' } },
+};
+`;
+  assert.equal(tableProblems(partial).length, 1);
 });
