@@ -145,3 +145,13 @@ assert.equal(
   'a copy handler reads the folder name from the state snapshot instead of the list loadFolders returned',
 );
 assert.match(app, /await loadFolders\(\)/, 'loadFolders is not awaited anywhere');
+
+// The pin tip's "do not show again" box ships checked, as in the rest of the
+// suite: dismissing the tip is meant to be the last time it appears. Both the
+// state and the ref start on, because the ref is what dismiss() reads.
+const pinTip = read('frontend/src/windows/TrayPinTipWindow.tsx');
+assert.match(
+  pinTip,
+  /useState\(true\);\s*\n\s*const dontShowAgainRef = useRef\(true\);/,
+  'the pin tip does not start with "do not show again" checked',
+);

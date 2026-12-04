@@ -25,8 +25,10 @@ export function TrayPinTipWindow() {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [edge, setEdge] = useState<TaskbarEdge>('bottom');
-  const [dontShowAgain, setDontShowAgain] = useState(false);
-  const dontShowAgainRef = useRef(false);
+  // Checked by default, as in the rest of the suite: dismissing the tip is
+  // meant to be the last time it appears, and Esc keeps the same choice.
+  const [dontShowAgain, setDontShowAgain] = useState(true);
+  const dontShowAgainRef = useRef(true);
   const closingRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
