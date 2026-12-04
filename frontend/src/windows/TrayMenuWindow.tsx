@@ -717,12 +717,7 @@ export function TrayMenuWindow() {
               flyoutVisibleClass('pauseNotifications')
             )}
           >
-            <FlyoutHeader
-              icon={<Bell size={13} strokeWidth={1.9} />}
-              title={t('tray.pauseNotifications', { defaultValue: 'Pause notifications' })}
-            />
-            <TrayDivider />
-            <div className="flex flex-col gap-0.5 px-1.5 py-1">
+            <div className="flex flex-col gap-0.5 px-1.5 py-1.5">
               <TrayItem
                 compact
                 icon={<Clock size={14} strokeWidth={1.75} />}
@@ -772,12 +767,7 @@ export function TrayMenuWindow() {
               flyoutVisibleClass('help')
             )}
           >
-            <FlyoutHeader
-              icon={<HelpCircle size={13} strokeWidth={1.9} />}
-              title={t('tray.help', { defaultValue: 'Help' })}
-            />
-            <TrayDivider />
-            <div className="tray-scrollbar flex max-h-[360px] flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
+            <div className="tray-scrollbar flex max-h-[360px] flex-col gap-0.5 overflow-y-auto px-1.5 py-1.5">
               <TrayItem
                 compact
                 icon={<Star size={14} strokeWidth={1.75} />}
@@ -857,9 +847,7 @@ export function TrayMenuWindow() {
                 flyoutVisibleClass('suite')
               )}
             >
-              <FlyoutHeader
-                icon={<Gem size={13} strokeWidth={1.9} />}
-                title={t('tray.suite', { defaultValue: 'More from CyberGems' })}
+              <SuiteBrandHeader
                 brandAction={() => hideThenOpen(WEBSITE_URL)}
                 brandLabel={t('tray.website', { defaultValue: 'Website' })}
               />
@@ -913,47 +901,35 @@ function TrayDivider() {
   );
 }
 
-function FlyoutHeader({
-  icon,
-  title,
+function SuiteBrandHeader({
   brandAction,
   brandLabel,
 }: {
-  icon: ReactNode;
-  title: string;
-  brandAction?: () => void;
+  brandAction: () => void;
   brandLabel?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 px-3 pb-1.5 pt-2.5">
-      <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold tracking-wide text-foreground/90">
-        <span className="text-primary drop-shadow-[0_0_4px_rgba(var(--primary-rgb),0.32)]">
-          {icon}
-        </span>
-        <span className="truncate">{title}</span>
-      </span>
-      {brandAction ? (
-        <button
-          type="button"
-          aria-label={brandLabel ?? 'CyberGems'}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            brandAction();
-          }}
-          className="group flex shrink-0 items-center gap-1.5 rounded-md text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <picture className="inline-flex h-3.5 w-3.5">
-            <source srcSet="/cybergems-logo.svg" type="image/svg+xml" />
-            <img
-              src="/cybergems-logo.png"
-              alt=""
-              className="h-full w-full object-contain transition-transform duration-150 ease-out group-hover:scale-105"
-            />
-          </picture>
-          <span>CyberGems</span>
-        </button>
-      ) : null}
+    <div className="flex items-center justify-end px-3 pb-1.5 pt-2.5">
+      <button
+        type="button"
+        aria-label={brandLabel ?? 'CyberGems'}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          brandAction();
+        }}
+        className="group flex shrink-0 items-center gap-1.5 rounded-md text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <picture className="inline-flex h-3.5 w-3.5">
+          <source srcSet="/cybergems-logo.svg" type="image/svg+xml" />
+          <img
+            src="/cybergems-logo.png"
+            alt=""
+            className="h-full w-full object-contain transition-transform duration-150 ease-out group-hover:scale-105"
+          />
+        </picture>
+        <span>CyberGems</span>
+      </button>
     </div>
   );
 }
