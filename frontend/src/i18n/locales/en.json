@@ -875,7 +875,6 @@
     "progressTotalCaptured_other": "{{count}} clips captured"
   },
   "editor": {
-    "title": "Text Editor",
     "line": "Ln",
     "col": "Col",
     "lines": "lines",
@@ -995,7 +994,6 @@
     "deleteFolderWithClipsMessage_other": "The folder \"{{name}}\" contains {{count}} clips. If deleted, its clips will be kept in the main clipboard. Do you want to continue?"
   },
   "viewer": {
-    "title": "Clip Viewer",
     "badge": "VIEWER",
     "fitToWindow": "Fit to Window",
     "originalSize": "Original Size",

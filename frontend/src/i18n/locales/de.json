@@ -875,7 +875,6 @@
     "progressTotalCaptured_other": "{{count}} Clips erfasst"
   },
   "editor": {
-    "title": "Texteditor",
     "line": "Z",
     "col": "Sp",
     "lines": "Zeilen",
@@ -995,7 +994,6 @@
     "deleteFolderWithClipsMessage_other": "Der Ordner \"{{name}}\" enthält {{count}} Clips. Wenn du ihn löschst, bleiben die Clips in der Haupt-Zwischenablage erhalten. Möchtest du fortfahren?"
   },
   "viewer": {
-    "title": "Clip-Viewer",
     "badge": "VIEWER",
     "fitToWindow": "An Fenster anpassen",
     "originalSize": "Originalgröße",

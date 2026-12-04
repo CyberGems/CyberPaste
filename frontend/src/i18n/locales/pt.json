@@ -890,7 +890,6 @@
     "progressTotalCaptured_many": "{{count}} clipes capturados"
   },
   "editor": {
-    "title": "Editor de texto",
     "line": "Ln",
     "col": "Col",
     "lines": "linhas",
@@ -1016,7 +1015,6 @@
     "deleteFolderWithClipsMessage_many": "A pasta \"{{name}}\" contém {{count}} clipes. Se for excluída, seus clipes serão mantidos na área de transferência principal. Deseja continuar?"
   },
   "viewer": {
-    "title": "Visualizador de clipes",
     "badge": "VIEWER",
     "fitToWindow": "Ajustar à janela",
     "originalSize": "Tamanho original",

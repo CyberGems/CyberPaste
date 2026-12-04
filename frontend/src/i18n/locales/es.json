@@ -890,7 +890,6 @@
     "progressTotalCaptured_many": "{{count}} clips capturados"
   },
   "editor": {
-    "title": "Editor de Texto",
     "line": "Lín",
     "col": "Col",
     "lines": "líneas",
@@ -1016,7 +1015,6 @@
     "deleteFolderWithClipsMessage_many": "La carpeta \"{{name}}\" contiene {{count}} clips. Al eliminarla, sus clips se conservarán en el portapapeles principal. ¿Deseas continuar?"
   },
   "viewer": {
-    "title": "Visor de clips",
     "badge": "VISOR",
     "fitToWindow": "Ajustar a la Ventana",
     "originalSize": "Tamaño Original",

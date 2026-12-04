@@ -890,7 +890,6 @@
     "progressTotalCaptured_many": "{{count}} clip catturati"
   },
   "editor": {
-    "title": "Editor di testo",
     "line": "Rg",
     "col": "Cl",
     "lines": "righe",
@@ -1016,7 +1015,6 @@
     "deleteFolderWithClipsMessage_many": "La cartella \"{{name}}\" contiene {{count}} clip. Se la elimini, i clip resteranno negli appunti principali. Vuoi continuare?"
   },
   "viewer": {
-    "title": "Visualizzatore clip",
     "badge": "VIEWER",
     "fitToWindow": "Adatta alla finestra",
     "originalSize": "Dimensione originale",

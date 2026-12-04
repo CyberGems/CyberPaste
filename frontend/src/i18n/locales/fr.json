@@ -890,7 +890,6 @@
     "progressTotalCaptured_many": "{{count}} clips capturés"
   },
   "editor": {
-    "title": "Éditeur de texte",
     "line": "Ln",
     "col": "Col",
     "lines": "lignes",
@@ -1016,7 +1015,6 @@
     "deleteFolderWithClipsMessage_many": "Le dossier \"{{name}}\" contient {{count}} clips. En le supprimant, ses clips seront conservés dans le presse-papiers principal. Voulez-vous continuer ?"
   },
   "viewer": {
-    "title": "Visualiseur de clips",
     "badge": "VIEWER",
     "fitToWindow": "Ajuster à la fenêtre",
     "originalSize": "Taille d'origine",
