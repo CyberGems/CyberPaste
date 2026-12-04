@@ -131,3 +131,17 @@ const toaster = /theme=\{[^}]*effectiveTheme[^}]*\}/.test(read('frontend/src/App
 assert.ok(toaster, 'the Toaster reads the stored theme instead of the resolved one');
 
 console.log(`Light theme palette checks passed (cyan ${primaryRgb.join(',')}, 4.5:1 on card, background, secondary and five toast types)`);
+
+// The destination name in "Copied to folder <name>" is read from the list the
+// load call returns. Looking it up in the `folders` state found the array of
+// the render that created the handler, so the name never appeared, whatever
+// the theme. This guards the shape: a copy handler must not resolve a folder
+// name from the state snapshot.
+const app = read('frontend/src/App.tsx');
+const staleLookups = [...app.matchAll(/folderName\s*=\s*[^;]*?\bfolders\.find\(/g)];
+assert.equal(
+  staleLookups.length,
+  0,
+  'a copy handler reads the folder name from the state snapshot instead of the list loadFolders returned',
+);
+assert.match(app, /await loadFolders\(\)/, 'loadFolders is not awaited anywhere');

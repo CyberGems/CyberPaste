@@ -1069,18 +1069,20 @@ function App() {
     }
   }, []);
 
-  const loadFolders = useCallback(async () => {
+  const loadFolders = useCallback(async (): Promise<FolderItem[]> => {
     if (isLockedRef.current) {
       setFolders([]);
-      return;
+      return [];
     }
     try {
       const data = await invoke<FolderItem[]>('get_folders');
 
       setFolders(data);
       void loadSourceApps();
+      return data;
     } catch (error) {
       console.error('Failed to load folders:', error);
+      return [];
     }
   }, [loadSourceApps]);
 
@@ -1843,7 +1845,7 @@ function App() {
             });
             triggerFolderFlash(selectedFolderRef.current);
             await loadClips(selectedFolderRef.current);
-            await loadFolders();
+            const freshFolders = await loadFolders();
             // Now reorder within the new folder
             await invoke('reorder_clip', {
               // copy_to_folder creates a new UUID; reorder that destination copy.
@@ -1854,7 +1856,7 @@ function App() {
             await loadClips(selectedFolderRef.current);
             const targetFolderId = selectedFolderRef.current;
             const targetFolderName = targetFolderId
-              ? folders.find((f) => f.id === targetFolderId)?.name
+              ? freshFolders.find((f) => f.id === targetFolderId)?.name
               : null;
             toast.success(
               targetFolderId
@@ -2809,10 +2811,13 @@ function App() {
         const copied = await invoke<number>('copy_clips_to_folder', { ids, folderId });
         triggerFolderFlash(folderId);
         refreshCurrentFolder();
-        loadFolders();
+        // Read the list this call returned: this handler is a callback that
+        // does not depend on `folders`, so the state it could see would be the
+        // one from the render that created it.
+        const freshFolders = await loadFolders();
         refreshTotalCount();
         setSelectedClipIds(new Set());
-        const folderName = folderId ? folders.find((f) => f.id === folderId)?.name : null;
+        const folderName = folderId ? freshFolders.find((f) => f.id === folderId)?.name : null;
         toast.success(
           folderId
             ? folderName
@@ -3075,10 +3080,10 @@ function App() {
 
       // Refresh current view from DB to ensure consistency
       refreshCurrentFolder();
-      loadFolders();
+      const freshFolders = await loadFolders();
       refreshTotalCount();
 
-      const folderName = folderId ? folders.find((f) => f.id === folderId)?.name : null;
+      const folderName = folderId ? freshFolders.find((f) => f.id === folderId)?.name : null;
       toast.success(
         folderId
           ? folderName
@@ -3777,9 +3782,12 @@ function App() {
         await invoke('copy_to_folder', { clipId, folderId });
         triggerFolderFlash(folderId);
         await loadClips(selectedFolderRef.current);
-        await loadFolders();
+        // The name comes from the list the call just returned. Reading the
+        // `folders` state here found the array of the render that created this
+        // callback, which is why the destination name never appeared.
+        const freshFolders = await loadFolders();
         refreshTotalCount();
-        const folderName = folderId ? folders.find((f) => f.id === folderId)?.name : null;
+        const folderName = folderId ? freshFolders.find((f) => f.id === folderId)?.name : null;
         toast.success(
           folderId
             ? folderName
