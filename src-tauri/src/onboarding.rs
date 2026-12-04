@@ -17,6 +17,9 @@ static WINDOW_READY: AtomicBool = AtomicBool::new(false);
 pub struct OnboardingDraft {
     pub language: String,
     pub theme: String,
+    /// Tints come from the frontend table; this only checks the shape.
+    #[serde(default)]
+    pub tint: String,
     pub view_mode: String,
     pub step: u8,
     pub include_samples: bool,
@@ -28,6 +31,8 @@ impl OnboardingDraft {
             || !["cyberpaste", "dark", "light", "system"].contains(&self.theme.as_str())
             || !["compact", "full"].contains(&self.view_mode.as_str())
             || self.step > 2
+            || !self.tint.chars().all(|c| c.is_ascii_lowercase())
+            || self.tint.len() > 16
         {
             return Err("Invalid onboarding choices".into());
         }
@@ -37,6 +42,9 @@ impl OnboardingDraft {
     fn apply(&self, settings: &mut AppSettings) {
         settings.language = self.language.clone();
         settings.theme = self.theme.clone();
+        if !self.tint.is_empty() {
+            settings.tint = self.tint.clone();
+        }
         settings.mica_effect = crate::effect_for_theme(&self.theme).to_string();
         settings.view_mode = self.view_mode.clone();
         if !settings.onboarding_completed {
@@ -250,6 +258,7 @@ pub async fn finish_onboarding(
         let draft = OnboardingDraft {
             language: settings.language.clone(),
             theme: settings.theme.clone(),
+            tint: settings.tint.clone(),
             view_mode: settings.view_mode.clone(),
             step: 2,
             include_samples: settings.onboarding_samples,
@@ -309,6 +318,7 @@ mod tests {
         OnboardingDraft {
             language: "es".into(),
             theme: "light".into(),
+            tint: "cyan".into(),
             view_mode: "compact".into(),
             step: 2,
             include_samples: samples,
@@ -366,8 +376,18 @@ mod tests {
         assert!(settings.onboarding_completed);
         assert_eq!(settings.language, "es");
         assert_eq!(settings.theme, "light");
+        assert_eq!(settings.tint, "cyan", "the chosen tint was not applied");
         assert!(!settings.pinned);
         db.pool.close().await;
+    }
+
+    #[test]
+    fn a_tint_that_is_not_a_plain_slug_is_refused() {
+        let mut draft = draft(false);
+        draft.tint = "Cyan; DROP TABLE clips".into();
+        assert!(draft.validate().is_err(), "a payload was accepted as a tint");
+        draft.tint = String::new();
+        assert!(draft.validate().is_ok(), "a profile without a tint was refused");
     }
 
     #[tokio::test]

@@ -20,6 +20,7 @@ import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
 import { LANGUAGES } from '../i18n/languages';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeCard, type ThemeMode } from '../components/ThemeCard';
+import { TINTS } from '../lib/tints';
 import Tooltip from '../components/Tooltip';
 import artwork from '../assets/sample-collection.png';
 import './OnboardingWindow.css';
@@ -38,7 +39,12 @@ const THEMES: ThemeMode[] = ['cyberpaste', 'dark', 'light', 'system'];
 // Radio options keep the app's button styling and support standard arrow keys.
 function radioKeys(event: KeyboardEvent<HTMLDivElement>) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  const options = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  // Disabled options are skipped: on the gray theme the tint row cannot be
+  // chosen, and a click on a disabled button does nothing, so stepping on one
+  // would swallow the arrow key.
+  const options = [
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)'),
+  ];
   const index = options.indexOf(document.activeElement as HTMLButtonElement);
   if (index < 0) return;
   event.preventDefault();
@@ -72,6 +78,7 @@ export function OnboardingWindow() {
       theme: (THEMES.includes(settings.theme as ThemeMode)
         ? settings.theme
         : 'cyberpaste') as ThemeMode,
+      tint: settings.tint,
       view_mode: settings.view_mode === 'full' ? 'full' : 'compact',
       step: settings.onboarding_completed ? 0 : Math.min(2, settings.onboarding_step ?? 0),
       include_samples: settings.onboarding_samples !== false,
@@ -320,6 +327,44 @@ export function OnboardingWindow() {
                       cardWidth={88}
                       tabIndex={draft.theme === theme ? 0 : -1}
                     />
+                  ))}
+                </div>
+                <div
+                  className="onboarding-tints"
+                  role="radiogroup"
+                  aria-label={t('settings.tintTitle')}
+                  onKeyDown={radioKeys}
+                >
+                  {TINTS.map((tint) => (
+                    <button
+                      key={tint.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={(draft.tint ?? 'cyan') === tint.id}
+                      aria-label={t(`settings.tints.${tint.id}`)}
+                      title={t(`settings.tints.${tint.id}`)}
+                      disabled={draft.theme === 'dark'}
+                      tabIndex={(draft.tint ?? 'cyan') === tint.id ? 0 : -1}
+                      className="onboarding-tint"
+                      onClick={() => update({ tint: tint.id })}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="onboarding-tint-dot"
+                        style={{
+                          background:
+                            draft.theme === 'light'
+                              ? `hsl(${tint.light.hsl})`
+                              : `hsl(${tint.cyberpaste.hsl})`,
+                        }}
+                      />
+                      <Check
+                        size={13}
+                        className={
+                          (draft.tint ?? 'cyan') === tint.id ? 'choice-check' : 'choice-check is-hidden'
+                        }
+                      />
+                    </button>
                   ))}
                 </div>
                 <div

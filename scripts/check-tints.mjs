@@ -76,6 +76,16 @@ for (const file of [
   assert.match(source, /useTheme\([^)]*tint/, `${file} calls useTheme without the tint`);
 }
 
+// The onboarding is a separate window with its own Rust draft, so it has to
+// carry the tint through that struct: a choice made there must survive the
+// restart that finishing onboarding performs.
+const onboardingTs = read('frontend/src/windows/OnboardingWindow.tsx');
+const onboardingRs = read('src-tauri/src/onboarding.rs');
+assert.match(onboardingTs, /tint: settings\.tint/, 'the onboarding draft does not seed the tint');
+assert.match(onboardingTs, /update\(\{ tint:/, 'the onboarding has no tint control');
+assert.match(onboardingRs, /pub tint: String/, 'the Rust draft has no tint field');
+assert.match(onboardingRs, /settings\.tint = self\.tint\.clone\(\)/, 'the draft does not apply the tint');
+
 console.log(
-  `Tint wiring passed (${results.ids.length} tints, ${results.defaultTint} by default, every window follows it)`,
+  `Tint wiring passed (${results.ids.length} tints, ${results.defaultTint} by default, every window and the onboarding follow it)`,
 );

@@ -247,6 +247,47 @@
   gap: 8px;
   padding: 4px 2px 12px;
 }
+.onboarding-tints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 12px;
+}
+/* One swatch per accent; the check mark keeps the selection legible without
+   relying on colour alone. */
+.onboarding-tint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 50%;
+  background: hsl(var(--card));
+}
+.onboarding-tint[aria-checked='true'] {
+  border-color: hsl(var(--primary) / 0.7);
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.25);
+}
+.onboarding-tint:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.onboarding-tint-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.onboarding-tint .choice-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #0b0d12;
+}
+
 .onboarding-view-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

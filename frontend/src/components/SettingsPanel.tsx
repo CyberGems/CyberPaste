@@ -1649,6 +1649,31 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             role="radiogroup"
                             aria-label={t('settings.tintTitle')}
                             className="flex flex-wrap gap-2 sm:pl-8"
+                            onKeyDown={(event) => {
+                              // Arrow keys move between the swatches, skipping the
+                              // ones the gray theme disables.
+                              if (
+                                !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
+                                  event.key
+                                )
+                              )
+                                return
+                              const options = [
+                                ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                                  '[role="radio"]:not(:disabled)'
+                                ),
+                              ]
+                              const index = options.indexOf(
+                                document.activeElement as HTMLButtonElement
+                              )
+                              if (index < 0) return
+                              event.preventDefault()
+                              const step =
+                                event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+                              const next = options[(index + step + options.length) % options.length]
+                              next.focus()
+                              next.click()
+                            }}
                           >
                             {TINTS.map((tint) => (
                               <button
