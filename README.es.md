@@ -67,6 +67,8 @@ Copia algo, copia tres cosas más y la primera ya no está. CyberPaste guarda un
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberPaste mantiene local el contenido del portapapeles, las imágenes y los ajustes. Las comprobaciones opcionales contactan con GitHub y las acciones de IA contactan con tu proveedor solo cuando se ejecutan. Los servidores de internet pueden ver tu dirección IP.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberPaste/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas

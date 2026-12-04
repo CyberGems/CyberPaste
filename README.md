@@ -67,6 +67,8 @@ Copy something, copy three more things, and the first one is already gone. Cyber
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberPaste keeps clipboard content, images and settings local. Optional update checks contact GitHub, and AI actions contact your configured provider only when run. Internet servers can see your IP address.
 
+> 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberPaste/wiki/Languages-and-Localization) for the current list and how to switch.
+
 ---
 
 ## 🖼️ Screenshots
