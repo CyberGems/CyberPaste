@@ -8,6 +8,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -16,14 +19,13 @@ const {
   pluralBase,
   isExtraPluralForm,
   pluralReference,
-  isKeyReferenced,
-  referencePrefixes,
-  referenceSuffixes,
   scanJsxText,
   flatten,
   flattenValues,
   typographyProblems,
 } = require('./check-i18n.cjs');
+const { findUnreachableKeys } = require('./lib/key-reachability.cjs');
+const ts = require('typescript');
 
 test('placeholders keeps {{double}} and {single} forms, sorted', () => {
   assert.equal(placeholders('{{count}} of {total}'), 'count,total');
@@ -94,31 +96,167 @@ test('importing the guard does not run the check', async () => {
   assert.equal(process.exitCode, before, 'importing the guard must not set an exit code');
 });
 
-// The unused-key scan is heuristic on purpose: a false failure blocks every PR,
-// so these pin the shapes it has to accept. If one starts reporting, the guard
-// is wrong, not the catalog.
-test('a key written as a literal anywhere is referenced', () => {
-  const corpus = "const label = t('folders.newFolder');";
-  assert.equal(isKeyReferenced('folders.newFolder', corpus, [], []), true);
+// The unused-key scan. It parses each file instead of grepping a concatenated
+// corpus: backticks used to pair across file boundaries, and the suffix rule it
+// used to compensate with kept every `*.title` key alive, including two that no
+// window read. These pin the constructions that must keep a key, and the one
+// that must not.
+
+/** Build a temp tree, run the scan against `catalog`, and clean up. */
+function scan(files, catalog, allow = new Set()) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberpaste-reach-'));
+  try {
+    for (const [name, contents] of Object.entries(files)) {
+      const target = path.join(dir, 'src', name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, contents);
+    }
+    return findUnreachableKeys({ dir: path.join(dir, 'src'), catalog, allow, ts });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('a call with a literal argument reaches the key', () => {
+  const result = scan(
+    { 'a.tsx': "const x = t('folders.newFolder')" },
+    new Map([
+      ['folders.newFolder', 'New folder'],
+      ['folders.other', 'Other'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, ['folders.other']);
 });
 
-test('a key covered by a runtime prefix is referenced', () => {
-  // `settings.theme${mode}` builds themeCyberpaste, themeDark and the rest.
-  const corpus = 'const label = t(`settings.theme${mode}`);';
-  const { prefixes } = referencePrefixes(corpus);
-  assert.equal(isKeyReferenced('settings.themeLight', corpus, prefixes, []), true);
+test('a data-table labelKey reaches the key', () => {
+  const result = scan(
+    { 'a.tsx': "const chips = [{ labelKey: 'compact.filterAll', icon: Layers }]" },
+    new Map([
+      ['compact.filterAll', 'All'],
+      ['compact.filterCode', 'Code'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, ['compact.filterCode']);
 });
 
-test('a key covered by a runtime suffix is referenced', () => {
-  // `settings.${key}` plus `Desc` builds autoDeleteNeverDesc.
-  const corpus = 't(`settings.${key}`); t(`settings.${key}Desc`);';
-  const { suffixes } = referenceSuffixes(corpus);
-  assert.equal(isKeyReferenced('settings.autoDeleteNeverDesc', corpus, [], suffixes), true);
+test('a template pattern reaches the keys it can build', () => {
+  // onboarding.theme_${theme} builds theme_dark, theme_light and theme_system.
+  const result = scan(
+    { 'a.tsx': 'const x = t(`onboarding.theme_${theme}`)' },
+    new Map([
+      ['onboarding.theme_dark', 'Dark'],
+      ['onboarding.theme_light', 'Light'],
+      ['onboarding.view_compact', 'Compact'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, ['onboarding.view_compact']);
 });
 
-test('a key nothing reaches is reported', () => {
-  const corpus = "const label = t('folders.newFolder');";
-  assert.equal(isKeyReferenced('common.rename', corpus, [], []), false);
+test('a template with static text on both sides reaches only that shape', () => {
+  // settings.achievement.${id}.title must not excuse settings.editor.title.
+  const result = scan(
+    { 'a.tsx': 'const x = t(`settings.achievement.${id}.title`)' },
+    new Map([
+      ['settings.achievement.first_clip.title', 'First clip'],
+      ['settings.achievement.first_clip.desc', 'Desc'],
+      ['settings.editor.title', 'Text Editor'],
+    ])
+  );
+  assert.deepEqual(result.unreachable.sort(), [
+    'settings.achievement.first_clip.desc',
+    'settings.editor.title',
+  ]);
+});
+
+test('a template whose first segment is empty is not a key pattern', () => {
+  // `${prefix}` could be anything; treating it as a pattern would excuse the
+  // whole catalog, which is what the old suffix rule effectively did.
+  const result = scan(
+    { 'a.tsx': 'const x = t(`${someKey}`)' },
+    new Map([
+      ['editor.title', 'Text Editor'],
+      ['viewer.title', 'Clip Viewer'],
+    ])
+  );
+  assert.equal(result.unreachable.length, 2);
+});
+
+test('a template returned by a helper is a pattern even without a t() call', () => {
+  // suiteShortKey returns `suite.${slug}.short`; AboutWindow calls t() on the
+  // result in another file.
+  const result = scan(
+    { 'a.ts': 'export function suiteShortKey(slug: string) { return `suite.${slug}.short` }' },
+    new Map([
+      ['suite.cyberclock.short', 'Clock'],
+      ['suite.cyberclock.tagline', 'Tagline'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, ['suite.cyberclock.tagline']);
+});
+
+test('a bare string that spells a key counts as a reference', () => {
+  const result = scan(
+    { 'a.ts': "export const KEY = 'welcome.greeting'" },
+    new Map([
+      ['welcome.greeting', 'Hello'],
+      ['welcome.bye', 'Bye'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, ['welcome.bye']);
+});
+
+test('a plural family is reached through its base', () => {
+  const result = scan(
+    { 'a.tsx': "const x = t('common.more', { count: 3 })" },
+    new Map([
+      ['common.more_one', 'One more'],
+      ['common.more_other', '{{count}} more'],
+    ])
+  );
+  assert.deepEqual(result.unreachable, []);
+});
+
+test('a common last segment does not keep an orphan alive', () => {
+  // The exact regression the removed suffix rule allowed: `.title` matched
+  // anywhere, so `editor.title` and `viewer.title` survived with no caller.
+  const result = scan(
+    { 'a.tsx': "const x = t('settings.title')" },
+    new Map([
+      ['settings.title', 'Settings'],
+      ['editor.title', 'Text Editor'],
+      ['viewer.title', 'Clip Viewer'],
+    ])
+  );
+  assert.deepEqual(result.unreachable.sort(), ['editor.title', 'viewer.title']);
+});
+
+test('backticks in separate files do not pair across the boundary', () => {
+  // Concatenating the sources let a template in one file swallow a quote in the
+  // next, which is how a real key could go unseen.
+  const result = scan(
+    {
+      'a.ts': 'const a = `unpaired opening',
+      'b.ts': "const b = t('folders.newFolder')",
+    },
+    new Map([['folders.newFolder', 'New folder']])
+  );
+  assert.deepEqual(result.unreachable, []);
+});
+
+test('an allowed key is not reported', () => {
+  const result = scan(
+    { 'a.ts': 'export const x = 1' },
+    new Map([['staged.key', 'Staged']]),
+    new Set(['staged.key'])
+  );
+  assert.deepEqual(result.unreachable, []);
+});
+
+test('the scan throws when there is no source, instead of reporting clean', () => {
+  assert.throws(
+    () => scan({ 'a.d.ts': 'export type X = 1' }, new Map([['a.b', 'B']])),
+    /no source file/
+  );
 });
 
 // Inline JSX text: the scan replaced a regex that could not tell a text node
