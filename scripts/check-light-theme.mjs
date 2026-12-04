@@ -104,4 +104,30 @@ assert.ok(
   `the toast icon is ${contrast(hexToRgb(toastAccent[1]), card).toFixed(2)}:1 on the light card`,
 );
 
-console.log(`Light theme palette checks passed (cyan ${primaryRgb.join(',')}, 4.5:1 on card, background and secondary)`);
+// The in-app toasts keep Sonner's own rich colours unless the theme replaces
+// them. On the light face those measured 3.08:1 for a warning and 4.26:1 for
+// a success, so a line such as "Copied to folder <name>" was hard to read.
+const sonnerLight = css.slice(css.indexOf('.light [data-sonner-toaster]'));
+const sonnerBlock = sonnerLight.slice(0, sonnerLight.indexOf('}'));
+const toastPairs = ['success', 'info', 'warning', 'error', 'normal'].map((kind) => {
+  const bg = new RegExp(`--${kind}-bg:\\s*(#[0-9a-fA-F]{6})`).exec(sonnerBlock);
+  const ink = new RegExp(`--${kind}-text:\\s*(#[0-9a-fA-F]{6})`).exec(sonnerBlock);
+  if (kind === 'normal') {
+    assert.ok(bg && ink, 'the plain toast has no light colours');
+    return { kind, bg: bg[1], ink: ink[1] };
+  }
+  assert.ok(bg && ink, `the ${kind} toast has no light colours`);
+  return { kind, bg: bg[1], ink: ink[1] };
+});
+for (const { kind, bg, ink } of toastPairs) {
+  const ratio = contrast(hexToRgb(bg), hexToRgb(ink));
+  assert.ok(ratio >= 4.5, `the ${kind} toast is ${ratio.toFixed(2)}:1 on the light face`);
+}
+
+// The Toaster has to be told the resolved theme. Reading the stored
+// preference painted the dark toast over the light face whenever the user
+// chose "system" on a light desktop.
+const toaster = /theme=\{[^}]*effectiveTheme[^}]*\}/.test(read('frontend/src/App.tsx'));
+assert.ok(toaster, 'the Toaster reads the stored theme instead of the resolved one');
+
+console.log(`Light theme palette checks passed (cyan ${primaryRgb.join(',')}, 4.5:1 on card, background, secondary and five toast types)`);

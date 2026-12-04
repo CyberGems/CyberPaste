@@ -309,6 +309,50 @@
   cursor: default;
 }
 
+/* ── Toast palette ────────────────────────────────────────────────
+   Sonner ships its own rich colours: on the light face they measure 4.26
+   (success), 4.35 (info), 3.08 (warning) and 4.35 (error), all at or under the
+   4.5:1 a body line needs, which is why the folder name in "Copied to folder"
+   was hard to read. The tokens below replace them with the app's own palette,
+   every one of them above 4.8:1, and the plain toast follows the theme
+   surface instead of sonner's black-on-white default. */
+.light [data-sonner-toaster] {
+  --normal-bg: #ffffff;
+  --normal-border: #d0dfe4;
+  --normal-text: #0f2b33;
+  --success-bg: #eef5f7;
+  --success-border: #b6d5dd;
+  --success-text: #0b6a84;
+  --info-bg: #eef5f7;
+  --info-border: #b6d5dd;
+  --info-text: #0e7490;
+  --warning-bg: #fdf6e9;
+  --warning-border: #e8cfa0;
+  --warning-text: #8a5300;
+  --error-bg: #fdeeee;
+  --error-border: #eab6b6;
+  --error-text: #b91c1c;
+}
+
+.dark [data-sonner-toaster],
+.cyberpaste [data-sonner-toaster] {
+  --normal-bg: #171a28;
+  --normal-border: #313a56;
+  --normal-text: #e6f0ff;
+  --success-bg: #0f2b33;
+  --success-border: #2f5b66;
+  --success-text: #7ccdd6;
+  --info-bg: #0f2b33;
+  --info-border: #2f5b66;
+  --info-text: #9adfe6;
+  --warning-bg: #2a2113;
+  --warning-border: #5a4620;
+  --warning-text: #f2c879;
+  --error-bg: #2a1414;
+  --error-border: #5c2a2a;
+  --error-text: #f7a3a3;
+}
+
 /* ── Checkerboard transparency background ──────────────────────── */
 .checkerboard-bg {
   background-color: var(--checker-bg-1, #0f131c);

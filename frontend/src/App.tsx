@@ -4489,7 +4489,10 @@ function App() {
           closeButton
           visibleToasts={1}
           duration={2500}
-          theme={theme === 'light' ? 'light' : 'dark'}
+          // The resolved theme, not the stored preference: "system" on a light
+          // desktop is the light face, and reading the raw value painted the
+          // dark toast over it.
+          theme={effectiveTheme === 'light' ? 'light' : 'dark'}
           toastOptions={{
             className: 'font-sans text-xs sm:text-sm shadow-xl',
           }}
