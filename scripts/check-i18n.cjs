@@ -379,7 +379,47 @@ function main() {
   checkInlineUiText();
   checkInlineJsxText();
   checkUnusedKeys();
+  checkInlineLanguageMaps();
   printFailureSummary();
+}
+
+/**
+ * A user-facing string kept as an inline `{ es, en }` map bypasses the catalog.
+ *
+ * Two apps in the suite shipped one, and both read it with a language index:
+ * the other four shipped languages got undefined and rendered nothing. The
+ * string never reaches a key, so no other check can see it.
+ *
+ * `emojiKeywords.ts` writes per-language anchor terms, but it lists de/fr/it/pt
+ * without es or en, so the shape below never matches it and no exception is
+ * needed. The skip map stays empty for a file that would need one.
+ */
+const INLINE_LANGUAGE_MAP_SKIP = new Map();
+const INLINE_LANGUAGE_MAP_RE =
+  /\{\s*(?:es|en)\s*:\s*['"`][^'"`]*['"`]\s*,\s*(?:es|en)\s*:\s*['"`]/g;
+
+function checkInlineLanguageMaps() {
+  const files = [...sourceFiles(srcDir, ['.ts', '.tsx'])].filter(
+    (file) => !/\.test\.tsx?$/.test(file)
+  );
+  const problems = [];
+  for (const file of files) {
+    const relative = path.relative(root, file).split(path.sep).join('/');
+    if (INLINE_LANGUAGE_MAP_SKIP.has(relative)) continue;
+    const source = fs.readFileSync(file, 'utf8');
+    // A comment can quote the shape; only look at code.
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const match of code.matchAll(INLINE_LANGUAGE_MAP_RE)) {
+      const line = code.slice(0, match.index).split('\n').length;
+      problems.push(`${relative}:${line}`);
+    }
+  }
+  if (problems.length === 0) return;
+  console.error(`i18n:check: ${problems.length} inline { es, en } literal(s) bypass the catalog:`);
+  for (const problem of problems) console.error(`  - ${problem}`);
+  console.error('  Move the text into every shipped catalog.');
+  recordFailure('Inline language maps', problems.length);
+  process.exitCode = 1;
 }
 
 /**
