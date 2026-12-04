@@ -223,19 +223,21 @@ function toastThemeVars(theme: 'cyberpaste' | 'dark' | 'light', gradient: string
   if (theme === 'light') {
     return {
       container:
-        'bg-[#DFE2EA] border border-[#CBD1DE] text-neutral-900 shadow-[0_4px_20px_rgba(0,0,0,0.14)]',
+        'bg-[#E0E9EB] border border-[#CAD9DD] text-neutral-900 shadow-[0_4px_20px_rgba(0,0,0,0.14)]',
       title: 'text-neutral-900',
       body: 'text-neutral-700',
-      closeBtn: 'text-neutral-500 hover:bg-[#D6DAE5] hover:text-neutral-800',
-      track: 'bg-[#CBD1DE]/50',
-      progressColor: 'linear-gradient(90deg, #0078D7, #00A8FF, #7A00FF)',
-      iconColor: '#0078D7',
-      previewBg: 'bg-[#ECEFF6]',
-      previewBorder: 'border-[#CBD1DE]',
-      headerBorder: 'border-[#CBD1DE]/60',
+      closeBtn: 'text-neutral-500 hover:bg-[#D7E2E5] hover:text-neutral-800',
+      track: 'bg-[#CAD9DD]/50',
+      // The light face is cyan now, so the progress bar and the icon follow the
+      // same family instead of the old Windows blue.
+      progressColor: 'linear-gradient(90deg, #0B6A84, #0891B2, #0E7490)',
+      iconColor: '#0B6A84',
+      previewBg: 'bg-[#EEF5F7]',
+      previewBorder: 'border-[#CAD9DD]',
+      headerBorder: 'border-[#CAD9DD]/60',
       headerText: 'text-neutral-600',
       sourceAppText: 'text-neutral-800',
-      imageBorder: 'border-[#CBD1DE]',
+      imageBorder: 'border-[#CAD9DD]',
     };
   }
   if (theme === 'dark') {
@@ -698,7 +700,7 @@ export function ToastWindow() {
   const gradient =
     toast.toast_type === 'duplicate'
       ? themeId === 'light'
-        ? 'linear-gradient(90deg, #D97706, #EA580C, #0284C7)'
+        ? 'linear-gradient(90deg, #D97706, #EA580C, #0B6A84)'
         : 'linear-gradient(90deg, #F6C453, #FF9F43, #00C2C7)'
       : 'linear-gradient(90deg, #00F2FF, #00A8FF, #7A00FF)';
   const tv = toastThemeVars(themeId, gradient);

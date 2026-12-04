@@ -42,9 +42,9 @@ export const THEME_PALETTES: Record<ThemeMode, ThemePalette> = {
     textMuted: 'rgba(166,171,178,0.65)',
   },
   light: {
-    background: '#DFE2EA',
-    surface: '#ECEFF6',
-    accent: '#0078D7',
+    background: '#E0E9EB',
+    surface: '#EEF5F7',
+    accent: '#0B6A84',
     textLine: '#1A1A1A',
     textMuted: 'rgba(26,26,26,0.55)',
   },

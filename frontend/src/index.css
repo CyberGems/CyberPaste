@@ -344,30 +344,35 @@
 @layer base {
   /* ── Light (CyberSnap light palette) ─────────────────────────────── */
   :root {
-    --background: 220 21% 90%; /* #DFE2EA */
+    --background: 193 21% 90%; /* #E0E9EB, cyan-tinted like the CyberGo light face */
     --foreground: 0 0% 10%; /* #1A1A1A */
-    --card: 223 36% 94%; /* #ECEFF6 */
+    --card: 193 36% 95%; /* #EEF5F7 */
     --card-foreground: 0 0% 10%;
-    --popover: 223 36% 94%;
+    --popover: 193 36% 95%;
     --popover-foreground: 0 0% 10%;
-    --primary: 205 100% 42%; /* #0078D7 windows accent */
+    /* The light face is built on cyan, the same family the CyberGo light face
+       uses. It cannot be the neon cyan of the dark themes: that reads as a
+       smudge on a pale card. This is the darkened tone that keeps the hue and
+       clears 4.5:1 both on the card (#EEF5F7) and on the background
+       (#E0E9EB). */
+    --primary: 193 85% 28%; /* #0B6A84 */
     --primary-foreground: 0 0% 98%;
-    --secondary: 220 22% 87%; /* #D6DAE5 */
-    --secondary-foreground: 0 0% 38%; /* #606060 */
-    --muted: 220 22% 87%;
-    --muted-foreground: 0 0% 50%; /* #808080 */
-    --accent: 220 22% 87%;
+    --secondary: 193 22% 87%; /* #D7E2E5 */
+    --secondary-foreground: 193 12% 36%; /* #516267 - carries the cyan tint and clears 4.8:1 */
+    --muted: 193 22% 87%;
+    --muted-foreground: 193 12% 36%; /* #516267 - 5.2:1 on the background, 4.8:1 on the tinted cards */
+    --accent: 193 22% 87%;
     --accent-foreground: 0 0% 10%;
     --destructive: 5 75% 44%; /* #C42B1C */
     --destructive-foreground: 0 0% 98%;
-    --border: 220 11% 82%; /* ~black 9% over #DFE2EA */
-    --input: 220 11% 82%;
-    --ring: 205 100% 42%;
-    --primary-rgb: 0, 120, 215;
+    --border: 193 11% 82%; /* ~black 9% over #E0E9EB */
+    --input: 193 11% 82%;
+    --ring: 193 85% 28%;
+    --primary-rgb: 11, 106, 132;
 
-    --sidebar-background: 219 23% 88%; /* #DDE0E8 */
+    --sidebar-background: 193 23% 88%; /* #DEE6E8 */
     --sidebar-foreground: 0 0% 10%;
-    --sidebar-border: 220 11% 82%;
+    --sidebar-border: 193 11% 82%;
   }
 
   /* ── Dark (monochrome grayscale with silver accent, opaque) ──────── */
@@ -688,7 +693,7 @@
   }
   .light .custom-scrollbar::-webkit-scrollbar-thumb:active,
   .light .scrollbar-thin::-webkit-scrollbar-thumb:active {
-    background: rgba(var(--primary-rgb, 0, 120, 215), 0.6);
+    background: rgba(var(--primary-rgb, 11, 106, 132), 0.6);
   }
 
   /* Slim scrollbar for tray submenus */
@@ -776,7 +781,7 @@
   }
   .light .full-mode-scrollbar::-webkit-scrollbar-thumb:active,
   .light .compact-mode-scrollbar::-webkit-scrollbar-thumb:active {
-    background: rgba(var(--primary-rgb, 0, 120, 215), 0.6);
+    background: rgba(var(--primary-rgb, 11, 106, 132), 0.6);
   }
 
   .pause-all-animations *,
