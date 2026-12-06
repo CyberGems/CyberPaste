@@ -2,6 +2,26 @@
 
 All notable changes to CyberPaste are documented here.
 
+## [X.Y.Z] - YYYY-MM-DD
+
+### 🇺🇸 English
+
+- Rebuild the light theme on cyan and carry the accent tint through the four theme modes and onboarding.
+- Refine the tray pin tip, start it with "do not show again" unchecked and remove the taskbar placeholder boxes.
+- Give light toasts a readable palette and name the destination folder in the copy toast.
+- Offer the full Unicode emoji set and search emojis in every shipped language.
+- Offer the six installer languages in a selection dialog with a localized title.
+- Add Dogecoin to the crypto donation table.
+
+### 🇪🇸 Español
+
+- Reconstruye el tema claro en cian y lleva el tinte de acento a los cuatro modos de tema y a la bienvenida.
+- Mejora el aviso de fijación en bandeja, que empieza sin la casilla «no mostrar de nuevo» marcada y sin recuadros de barra de tareas.
+- Da una paleta legible a los toasts claros y nombra la carpeta de destino en el aviso de copia.
+- Ofrece el conjunto Unicode completo de emojis y búsqueda en todos los idiomas publicados.
+- Ofrece los seis idiomas del instalador en un selector con título localizado.
+- Añade Dogecoin a la tabla de donaciones.
+
 ## [1.34.0] - 2026-11-30
 
 ### 🇺🇸 English

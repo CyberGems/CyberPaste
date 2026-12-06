@@ -31,7 +31,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -48,7 +48,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberPaste en la web](https://cybergems.org/es/apps/cyberpaste/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberPaste/wiki/Home-es) — solución de problemas y guías detalladas
@@ -117,7 +117,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Gestión por lotes**: `Ctrl+Clic` / `Mayús+Clic` para selección múltiple, selección por arrastre (marquesina) y `Ctrl+A` para seleccionar todos los clips visibles; el resaltado sigue solo al conjunto elegido
 - **Dos modos de vista**: Modo Pantalla Completa (cuadrícula multicolumna que llena el área de trabajo respetando la barra de tareas, formato panorámico, selección múltiple) o Modo Compacto (lista de alta densidad con vista previa y navegación horizontal de carpetas)
 - **Panel de detalles reactivo**: pulsa `I` para abrir una columna integrada en Pantalla Completa con vista previa, ranura, metadatos, navegación anterior/siguiente, zoom de texto persistente, zoom centrado y paneo de imágenes, además del recuento de clips en selecciones múltiples
-- **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con búsqueda bilingüe (inglés/español), pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
+- **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con búsqueda en los seis idiomas de la interfaz, pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
 - **Retención automática del historial**: política configurable de borrado automático en segundo plano para limpiar clips antiguos
 
 ### 🤖 Acciones de IA
@@ -149,7 +149,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
 - **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 
-Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. Las correcciones son bienvenidas.
+Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. El alemán, el francés, el italiano y el portugués (Brasil) no tienen revisor nativo registrado, así que considera su redacción sin verificar. Las correcciones son bienvenidas.
 
 ---
 
@@ -269,7 +269,7 @@ Solo necesario si quieres modificar CyberPaste o compilarlo tú mismo; los usuar
 
 #### Desarrollo
 
-**Requisitos previos:** Node.js 18+, Rust 1.77+, npm
+**Requisitos previos:** Node.js 20.19+, npm y una herramienta Rust estable actual (CI usa `dtolnay/rust-toolchain@stable`).
 
 ```bash
 npm install

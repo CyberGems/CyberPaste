@@ -12,6 +12,8 @@ These are all the connections CyberPaste makes by itself. Like any request on th
 |---|---|---|---|
 | When update notifications are enabled or you choose About → Check Now. | `github.com` (latest.json), with release notes from `api.github.com` | Check for a newer version | `auto_check_updates` (off by default) |
 | Only when you run an AI action | your configured provider endpoint (default `https://api.openai.com/v1`) | Send the selected clip and your prompt to that provider | Do not run an AI action; a local endpoint such as Ollama is supported |
+| When you press Star in About, More or the tray menu | `github.com` through the GitHub CLI (`gh api --method PUT user/starred/...`) | Star the repository with your own GitHub session; if the CLI is missing or not signed in, the repository page opens in your browser | Do not press Star |
+| When you download an update from the in-app notice | `github.com` release assets | Download the new installer | Download it from the releases page yourself |
 
 These are the only connections the app makes on its own.
 

@@ -23,6 +23,7 @@ Adds guided first-run setup, richer overflow previews and smoother Full/Compact 
 - **Six fully covered languages**: Use English, Spanish, German, French, Italian or Portuguese (Brazil), with complete app strings in each.
 - **More useful Full previews**: Read complete overflowing text, keep a peek open while scrolling, and dismiss it when the view context changes.
 - **A tighter Compact list**: See complete text only for rows that actually overflow, with reduced spacing and marquee selection.
+- **Cleaner selection and dragging**: Clear the selection from empty space or search and keep edge scrolling active while dragging at the viewport boundary.
 - **Smoother Full-mode browsing**: Get matching typography, reliable zoom shortcuts with key badges, edge scrolling during drag selection and Details open by default for new profiles.
 - **Simpler search and startup**: Search resets by default on reopen, and the clean view is ready before the window appears.
 - **Clearer settings and shortcut help**: Find shared window placement under General, with localized key names and bilingual Full-grid zoom guidance.
@@ -48,6 +49,7 @@ Añade configuración inicial guiada, vistas previas más completas y mejoras en
 - **Seis idiomas completos**: Usa inglés, español, alemán, francés, italiano o portugués de Brasil, con todas las cadenas traducidas en cada uno.
 - **Vistas previas más útiles en Completo**: Lee el texto desbordado completo, mantén la vista abierta mientras desplazas y ciérrala al cambiar de contexto.
 - **Lista Compacta más ágil**: Muestra el texto completo solo cuando una fila se desborda, con menos espacio y selección múltiple mediante arrastre.
+- **Selección y arrastre más claros**: Quita la selección al pulsar en espacio vacío o en la búsqueda y mantiene el desplazamiento de borde al arrastrar junto al límite de la vista.
 - **Navegación más fluida en Completo**: Igualamos la tipografía, añadimos atajos de zoom con indicadores de tecla, mantenemos el desplazamiento de borde al arrastrar y abrimos Detalles por defecto en perfiles nuevos.
 - **Búsqueda e inicio más sencillos**: La búsqueda se restablece por defecto al reabrir y la vista limpia queda lista antes de mostrar la ventana.
 - **Ajustes y ayuda de atajos más claros**: Encuentra la posición compartida de ventanas en General, con nombres de teclas localizados y guía bilingüe para el zoom de la rejilla.

@@ -117,7 +117,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Bulk Management** — `Ctrl+Click` / `Shift+Click` for multi-select, marquee drag selection, and `Ctrl+A` to select all visible clips; marquee highlighting follows only the selected set
 - **Dual View Modes** — Full Screen Mode (screen-filling multi-column grid that respects the taskbar, panoramic cards, marquee selection) or Compact Mode (high-density list with hover peek and horizontal folder navigation)
 - **Reactive Details Panel** — Press `I` for a Full-mode layout column with live preview, clip slot, metadata, previous/next navigation, persistent text zoom, centered image zoom and pan, plus a selected-count preview for bulk selections
-- **Emoji Mode & Instant Paste** — Dedicated emoji picker with bilingual search (English/Spanish), category tabs, isolated search history, and multi-paste when pinned
+- **Emoji Mode & Instant Paste** — Dedicated emoji picker with search in all six interface languages, category tabs, isolated search history, and multi-paste when pinned
 - **Automatic History Retention** — Configurable background auto-deletion to automatically clean up older clips
 
 ### 🤖 AI Actions
@@ -149,7 +149,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Mica Effects** — Native Windows Mica & Mica-Alt vibrancies with custom corner radiuses
 - **6 Languages + Auto:** English, Spanish, German, French, Italian and Portuguese (Brazil), fully translated, with automatic system-language detection
 
-Wording status per language: every language covers all keys and passes the automated checks. Corrections are welcome.
+Wording status per language: every language covers all keys and passes the automated checks. German, French, Italian and Portuguese (Brazil) have no native reviewer on record, so treat their wording as unverified. Corrections are welcome.
 
 ---
 
@@ -269,7 +269,7 @@ Only needed if you want to work on CyberPaste or build it yourself; regular user
 
 #### Development
 
-**Prerequisites:** Node.js 18+, Rust 1.77+, npm
+**Prerequisites:** Node.js 20.19+, npm, and a current stable Rust toolchain (CI uses `dtolnay/rust-toolchain@stable`).
 
 ```bash
 npm install
