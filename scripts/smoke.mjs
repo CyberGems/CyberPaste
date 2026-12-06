@@ -235,7 +235,7 @@ if (APP === 'CyberPaste') {
       !onboardingSource.includes("INSERT INTO settings (key, value) VALUES ('onboarding_result', ?)")) {
     problems.push('onboarding must gate first-run capture and persist completion with its samples');
   }
-  if (!onboardingUi.includes('useTheme(draft?.theme') || !onboardingUi.includes('setDraft(next)') ||
+  if (!/useTheme\(\s*draft\?\.theme/.test(onboardingUi) || !onboardingUi.includes('setDraft(next)') ||
       !onboardingUi.includes("invoke<void>('save_onboarding_draft'")) {
     problems.push('onboarding must apply the selected theme locally and persist its draft');
   }

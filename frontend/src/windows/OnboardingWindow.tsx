@@ -68,7 +68,10 @@ export function OnboardingWindow() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownRef = useRef(false);
   const replay = settings?.onboarding_completed === true;
-  const effectiveTheme = useTheme(draft?.theme ?? settings?.theme ?? 'cyberpaste', draft?.tint ?? settings?.tint);
+  const effectiveTheme = useTheme(
+    draft?.theme ?? settings?.theme ?? 'cyberpaste',
+    draft?.tint ?? settings?.tint
+  );
   useLanguage(draft?.language ?? settings?.language);
 
   useEffect(() => {
@@ -361,7 +364,9 @@ export function OnboardingWindow() {
                       <Check
                         size={13}
                         className={
-                          (draft.tint ?? 'cyan') === tint.id ? 'choice-check' : 'choice-check is-hidden'
+                          (draft.tint ?? 'cyan') === tint.id
+                            ? 'choice-check'
+                            : 'choice-check is-hidden'
                         }
                       />
                     </button>

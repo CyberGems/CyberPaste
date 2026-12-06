@@ -108,7 +108,10 @@ export function tintFaceOf(theme: string, systemIsDark: boolean): 'cyberpaste' |
  * The neutral `dark` theme is silver by design, so a tint has nothing to say
  * there and the caller leaves the CSS as it is.
  */
-export function tintVars(id: unknown, face: 'cyberpaste' | 'dark' | 'light'): Record<string, string> | null {
+export function tintVars(
+  id: unknown,
+  face: 'cyberpaste' | 'dark' | 'light'
+): Record<string, string> | null {
   if (face === 'dark') return null;
   const tint = getTint(id);
   const colors = tint[face];
