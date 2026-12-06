@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberPaste
 PackageUrl: https://cybergems.org/apps/cyberpaste/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberPaste/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Local clipboard history with search, OCR and pinning for Windows
