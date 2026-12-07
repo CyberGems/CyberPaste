@@ -85,9 +85,9 @@ Copia algo, copia tres cosas más y la primera ya no está. CyberPaste guarda un
 <p align="center"><em>Modo Pantalla Completa con historial buscable, carpetas, filtros por tipo, miniaturas e inspector de detalles integrado.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/compact-es.png" alt="Modo Compacto de CyberPaste con lista de alta densidad y pestañas de carpetas" width="620" />
+  <img src="./docs/screenshots/compact-es.png" alt="Modo COMPACT de CyberPaste con lista de alta densidad y pestañas de carpetas" width="620" />
 </p>
-<p align="center"><em>Modo Compacto (<code>Ctrl+M</code>) con lista de alta densidad, miniaturas en línea y navegación entre carpetas.</em></p>
+<p align="center"><em>Modo COMPACT (<code>Ctrl+M</code>) con lista de alta densidad, miniaturas en línea y navegación entre carpetas.</em></p>
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberpaste#capturas).
 
@@ -121,7 +121,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Carpetas**: organiza los clips en carpetas personalizadas con arrastrar y soltar, flechas de navegación horizontal y confirmación de eliminación segura
 - **Favoritos y anclaje**: fija los clips de uso frecuente para que permanezcan arriba
 - **Gestión por lotes**: `Ctrl+Clic` / `Mayús+Clic` para selección múltiple, selección por arrastre (marquesina) y `Ctrl+A` para seleccionar todos los clips visibles; el resaltado sigue solo al conjunto elegido
-- **Dos modos de vista**: Modo Pantalla Completa (cuadrícula multicolumna que llena el área de trabajo respetando la barra de tareas, formato panorámico, selección múltiple) o Modo Compacto (lista de alta densidad con vista previa y navegación horizontal de carpetas)
+- **Dos modos de vista**: Modo Pantalla Completa (cuadrícula multicolumna que llena el área de trabajo respetando la barra de tareas, formato panorámico, selección múltiple) o Modo COMPACT (lista de alta densidad con vista previa y navegación horizontal de carpetas)
 - **Panel de detalles reactivo**: pulsa `I` para abrir una columna integrada en Pantalla Completa con vista previa, ranura, metadatos, navegación anterior/siguiente, zoom de texto persistente, zoom centrado y paneo de imágenes, además del recuento de clips en selecciones múltiples
 - **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con búsqueda en los seis idiomas de la interfaz, pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
 - **Retención automática del historial**: política configurable de borrado automático en segundo plano para limpiar clips antiguos
@@ -207,7 +207,7 @@ Puedes verificar el archivo de forma independiente: compara el SHA con el releas
 Un perfil nuevo abre una bienvenida de tres pasos. Los perfiles existentes abren su historial como siempre.
 
 1. **Idioma:** elige el idioma de la aplicación y de los clips de ejemplo.
-2. **Apariencia:** selecciona un tema, que se aplica al instante, y elige Compacta o Completa con los esquemas de las vistas.
+2. **Apariencia:** selecciona un tema, que se aplica al instante, y elige COMPACT o Completa con los esquemas de las vistas.
 3. **Primera copia:** prueba el botón de copia, consulta el atajo global y decide si quieres incluir cinco clips de ejemplo. Los ejemplos están activados por defecto.
 
 ![Bienvenida: temas en vivo y esquemas de las vistas](./docs/screenshots/onboarding-appearance-es.png)
@@ -311,7 +311,7 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 | Tecla | Acción |
 |---|---|
 | `Ctrl+Shift+V` | Alternar la ventana del portapapeles (personalizable) |
-| `Ctrl+M` | Alternar el modo de vista Completo / Compacto (personalizable) |
+| `Ctrl+M` | Alternar el modo de vista Completo / COMPACT (personalizable) |
 
 ### Ventana
 
@@ -328,8 +328,8 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 | Tecla | Acción |
 |---|---|
 | `↑` `↓` | Navegar por los clips (dirección de la lista) |
-| `←` `→` | Moverse entre tarjetas (Modo Pantalla Completa) o cambiar de carpeta (Modo Compacto) |
-| `Ctrl+←` / `Ctrl+→` | Cambia de carpeta en ambos modos; en Compacto, Izquierda/Derecha solas también cambian de carpeta. |
+| `←` `→` | Moverse entre tarjetas (Modo Pantalla Completa) o cambiar de carpeta (Modo COMPACT) |
+| `Ctrl+←` / `Ctrl+→` | Cambia de carpeta en ambos modos; en COMPACT, Izquierda/Derecha solas también cambian de carpeta. |
 | `Intro` | Pegar el clip seleccionado (con inyección de pegado automático) |
 | `Ctrl+C` | Copiar el clip seleccionado al portapapeles (sin pegar) |
 | `Ctrl+Intro` | Copiar el clip seleccionado como texto plano (sin pegar) |
@@ -348,18 +348,18 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 | `Ctrl+K` | Pausar / reanudar el monitoreo del portapapeles |
 | `Ctrl+Z` | Deshacer el borrado |
 | `Ctrl+F` | Enfocar el campo de búsqueda |
-| `Ctrl+H` | Completo: muestra la búsqueda y alterna el historial; Compacto: alterna el historial. |
+| `Ctrl+H` | Completo: muestra la búsqueda y alterna el historial; COMPACT: alterna el historial. |
 | `Ctrl+A` | Seleccionar todos los clips visibles (modo por lotes) |
-| `Ctrl+1` … `Ctrl+9` | Pegar directamente el clip n.º N (Modo Compacto) |
+| `Ctrl+1` … `Ctrl+9` | Pegar directamente el clip n.º N (Modo COMPACT) |
 | `Mayús+F10` / tecla Menú contextual | Abrir el menú contextual del clip seleccionado |
 | `Supr` | Eliminar el elemento seleccionado |
 | `Escape` | Limpiar la búsqueda / cerrar la ventana o el modal |
-| `Ctrl+Rueda` | Ajustar el zoom de la cuadrícula en el Modo Pantalla Completa (0,6x – 1,75x) o la densidad de filas en el Modo Compacto (Pequeño / Mediano / Grande); las vistas previas del panel usan sus propios controles |
+| `Ctrl+Rueda` | Ajustar el zoom de la cuadrícula en el Modo Pantalla Completa (0,6x – 1,75x) o la densidad de filas en el Modo COMPACT (Pequeño / Mediano / Grande); las vistas previas del panel usan sus propios controles |
 | `Ctrl+↑` / `Ctrl+↓` | Aumentar / reducir el zoom de la cuadrícula en modo Completo en 10 puntos porcentuales (60 %–175 %) |
 
 > **Zoom de cuadrícula:** `Ctrl+↑` y `Ctrl+↓` funcionan fuera de los campos editables en modo Completo. Los botones de zoom también muestran estos atajos; el botón central del porcentaje restablece la cuadrícula al 100 %.
 
-> **Historial de búsqueda:** Enfocar la búsqueda en modo Completo o Compacto abre automáticamente las búsquedas recientes debajo del campo.
+> **Historial de búsqueda:** Enfocar la búsqueda en modo Completo o COMPACT abre automáticamente las búsquedas recientes debajo del campo.
 
 ### Editor
 

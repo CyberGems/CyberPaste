@@ -12,6 +12,7 @@ All notable changes to CyberPaste are documented here.
 - Offer the full Unicode emoji set and search emojis in every shipped language.
 - Offer the six installer languages in a selection dialog with a localized title.
 - Add Dogecoin to the crypto donation table.
+- Name the compact view COMPACT wherever it appears as a mode name, and keep the localized word only when describing the window itself.
 
 ### 🇪🇸 Español
 
@@ -21,6 +22,7 @@ All notable changes to CyberPaste are documented here.
 - Ofrece el conjunto Unicode completo de emojis y búsqueda en todos los idiomas publicados.
 - Ofrece los seis idiomas del instalador en un selector con título localizado.
 - Añade Dogecoin a la tabla de donaciones.
+- Nombra la vista compacta COMPACT allí donde aparece como nombre del modo, y conserva la palabra traducida solo al describir la ventana.
 
 ## [1.34.0] - 2026-11-30
 

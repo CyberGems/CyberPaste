@@ -85,9 +85,9 @@ Copy something, copy three more things, and the first one is already gone. Cyber
 <p align="center"><em>Full mode with searchable clipboard grid, folders, filter chips, image previews and the integrated Details panel.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/compact-en.png" alt="CyberPaste Compact mode showing high-density clipboard list and folder pills" width="620" />
+  <img src="./docs/screenshots/compact-en.png" alt="CyberPaste COMPACT mode showing high-density clipboard list and folder pills" width="620" />
 </p>
-<p align="center"><em>Compact mode (<code>Ctrl+M</code>) with a focused high-density list, inline thumbnails and folder navigation.</em></p>
+<p align="center"><em>COMPACT mode (<code>Ctrl+M</code>) with a focused high-density list, inline thumbnails and folder navigation.</em></p>
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberpaste#screenshots).
 
@@ -121,7 +121,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Folders** — Organize clips into custom folders with drag & drop, horizontal navigation chevrons, and safe deletion confirmation
 - **Favorites & Pinning** — Pin frequently used clips that stay at the top
 - **Bulk Management** — `Ctrl+Click` / `Shift+Click` for multi-select, marquee drag selection, and `Ctrl+A` to select all visible clips; marquee highlighting follows only the selected set
-- **Dual View Modes** — Full Screen Mode (screen-filling multi-column grid that respects the taskbar, panoramic cards, marquee selection) or Compact Mode (high-density list with hover peek and horizontal folder navigation)
+- **Dual View Modes** — Full Screen Mode (screen-filling multi-column grid that respects the taskbar, panoramic cards, marquee selection) or COMPACT Mode (high-density list with hover peek and horizontal folder navigation)
 - **Reactive Details Panel** — Press `I` for a Full-mode layout column with live preview, clip slot, metadata, previous/next navigation, persistent text zoom, centered image zoom and pan, plus a selected-count preview for bulk selections
 - **Emoji Mode & Instant Paste** — Dedicated emoji picker with search in all six interface languages, category tabs, isolated search history, and multi-paste when pinned
 - **Automatic History Retention** — Configurable background auto-deletion to automatically clean up older clips
@@ -207,7 +207,7 @@ You can verify the file independently: compare the SHA with the GitHub release, 
 A new profile opens a three-step welcome assistant. Existing profiles open their history as usual.
 
 1. **Language:** choose the language for the app and the example clips.
-2. **Appearance:** select a theme, which applies immediately, and choose Compact or Full using the schematic previews.
+2. **Appearance:** select a theme, which applies immediately, and choose COMPACT or Full using the schematic previews.
 3. **First copy:** try the copy button, review the global shortcut and choose whether to include five example clips. Examples are enabled by default.
 
 ![Welcome assistant: live themes and schematic view previews](./docs/screenshots/onboarding-appearance-en.png)
@@ -224,7 +224,7 @@ CyberPaste records everything you copy and keeps it on your PC: no account, no c
 2. Press `Ctrl+Shift+V` to open your clipboard history.
 3. Search or scroll to the clip you need, then click to paste it back.
 
-Use `Ctrl+M` to switch between Full and Compact view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
+Use `Ctrl+M` to switch between Full and COMPACT view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
 
 New profiles start with Details open. By default, reopening CyberPaste clears the previous search and returns to the configured view and folder; change **Reset view on paste** in Settings to keep your browsing context.
 
@@ -311,7 +311,7 @@ This project also builds on open-source components including Tauri, React, SQLit
 | Key | Action |
 |---|---|
 | `Ctrl+Shift+V` | Toggle clipboard window (customizable) |
-| `Ctrl+M` | Toggle Full / Compact view mode (customizable) |
+| `Ctrl+M` | Toggle Full / COMPACT view mode (customizable) |
 
 ### Window
 
@@ -328,8 +328,8 @@ This project also builds on open-source components including Tauri, React, SQLit
 | Key | Action |
 |---|---|
 | `↑` `↓` | Navigate clips (list direction) |
-| `←` `→` | Move between cards (Full Screen mode) or switch folders (Compact mode) |
-| `Ctrl+←` / `Ctrl+→` | Switch folders in both modes; in Compact, Left/Right alone also switch folders. |
+| `←` `→` | Move between cards (Full Screen mode) or switch folders (COMPACT mode) |
+| `Ctrl+←` / `Ctrl+→` | Switch folders in both modes; in COMPACT, Left/Right alone also switch folders. |
 | `Enter` | Paste selected clip (with auto-paste injection) |
 | `Ctrl+C` | Copy selected clip to clipboard (no paste) |
 | `Ctrl+Enter` | Copy selected clip as plain text (no paste) |
@@ -348,18 +348,18 @@ This project also builds on open-source components including Tauri, React, SQLit
 | `Ctrl+K` | Pause / resume clipboard monitoring |
 | `Ctrl+Z` | Undo delete |
 | `Ctrl+F` | Focus search input |
-| `Ctrl+H` | Full: reveal search and toggle history; Compact: toggle history. |
+| `Ctrl+H` | Full: reveal search and toggle history; COMPACT: toggle history. |
 | `Ctrl+A` | Select all visible clips (bulk mode) |
-| `Ctrl+1` … `Ctrl+9` | Paste clip #N directly (Compact mode) |
+| `Ctrl+1` … `Ctrl+9` | Paste clip #N directly (COMPACT mode) |
 | `Shift+F10` / Context Menu key | Open the selected clip's context menu |
 | `Delete` | Delete selected item |
 | `Escape` | Clear search / close modal or window |
-| `Ctrl+Wheel` | Adjust grid zoom in Full Screen mode (0.6x – 1.75x) or row density in Compact mode (Small / Medium / Large); details previews use their own zoom controls |
+| `Ctrl+Wheel` | Adjust grid zoom in Full Screen mode (0.6x – 1.75x) or row density in COMPACT mode (Small / Medium / Large); details previews use their own zoom controls |
 | `Ctrl+↑` / `Ctrl+↓` | Increase / decrease the Full-mode grid zoom by 10 percentage points (60%–175%) |
 
 > **Grid zoom:** `Ctrl+↑` and `Ctrl+↓` work outside editable fields in Full mode. The zoom buttons also show these shortcuts; the center percentage button resets the grid to 100%.
 
-> **Search history:** Focusing search in Full or Compact mode automatically opens recent searches below the field.
+> **Search history:** Focusing search in Full or COMPACT mode automatically opens recent searches below the field.
 
 ### Editor
 
