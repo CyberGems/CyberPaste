@@ -406,6 +406,33 @@ test('typography reports an ASCII hyphen in a sort label as its own defect', () 
   assert.match(found[0].hint, /en dash/);
 });
 
+test('typography flags a translated COMPACT mode name in every language', () => {
+  // f20d808 localized the title-bar badge and shipped "Compacta" in Spanish.
+  // The mode name is a product surface, not prose, so it must not be translated.
+  for (const locale of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const found = typography(locale, [['compact.badge', 'Compacta']]);
+    assert.equal(found.length, 1, `${locale} should flag the translated badge`);
+    assert.equal(found[0].rule, 'translated product name');
+    assert.match(found[0].hint, /COMPACT/);
+  }
+});
+
+test('typography accepts COMPACT as the mode name in every language', () => {
+  for (const locale of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    assert.deepEqual(
+      typography(locale, [['compact.badge', 'COMPACT']]),
+      [],
+      `${locale} should accept the fixed name`
+    );
+  }
+});
+
+test('the fixed-name rule keys on the full path, not on any badge', () => {
+  // A different badge elsewhere is free to be translated.
+  assert.deepEqual(typography('es', [['viewer.badge', 'VISOR']]), []);
+  assert.deepEqual(typography('es', [['settings.badge', 'Compacta']]), []);
+});
+
 // Per-language tables. CyberPaste shipped one in its suite list and read it with
 // a language index, so the four other languages got undefined. No key is
 // involved, which is why no other check sees it. The rule counts languages

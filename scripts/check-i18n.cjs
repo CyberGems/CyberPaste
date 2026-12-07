@@ -180,6 +180,16 @@ const TYPOGRAPHY_RULES = [
 /** The sort menu's two labels, identical in every shipped language. */
 const SORT_LABELS = { quickAccessSortName: 'A–Z', quickAccessSortNameDescending: 'Z–A' };
 
+/**
+ * Fixed words that name a product surface, identical in every shipped language.
+ * Translating one turns a mode name into prose: the title-bar badge read
+ * "Compacta" in Spanish after a guard-driven sweep localized it, which broke
+ * the product's own naming. Describing the window in prose is still localized;
+ * the name itself is not. The key is the full flattened path, so a different
+ * `badge` elsewhere is unaffected.
+ */
+const FIXED_LABELS = { 'compact.badge': 'COMPACT' };
+
 /** Every typographic defect in one catalog, as {key, rule, hint, value}. */
 function typographyProblems(locale, values) {
   const problems = [];
@@ -205,6 +215,14 @@ function typographyProblems(locale, values) {
         hint: ascii
           ? `Use an en dash: ${SORT_LABELS[leaf]}, not ${value}.`
           : `The sort buttons read ${SORT_LABELS[leaf]} in every language.`,
+        value,
+      });
+    }
+    if (key in FIXED_LABELS && value !== FIXED_LABELS[key]) {
+      problems.push({
+        key,
+        rule: 'translated product name',
+        hint: `The mode name reads ${FIXED_LABELS[key]} in every language; describe the window in prose instead.`,
         value,
       });
     }
@@ -1071,6 +1089,7 @@ module.exports = {
   typographyProblems,
   TYPOGRAPHY_RULES,
   SORT_LABELS,
+  FIXED_LABELS,
   placeholders,
   pluralBase,
   isExtraPluralForm,
