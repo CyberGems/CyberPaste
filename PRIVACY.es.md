@@ -2,7 +2,7 @@
 
 CyberPaste funciona en tu PC y guarda tus datos en tu PC. **No tiene cuenta, telemetría, SDK de analítica ni anuncios.** Las acciones de IA envían el clip seleccionado y tu prompt al proveedor configurado solo cuando las ejecutas.
 
-El historial y las imágenes están en `%APPDATA%\CyberPaste\`; los ajustes están en `%APPDATA%\me.cybergems.cyberpaste\settings.json`. Las claves de IA están protegidas con DPAPI dentro de ese archivo. El instalador no elimina los datos de la app; la carpeta se conserva.
+El historial, las imágenes y `settings.json` están en `%APPDATA%\CyberPaste\`. Las claves de IA están protegidas con DPAPI dentro de ese archivo. El instalador no elimina los datos de la app; la carpeta se conserva.
 
 ## Cuándo CyberPaste se conecta a internet
 

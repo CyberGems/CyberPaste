@@ -2,7 +2,7 @@
 
 CyberPaste runs on your PC and keeps your data on your PC. It has **no account, no telemetry, no analytics SDK and no ads**. AI actions send the selected clip and your prompt to your configured provider only when you run them.
 
-Clipboard history and images live under `%APPDATA%\CyberPaste\`; settings live at `%APPDATA%\me.cybergems.cyberpaste\settings.json`. AI keys are DPAPI-protected inside that settings file. The installer does not remove app data; the data folder is kept.
+Clipboard history, images and `settings.json` live under `%APPDATA%\CyberPaste\`. AI keys are DPAPI-protected inside that settings file. The installer does not remove app data; the data folder is kept.
 
 ## When CyberPaste goes online
 
