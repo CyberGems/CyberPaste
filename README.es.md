@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cyberpaste/">
+    <img src="https://cybergems.org/featured/cyberpaste-es.webp" alt="Vista destacada de CyberPaste en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Índice

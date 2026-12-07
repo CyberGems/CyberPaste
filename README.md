@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cyberpaste/">
+    <img src="https://cybergems.org/featured/cyberpaste-en.webp" alt="CyberPaste featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
