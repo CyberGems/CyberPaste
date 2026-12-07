@@ -2297,13 +2297,6 @@ function App() {
           refreshCurrentFolder();
         }
         refreshTotalCount();
-
-        // Close window after paste unless pinned
-        if (!settingsRef.current?.pinned) {
-          setTimeout(() => {
-            appWindow.hide().catch((err) => console.error('Failed to hide window:', err));
-          }, 150);
-        }
       } catch (error) {
         console.error('Failed to paste clip:', error);
       }

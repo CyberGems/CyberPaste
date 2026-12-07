@@ -33,7 +33,10 @@ use windows::Win32::System::ProcessStatus::{GetModuleBaseNameW, GetModuleFileNam
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ};
 #[cfg(target_os = "windows")]
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_INSERT, VK_SHIFT,
+    GetAsyncKeyState, MapVirtualKeyW, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT,
+    KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, VIRTUAL_KEY,
+    VK_CONTROL, VK_INSERT, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_RCONTROL,
+    VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_V,
 };
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -2598,53 +2601,284 @@ unsafe fn extract_icon(path: &str) -> Option<String> {
 }
 
 #[cfg(target_os = "windows")]
-pub fn send_paste_input() {
-    log::info!("send_paste_input: sending Shift+Insert");
-    unsafe {
-        let inputs = vec![
-            INPUT {
-                r#type: INPUT_KEYBOARD,
-                Anonymous: windows::Win32::UI::Input::KeyboardAndMouse::INPUT_0 {
-                    ki: KEYBDINPUT {
-                        wVk: VK_SHIFT,
-                        ..Default::default()
-                    },
-                },
-            },
-            INPUT {
-                r#type: INPUT_KEYBOARD,
-                Anonymous: windows::Win32::UI::Input::KeyboardAndMouse::INPUT_0 {
-                    ki: KEYBDINPUT {
-                        wVk: VK_INSERT,
-                        ..Default::default()
-                    },
-                },
-            },
-            INPUT {
-                r#type: INPUT_KEYBOARD,
-                Anonymous: windows::Win32::UI::Input::KeyboardAndMouse::INPUT_0 {
-                    ki: KEYBDINPUT {
-                        wVk: VK_INSERT,
-                        dwFlags: KEYEVENTF_KEYUP,
-                        ..Default::default()
-                    },
-                },
-            },
-            INPUT {
-                r#type: INPUT_KEYBOARD,
-                Anonymous: windows::Win32::UI::Input::KeyboardAndMouse::INPUT_0 {
-                    ki: KEYBDINPUT {
-                        wVk: VK_SHIFT,
-                        dwFlags: KEYEVENTF_KEYUP,
-                        ..Default::default()
-                    },
-                },
-            },
-        ];
+const INTER_KEY_DELAY_MS: u64 = 25;
+#[cfg(target_os = "windows")]
+const MODIFIER_WAIT_TIMEOUT_MS: u64 = 400;
+#[cfg(target_os = "windows")]
+const MODIFIER_POLL_MS: u64 = 10;
+#[cfg(target_os = "windows")]
+const FOCUS_POLL_TIMEOUT_MS: u64 = 250;
+#[cfg(target_os = "windows")]
+const FOCUS_POLL_INTERVAL_MS: u64 = 15;
+#[cfg(target_os = "windows")]
+const FOCUS_SETTLE_DELAY_MS: u64 = 50;
 
-        let result = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
-        log::info!("send_paste_input: SendInput returned {}", result);
+/// Build a virtual-key `INPUT` event with hardware scan code populated and without `KEYEVENTF_SCANCODE`.
+#[cfg(target_os = "windows")]
+fn build_keyboard_input(
+    vk: VIRTUAL_KEY,
+    scan_code: u16,
+    key_up: bool,
+    extended: bool,
+) -> INPUT {
+    let mut flags = KEYBD_EVENT_FLAGS(0);
+    if extended {
+        flags |= KEYEVENTF_EXTENDEDKEY;
     }
+    if key_up {
+        flags |= KEYEVENTF_KEYUP;
+    }
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: vk,
+                wScan: scan_code,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    }
+}
+
+/// Resolve the hardware scan code for a virtual key on the active layout.
+#[cfg(target_os = "windows")]
+fn scan_code_for_vk(vk: VIRTUAL_KEY) -> u16 {
+    unsafe { MapVirtualKeyW(vk.0 as u32, MAPVK_VK_TO_VSC) as u16 }
+}
+
+/// Determine whether the current foreground window matches the target window or belongs to the same process.
+#[cfg(target_os = "windows")]
+fn foreground_matches_target(
+    fg_hwnd: isize,
+    target_hwnd: isize,
+    fg_pid: u32,
+    target_pid: u32,
+) -> bool {
+    fg_hwnd != 0 && (fg_hwnd == target_hwnd || (target_pid != 0 && fg_pid == target_pid))
+}
+
+/// Encode `(bit_index, is_down)` pairs into a compact modifier diagnostic bitmask.
+#[cfg(target_os = "windows")]
+fn modifier_mask_from_states(states: &[(u8, bool)]) -> u8 {
+    states
+        .iter()
+        .fold(0u8, |mask, &(bit, down)| if down { mask | (1 << bit) } else { mask })
+}
+
+#[cfg(target_os = "windows")]
+fn current_modifier_mask() -> u8 {
+    let is_down = |vk: VIRTUAL_KEY| -> bool {
+        unsafe { (GetAsyncKeyState(vk.0 as i32) as u16 & 0x8000) != 0 }
+    };
+    modifier_mask_from_states(&[
+        (0, is_down(VK_LCONTROL) || is_down(VK_RCONTROL) || is_down(VK_CONTROL)),
+        (1, is_down(VK_LSHIFT) || is_down(VK_RSHIFT) || is_down(VK_SHIFT)),
+        (2, is_down(VK_LMENU) || is_down(VK_RMENU) || is_down(VK_MENU)),
+        (3, is_down(VK_LWIN) || is_down(VK_RWIN)),
+    ])
+}
+
+/// Wait briefly for physically held modifier keys (e.g. from the launcher hotkey) to be released.
+#[cfg(target_os = "windows")]
+fn wait_for_modifiers_release() -> (u8, u8, u64) {
+    let initial = current_modifier_mask();
+    if initial == 0 {
+        return (0, 0, 0);
+    }
+    let start = std::time::Instant::now();
+    let timeout = std::time::Duration::from_millis(MODIFIER_WAIT_TIMEOUT_MS);
+    let poll = std::time::Duration::from_millis(MODIFIER_POLL_MS);
+    let mut remaining = initial;
+    while remaining != 0 && start.elapsed() < timeout {
+        std::thread::sleep(poll);
+        remaining = current_modifier_mask();
+    }
+    (initial, remaining, start.elapsed().as_millis() as u64)
+}
+
+#[cfg(target_os = "windows")]
+fn window_pid(hwnd: windows::Win32::Foundation::HWND) -> u32 {
+    if hwnd.0.is_null() {
+        return 0;
+    }
+    let mut pid: u32 = 0;
+    unsafe {
+        windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId(hwnd, Some(&mut pid));
+    }
+    pid
+}
+
+/// Restore the target window to foreground and wait for focus to settle before injecting keys.
+#[cfg(target_os = "windows")]
+fn restore_target_foreground(target_hwnd: isize) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible,
+        SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOWNA,
+    };
+
+    let hwnd = HWND(target_hwnd as _);
+    if target_hwnd == 0 || !unsafe { IsWindow(Some(hwnd)) }.as_bool() {
+        log::warn!(
+            "paste_inject: invalid target_hwnd=0x{:x}, skipping foreground restore",
+            target_hwnd
+        );
+        std::thread::sleep(std::time::Duration::from_millis(FOCUS_SETTLE_DELAY_MS));
+        return;
+    }
+
+    let target_pid = window_pid(hwnd);
+    let fg_before = unsafe { GetForegroundWindow() };
+    let fg_before_pid = window_pid(fg_before);
+    let mut set_fg_ok = true;
+    let mut used_attach_thread = false;
+
+    if !foreground_matches_target(fg_before.0 as isize, target_hwnd, fg_before_pid, target_pid) {
+        unsafe {
+            if IsIconic(hwnd).as_bool() {
+                let _ = ShowWindow(hwnd, SW_RESTORE);
+            } else if !IsWindowVisible(hwnd).as_bool() {
+                let _ = ShowWindow(hwnd, SW_SHOWNA);
+            }
+            set_fg_ok = SetForegroundWindow(hwnd).as_bool();
+            if !set_fg_ok {
+                let fg_thread = if !fg_before.0.is_null() {
+                    GetWindowThreadProcessId(fg_before, None)
+                } else {
+                    0
+                };
+                let current_thread = GetCurrentThreadId();
+                if fg_thread != 0 && fg_thread != current_thread {
+                    used_attach_thread = AttachThreadInput(current_thread, fg_thread, true).as_bool();
+                    set_fg_ok = SetForegroundWindow(hwnd).as_bool();
+                    if used_attach_thread {
+                        let _ = AttachThreadInput(current_thread, fg_thread, false);
+                    }
+                }
+            }
+        }
+    }
+
+    let start = std::time::Instant::now();
+    let timeout = std::time::Duration::from_millis(FOCUS_POLL_TIMEOUT_MS);
+    let poll = std::time::Duration::from_millis(FOCUS_POLL_INTERVAL_MS);
+    let mut fg_after = unsafe { GetForegroundWindow() };
+    let mut matched = foreground_matches_target(
+        fg_after.0 as isize,
+        target_hwnd,
+        window_pid(fg_after),
+        target_pid,
+    );
+
+    while !matched && start.elapsed() < timeout {
+        std::thread::sleep(poll);
+        fg_after = unsafe { GetForegroundWindow() };
+        matched = foreground_matches_target(
+            fg_after.0 as isize,
+            target_hwnd,
+            window_pid(fg_after),
+            target_pid,
+        );
+    }
+
+    let waited_ms = start.elapsed().as_millis() as u64;
+    if matched {
+        std::thread::sleep(std::time::Duration::from_millis(FOCUS_SETTLE_DELAY_MS));
+        log::debug!(
+            "paste_inject: foreground ready target=0x{:x} fg_before=0x{:x} fg_after=0x{:x} set_fg_ok={} attach={} wait={}ms",
+            target_hwnd,
+            fg_before.0 as isize,
+            fg_after.0 as isize,
+            set_fg_ok,
+            used_attach_thread,
+            waited_ms
+        );
+    } else {
+        log::warn!(
+            "paste_inject: foreground mismatch target=0x{:x} (pid={}) fg_before=0x{:x} fg_after=0x{:x} (pid={}) set_fg_ok={} attach={} wait={}ms",
+            target_hwnd,
+            target_pid,
+            fg_before.0 as isize,
+            fg_after.0 as isize,
+            window_pid(fg_after),
+            set_fg_ok,
+            used_attach_thread,
+            waited_ms
+        );
+    }
+}
+
+/// Inject a modifier+key paste chord in four paced `SendInput` steps with hardware scan codes.
+#[cfg(target_os = "windows")]
+fn send_key_combo_phased(
+    label: &str,
+    modifier_vk: VIRTUAL_KEY,
+    key_vk: VIRTUAL_KEY,
+    key_extended: bool,
+) {
+    let (initial_mod_mask, remaining_mod_mask, mod_wait_ms) = wait_for_modifiers_release();
+    let mod_scan = scan_code_for_vk(modifier_vk);
+    let key_scan = scan_code_for_vk(key_vk);
+
+    let sequence = [
+        build_keyboard_input(modifier_vk, mod_scan, false, false),
+        build_keyboard_input(key_vk, key_scan, false, key_extended),
+        build_keyboard_input(key_vk, key_scan, true, key_extended),
+        build_keyboard_input(modifier_vk, mod_scan, true, false),
+    ];
+
+    let delay = std::time::Duration::from_millis(INTER_KEY_DELAY_MS);
+    let mut sent_counts = [0u32; 4];
+
+    for (idx, input) in sequence.iter().enumerate() {
+        let sent = unsafe {
+            SendInput(std::slice::from_ref(input), std::mem::size_of::<INPUT>() as i32)
+        };
+        sent_counts[idx] = sent;
+        if sent == 0 {
+            let err = unsafe { windows::Win32::Foundation::GetLastError() };
+            log::warn!(
+                "paste_inject({}): step {} SendInput returned 0 (last_error={:?})",
+                label,
+                idx,
+                err
+            );
+        }
+        if idx + 1 < sequence.len() {
+            std::thread::sleep(delay);
+        }
+    }
+
+    log::debug!(
+        "paste_inject({}): mod_vk=0x{:02x} (scan=0x{:02x}) key_vk=0x{:02x} (scan=0x{:02x}) mods_init=0x{:x} mods_rem=0x{:x} mod_wait={}ms sent={:?}",
+        label,
+        modifier_vk.0,
+        mod_scan,
+        key_vk.0,
+        key_scan,
+        initial_mod_mask,
+        remaining_mod_mask,
+        mod_wait_ms,
+        sent_counts
+    );
+}
+
+#[cfg(target_os = "windows")]
+pub fn send_ctrl_v_paste_input(target_hwnd: Option<isize>) {
+    if let Some(hwnd_val) = target_hwnd.filter(|&h| h != 0) {
+        restore_target_foreground(hwnd_val);
+    } else {
+        std::thread::sleep(std::time::Duration::from_millis(FOCUS_SETTLE_DELAY_MS));
+    }
+    send_key_combo_phased("Ctrl+V", VK_LCONTROL, VK_V, false);
+}
+
+#[cfg(target_os = "windows")]
+pub fn send_paste_input() {
+    send_key_combo_phased("Shift+Insert", VK_LSHIFT, VK_INSERT, true);
 }
 
 pub fn strip_html_tags(html: &str) -> String {
@@ -3845,5 +4079,67 @@ mod tests {
         let content1 = serde_json::to_vec(&sorted1).unwrap();
         let content2 = serde_json::to_vec(&sorted2).unwrap();
         assert_eq!(calculate_hash(&content1), calculate_hash(&content2));
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn keyboard_input_sets_scan_codes_and_flags_without_scancode_mode() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::KEYEVENTF_SCANCODE;
+
+        for (vk, key_up, extended) in [
+            (VK_LCONTROL, false, false),
+            (VK_LCONTROL, true, false),
+            (VK_V, false, false),
+            (VK_V, true, false),
+            (VK_LSHIFT, false, false),
+            (VK_LSHIFT, true, false),
+            (VK_INSERT, false, true),
+            (VK_INSERT, true, true),
+        ] {
+            let scan = scan_code_for_vk(vk);
+            assert_ne!(scan, 0, "expected non-zero scan code for vk {:?}", vk);
+
+            let input = build_keyboard_input(vk, scan, key_up, extended);
+            assert_eq!(input.r#type, INPUT_KEYBOARD);
+            let ki = unsafe { input.Anonymous.ki };
+            assert_eq!(ki.wVk, vk);
+            assert_eq!(ki.wScan, scan);
+            assert_eq!(ki.dwFlags & KEYEVENTF_SCANCODE, KEYBD_EVENT_FLAGS(0));
+            assert_eq!(
+                (ki.dwFlags & KEYEVENTF_KEYUP) != KEYBD_EVENT_FLAGS(0),
+                key_up
+            );
+            assert_eq!(
+                (ki.dwFlags & KEYEVENTF_EXTENDEDKEY) != KEYBD_EVENT_FLAGS(0),
+                extended
+            );
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn foreground_match_handles_exact_same_pid_and_mismatch() {
+        assert!(foreground_matches_target(100, 100, 10, 10));
+        assert!(foreground_matches_target(200, 100, 10, 10));
+        assert!(!foreground_matches_target(200, 100, 20, 10));
+        assert!(!foreground_matches_target(200, 100, 0, 0));
+        assert!(!foreground_matches_target(0, 100, 10, 10));
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn modifier_mask_encodes_expected_bits() {
+        assert_eq!(
+            modifier_mask_from_states(&[(0, false), (1, false), (2, false), (3, false)]),
+            0
+        );
+        assert_eq!(
+            modifier_mask_from_states(&[(0, true), (1, false), (2, true), (3, false)]),
+            0b0101
+        );
+        assert_eq!(
+            modifier_mask_from_states(&[(0, true), (1, true), (2, true), (3, true)]),
+            0b1111
+        );
     }
 }

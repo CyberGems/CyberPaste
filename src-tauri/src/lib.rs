@@ -1977,15 +1977,16 @@ pub fn animate_window_hide(
             s.view_mode.clone()
         };
         if view_mode == "compact" {
-            // Save last position for potential reuse
-            if let Ok(pos) = window.outer_position() {
+            let compact_pos = window.outer_position().ok();
+            // Hide before persisting position so disk I/O never delays focus handoff.
+            let _ = window.hide();
+            if let Some(pos) = compact_pos {
                 let manager = window.state::<Arc<crate::settings_manager::SettingsManager>>();
                 let mut s = manager.get();
                 s.compact_last_position_x = Some(pos.x);
                 s.compact_last_position_y = Some(pos.y);
                 let _ = manager.save(s);
             }
-            let _ = window.hide();
         } else {
             // Full mode hides immediately; every show path recomputes the
             // work-area rect, so no repositioning is needed here and resizing

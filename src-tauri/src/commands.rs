@@ -116,7 +116,7 @@ pub async fn paste_text(
         crate::animate_window_hide(
             &window,
             Some(Box::new(move || {
-                std::thread::sleep(std::time::Duration::from_millis(100));
+                std::thread::sleep(std::time::Duration::from_millis(50));
                 simulate_ctrl_v_with_target(target_hwnd);
             })),
         );
@@ -1677,7 +1677,7 @@ pub async fn paste_clip(
                     crate::animate_window_hide(
                         &window,
                         Some(Box::new(move || {
-                            std::thread::sleep(std::time::Duration::from_millis(100));
+                            std::thread::sleep(std::time::Duration::from_millis(50));
                             simulate_ctrl_v_with_target(target_hwnd);
                         })),
                     );
@@ -4780,89 +4780,10 @@ pub fn simulate_ctrl_v_with_target(target_hwnd: isize) {
 }
 
 fn simulate_ctrl_v_internal(target_hwnd: Option<isize>) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::Input::KeyboardAndMouse::{
-        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
-        VK_CONTROL, VK_V,
-    };
-    use windows::Win32::UI::WindowsAndMessaging::{
-        IsIconic, IsWindowVisible, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOWNA,
-    };
-
-    // Restore the target window to foreground
-    if let Some(hwnd_val) = target_hwnd {
-        let hwnd = HWND(hwnd_val as _);
-        if !hwnd.0.is_null() {
-            unsafe {
-                // Only change visibility if needed — don't touch maximized windows
-                if IsIconic(hwnd).as_bool() {
-                    let _ = ShowWindow(hwnd, SW_RESTORE);
-                } else if !IsWindowVisible(hwnd).as_bool() {
-                    let _ = ShowWindow(hwnd, SW_SHOWNA);
-                }
-                let _ = SetForegroundWindow(hwnd);
-            }
-            std::thread::sleep(std::time::Duration::from_millis(100));
-        }
-    }
-
-    // Small delay to ensure clipboard is ready
-    std::thread::sleep(std::time::Duration::from_millis(50));
-
-    let inputs: [INPUT; 4] = [
-        INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VK_CONTROL,
-                    wScan: 0,
-                    dwFlags: KEYBD_EVENT_FLAGS(0),
-                    time: 0,
-                    dwExtraInfo: std::ptr::null::<()>() as _,
-                },
-            },
-        },
-        INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VK_V,
-                    wScan: 0,
-                    dwFlags: KEYBD_EVENT_FLAGS(0),
-                    time: 0,
-                    dwExtraInfo: std::ptr::null::<()>() as _,
-                },
-            },
-        },
-        INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VK_V,
-                    wScan: 0,
-                    dwFlags: KEYEVENTF_KEYUP,
-                    time: 0,
-                    dwExtraInfo: std::ptr::null::<()>() as _,
-                },
-            },
-        },
-        INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VK_CONTROL,
-                    wScan: 0,
-                    dwFlags: KEYEVENTF_KEYUP,
-                    time: 0,
-                    dwExtraInfo: std::ptr::null::<()>() as _,
-                },
-            },
-        },
-    ];
-
-    unsafe {
-        let _ = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
-    }
+    #[cfg(target_os = "windows")]
+    crate::clipboard::send_ctrl_v_paste_input(target_hwnd);
+    #[cfg(not(target_os = "windows"))]
+    let _ = target_hwnd;
 }
 
 use once_cell::sync::Lazy;
