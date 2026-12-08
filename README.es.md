@@ -151,7 +151,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Inyección de pegado automático**: pega los clips seleccionados directamente en la aplicación activa
 
 ### 🎨 Personalización
-- **4 opciones de tema:** CyberPaste, Oscuro, Claro y Sistema (sigue a Windows)
+- **3 temas + Sistema:** CyberPaste, Oscuro y Claro, más Sistema para seguir a Windows (CyberPaste si está en oscuro, Claro si está en claro)
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
 - **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 

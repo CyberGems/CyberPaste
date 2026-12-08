@@ -151,7 +151,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Auto-Paste Injection** — Paste selected clips directly into the active application
 
 ### 🎨 Customization
-- **4 Theme Options:** CyberPaste, Dark, Light and System (follows Windows)
+- **3 Themes + System:** CyberPaste, Dark and Light, plus System to follow Windows (CyberPaste when dark, Light when light)
 - **Mica Effects** — Native Windows Mica & Mica-Alt vibrancies with custom corner radiuses
 - **6 Languages + Auto:** English, Spanish, German, French, Italian and Portuguese (Brazil), fully translated, with automatic system-language detection
 
