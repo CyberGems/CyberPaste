@@ -222,33 +222,38 @@ Lo que sigue resume cada hallazgo de la primera pasada, su evidencia y cómo se 
 
 ---
 
-## Capturas que necesitan regenerarse
+## Capturas regeneradas (2026-12-08)
 
-1. `docs/screenshots/main-en.png` — A-02, A-07
-2. `docs/screenshots/main-es.png` — A-02, A-07
-3. `docs/screenshots/compact-en.png` — A-02
-4. `docs/screenshots/compact-es.png` — A-02
-5. `docs/screenshots/onboarding-appearance-en.png` — A-03 (fila de tintes)
-6. `docs/screenshots/onboarding-appearance-es.png` — A-03 (fila de tintes)
-7. `docs/screenshots/tray-menu-en.png` — A-05, P-17
-8. `docs/screenshots/tray-menu-es.png` — A-05, P-17
-9. `_Website/public/featured/cyberpaste-en.webp` — A-04 (fuera de este repo)
-10. `_Website/public/featured/cyberpaste-es.webp` — A-04 (fuera de este repo)
+La sesión de captura se hizo con `npm run tauri dev` sobre un perfil nuevo (`%APPDATA%\CyberPaste`, apartando el perfil real de 692 clips y restaurándolo después). Cada imagen se comprobó contra el DOM antes de guardarla.
 
-`onboarding-language-en.png`, `onboarding-language-es.png`, `onboarding-ready-en.png`, `onboarding-ready-es.png`, `clip-detail-en.png` y `clip-detail-es.png` no necesitan regenerarse: el contenido, el idioma y el marco coinciden con el código de su commit. El visor se revisó dos veces porque un recorte ampliado sugería contenido añadido; a resolución nativa no lo hay.
+| Archivo | Estado | Qué se verificó |
+|---|---|---|
+| `main-en.png`, `main-es.png` | **Regeneradas** | Vista Full a 1520×906, cinco clips sembrados por el asistente, carpetas `Work`/`Ideas` en EN y `Trabajo`/`Ideas` en ES, panel de detalles abierto, contadores reales (All 3, Text 1, Code 0, Image 1, URL 1) |
+| `compact-en.png`, `compact-es.png` | **Regeneradas** | Vista COMPACT a 620×446, mismos clips y carpetas, contadores de carpeta reales |
+| `onboarding-language-en/es.png` | **Regeneradas** | Paso 1 en primera ejecución, idioma seleccionado y ventana completos en el idioma de la toma |
+| `onboarding-appearance-en/es.png` | **Regeneradas** | Paso 2 en primera ejecución, con la fila de seis tintes que ya existía en el código |
+| `onboarding-ready-en/es.png` | **Regeneradas** | Paso 3 en primera ejecución, con «Start CyberPaste» / «Empezar con CyberPaste» y la casilla de ejemplos |
+| `tray-menu-en.png`, `tray-menu-es.png` | **Siguen en v1.33.0** | Bloqueadas: la regla de orientación exige menú principal a la izquierda y submenú a la derecha, y con la barra de tareas abajo el icono queda a la derecha, así que la app dibuja el submenú a la izquierda. Cumplirla exige mover la barra o recomponer la imagen, y ninguna de las dos se hizo |
+| `_Website/public/featured/cyberpaste-{en,es}.webp` | **Pendiente (A-04)** | No se produjo un par real; la imagen publicada sigue siendo de otra app |
+
+**Corrección a A-03:** la captura anterior de `onboarding-appearance-en.png` mostraba los rótulos «Oscuro» y «Claro» dentro de una ventana inglesa, y la de ES decía «Oscuro» cuando el catálogo ya decía «Gris» en `5de7b8a`. La regeneración lo confirma: el código siempre dibujó «Gray/Light» y «Gris/Claro».
+
+**Clip del portapapeles capturado durante la sesión:** la app de desarrollo registró un fragmento real del portapapeles de Carlos mientras la sesión estaba en marcha. Se detectó en la verificación previa a publicar, se borró de la base de datos de captura y no aparece en ninguna imagen. A partir de ahí el monitoreo se pausó antes de cada toma; el perfil de captura se eliminó al terminar.
+
+`clip-detail-en.png` y `clip-detail-es.png` no se tocan: el visor se revisó dos veces y a resolución nativa no muestra contenido añadido.
 
 ---
 
 ## Límites
 
-- **Nada se ha verificado en vivo.** Todas las conclusiones sobre capturas son inspección de imagen contra código. Podría existir una build local con cambios sin commitear que dibujara lo que muestran; el árbol de trabajo estaba limpio salvo `DOCS_AUDIT-2-PROMPT.md` (sin seguimiento), así que esa hipótesis no tiene apoyo en el repo.
-- **No se abrió la app**, así que no se puede afirmar cómo se ve hoy la 1.34.0 real: solo que las capturas no corresponden al código de su propio commit.
-- **No se editó `_Website`.** A-04 se reporta allí; la corrección en este repo es la referencia del README, que depende de una decisión de Carlos.
+- **La auditoría original fue estática.** Los hallazgos de la pasada 2 se dictaminaron sin abrir la app, comparando imagen contra código.
+- **La sesión de captura del 2026-12-08 sí se hizo en vivo.** Las capturas regeneradas se verificaron contra el DOM y contra `get_settings`/`get_clips` antes de guardarlas, y el par del menú de bandeja se dejó fuera por la regla de orientación.
+- **A-04 sigue abierta.** `_Website/public/featured/cyberpaste-*.webp` no se sustituyó; la decisión entre producir un par real o retirar la referencia está pendiente.
 - **A-08 no se corrige** porque no hay una afirmación falsa que corregir.
 - Los datos incrustados en las capturas (por ejemplo el recuento exacto de caracteres) no se pueden recomputar sin la base de datos de la sesión que las produjo.
 - **Dos afirmaciones de una versión anterior de este informe se retiraron** tras verificarlas contra la imagen a resolución nativa: el supuesto crédito dibujado en el visor (A-06) y los supuestos corchetes dibujados a mano en el onboarding (parte de A-03). Se dejan documentadas como falsos positivos para que no se reabran.
 
 ## Propuestas
 
-1. **Regenerar las 10 capturas de la lista** en una sesión única con un perfil real: sembrar carpetas con nombres del catálogo, capturar los tres pasos del onboarding con la build actual y el menú de bandeja con la versión vigente, y verificar cada imagen contra el DOM antes de guardarla. Alcance: `docs/screenshots/` completo. Requiere abrir la app y es la tarea que cierra A-02, A-03, A-05 y P-17.
-2. **Revisar el origen de `_Website/public/featured/cyberpaste-*.webp`** con Carlos antes de que la referencia siga publicada: la imagen no es de CyberPaste y afecta a los dos README. Alcance: una decisión (revertir la línea o producir un par real) y, si se produce, la misma sesión de captura del punto 1.
+1. **Cerrar el par del menú de bandeja.** La app dibuja el submenú a la izquierda cuando el icono está a la derecha del monitor. Para capturarlo cumpliendo la regla hay que mover la barra de tareas al borde izquierdo, reiniciar Explorer, capturar EN y ES y restaurar la barra. Alcance: `docs/screenshots/tray-menu-{en,es}.png`, la ficha del sitio y A-05/P-17.
+2. **Sustituir `_Website/public/featured/cyberpaste-{en,es}.webp`.** La imagen publicada muestra otra app. Alcance: producir un par real con la ventana capturada en esta sesión o retirar la referencia de los dos README.
