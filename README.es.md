@@ -123,7 +123,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Gestión por lotes**: `Ctrl+Clic` / `Mayús+Clic` para selección múltiple, selección por arrastre (marquesina) y `Ctrl+A` para seleccionar todos los clips visibles; el resaltado sigue solo al conjunto elegido
 - **Dos modos de vista**: Modo Pantalla Completa (cuadrícula multicolumna que llena el área de trabajo respetando la barra de tareas, formato panorámico, selección múltiple) o Modo COMPACT (lista de alta densidad con vista previa y navegación horizontal de carpetas)
 - **Panel de detalles reactivo**: pulsa `I` para abrir una columna integrada en Pantalla Completa con vista previa, ranura, metadatos, navegación anterior/siguiente, zoom de texto persistente, zoom centrado y paneo de imágenes, además del recuento de clips en selecciones múltiples
-- **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con búsqueda en los seis idiomas de la interfaz, pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
+- **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con el conjunto Unicode completo, búsqueda en los seis idiomas de la interfaz, pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
 - **Retención automática del historial**: política configurable de borrado automático en segundo plano para limpiar clips antiguos
 
 ### 🤖 Acciones de IA
@@ -151,7 +151,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Inyección de pegado automático**: pega los clips seleccionados directamente en la aplicación activa
 
 ### 🎨 Personalización
-- **3 temas + Sistema:** CyberPaste, Oscuro y Claro, más Sistema para seguir a Windows (CyberPaste si está en oscuro, Claro si está en claro)
+- **3 temas + Sistema:** CyberPaste, Oscuro y Claro, más Sistema para seguir a Windows (CyberPaste si está en oscuro, Claro si está en claro); seis tintes de acento colorean CyberPaste y Claro, mientras Oscuro conserva su tono neutro
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
 - **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 
@@ -166,6 +166,8 @@ Estado de la redacción por idioma: todos los idiomas cubren todas las claves y 
 1. Descarga el instalador más reciente o la build portable desde [GitHub Releases](https://github.com/CyberGems/CyberPaste/releases)
 2. Ejecuta el instalador o el ejecutable portable
 3. Inicia CyberPaste. No necesitas ningún otro requisito: **no** necesitas Node.js ni Rust
+
+> El instalador NSIS pregunta el idioma al iniciarse: inglés, español, alemán, francés, italiano o portugués de Brasil. Esa elección afecta solo al instalador; el idioma de la app se ajusta en el asistente inicial o en Configuración.
 
 > **WinGet:** se tiene previsto darle soporte, pero `CyberGems.CyberPaste` aún no se ha publicado en la fuente comunitaria oficial de WinGet. El comando `winget install CyberGems.CyberPaste` aún no está disponible.
 
@@ -359,7 +361,7 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 
 > **Zoom de cuadrícula:** `Ctrl+↑` y `Ctrl+↓` funcionan fuera de los campos editables en modo Completo. Los botones de zoom también muestran estos atajos; el botón central del porcentaje restablece la cuadrícula al 100 %.
 
-> **Historial de búsqueda:** Enfocar la búsqueda en modo Completo o COMPACT abre automáticamente las búsquedas recientes debajo del campo.
+> **Historial de búsqueda:** Enfocar un campo de búsqueda vacío en modo Completo o COMPACT abre automáticamente las búsquedas recientes debajo del campo.
 
 ### Editor
 

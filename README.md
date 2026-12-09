@@ -123,7 +123,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Bulk Management** — `Ctrl+Click` / `Shift+Click` for multi-select, marquee drag selection, and `Ctrl+A` to select all visible clips; marquee highlighting follows only the selected set
 - **Dual View Modes** — Full Screen Mode (screen-filling multi-column grid that respects the taskbar, panoramic cards, marquee selection) or COMPACT Mode (high-density list with hover peek and horizontal folder navigation)
 - **Reactive Details Panel** — Press `I` for a Full-mode layout column with live preview, clip slot, metadata, previous/next navigation, persistent text zoom, centered image zoom and pan, plus a selected-count preview for bulk selections
-- **Emoji Mode & Instant Paste** — Dedicated emoji picker with search in all six interface languages, category tabs, isolated search history, and multi-paste when pinned
+- **Emoji Mode & Instant Paste** — Dedicated emoji picker with the full Unicode emoji set, search in all six interface languages, category tabs, isolated search history, and multi-paste when pinned
 - **Automatic History Retention** — Configurable background auto-deletion to automatically clean up older clips
 
 ### 🤖 AI Actions
@@ -151,7 +151,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Auto-Paste Injection** — Paste selected clips directly into the active application
 
 ### 🎨 Customization
-- **3 Themes + System:** CyberPaste, Dark and Light, plus System to follow Windows (CyberPaste when dark, Light when light)
+- **3 Themes + System:** CyberPaste, Dark and Light, plus System to follow Windows (CyberPaste when dark, Light when light); six accent tints recolor CyberPaste and Light, while Dark stays neutral
 - **Mica Effects** — Native Windows Mica & Mica-Alt vibrancies with custom corner radiuses
 - **6 Languages + Auto:** English, Spanish, German, French, Italian and Portuguese (Brazil), fully translated, with automatic system-language detection
 
@@ -166,6 +166,8 @@ Wording status per language: every language covers all keys and passes the autom
 1. Download the latest installer or portable build from [GitHub Releases](https://github.com/CyberGems/CyberPaste/releases)
 2. Run the installer or the portable executable
 3. Launch CyberPaste. No other requirements needed: you do **not** need Node.js or Rust
+
+> The NSIS installer asks for a language at startup: English, Spanish, German, French, Italian or Portuguese (Brazil). That choice affects the installer only; the app language is set in the welcome assistant or Settings.
 
 > **WinGet:** Support is planned, but `CyberGems.CyberPaste` has not yet been published in the official WinGet community source. The `winget install CyberGems.CyberPaste` command is not available yet.
 
@@ -359,7 +361,7 @@ This project also builds on open-source components including Tauri, React, SQLit
 
 > **Grid zoom:** `Ctrl+↑` and `Ctrl+↓` work outside editable fields in Full mode. The zoom buttons also show these shortcuts; the center percentage button resets the grid to 100%.
 
-> **Search history:** Focusing search in Full or COMPACT mode automatically opens recent searches below the field.
+> **Search history:** Focusing an empty search field in Full or COMPACT mode automatically opens recent searches below the field.
 
 ### Editor
 
