@@ -2,27 +2,37 @@
 
 All notable changes to CyberPaste are documented here.
 
-## [X.Y.Z] - YYYY-MM-DD
+## [1.35.0] - 2026-12-08
 
 ### 🇺🇸 English
 
-- Rebuild the light theme on cyan and carry the accent tint through the four theme modes and onboarding.
-- Refine the tray pin tip, start it with "do not show again" unchecked and remove the taskbar placeholder boxes.
-- Give light toasts a readable palette and name the destination folder in the copy toast.
-- Offer the full Unicode emoji set and search emojis in every shipped language.
-- Offer the six installer languages in a selection dialog with a localized title.
-- Add Dogecoin to the crypto donation table.
-- Name the compact view COMPACT wherever it appears as a mode name, and keep the localized word only when describing the window itself.
+- **Six-language installer dialog**: Choose English, Spanish, German, French, Italian or Portuguese (Brazil) before setup starts; the choice applies to the installer only.
+- **Cyan-based light theme and accent tints**: Rebuild the light theme on cyan, carry the accent tint through the four theme modes and onboarding, and give light toasts a readable palette.
+- **Full Unicode emoji picker**: Browse the complete Unicode emoji set and search emoji keywords in all six shipped languages.
+- **Animated tray pinning guide**: Show an animated guide in the first-run tip, with "do not show again" checked by default and no taskbar placeholder boxes.
+- **Clearer tray and copy feedback**: Remove redundant tray submenu titles, keep the CyberGems brand on the right and name the destination folder in copy-to-folder toasts.
+- **Refined search and history**: Keep the search scope on the right, improve history menus and stop search history from reopening during an active query.
+- **Reliable paste of the letter "v"**: Fix the intermittent literal "v" insertion with phased scan-coded SendInput.
+- **COMPACT name everywhere**: Use COMPACT as the mode name in the app and documentation in every language, and keep translated wording only for prose about the window.
+- **More complete localization**: Translate startup and welcome toasts, dates, About, save-dialog filters, emoji keywords and remaining interface attributes, and complete plural forms in all six locales.
+- **Clearer update tooltip**: Align the titlebar update notice with the suite wording and show the installed version consistently.
+- **Refreshed documentation and captures**: Update both READMEs, the privacy policy path, translation guidance, the featured preview and regenerated window and onboarding screenshots.
+- **More ways to support the project**: Add Dogecoin to the crypto donation table.
 
 ### 🇪🇸 Español
 
-- Reconstruye el tema claro en cian y lleva el tinte de acento a los cuatro modos de tema y a la bienvenida.
-- Mejora el aviso de fijación en bandeja, que empieza sin la casilla «no mostrar de nuevo» marcada y sin recuadros de barra de tareas.
-- Da una paleta legible a los toasts claros y nombra la carpeta de destino en el aviso de copia.
-- Ofrece el conjunto Unicode completo de emojis y búsqueda en todos los idiomas publicados.
-- Ofrece los seis idiomas del instalador en un selector con título localizado.
-- Añade Dogecoin a la tabla de donaciones.
-- Nombra la vista compacta COMPACT allí donde aparece como nombre del modo, y conserva la palabra traducida solo al describir la ventana.
+- **Selector de idioma del instalador en seis idiomas**: Elige inglés, español, alemán, francés, italiano o portugués de Brasil antes de empezar; la elección afecta solo al instalador.
+- **Tema claro en cian y tintes de acento**: Reconstruye el tema claro sobre cian, lleva el tinte de acento a los cuatro modos de tema y a la bienvenida, y da una paleta legible a los toasts claros.
+- **Selector de emojis Unicode completo**: Muestra el conjunto Unicode completo y busca palabras clave de emojis en los seis idiomas publicados.
+- **Guía animada para fijar en bandeja**: Muestra una guía animada en el aviso inicial, con «no mostrar de nuevo» marcado por defecto y sin recuadros de barra de tareas.
+- **Bandeja y avisos de copia más claros**: Quita títulos redundantes de los submenús de bandeja, mantiene la marca CyberGems a la derecha y nombra la carpeta de destino en los avisos de copia.
+- **Búsqueda e historial refinados**: Mantiene el alcance de búsqueda a la derecha, mejora los menús de historial y evita que el historial se reabra durante una consulta activa.
+- **Pegado fiable de la letra «v»**: Corrige la inserción intermitente de una «v» literal mediante SendInput por fases con códigos de análisis.
+- **Nombre COMPACT en todas partes**: Usa COMPACT como nombre del modo en la app y la documentación de todos los idiomas, y conserva la palabra traducida solo al describir la ventana.
+- **Localización más completa**: Traduce los avisos de inicio y bienvenida, las fechas, Acerca de, los filtros del diálogo de guardado, las palabras clave de emojis y los atributos de interfaz restantes, y completa los plurales en los seis idiomas.
+- **Aviso de actualización más claro**: Iguala el aviso de la barra de título con la redacción de la suite y muestra la versión instalada de forma coherente.
+- **Documentación y capturas renovadas**: Actualiza ambos README, la ruta de la política de privacidad, la guía de traducciones, la vista destacada y las capturas regeneradas de ventana y bienvenida.
+- **Más formas de apoyar el proyecto**: Añade Dogecoin a la tabla de donaciones.
 
 ## [1.34.0] - 2026-11-30
 

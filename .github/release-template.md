@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds guided first-run setup, richer overflow previews and smoother Full/Compact interactions, expands the app to six fully covered languages, and gives portable builds an independent data profile, alongside clearer app status, OCR handling and capture fixes.
+Adds a six-language installer dialog, a full Unicode emoji picker, a cyan-based light theme with accent tints, an animated tray guide, clearer search and copy feedback, more reliable pasting, and fuller localization across every shipped language.
 <!-- changelog-summary:end -->
 
 > **New to CyberPaste?** A fast, privacy-first Windows clipboard manager with history, folders, OCR, and optional AI actions.
@@ -18,25 +18,25 @@ Adds guided first-run setup, richer overflow previews and smoother Full/Compact 
 
 ### ✨ Key Features & Highlights
 
-- **Three-step onboarding**: Set the language, preview a theme live and finish setup with optional localized starter clips and artwork.
-- **Independent portable profile**: Keep portable history, settings and media in `data` beside the executable, separate from the installed profile, with a migration path from `%APPDATA%\CyberPaste`.
-- **Six fully covered languages**: Use English, Spanish, German, French, Italian or Portuguese (Brazil), with complete app strings in each.
-- **More useful Full previews**: Read complete overflowing text, keep a peek open while scrolling, and dismiss it when the view context changes.
-- **A tighter Compact list**: See complete text only for rows that actually overflow, with reduced spacing and marquee selection.
-- **Cleaner selection and dragging**: Clear the selection from empty space or search and keep edge scrolling active while dragging at the viewport boundary.
-- **Smoother Full-mode browsing**: Get matching typography, reliable zoom shortcuts with key badges, edge scrolling during drag selection and Details open by default for new profiles.
-- **Simpler search and startup**: Search resets by default on reopen, and the clean view is ready before the window appears.
-- **Clearer settings and shortcut help**: Find shared window placement under General, with localized key names and bilingual Full-grid zoom guidance.
-- **Better app status and tray behavior**: See the installed version in update notices, a clearer About status and GitHub star action, plus tray guidance after onboarding without focus theft.
-- **Improved clipboard and OCR handling**: Recognize marked captures after clipboard ownership changes and limit OCR diacritic repair to Spanish.
-- **Refreshed localized examples**: Use updated starter clips and artwork, with the app display name in generated examples.
+- **Six-language installer dialog**: Choose English, Spanish, German, French, Italian or Portuguese (Brazil) before setup starts; the choice applies to the installer only.
+- **Cyan light theme and accent tints**: Carry the tint across the four theme modes and onboarding, with a readable palette for light toasts.
+- **Full Unicode emoji picker**: Browse every Unicode emoji and search emoji keywords in all six shipped languages.
+- **Animated tray pinning guide**: Follow the animation in the first-run tip, with "do not show again" checked by default and no taskbar placeholders.
+- **Clearer tray and copy feedback**: Get simpler tray submenus, the CyberGems brand on the right and the destination folder named in copy toasts.
+- **Refined search and history**: Keep the search scope on the right, improve history menus and stop history from reopening during an active query.
+- **Reliable paste of the letter "v"**: Fix the intermittent literal "v" insertion with phased scan-coded SendInput.
+- **COMPACT name everywhere**: Use COMPACT as the mode name in the app and documentation, with translated wording only for prose about the window.
+- **More complete localization**: Translate startup and welcome toasts, dates, About, save-dialog filters, emoji keywords and other interface attributes, with full plural forms in all six locales.
+- **Clearer update tooltip**: Align the titlebar update notice with the suite wording and show the installed version consistently.
+- **Refreshed documentation and captures**: Update both READMEs, the privacy path, translation guidance, the featured preview and regenerated screenshots.
+- **More ways to support the project**: Add Dogecoin to the crypto donation table.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade configuración inicial guiada, vistas previas más completas y mejoras en Completo y Compacto; amplía la app a seis idiomas con cobertura completa y separa los datos de la versión portable, además de aclarar el estado de la app y mejorar OCR y capturas.
+Añade un selector de idioma para el instalador, un selector de emojis Unicode completo, tema claro en cian con tintes de acento, guía animada de bandeja, búsqueda y avisos de copia más claros, pegado más fiable y localización completa en los seis idiomas.
 
 > **¿Nuevo en CyberPaste?** Un gestor de portapapeles rápido y privado para Windows, con historial, carpetas, OCR y acciones de IA opcionales.
 
@@ -44,18 +44,18 @@ Añade configuración inicial guiada, vistas previas más completas y mejoras en
 
 ### ✨ Novedades destacadas
 
-- **Asistente inicial de tres pasos**: Elige el idioma, previsualiza temas al instante y termina la configuración con clips y arte localizados opcionales.
-- **Perfil portable independiente**: Guarda historial, ajustes y archivos multimedia en `data` junto al ejecutable, aparte del perfil instalado, con una guía para migrar desde `%APPDATA%\CyberPaste`.
-- **Seis idiomas completos**: Usa inglés, español, alemán, francés, italiano o portugués de Brasil, con todas las cadenas traducidas en cada uno.
-- **Vistas previas más útiles en Completo**: Lee el texto desbordado completo, mantén la vista abierta mientras desplazas y ciérrala al cambiar de contexto.
-- **Lista Compacta más ágil**: Muestra el texto completo solo cuando una fila se desborda, con menos espacio y selección múltiple mediante arrastre.
-- **Selección y arrastre más claros**: Quita la selección al pulsar en espacio vacío o en la búsqueda y mantiene el desplazamiento de borde al arrastrar junto al límite de la vista.
-- **Navegación más fluida en Completo**: Igualamos la tipografía, añadimos atajos de zoom con indicadores de tecla, mantenemos el desplazamiento de borde al arrastrar y abrimos Detalles por defecto en perfiles nuevos.
-- **Búsqueda e inicio más sencillos**: La búsqueda se restablece por defecto al reabrir y la vista limpia queda lista antes de mostrar la ventana.
-- **Ajustes y ayuda de atajos más claros**: Encuentra la posición compartida de ventanas en General, con nombres de teclas localizados y guía bilingüe para el zoom de la rejilla.
-- **Estado y bandeja mejorados**: Consulta la versión instalada y un estado más claro en Acerca de; destaca el proyecto en GitHub y recibe la guía de bandeja tras el onboarding sin perder el foco.
-- **Mejoras de portapapeles y OCR**: Reconoce capturas marcadas aunque cambie el propietario del portapapeles y limita al español la reparación OCR de diacríticos.
-- **Ejemplos localizados renovados**: Incluye clips y arte inicial actualizados y usa el nombre visible de la app en los ejemplos generados.
+- **Selector de idioma del instalador en seis idiomas**: Elige inglés, español, alemán, francés, italiano o portugués de Brasil antes de empezar; la elección afecta solo al instalador.
+- **Tema claro en cian y tintes de acento**: Lleva el tinte a los cuatro modos de tema y a la bienvenida, con una paleta legible para los toasts claros.
+- **Selector de emojis Unicode completo**: Muestra todos los emojis Unicode y busca palabras clave en los seis idiomas publicados.
+- **Guía animada para fijar en bandeja**: Sigue la animación del aviso inicial, con «no mostrar de nuevo» marcado por defecto y sin recuadros de barra de tareas.
+- **Bandeja y avisos de copia más claros**: Submenús más sencillos, marca CyberGems a la derecha y carpeta de destino indicada en los avisos de copia.
+- **Búsqueda e historial refinados**: Alcance de búsqueda a la derecha, menús de historial mejorados y historial que no se reabre durante una consulta activa.
+- **Pegado fiable de la letra «v»**: Corrige la inserción intermitente de una «v» literal mediante SendInput por fases con códigos de análisis.
+- **Nombre COMPACT en todas partes**: Usa COMPACT como nombre del modo en la app y la documentación, con traducción solo en el texto descriptivo de la ventana.
+- **Localización más completa**: Traduce avisos de inicio y bienvenida, fechas, Acerca de, filtros de guardado, emojis y otros atributos de interfaz, con plurales completos en seis idiomas.
+- **Aviso de actualización más claro**: Iguala el aviso de la barra de título con la redacción de la suite y muestra la versión instalada de forma coherente.
+- **Documentación y capturas renovadas**: Actualiza ambos README, la ruta de privacidad, la guía de traducciones, la vista destacada y las capturas regeneradas.
+- **Más formas de apoyar el proyecto**: Añade Dogecoin a la tabla de donaciones.
 
 ### ℹ️ Antes de instalar
 
