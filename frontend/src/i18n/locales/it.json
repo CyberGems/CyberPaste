@@ -164,7 +164,8 @@
     "dismiss": "Ignora"
   },
   "titleBar": {
-    "updateAvailable": "Aggiornamento disponibile (v{{version}})",
+    "updateAvailable": "Aggiornamento disponibile: v{{version}}",
+    "updateAvailableNoVersion": "Aggiornamento disponibile",
     "moreMenu": {
       "docs": "Documentazione online",
       "website": "Sito web",

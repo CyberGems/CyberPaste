@@ -18,7 +18,9 @@ export function TitleBarUpdateButton({
   const { t } = useTranslation();
   if (!visible) return null;
 
-  const tooltip = version ? t('titleBar.updateAvailable', { version }) : t('tray.updateAvailable');
+  const tooltip = version
+    ? t('titleBar.updateAvailable', { version })
+    : t('titleBar.updateAvailableNoVersion');
   const size = Math.max(12, Math.min(iconSize || 14, 16));
 
   return (
@@ -41,7 +43,7 @@ export function TitleBarUpdateButton({
         <ArrowDown
           size={size}
           strokeWidth={2.4}
-          className="transition-transform duration-200 group-hover:translate-y-0.5"
+          className="transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110"
         />
       </button>
     </Tooltip>

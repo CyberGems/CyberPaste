@@ -160,7 +160,8 @@
     "dismiss": "Dismiss"
   },
   "titleBar": {
-    "updateAvailable": "Update available (v{{version}})",
+    "updateAvailable": "Update available: v{{version}}",
+    "updateAvailableNoVersion": "Update available",
     "moreMenu": {
       "docs": "Online Documentation",
       "website": "Website",
