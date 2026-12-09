@@ -858,9 +858,7 @@ function checkInlineUiText() {
   // Every string value in the reference catalog, to tell "key exists but not
   // wired" apart from "no key at all".
   const referenceValues = new Set(
-    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8')))
-      .values()
-      .map((value) => String(value))
+    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8'))).values()
   );
 
   const problems = [];
@@ -969,9 +967,7 @@ function scanJsxText(source, options = {}) {
 
 function checkInlineJsxText() {
   const referenceValues = new Set(
-    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8')))
-      .values()
-      .map((value) => String(value))
+    flattenValues(JSON.parse(fs.readFileSync(path.join(localesDir, `${DEFAULT_LOCALE}.json`), 'utf8'))).values()
   );
 
   const files = [...sourceFiles(srcDir, ['.tsx'])];
