@@ -8,35 +8,30 @@
  * colour being wrong on its own.
  */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
 
 const root = process.cwd();
-const run = (code) =>
-  execFileSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', code], {
-    cwd: root,
-    encoding: 'utf8',
-  });
+const source = readFileSync(path.join(root, 'frontend/src/lib/tints.ts'), 'utf8');
+const { outputText } = ts.transpileModule(source, {
+  fileName: 'tints.ts',
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
+});
+const moduleUrl = `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`;
+const { TINTS, DEFAULT_TINT, normalizeTintId, tintFaceOf, tintVars } = await import(moduleUrl);
 
-const moduleUrl = pathToFileURL(path.join(root, 'frontend/src/lib/tints.ts')).href
-const output = run(`
-  import { TINTS, DEFAULT_TINT, normalizeTintId, tintFaceOf, tintVars } from ${JSON.stringify(moduleUrl)};
 const results = {
-    defaultTint: DEFAULT_TINT,
-    ids: TINTS.map((tint) => tint.id),
-    fallbacks: [undefined, null, '', 'magenta', 7].map((value) => normalizeTintId(value)),
-    systemLight: tintFaceOf('system', false),
-    systemDark: tintFaceOf('system', true),
-    unknown: tintFaceOf('nonsense', true),
-    darkTint: tintVars('violet', 'dark'),
-    pasteVars: tintVars('violet', 'cyberpaste'),
-    lightVars: tintVars('violet', 'light'),
-  };
-  console.log(JSON.stringify(results));
-`);
-
-const results = JSON.parse(output);
+  defaultTint: DEFAULT_TINT,
+  ids: TINTS.map((tint) => tint.id),
+  fallbacks: [undefined, null, '', 'magenta', 7].map((value) => normalizeTintId(value)),
+  systemLight: tintFaceOf('system', false),
+  systemDark: tintFaceOf('system', true),
+  unknown: tintFaceOf('nonsense', true),
+  darkTint: tintVars('violet', 'dark'),
+  pasteVars: tintVars('violet', 'cyberpaste'),
+  lightVars: tintVars('violet', 'light'),
+};
 
 assert.equal(results.defaultTint, 'cyan', 'the default tint is not cyan');
 assert.deepEqual(results.fallbacks, Array(5).fill('cyan'), 'an unknown tint does not fall back to cyan');
@@ -62,7 +57,6 @@ for (const key of ['--primary', '--primary-rgb', '--ring', '--primary-foreground
 
 // Every window that paints a face has to pass the tint to the hook, or it
 // keeps the CSS default while the main window changes.
-const { readFileSync } = await import('node:fs');
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 for (const file of [
   'frontend/src/App.tsx',
