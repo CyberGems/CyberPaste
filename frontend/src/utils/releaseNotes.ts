@@ -77,7 +77,7 @@ export function extractLocalizedReleaseNotes(
   return sanitizeNotes(cleaned);
 }
 
-export function peekReleaseNotes(body: string, lang: string): string[] {
+export function releaseNotesHighlights(body: string, lang: string): string[] {
   const text = extractLocalizedReleaseNotes(body, lang).replace(/```[\s\S]*?```/g, '');
   const highlights: string[] = [];
   const paragraphs: string[] = [];
@@ -103,5 +103,5 @@ export function peekReleaseNotes(body: string, lang: string): string[] {
       paragraphs.push(content);
     }
   }
-  return [...new Set(highlights.length ? highlights : paragraphs)].slice(0, 4);
+  return [...new Set(highlights.length ? highlights : paragraphs)];
 }

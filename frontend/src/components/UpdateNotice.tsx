@@ -5,7 +5,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { getVersion } from '@tauri-apps/api/app';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
-import { peekReleaseNotes } from '../utils/releaseNotes';
+import { releaseNotesHighlights } from '../utils/releaseNotes';
 import type { UpdatePhase, UpdateStatus } from '../utils/updater';
 
 interface UpdateNoticeProps {
@@ -110,7 +110,7 @@ export function UpdateNotice({
 
   const notes = useMemo(
     () =>
-      peekReleaseNotes(
+      releaseNotesHighlights(
         (fetched?.version === version && fetched.notes) || releaseNotes || '',
         i18n.resolvedLanguage ?? i18n.language
       ),
