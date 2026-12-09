@@ -19,7 +19,7 @@ Adds a six-language installer dialog, a full Unicode emoji picker, a cyan-based 
 ### ✨ Key Features & Highlights
 
 - **Six-language installer dialog**: Choose English, Spanish, German, French, Italian or Portuguese (Brazil) before setup starts; the choice applies to the installer only.
-- **Cyan light theme and accent tints**: Carry the tint across the four theme modes and onboarding, with a readable palette for light toasts.
+- **Cyan light theme and accent tints**: Add six accent tints for the CyberPaste and Light themes, also in onboarding, with a readable palette for light toasts; Gray stays neutral.
 - **Full Unicode emoji picker**: Browse every Unicode emoji and search emoji keywords in all six shipped languages.
 - **Animated tray pinning guide**: Follow the animation in the first-run tip, with "do not show again" checked by default and no taskbar placeholders.
 - **Clearer tray and copy feedback**: Get simpler tray submenus, the CyberGems brand on the right and the destination folder named in copy toasts.
@@ -45,7 +45,7 @@ Añade un selector de idioma para el instalador, un selector de emojis Unicode c
 ### ✨ Novedades destacadas
 
 - **Selector de idioma del instalador en seis idiomas**: Elige inglés, español, alemán, francés, italiano o portugués de Brasil antes de empezar; la elección afecta solo al instalador.
-- **Tema claro en cian y tintes de acento**: Lleva el tinte a los cuatro modos de tema y a la bienvenida, con una paleta legible para los toasts claros.
+- **Tema claro en cian y tintes de acento**: Añade seis tintes para los temas CyberPaste y Claro, también en la bienvenida, con una paleta legible para los toasts claros; Gris conserva su tono neutro.
 - **Selector de emojis Unicode completo**: Muestra todos los emojis Unicode y busca palabras clave en los seis idiomas publicados.
 - **Guía animada para fijar en bandeja**: Sigue la animación del aviso inicial, con «no mostrar de nuevo» marcado por defecto y sin recuadros de barra de tareas.
 - **Bandeja y avisos de copia más claros**: Submenús más sencillos, marca CyberGems a la derecha y carpeta de destino indicada en los avisos de copia.

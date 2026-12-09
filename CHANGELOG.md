@@ -7,7 +7,7 @@ All notable changes to CyberPaste are documented here.
 ### 🇺🇸 English
 
 - **Six-language installer dialog**: Choose English, Spanish, German, French, Italian or Portuguese (Brazil) before setup starts; the choice applies to the installer only.
-- **Cyan-based light theme and accent tints**: Rebuild the light theme on cyan, carry the accent tint through the four theme modes and onboarding, and give light toasts a readable palette.
+- **Cyan-based light theme and accent tints**: Rebuild the light theme on cyan, add six accent tints for the CyberPaste and Light themes (also in onboarding), keep Gray neutral and give light toasts a readable palette.
 - **Full Unicode emoji picker**: Browse the complete Unicode emoji set and search emoji keywords in all six shipped languages.
 - **Animated tray pinning guide**: Show an animated guide in the first-run tip, with "do not show again" checked by default and no taskbar placeholder boxes.
 - **Clearer tray and copy feedback**: Remove redundant tray submenu titles, keep the CyberGems brand on the right and name the destination folder in copy-to-folder toasts.
@@ -22,7 +22,7 @@ All notable changes to CyberPaste are documented here.
 ### 🇪🇸 Español
 
 - **Selector de idioma del instalador en seis idiomas**: Elige inglés, español, alemán, francés, italiano o portugués de Brasil antes de empezar; la elección afecta solo al instalador.
-- **Tema claro en cian y tintes de acento**: Reconstruye el tema claro sobre cian, lleva el tinte de acento a los cuatro modos de tema y a la bienvenida, y da una paleta legible a los toasts claros.
+- **Tema claro en cian y tintes de acento**: Reconstruye el tema claro sobre cian, añade seis tintes para los temas CyberPaste y Claro (también en la bienvenida), conserva Gris neutro y da una paleta legible a los toasts claros.
 - **Selector de emojis Unicode completo**: Muestra el conjunto Unicode completo y busca palabras clave de emojis en los seis idiomas publicados.
 - **Guía animada para fijar en bandeja**: Muestra una guía animada en el aviso inicial, con «no mostrar de nuevo» marcado por defecto y sin recuadros de barra de tareas.
 - **Bandeja y avisos de copia más claros**: Quita títulos redundantes de los submenús de bandeja, mantiene la marca CyberGems a la derecha y nombra la carpeta de destino en los avisos de copia.
