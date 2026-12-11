@@ -363,3 +363,4 @@ execFileSync(process.execPath, ['scripts/check-card-preview.mjs'], { stdio: 'inh
 execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inherit' });
