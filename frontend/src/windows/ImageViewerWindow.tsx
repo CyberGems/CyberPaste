@@ -176,7 +176,7 @@ export function ImageViewerWindow() {
   const [viewModeHtml, setViewModeHtml] = useState<'rendered' | 'source'>('rendered');
 
   const hasRevealedRef = useRef(false);
-  const appWindow = getCurrentWebviewWindow();
+  const appWindow = useMemo(() => getCurrentWebviewWindow(), []);
   const settingsRef = useRef<Settings | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
@@ -354,7 +354,7 @@ export function ImageViewerWindow() {
           appWindow.show().catch(() => {});
         }
       });
-  }, []);
+  }, [appWindow]);
 
   // Load all clips in the current folder / list for carousel navigation
   const loadClipIds = useCallback(async (current: ClipboardItem) => {
@@ -540,7 +540,7 @@ export function ImageViewerWindow() {
       unlistenMoved.then((f) => f());
       if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     };
-  }, [loadClip, applyTheme]);
+  }, [loadClip, applyTheme, appWindow]);
 
   const handleClose = useCallback(() => {
     appWindow.close();
