@@ -33,8 +33,8 @@ const LANG_LABELS = { en: 'English', es: 'Español' }
  * the logged 640x460.
  */
 export const PUBLISH = {
-  main: null,
-  'main-light': null,
+  main: { width: 1520, height: 876 },
+  'main-light': { width: 1520, height: 876 },
   compact: { width: 640, height: 460 },
 }
 /** Transparent windows flatten over the app's own backdrop tokens. */
@@ -262,7 +262,9 @@ async function exportWebsiteWebp(pngPath, webpOut, view, lang) {
 /** Drives the onboarding wizard so the app seeds its own sample clips. */
 async function driveOnboarding(lang) {
   const session = await attach((url) => url.includes('window=onboarding'))
-  await waitForDocument(session, '!!document.querySelector(".onboarding-language-grid")', 'the onboarding language grid')
+  // The dev server compiles the lazy locale chunk on first request; the grid
+  // can appear well after the window attaches, especially outside English.
+  await waitForDocument(session, '!!document.querySelector(".onboarding-language-grid")', 'the onboarding language grid', 60000)
   await session.evaluate(`(() => {
     const label = ${JSON.stringify(LANG_LABELS[lang])};
     const buttons = [...document.querySelectorAll('.onboarding-language-grid .onboarding-choice')];
@@ -294,6 +296,21 @@ async function captureFullView(lang, outDir, manifest, webpOut, theme, view, can
   // Relaunches hydrate after the shell appears; wait for the list itself so
   // the assertion never races React.
   await waitForDocument(session, '!!document.querySelector(\'[data-el="clip-list"]\')', 'the clip list')
+  // The debug-only set-size command fixes the published size across capture
+  // machines; release builds lack it and keep the work-area size.
+  const target = PUBLISH[view]
+  if (target) {
+    const resized = await session.evaluate(`(async () => {
+      try {
+        await window.__TAURI__.core.invoke('debug_set_window_size', { width: ${target.width}, height: ${target.height} });
+        return 'debug';
+      } catch {
+        return 'none';
+      }
+    })()`)
+    if (resized === 'none') console.warn(`  debug_set_window_size unavailable; publishing the work-area size`)
+    await new Promise((r) => setTimeout(r, 900))
+  }
   // The onboarding seed writes five localized sample clips and the grid
   // virtualizes, so the assertion checks the visible subset, not nine.
   await assertScene(session, (minCards) => {
