@@ -349,6 +349,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   const wheelTimeoutRef = useRef<any>(null);
   const wheelCooldownRef = useRef(false);
   const wheelAccumulatorRef = useRef(0);
+  const isClipboardFlashing = useFolderFlash(null);
   const wheelResetTimeoutRef = useRef<any>(null);
 
   const [contextMenuFolderId, setContextMenuFolderId] = useState<string | null>(null);
@@ -968,7 +969,6 @@ export const ControlBar: React.FC<ControlBarProps> = ({
             onWheel={handleWheel}
           >
             {(() => {
-              const isClipboardFlashing = useFolderFlash(null);
               return (
                 <Tooltip
                   label={t('common.folderNavHintFull')}
