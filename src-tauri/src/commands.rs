@@ -3981,6 +3981,16 @@ fn detect_language_by_content(content: &str) -> String {
     "txt".to_string()
 }
 
+/// Debug-only capture helper (SUITE-CAPTURES): the published Full pair needs
+/// a fixed window size across capture machines, and the release capability set
+/// keeps window resizing out of the frontend's reach. This exists only in a
+/// debug build, so a release binary exposes nothing new at runtime.
+#[cfg(debug_assertions)]
+#[tauri::command]
+pub fn debug_set_window_size(window: tauri::WebviewWindow, width: f64, height: f64) {
+    let _ = window.set_size(tauri::LogicalSize::new(width, height));
+}
+
 #[tauri::command]
 pub async fn toggle_view_mode(
     app: AppHandle,

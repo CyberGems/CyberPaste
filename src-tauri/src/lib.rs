@@ -1297,6 +1297,9 @@ pub fn run_app() {
             commands::focus_window,
             commands::refresh_window,
             commands::toggle_view_mode,
+            // Debug builds only; see the command's own comment.
+            #[cfg(debug_assertions)]
+            commands::debug_set_window_size,
             commands::export_backup,
             commands::run_automatic_backup_now,
             commands::open_automatic_backup_folder,
