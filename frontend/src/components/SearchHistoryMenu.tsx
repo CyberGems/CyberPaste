@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useCallback,
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from 'react';
@@ -50,7 +51,7 @@ export function SearchHistoryMenu({
     (firstItem ?? closeButtonRef.current)?.focus();
   };
 
-  const closeMenu = (restoreFocus = true) => {
+  const closeMenu = useCallback((restoreFocus = true) => {
     setOpen(false);
     if (restoreFocus) {
       suppressFocusOpenRef.current = true;
@@ -59,7 +60,7 @@ export function SearchHistoryMenu({
         suppressFocusOpenRef.current = false;
       });
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!enabled || toggleToken === lastToggleTokenRef.current) return;
@@ -144,7 +145,7 @@ export function SearchHistoryMenu({
     } else {
       setActiveIndex(null);
     }
-  }, [open]);
+  }, [open, history.length]);
 
   useEffect(() => {
     document.body.dataset.searchHistoryOpen = open ? 'true' : 'false';
@@ -203,7 +204,7 @@ export function SearchHistoryMenu({
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('contextmenu', handleContextMenu, true);
     };
-  }, [open, focusRef]);
+  }, [open, focusRef, closeMenu]);
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const items = [

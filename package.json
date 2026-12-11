@@ -16,7 +16,7 @@
     "installer-graphics": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/icons installerSidebar && python scripts/generate-installer-art.py src-tauri/icons/icon.png frontend/public installerSidebar && python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/icons installerHeader --header",
     "tooltip:check": "node scripts/check-tooltip-shortcuts.mjs",
     "test:checks": "npm run i18n:check && npm run tooltip:check && node scripts/smoke.mjs",
-    "lint:hooks": "eslint frontend/src --max-warnings 20"
+    "lint:hooks": "eslint frontend/src --max-warnings 17"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
