@@ -376,9 +376,11 @@ export function ImageViewerWindow() {
     }
   }, []);
 
+  const clipLoaderRef = useRef(clip);
+  clipLoaderRef.current = clip;
   useEffect(() => {
-    if (clip) {
-      loadClipIds(clip);
+    if (clipLoaderRef.current) {
+      loadClipIds(clipLoaderRef.current);
     }
   }, [clip?.id, clip?.folder_id, loadClipIds]);
 

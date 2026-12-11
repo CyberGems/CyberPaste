@@ -157,9 +157,10 @@ export function OnboardingWindow() {
     };
   }, [close]);
 
+  const draftStep = draft?.step;
   useEffect(() => {
-    if (draft) headingRef.current?.focus({ preventScroll: true });
-  }, [draft?.step]);
+    if (draftStep !== undefined) headingRef.current?.focus({ preventScroll: true });
+  }, [draftStep]);
 
   const finish = async () => {
     if (!draftRef.current || busyRef.current) return;

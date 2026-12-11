@@ -324,7 +324,6 @@ export default function Tooltip({
     }
     setPos({ left, top, arrow });
     // Nota: no dependemos de `label` para evitar recálculos en bucle.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchorEl, placement]);
 
   // Ocultar al hacer scroll o redimensionar para que el tooltip no quede "flotando".
@@ -504,7 +503,6 @@ export default function Tooltip({
     }
   };
 
-  // eslint-disable-next-line react-hooks/refs
   const cloned = cloneElement(child, {
     onMouseEnter: show,
     onMouseLeave: hide,
