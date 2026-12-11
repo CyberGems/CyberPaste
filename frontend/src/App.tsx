@@ -1405,7 +1405,7 @@ function App() {
             const targetId = folderId === 'clipboard' ? null : folderId;
             if (targetId !== selectedFolderRef.current) {
               if (dragStateRef.current.targetFolderId !== targetId) {
-                handleDragHover(targetId);
+                handleDragHoverRef.current(targetId);
               }
             } else {
               if (dragStateRef.current.targetFolderId !== undefined) {
@@ -1430,7 +1430,7 @@ function App() {
 
       // SAFETY: If no buttons are pressed but we think we are dragging/pending, we missed a mouseup
       if (e.buttons === 0 && (state.isDragging || state.pendingDrag)) {
-        finishDrag();
+        finishDragRef.current();
         return;
       }
 
@@ -1478,7 +1478,7 @@ function App() {
                   const targetId = folderId === 'clipboard' ? null : folderId;
                   if (targetId !== selectedFolderRef.current) {
                     if (dragStateRef.current.targetFolderId !== targetId) {
-                      handleDragHover(targetId);
+                      handleDragHoverRef.current(targetId);
                     }
                   } else {
                     if (dragStateRef.current.targetFolderId !== undefined) {
@@ -1556,7 +1556,7 @@ function App() {
                   const targetId = folderId === 'clipboard' ? null : folderId;
                   if (targetId !== selectedFolderRef.current) {
                     if (dragStateRef.current.targetFolderId !== targetId) {
-                      handleDragHover(targetId);
+                      handleDragHoverRef.current(targetId);
                     }
                   } else {
                     if (dragStateRef.current.targetFolderId !== undefined) {
@@ -1725,7 +1725,7 @@ function App() {
         setTimeout(() => {
           wasDraggingRef.current = false;
         }, 100);
-        finishDrag();
+        finishDragRef.current();
       }
     };
 
@@ -1737,7 +1737,7 @@ function App() {
         setTimeout(() => {
           wasDraggingRef.current = false;
         }, 100);
-        finishDrag(true);
+        finishDragRef.current(true);
       }
     };
 
@@ -1914,6 +1914,11 @@ function App() {
     }
   };
 
+  // Latest-value refs: the window listeners and the menu callback register once.
+  const finishDragRef = useRef(finishDrag);
+  finishDragRef.current = finishDrag;
+  const handleDragHoverRef = useRef(handleDragHover);
+  handleDragHoverRef.current = handleDragHover;
   const handleDragLeave = () => {
     setDragTargetFolderId(undefined);
     dragStateRef.current.targetFolderId = undefined;
@@ -3280,7 +3285,7 @@ function App() {
       e.stopPropagation();
       // Abort pending/active drag so the grabbing cursor doesn't flash on right-click
       if (dragStateRef.current.pendingDrag || dragStateRef.current.isDragging) {
-        finishDrag(true);
+        finishDragRef.current(true);
       }
       if (type === 'card') {
         // Right-click selects the clip (Explorer behavior) so header actions
@@ -3659,6 +3664,8 @@ function App() {
       handleDeleteFolder,
       handleToggleDetailPanel,
       detailPanelOpen,
+      handleCopy,
+      i18n.language,
     ]
   );
 

@@ -889,6 +889,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     });
   };
 
+  // Latest-value ref: the mount migration below must not depend on this handler,
+  // which is rebuilt with the component.
+  const updateSettingsRef = useRef(updateSettings);
+  updateSettingsRef.current = updateSettings;
+
   const updateSetting = (key: keyof Settings, value: any) => {
     updateSettings({ [key]: value });
   };
@@ -1001,12 +1006,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
       initialSettings.ai_provider === 'kimi' &&
       initialSettings.ai_base_url === 'https://api.moonshot.cn/v1'
     ) {
-      updateSettings({
+      updateSettingsRef.current({
         ai_base_url: 'https://api.moonshot.ai/v1',
       });
       setLocalBaseUrl('https://api.moonshot.ai/v1');
     }
-  }, [initialSettings.ai_provider, initialSettings.ai_base_url, updateSettings]);
+  }, [initialSettings.ai_provider, initialSettings.ai_base_url]);
 
   useEffect(() => {
     if (activeTab !== 'maintenance') return;
