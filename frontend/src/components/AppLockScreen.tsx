@@ -44,18 +44,19 @@ export function AppLockScreen({
   const isPin = status.mode !== 'password';
   const lockedOut = lockoutMs > 0;
   const lockoutSecs = Math.ceil(lockoutMs / 1000);
+  const lockoutActive = lockoutMs > 0;
 
   useEffect(() => {
     setLockoutMs(status.lockout_remaining_ms);
   }, [status.lockout_remaining_ms]);
 
   useEffect(() => {
-    if (lockoutMs <= 0) return;
+    if (!lockoutActive) return;
     const timer = window.setInterval(() => {
       setLockoutMs((prev) => Math.max(0, prev - 250));
     }, 250);
     return () => window.clearInterval(timer);
-  }, [lockoutMs > 0]);
+  }, [lockoutActive]);
 
   const focusInput = useCallback(() => {
     const input = inputRef.current;

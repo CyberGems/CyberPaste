@@ -572,7 +572,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   // Synchronous search over the settings index — the registry is tiny, so
   // matching on every keystroke inside useLayoutEffect avoids any flicker
   // between pending and settled results.
-  const searchMatches = useMemo(() => matchSettings(settingsQuery), [settingsQuery, i18n.language]);
+  const searchMatches = useMemo(() => matchSettings(settingsQuery), [settingsQuery]);
 
   // In search mode every tab is mounted at once. Everything inside the
   // content area is hidden first, then only the ancestor path of each
