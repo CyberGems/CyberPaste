@@ -84,8 +84,18 @@ export function dismissAllTooltips() {
   }
 }
 
+function isDragInProgress(): boolean {
+  return (
+    typeof document !== 'undefined' &&
+    !!document.body &&
+    (document.body.classList.contains('is-dragging') ||
+      document.body.classList.contains('is-dragging-folder'))
+  );
+}
+
 function isElementBlockedByMenuOrModal(el: HTMLElement | null): boolean {
   if (typeof document === 'undefined') return false;
+  if (isDragInProgress()) return true;
   if (
     document.body.dataset.titlebarMenuOpen === 'true' ||
     (document.body.dataset.searchHistoryOpen === 'true' &&
@@ -137,6 +147,12 @@ if (typeof window !== 'undefined') {
   const initObserver = () => {
     if (document.body) {
       menuOrModalObserver.observe(document.body, { childList: true, subtree: true });
+      // One shared observer closes visible tips and cancels pending timers as
+      // soon as either clip or folder dragging starts, including hover switches.
+      const dragObserver = new MutationObserver(() => {
+        if (isDragInProgress()) dismissAllTooltips();
+      });
+      dragObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
   };
 
