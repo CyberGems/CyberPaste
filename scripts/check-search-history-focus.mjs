@@ -22,6 +22,7 @@ const hooks = {
   },
   useEffect: effect => effects.push(effect),
   useLayoutEffect() {},
+  useCallback: fn => fn,
 };
 const exports = {};
 vm.runInNewContext(outputText, {

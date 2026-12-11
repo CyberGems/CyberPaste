@@ -303,58 +303,61 @@ export function ImageViewerWindow() {
     });
   }, []);
 
-  const loadClip = useCallback((id: string) => {
-    const hasExisting = !!clipRef.current;
-    if (hasExisting) {
-      setSwitching(true);
-    } else {
-      setLoading(true);
-    }
-    invoke<ClipboardItem>('get_clip', { clipId: id })
-      .then((clipData) => {
-        pendingFitRef.current = true;
-        setClip(clipData);
-        setScale(1);
-        setPan({ x: 0, y: 0 });
-        setNaturalSize({ w: 0, h: 0 });
-        setOcrError(null);
-        setEditHint(null);
-        setLoading(false);
-        setSwitching(false);
+  const loadClip = useCallback(
+    (id: string) => {
+      const hasExisting = !!clipRef.current;
+      if (hasExisting) {
+        setSwitching(true);
+      } else {
+        setLoading(true);
+      }
+      invoke<ClipboardItem>('get_clip', { clipId: id })
+        .then((clipData) => {
+          pendingFitRef.current = true;
+          setClip(clipData);
+          setScale(1);
+          setPan({ x: 0, y: 0 });
+          setNaturalSize({ w: 0, h: 0 });
+          setOcrError(null);
+          setEditHint(null);
+          setLoading(false);
+          setSwitching(false);
 
-        // Fetch syntax highlighting for text/code clips
-        const isTextual = !['image', 'file'].includes(clipData.clip_type);
-        if (isTextual && (clipData.content || clipData.preview)) {
-          setIsHighlighting(true);
-          invoke<{ content_html: string; detected_language: string }>('get_highlighted_clip', {
-            clipId: clipData.id,
-          })
-            .then((res) => {
-              setHighlightedHtml(res.content_html);
-              setDetectedLang(res.detected_language);
+          // Fetch syntax highlighting for text/code clips
+          const isTextual = !['image', 'file'].includes(clipData.clip_type);
+          if (isTextual && (clipData.content || clipData.preview)) {
+            setIsHighlighting(true);
+            invoke<{ content_html: string; detected_language: string }>('get_highlighted_clip', {
+              clipId: clipData.id,
             })
-            .catch((err) => {
-              console.warn('Highlight unavailable, raw view used:', err);
-              setHighlightedHtml(null);
-              setDetectedLang(null);
-            })
-            .finally(() => setIsHighlighting(false));
-        } else {
-          setHighlightedHtml(null);
-          setDetectedLang(null);
-          setIsHighlighting(false);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load viewer clip:', err);
-        setLoading(false);
-        setSwitching(false);
-        if (!hasRevealedRef.current) {
-          hasRevealedRef.current = true;
-          appWindow.show().catch(() => {});
-        }
-      });
-  }, [appWindow]);
+              .then((res) => {
+                setHighlightedHtml(res.content_html);
+                setDetectedLang(res.detected_language);
+              })
+              .catch((err) => {
+                console.warn('Highlight unavailable, raw view used:', err);
+                setHighlightedHtml(null);
+                setDetectedLang(null);
+              })
+              .finally(() => setIsHighlighting(false));
+          } else {
+            setHighlightedHtml(null);
+            setDetectedLang(null);
+            setIsHighlighting(false);
+          }
+        })
+        .catch((err) => {
+          console.error('Failed to load viewer clip:', err);
+          setLoading(false);
+          setSwitching(false);
+          if (!hasRevealedRef.current) {
+            hasRevealedRef.current = true;
+            appWindow.show().catch(() => {});
+          }
+        });
+    },
+    [appWindow]
+  );
 
   // Load all clips in the current folder / list for carousel navigation
   const loadClipIds = useCallback(async (current: ClipboardItem) => {
