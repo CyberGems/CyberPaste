@@ -1,3 +1,4 @@
+import { ClipDropIndicator } from './ClipDropIndicator';
 import React, {
   lazy,
   Suspense,
@@ -443,6 +444,7 @@ interface CompactViewProps {
   draggingClipId?: string | null;
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   reorderEnabled?: boolean;
   dragTargetFolderId: string | null | undefined;
   compactFolderLayout?: 'horizontal' | 'vertical';
@@ -709,6 +711,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   draggingClipId,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   reorderEnabled,
   dragTargetFolderId,
   compactFolderLayout = 'vertical',
@@ -2304,6 +2307,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   reorderEnabled={reorderEnabled}
                   reorderTargetClipId={reorderTargetClipId}
                   reorderTargetPosition={reorderTargetPosition}
+                  reorderTargetBlocked={reorderTargetBlocked}
                   getClipImageSrc={getClipImageSrc}
                   t={t}
                   draggingClipId={draggingClipId}
@@ -2734,6 +2738,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 reorderEnabled={reorderEnabled}
                 reorderTargetClipId={reorderTargetClipId}
                 reorderTargetPosition={reorderTargetPosition}
+                reorderTargetBlocked={reorderTargetBlocked}
                 getClipImageSrc={getClipImageSrc}
                 t={t}
                 draggingClipId={draggingClipId}
@@ -2867,6 +2872,7 @@ const ClipRow = memo(function ClipRow({
   reorderEnabled,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   getClipImageSrc,
   t,
   isDragging,
@@ -2903,6 +2909,7 @@ const ClipRow = memo(function ClipRow({
   reorderEnabled?: boolean;
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   getClipImageSrc: (content: string) => string;
   t: (key: string, opts?: any) => string;
   isDragging?: boolean;
@@ -3008,7 +3015,7 @@ const ClipRow = memo(function ClipRow({
   return (
     <div className="relative h-full">
       {reorderEnabled && reorderTargetClipId === clip.id && reorderTargetPosition === 'before' && (
-        <div className="pointer-events-none absolute -top-0.5 left-2 right-2 z-30 h-1 animate-pulse rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.95)] ring-1 ring-cyan-300/60" />
+        <ClipDropIndicator position="before" blocked={reorderTargetBlocked} />
       )}
       <div
         data-clip-id={clip.id}
@@ -3365,7 +3372,7 @@ const ClipRow = memo(function ClipRow({
         </div>
       </div>
       {reorderEnabled && reorderTargetClipId === clip.id && reorderTargetPosition === 'after' && (
-        <div className="pointer-events-none absolute -bottom-0.5 left-2 right-2 z-30 h-1 animate-pulse rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.95)] ring-1 ring-cyan-300/60" />
+        <ClipDropIndicator position="after" blocked={reorderTargetBlocked} />
       )}
     </div>
   );
@@ -3384,6 +3391,7 @@ type CompactListRowProps = {
   reorderEnabled?: boolean;
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   getClipImageSrc: (content: string) => string;
   t: (key: string) => string;
   draggingClipId?: string | null;
@@ -3422,6 +3430,7 @@ function CompactListRow({
   reorderEnabled,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   getClipImageSrc,
   t,
   draggingClipId,
@@ -3470,6 +3479,7 @@ function CompactListRow({
         reorderEnabled={reorderEnabled}
         reorderTargetClipId={reorderTargetClipId}
         reorderTargetPosition={reorderTargetPosition}
+        reorderTargetBlocked={reorderTargetBlocked}
         getClipImageSrc={getClipImageSrc}
         t={t}
         isDragging={clip.id === draggingClipId}
@@ -3510,6 +3520,7 @@ function CompactClipList({
   reorderEnabled,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   getClipImageSrc,
   t,
   draggingClipId,
@@ -3550,6 +3561,7 @@ function CompactClipList({
   reorderEnabled?: boolean;
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   getClipImageSrc: (content: string) => string;
   t: (key: string, opts?: any) => string;
   draggingClipId?: string | null;
@@ -3663,6 +3675,7 @@ function CompactClipList({
       reorderEnabled,
       reorderTargetClipId,
       reorderTargetPosition,
+      reorderTargetBlocked,
       getClipImageSrc,
       t,
       draggingClipId,
@@ -3697,6 +3710,7 @@ function CompactClipList({
       reorderEnabled,
       reorderTargetClipId,
       reorderTargetPosition,
+      reorderTargetBlocked,
       getClipImageSrc,
       t,
       draggingClipId,

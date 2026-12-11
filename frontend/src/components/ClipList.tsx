@@ -33,6 +33,7 @@ interface ClipListProps {
   viewMode?: 'full' | 'compact';
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   reorderEnabled?: boolean;
   draggingClipId?: string | null;
   clipNumbering?: 'positional' | 'countdown';
@@ -83,6 +84,7 @@ type ClipGridCellProps = {
   onCardContextMenu?: (e: React.MouseEvent, id: string) => void;
   reorderTargetClipId?: string | null;
   reorderTargetPosition?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   reorderEnabled?: boolean;
   draggingClipId?: string | null;
   onRequestPreview?: (id: string) => void;
@@ -121,6 +123,7 @@ function ClipGridCell({
   onCardContextMenu,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   reorderEnabled,
   draggingClipId,
   onRequestPreview,
@@ -172,6 +175,7 @@ function ClipGridCell({
         onDragStart={onDragStart}
         onContextMenu={onCardContextMenu}
         reorderDropIndicator={reorderTargetClipId === clip.id ? reorderTargetPosition : null}
+        reorderTargetBlocked={reorderTargetBlocked}
         reorderEnabled={reorderEnabled}
         isDragging={draggingClipId === clip.id}
         onPreview={onRequestPreview}
@@ -212,6 +216,7 @@ export const ClipList: React.FC<ClipListProps> = ({
   peekContextKey,
   reorderTargetClipId,
   reorderTargetPosition,
+  reorderTargetBlocked,
   reorderEnabled,
   draggingClipId,
   clipNumbering = 'positional',
@@ -635,6 +640,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       onCardContextMenu,
       reorderTargetClipId,
       reorderTargetPosition,
+      reorderTargetBlocked,
       reorderEnabled,
       draggingClipId,
       onRequestPreview,
@@ -668,6 +674,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       onCardContextMenu,
       reorderTargetClipId,
       reorderTargetPosition,
+      reorderTargetBlocked,
       reorderEnabled,
       draggingClipId,
       onRequestPreview,

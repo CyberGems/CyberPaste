@@ -407,6 +407,7 @@
     --muted-foreground: 193 12% 36%; /* #516267 - 5.2:1 on the background, 4.8:1 on the tinted cards */
     --accent: 193 22% 87%;
     --accent-foreground: 0 0% 10%;
+    --drop-target-invalid: 5 75% 44%;
     --destructive: 5 75% 44%; /* #C42B1C */
     --destructive-foreground: 0 0% 98%;
     --border: 193 11% 82%; /* ~black 9% over #E0E9EB */
@@ -435,6 +436,7 @@
     --muted-foreground: 214 6% 50%; /* #767B83 */
     --accent: 216 10% 15%; /* #212529 */
     --accent-foreground: 210 9% 92%;
+    --drop-target-invalid: 0 84% 67%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
     --border: 216 8% 18%; /* #282B30 - subtle hairline border */
@@ -465,6 +467,7 @@
     --muted-foreground: 216 21% 53%; /* #6E82A0 */
     --accent: 228 27% 18%;
     --accent-foreground: 216 100% 95%;
+    --drop-target-invalid: 0 90% 68%;
     --destructive: 340 100% 50%; /* #FF0055 */
     --destructive-foreground: 216 100% 95%;
     --border: 225 25% 20%; /* ~cyan 24% over #0D0F17 */
@@ -528,9 +531,12 @@
     @apply font-sans text-foreground antialiased;
   }
 
-  body.is-dragging,
+  body.is-dragging {
+    cursor: grabbing;
+  }
+
   body.is-dragging * {
-    cursor: grabbing !important;
+    cursor: inherit !important;
   }
 
   ::-webkit-scrollbar {
@@ -1025,4 +1031,16 @@ textarea:focus {
 /* Shared text clip typeface across Compact rows and Full cards. */
 .clip-text-font {
   font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* One stable indicator for both list orientations, including forbidden slots. */
+.clip-drop-indicator {
+  --drop-target-color: var(--primary);
+  background-color: hsl(var(--drop-target-color));
+  box-shadow: 0 0 12px hsl(var(--drop-target-color) / 0.65);
+  outline: 1px solid hsl(var(--drop-target-color) / 0.6);
+}
+
+.clip-drop-indicator[data-blocked='true'] {
+  --drop-target-color: var(--drop-target-invalid);
 }

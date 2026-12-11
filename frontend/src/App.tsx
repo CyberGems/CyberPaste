@@ -1,3 +1,4 @@
+import { isReorderTargetBlocked } from './utils/clipReorder';
 import {
   lazy,
   Suspense,
@@ -364,6 +365,7 @@ function App() {
   );
 
   // Reorder state
+  const [reorderTargetBlocked, setReorderTargetBlocked] = useState(false);
   const [reorderTargetClipId, setReorderTargetClipId] = useState<string | null>(null);
   const [reorderTargetPosition, setReorderTargetPosition] = useState<'before' | 'after' | null>(
     null
@@ -393,6 +395,7 @@ function App() {
     pendingDrag: null as { clipId: string; startX: number; startY: number } | null,
     reorderTargetClipId: null as string | null,
     reorderTargetPosition: null as 'before' | 'after' | null,
+    reorderTargetBlocked: false,
     cachedRects: null as { id: string; rect: DOMRect; centerY: number }[] | null,
     sourceFolderId: null as string | null,
   });
@@ -1197,13 +1200,17 @@ function App() {
     };
 
     const updateReorderTarget = (clientX: number, clientY: number) => {
+      document.body.style.cursor = 'grabbing';
       const clipList = document.querySelector('[data-clip-list="true"]') as HTMLElement | null;
       if (!clipList || clipsRef.current.length === 0) {
         if (dragStateRef.current.reorderTargetClipId !== null) {
           setReorderTargetClipId(null);
           setReorderTargetPosition(null);
+          setReorderTargetBlocked(false);
           dragStateRef.current.reorderTargetClipId = null;
           dragStateRef.current.reorderTargetPosition = null;
+          dragStateRef.current.reorderTargetBlocked = false;
+          document.body.style.cursor = 'grabbing';
         }
         return;
       }
@@ -1219,8 +1226,11 @@ function App() {
         if (dragStateRef.current.reorderTargetClipId !== null) {
           setReorderTargetClipId(null);
           setReorderTargetPosition(null);
+          setReorderTargetBlocked(false);
           dragStateRef.current.reorderTargetClipId = null;
           dragStateRef.current.reorderTargetPosition = null;
+          dragStateRef.current.reorderTargetBlocked = false;
+          document.body.style.cursor = 'grabbing';
         }
         return;
       }
@@ -1287,76 +1297,40 @@ function App() {
       }
 
       if (closestId && closestCardRect && closestDist < 500) {
-        const draggedIndex = clipsRef.current.findIndex((c) => c.id === currentClipId);
-        const targetIndex = clipsRef.current.findIndex((c) => c.id === closestId);
-
-        let position: 'before' | 'after';
-
-        if (isFullMode) {
-          // In grid mode: horizontal position within the card determines left (before) vs right (after)
-          const colDiff = clientX - closestCenterX;
-          position = colDiff < 0 ? 'before' : 'after';
-
-          // Adjacent Swap Optimization & No-Op Elimination:
-          // If hovering over the immediate previous card, target 'before' so dropping immediately swaps!
-          // If hovering over the immediate next card, target 'after' so dropping immediately swaps!
-          if (draggedIndex >= 0 && targetIndex >= 0) {
-            if (targetIndex === draggedIndex - 1) {
-              position = 'before';
-            } else if (targetIndex === draggedIndex + 1) {
-              position = 'after';
-            }
-          }
-        } else {
-          // Compact mode (vertical list)
-          position = clientY < closestCenterY ? 'before' : 'after';
-          if (draggedIndex >= 0 && targetIndex >= 0) {
-            if (targetIndex === draggedIndex - 1) {
-              position = 'before';
-            } else if (targetIndex === draggedIndex + 1) {
-              position = 'after';
-            }
-          }
-        }
-
-        let finalTargetId: string | null = closestId;
-        let finalPosition: 'before' | 'after' | null = position;
-
-        const draggedClip = clipsRef.current.find((c) => c.id === dragStateRef.current.clipId);
-        const targetClip = clipsRef.current.find((c) => c.id === closestId);
-
-        const isFirstPosMain =
-          selectedFolderRef.current === null &&
-          clipsRef.current.length > 0 &&
-          closestId === clipsRef.current[0].id &&
-          position === 'before';
-
-        const isDraggingUnpinnedOverPinned =
-          !isFirstPosMain &&
-          draggedClip &&
-          !draggedClip.is_pinned &&
-          targetClip &&
-          targetClip.is_pinned;
-
-        if (isDraggingUnpinnedOverPinned) {
-          finalTargetId = null;
-          finalPosition = null;
-          document.body.style.cursor = 'not-allowed';
-        } else {
-          if (dragStateRef.current.isDragging) {
-            document.body.style.cursor = 'grabbing';
-          }
-        }
+        // Follow the pointer on adjacent clips too; do not jump over their near edge.
+        const position = (isFullMode ? clientX < closestCenterX : clientY < closestCenterY)
+          ? 'before'
+          : 'after';
+        const blocked = isReorderTargetBlocked(
+          clipsRef.current,
+          currentClipId,
+          closestId,
+          position,
+          selectedFolderRef.current === null,
+          dragStateRef.current.sourceFolderId !== selectedFolderRef.current
+        );
+        document.body.style.cursor = blocked ? 'not-allowed' : 'grabbing';
 
         if (
-          dragStateRef.current.reorderTargetClipId !== finalTargetId ||
-          dragStateRef.current.reorderTargetPosition !== finalPosition
+          dragStateRef.current.reorderTargetClipId !== closestId ||
+          dragStateRef.current.reorderTargetPosition !== position ||
+          dragStateRef.current.reorderTargetBlocked !== blocked
         ) {
-          setReorderTargetClipId(finalTargetId);
-          setReorderTargetPosition(finalPosition);
-          dragStateRef.current.reorderTargetClipId = finalTargetId;
-          dragStateRef.current.reorderTargetPosition = finalPosition;
+          setReorderTargetClipId(closestId);
+          setReorderTargetPosition(position);
+          setReorderTargetBlocked(blocked);
+          dragStateRef.current.reorderTargetClipId = closestId;
+          dragStateRef.current.reorderTargetPosition = position;
+          dragStateRef.current.reorderTargetBlocked = blocked;
         }
+      } else {
+        setReorderTargetClipId(null);
+        setReorderTargetPosition(null);
+        setReorderTargetBlocked(false);
+        dragStateRef.current.reorderTargetClipId = null;
+        dragStateRef.current.reorderTargetPosition = null;
+        dragStateRef.current.reorderTargetBlocked = false;
+        document.body.style.cursor = 'grabbing';
       }
     };
 
@@ -1489,8 +1463,11 @@ function App() {
                 if (dragStateRef.current.reorderTargetClipId !== null) {
                   setReorderTargetClipId(null);
                   setReorderTargetPosition(null);
+                  setReorderTargetBlocked(false);
                   dragStateRef.current.reorderTargetClipId = null;
                   dragStateRef.current.reorderTargetPosition = null;
+                  dragStateRef.current.reorderTargetBlocked = false;
+                  document.body.style.cursor = 'grabbing';
                 }
 
                 // Detect folder button under cursor
@@ -1564,8 +1541,11 @@ function App() {
                 if (dragStateRef.current.reorderTargetClipId !== null) {
                   setReorderTargetClipId(null);
                   setReorderTargetPosition(null);
+                  setReorderTargetBlocked(false);
                   dragStateRef.current.reorderTargetClipId = null;
                   dragStateRef.current.reorderTargetPosition = null;
+                  dragStateRef.current.reorderTargetBlocked = false;
+                  document.body.style.cursor = 'grabbing';
                 }
 
                 // Detect folder button under cursor
@@ -1677,8 +1657,11 @@ function App() {
           if (dragStateRef.current.reorderTargetClipId !== null) {
             setReorderTargetClipId(null);
             setReorderTargetPosition(null);
+            setReorderTargetBlocked(false);
             dragStateRef.current.reorderTargetClipId = null;
             dragStateRef.current.reorderTargetPosition = null;
+            dragStateRef.current.reorderTargetBlocked = false;
+            document.body.style.cursor = 'grabbing';
           }
         }
         return;
@@ -1799,6 +1782,7 @@ function App() {
     }
 
     // Save reorder targets before clearing state (override reordering if dropping to a folder)
+    const blockedDrop = targetFolderId === undefined && dragStateRef.current.reorderTargetBlocked;
     const reorderClipId = targetFolderId !== undefined ? null : reorderTargetClipId;
     const reorderPos = targetFolderId !== undefined ? null : reorderTargetPosition;
 
@@ -1807,6 +1791,7 @@ function App() {
     setDragTargetFolderId(undefined);
     setReorderTargetClipId(null);
     setReorderTargetPosition(null);
+    setReorderTargetBlocked(false);
     if (dragIndicatorRef.current) {
       dragIndicatorRef.current.classList.add('hidden');
       dragIndicatorRef.current.classList.remove('flex');
@@ -1819,13 +1804,14 @@ function App() {
       pendingDrag: null,
       reorderTargetClipId: null,
       reorderTargetPosition: null,
+      reorderTargetBlocked: false,
       cachedRects: null,
       sourceFolderId: null,
     };
     document.body.classList.remove('is-dragging');
     document.body.style.cursor = '';
 
-    if (isCancelled) {
+    if (isCancelled || blockedDrop) {
       return;
     }
 
@@ -4075,6 +4061,7 @@ function App() {
               dragTargetFolderId={dragTargetFolderId}
               reorderTargetClipId={reorderTargetClipId}
               reorderTargetPosition={reorderTargetPosition}
+              reorderTargetBlocked={reorderTargetBlocked}
               reorderEnabled={true}
               compactFolderLayout={settings?.compact_folder_layout || 'horizontal'}
               compactSidebarCollapsed={settings?.compact_sidebar_collapsed ?? false}
@@ -4251,6 +4238,7 @@ function App() {
                       typeFilter={fullTypeFilter}
                       reorderTargetClipId={reorderTargetClipId}
                       reorderTargetPosition={reorderTargetPosition}
+                      reorderTargetBlocked={reorderTargetBlocked}
                       reorderEnabled={true}
                       draggingClipId={draggingClipId}
                       clipNumbering={settings?.clip_numbering || 'positional'}

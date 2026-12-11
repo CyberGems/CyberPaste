@@ -1,3 +1,4 @@
+import { ClipDropIndicator } from './ClipDropIndicator';
 import { ClipboardItem, getFilterForClipType, type ClipFilterCategory } from '../types';
 import { clsx } from 'clsx';
 import { useMemo, memo, useState, forwardRef, useEffect, useRef, useCallback } from 'react';
@@ -53,6 +54,7 @@ interface ClipCardProps {
   onDragStart: (clipId: string, startX: number, startY: number) => void;
   onContextMenu?: (e: React.MouseEvent, clipId: string) => void;
   reorderDropIndicator?: 'before' | 'after' | null;
+  reorderTargetBlocked?: boolean;
   reorderEnabled?: boolean;
   clipIndex?: number;
   isDragging?: boolean;
@@ -87,6 +89,7 @@ export const ClipCard = memo(
       onDragStart,
       onContextMenu,
       reorderDropIndicator,
+      reorderTargetBlocked,
       reorderEnabled,
       clipIndex,
       isDragging,
@@ -344,11 +347,11 @@ export const ClipCard = memo(
         >
           {/* Drop indicator - before (left edge vertical bar in grid) */}
           {reorderEnabled && reorderDropIndicator === 'before' && (
-            <div className="pointer-events-none absolute -left-1 bottom-0 top-0 z-40 w-1.5 animate-pulse rounded-full bg-cyan-400 shadow-[0_0_16px_rgba(34,211,238,1)] ring-2 ring-cyan-300/50" />
+            <ClipDropIndicator vertical position="before" blocked={reorderTargetBlocked} />
           )}
           {/* Drop indicator - after (right edge vertical bar in grid) */}
           {reorderEnabled && reorderDropIndicator === 'after' && (
-            <div className="pointer-events-none absolute -right-1 bottom-0 top-0 z-40 w-1.5 animate-pulse rounded-full bg-cyan-400 shadow-[0_0_16px_rgba(34,211,238,1)] ring-2 ring-cyan-300/50" />
+            <ClipDropIndicator vertical position="after" blocked={reorderTargetBlocked} />
           )}
           <div
             data-el="clip-card-inner"
