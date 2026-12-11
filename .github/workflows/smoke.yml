@@ -21,4 +21,5 @@ jobs:
         run: node --test scripts/check-i18n.checks.mjs
       - run: npm run i18n:check
       - run: npm run tooltip:check
+      - run: npm run lint:hooks
       - run: node scripts/smoke.mjs
