@@ -21,3 +21,6 @@ target/
 
 # Release drafts
 RELEASE_NOTES.txt
+
+# Capture outputs
+test-results/
