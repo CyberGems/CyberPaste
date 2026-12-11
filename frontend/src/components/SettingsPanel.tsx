@@ -1006,7 +1006,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
       });
       setLocalBaseUrl('https://api.moonshot.ai/v1');
     }
-  }, []);
+  }, [initialSettings.ai_provider, initialSettings.ai_base_url, updateSettings]);
 
   useEffect(() => {
     if (activeTab !== 'maintenance') return;
