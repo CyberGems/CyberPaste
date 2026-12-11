@@ -620,6 +620,11 @@ export function ToastWindow() {
     }
   };
 
+  // Latest-value ref: the mount subscription registers once but must call the
+  // current toast handlers.
+  const toastActionsRef = useRef({ closeContextMenu, handleToastUpdate, startCloseTimer });
+  toastActionsRef.current = { closeContextMenu, handleToastUpdate, startCloseTimer };
+
   useEffect(() => {
     document.documentElement.classList.add('toast-window');
 
@@ -632,7 +637,7 @@ export function ToastWindow() {
     invoke<Settings>('get_settings').then(setSettings).catch(console.error);
 
     const unlisten = listen<ToastPayload>('update-toast', (event) => {
-      handleToastUpdate(event.payload);
+      void toastActionsRef.current.handleToastUpdate(event.payload);
     });
 
     // Re-theme the toast live when settings change from another window
@@ -654,10 +659,10 @@ export function ToastWindow() {
         focusBlurTimerRef.current = window.setTimeout(() => {
           focusBlurTimerRef.current = null;
           if (contextMenuRef.current) {
-            closeContextMenu();
+            void toastActionsRef.current.closeContextMenu();
           } else if (toastRef.current && isMouseInsideRef.current && !isPinnedRef.current) {
             isMouseInsideRef.current = false;
-            startCloseTimer();
+            toastActionsRef.current.startCloseTimer();
           } else if (!toastRef.current && hasShownToastRef.current && !isClosingRef.current) {
             invoke('hide_toast').catch(console.error);
           }
@@ -672,7 +677,7 @@ export function ToastWindow() {
     })
       .then((pending) => {
         if (pending) {
-          handleToastUpdate(pending);
+          void toastActionsRef.current.handleToastUpdate(pending);
         }
       })
       .catch(console.error);
