@@ -1,4 +1,10 @@
 {
+  "clipDrop": {
+    "copied": "Erster Clip in die Zwischenablage kopiert.",
+    "copyFailed": "Der erste Clip konnte nicht kopiert werden. Die vorherige Reihenfolge wurde wiederhergestellt.",
+    "rollbackFailed": "Die vorherige Reihenfolge konnte nicht wiederhergestellt werden. Die Zwischenablage stimmt möglicherweise nicht mit dem ersten Clip überein.",
+    "failed": "Der Ziehvorgang konnte nicht abgeschlossen werden."
+  },
   "common": {
     "donate": "Spenden",
     "help": "Hilfe",

@@ -362,3 +362,4 @@ execFileSync(process.execPath, ['scripts/check-peek-lifecycle.mjs'], { stdio: 'i
 execFileSync(process.execPath, ['scripts/check-card-preview.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inherit' });

@@ -1,4 +1,10 @@
 {
+  "clipDrop": {
+    "copied": "Premier clip copié dans le presse-papiers.",
+    "copyFailed": "Impossible de copier le premier clip. L’ordre précédent a été rétabli.",
+    "rollbackFailed": "Impossible de rétablir l’ordre précédent. Le presse-papiers peut ne pas correspondre au premier clip.",
+    "failed": "Impossible de terminer le glisser-déposer."
+  },
   "common": {
     "donate": "Faire un don",
     "help": "Aide",

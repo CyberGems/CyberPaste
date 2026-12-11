@@ -64,6 +64,7 @@ import { triggerDeleteFlash, cancelDeleteFlash } from './hooks/useDeleteFlash';
 import { useTranslation } from 'react-i18next';
 import { toast } from './utils/toast';
 import { Toaster } from 'sonner';
+import { ClipDropBanner, type ClipDropNotice } from './components/ClipDropBanner';
 import { exportClip, exportFilterLabels, isExportCancelled } from './utils/export';
 import { IS_PORTABLE_BUILD } from './utils/build';
 import { isDuplicateClipError } from './utils/errors';
@@ -349,6 +350,9 @@ function App() {
   }, [settings?.pinned]);
 
   // Simulated Drag State
+  const [dropNotice, setDropNotice] = useState<ClipDropNotice | null>(null);
+  const clearDropNotice = useCallback(() => setDropNotice(null), []);
+  const dropPendingRef = useRef(false);
   const [draggingClipId, setDraggingClipId] = useState<string | null>(null);
 
   const draggingClip = useMemo(() => {
@@ -1767,6 +1771,7 @@ function App() {
   }, []);
 
   const startDrag = (clipId: string, startX: number, startY: number) => {
+    if (dropPendingRef.current) return;
     // Instead of starting immediately, set pending
     dragStateRef.current.pendingDrag = { clipId, startX, startY };
     dragStateRef.current.clipId = clipId;
@@ -1824,88 +1829,52 @@ function App() {
       return;
     }
 
-    const currentClips = clipsRef.current;
-
-    // Handle reorder drop (priority over folder move)
-    if (clipId && reorderClipId && reorderPos) {
-      // Check if this is the first position in the main list (copy to clipboard)
-      const isMainList = selectedFolderRef.current === null;
-      const isFirstPos =
-        currentClips.length > 0 && reorderClipId === currentClips[0].id && reorderPos === 'before';
-
-      if (isMainList && isFirstPos && sourceFolderId === null) {
-        handleCopy(clipId);
-      } else {
-        // Detect cross-folder drag (folder was switched during drag via hover)
-        const isCrossFolderDrag = sourceFolderId !== selectedFolderRef.current;
-
-        if (isCrossFolderDrag) {
-          // Copy clip to the destination folder first, then reorder
-          try {
-            const copiedClipId = await invoke<string>('copy_to_folder', {
-              clipId,
-              folderId: selectedFolderRef.current,
-            });
-            triggerFolderFlash(selectedFolderRef.current);
-            await loadClips(selectedFolderRef.current);
-            const freshFolders = await loadFolders();
-            // Now reorder within the new folder
-            await invoke('reorder_clip', {
-              // copy_to_folder creates a new UUID; reorder that destination copy.
-              clipUuid: copiedClipId,
-              targetUuid: reorderClipId,
-              position: reorderPos,
-            });
-            await loadClips(selectedFolderRef.current);
-            const targetFolderId = selectedFolderRef.current;
-            const targetFolderName = targetFolderId
-              ? freshFolders.find((f) => f.id === targetFolderId)?.name
-              : null;
-            toast.success(
-              targetFolderId
-                ? targetFolderName
-                  ? t('toasts.copiedToFolderNamed', { name: targetFolderName })
-                  : t('toasts.copiedToFolder')
-                : t('toasts.copiedToMainClipboard')
-            );
-          } catch (e) {
-            const errMsg = typeof e === 'string' ? e : t('toasts.clipCopyFailed');
-            console.error('[finishDrag] Cross-folder drag failed:', e);
-            if (isDuplicateClipError(e)) {
-              toast.duplicate(t('toasts.duplicateMessage'));
-            } else {
-              toast.error(errMsg);
-            }
-          }
-        } else {
-          // Same-folder reorder
-          const draggedClip = currentClips.find((c) => c.id === clipId);
-          const targetClip = currentClips.find((c) => c.id === reorderClipId);
-
-          let finalReorderClipId = reorderClipId;
-          let finalReorderPos = reorderPos;
-
-          // Do not allow dropping an unpinned clip onto a pinned slot (forbidden)
-          if (draggedClip && !draggedClip.is_pinned && targetClip && targetClip.is_pinned) {
-            return;
-          }
-
-          try {
-            await invoke('reorder_clip', {
-              clipUuid: clipId,
-              targetUuid: finalReorderClipId,
-              position: finalReorderPos,
-            });
-            await loadClips(selectedFolderRef.current);
-            await loadFolders();
-            refreshTotalCount();
-          } catch (e) {
-            console.error('[finishDrag] Failed to reorder clip:', e);
-          }
-        }
+    if (!clipId || (!reorderClipId && targetFolderId === undefined)) return;
+    const destination = targetFolderId !== undefined ? targetFolderId : selectedFolderRef.current;
+    const copy = targetFolderId !== undefined || sourceFolderId !== destination;
+    dropPendingRef.current = true;
+    clearDropNotice();
+    try {
+      const copiedToClipboard = await invoke<boolean>('drop_clip', {
+        clipId,
+        folderId: destination,
+        copy,
+        targetUuid: reorderClipId,
+        position: reorderPos,
+      });
+      if (copy) triggerFolderFlash(destination);
+      if (copiedToClipboard) {
+        setDropNotice({ key: 'clipDrop.copied', error: false, id: Date.now() });
+      } else if (copy) {
+        const freshFolders = await loadFolders();
+        const name = freshFolders.find((folder) => folder.id === destination)?.name;
+        toast.success(
+          destination
+            ? name
+              ? t('toasts.copiedToFolderNamed', { name })
+              : t('toasts.copiedToFolder')
+            : t('toasts.copiedToMainClipboard')
+        );
       }
-    } else if (clipId && targetFolderId !== undefined) {
-      handleMoveClip(clipId, targetFolderId);
+    } catch (error) {
+      console.error('[finishDrag] Drop failed:', error);
+      setDropNotice({
+        key:
+          error === 'drop_clipboard_copy_failed'
+            ? 'clipDrop.copyFailed'
+            : error === 'drop_rollback_failed'
+              ? 'clipDrop.rollbackFailed'
+              : isDuplicateClipError(error)
+                ? 'toasts.duplicateMessage'
+                : 'clipDrop.failed',
+        error: true,
+        id: Date.now(),
+      });
+    } finally {
+      dropPendingRef.current = false;
+      refreshCurrentFolder();
+      void loadFolders();
+      refreshTotalCount();
     }
   };
 
@@ -4486,6 +4455,8 @@ function App() {
           onCancel={() => setFolderToDelete(null)}
           variant="danger"
         />
+
+        {!isLocked && <ClipDropBanner notice={dropNotice} onDismiss={clearDropNotice} />}
 
         <ViewScaleFeedback
           feedback={viewScaleFeedback?.mode === settings?.view_mode ? viewScaleFeedback : null}

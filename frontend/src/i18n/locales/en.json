@@ -1,4 +1,10 @@
 {
+  "clipDrop": {
+    "copied": "First clip copied to clipboard.",
+    "copyFailed": "Could not copy the first clip. The previous order was restored.",
+    "rollbackFailed": "Could not restore the previous order. The clipboard may not match the first clip.",
+    "failed": "Could not complete the drag."
+  },
   "common": {
     "donate": "Donate",
     "help": "Help",
