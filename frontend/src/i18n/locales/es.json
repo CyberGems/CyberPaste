@@ -1,4 +1,10 @@
 {
+  "clipDrop": {
+    "copied": "Primer clip copiado al portapapeles.",
+    "copyFailed": "No se pudo copiar el primer clip. Se restauró el orden anterior.",
+    "rollbackFailed": "No se pudo restaurar el orden anterior. El portapapeles podría no coincidir con el primer clip.",
+    "failed": "No se pudo completar el arrastre."
+  },
   "common": {
     "donate": "Donar",
     "help": "Ayuda",

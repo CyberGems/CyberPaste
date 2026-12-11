@@ -1715,6 +1715,17 @@ pub async fn copy_clip(
     db: tauri::State<'_, Arc<Database>>,
 ) -> Result<(), String> {
     crate::app_lock::require_unlocked()?;
+    copy_clip_impl(clip_id, app, &db, false).await
+}
+
+// Drop synchronization already owns CLIPBOARD_SYNC and must preserve the new
+// order, emit no intermediate refresh, and never open a desktop toast.
+async fn copy_clip_impl(
+    clip_id: String,
+    app: AppHandle,
+    db: &Database,
+    drop_sync: bool,
+) -> Result<(), String> {
     let pool = &db.pool;
 
     let clip: Option<Clip> = sqlx::query_as(r#"SELECT * FROM clips WHERE uuid = ?"#)
@@ -1726,7 +1737,11 @@ pub async fn copy_clip(
     match clip {
         Some(mut clip) => {
             // Synchronize clipboard access across the app
-            let _guard = crate::clipboard::CLIPBOARD_SYNC.lock().await;
+            let _guard = if drop_sync {
+                None
+            } else {
+                Some(crate::clipboard::CLIPBOARD_SYNC.lock().await)
+            };
 
             let content_hash = clip.content_hash.clone();
             let uuid = clip.uuid.clone();
@@ -1866,109 +1881,112 @@ pub async fn copy_clip(
             }
 
             // LRU bump: unpinned main-list clips go to the live slot (slot 1); pinned/folder clips stay
-            let _ = sqlx::query(
-                r#"
-                UPDATE clips
-                SET created_at = CASE WHEN is_pinned = 1 OR folder_id IS NOT NULL THEN created_at ELSE CURRENT_TIMESTAMP END
-                WHERE uuid = ?
-                "#,
-            )
-            .bind(&uuid)
-            .execute(pool)
-            .await;
-            let _ = db.place_at_live_slot(&uuid).await;
-
-            // If reset_view_on_paste is enabled and the clip is in a folder, copy it to the main clipboard
             let manager = app.state::<Arc<SettingsManager>>();
             let settings = manager.get();
-            if settings.reset_view_on_paste && clip.folder_id.is_some() {
-                let existing_history_uuid: Option<String> = sqlx::query_scalar(
-                    "SELECT uuid FROM clips WHERE content_hash = ? AND folder_id IS NULL AND is_deleted = 0"
+            if !drop_sync && final_res.is_ok() {
+                let _ = sqlx::query(
+                    r#"
+                    UPDATE clips
+                    SET created_at = CASE WHEN is_pinned = 1 OR folder_id IS NOT NULL THEN created_at ELSE CURRENT_TIMESTAMP END
+                    WHERE uuid = ?
+                    "#,
                 )
-                .bind(&content_hash)
-                .fetch_optional(pool)
-                .await
-                .unwrap_or(None);
+                .bind(&uuid)
+                .execute(pool)
+                .await;
+                let _ = db.place_at_live_slot(&uuid).await;
 
-                if let Some(hist_uuid) = existing_history_uuid {
-                    let _ = sqlx::query(
-                        r#"
-                        UPDATE clips
-                        SET created_at = CASE WHEN is_pinned = 1 THEN created_at ELSE CURRENT_TIMESTAMP END
-                        WHERE uuid = ?
-                        "#,
+                // If reset_view_on_paste is enabled and the clip is in a folder, copy it to the main clipboard
+                if settings.reset_view_on_paste && clip.folder_id.is_some() {
+                    let existing_history_uuid: Option<String> = sqlx::query_scalar(
+                        "SELECT uuid FROM clips WHERE content_hash = ? AND folder_id IS NULL AND is_deleted = 0"
                     )
-                    .bind(&hist_uuid)
-                    .execute(pool)
-                    .await;
-                    let _ = db.place_at_live_slot(&hist_uuid).await;
-                } else {
-                    let new_uuid = uuid::Uuid::new_v4().to_string();
-                    let new_sort_order = sqlx::query_scalar::<_, i64>(
-                        "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM clips WHERE is_deleted = 0 AND folder_id IS NULL",
-                    )
-                        .fetch_one(pool)
-                        .await
-                        .unwrap_or(0);
+                    .bind(&content_hash)
+                    .fetch_optional(pool)
+                    .await
+                    .unwrap_or(None);
 
-                    let _ = sqlx::query(
-                        r#"
-                        INSERT INTO clips (
-                            uuid, clip_type, content, text_preview, content_hash, 
-                            folder_id, is_deleted, is_thumbnail, source_app, 
-                            source_icon, metadata, sort_order, created_at, last_accessed
+                    if let Some(hist_uuid) = existing_history_uuid {
+                        let _ = sqlx::query(
+                            r#"
+                            UPDATE clips
+                            SET created_at = CASE WHEN is_pinned = 1 THEN created_at ELSE CURRENT_TIMESTAMP END
+                            WHERE uuid = ?
+                            "#,
                         )
-                        VALUES (?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                        "#
-                    )
-                    .bind(&new_uuid)
-                    .bind(&clip.clip_type)
-                    .bind(&clip.content)
-                    .bind(&clip.text_preview)
-                    .bind(&clip.content_hash)
-                    .bind(clip.is_thumbnail)
-                    .bind(&clip.source_app)
-                    .bind(&clip.source_icon)
-                    .bind(&clip.metadata)
-                    .bind(new_sort_order)
-                    .execute(pool)
-                    .await;
-
-                    let _ = db.place_at_live_slot(&new_uuid).await;
-
-                    if clip.clip_type == "image" {
-                        if let Ok(Some(r)) = sqlx::query(
-                            "SELECT file_path, file_size, storage_kind, mime_type FROM clip_images WHERE clip_uuid = ?"
+                        .bind(&hist_uuid)
+                        .execute(pool)
+                        .await;
+                        let _ = db.place_at_live_slot(&hist_uuid).await;
+                    } else {
+                        let new_uuid = uuid::Uuid::new_v4().to_string();
+                        let new_sort_order = sqlx::query_scalar::<_, i64>(
+                            "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM clips WHERE is_deleted = 0 AND folder_id IS NULL",
                         )
-                        .bind(&uuid)
-                        .fetch_optional(pool)
-                        .await
-                        {
-                            let file_path: Option<String> = r.get(0);
-                            let file_size: i64 = r.get(1);
-                            let storage_kind: String = r.get(2);
-                            let mime_type: String = r.get(3);
-                            
-                            let _ = sqlx::query(
-                                r#"
-                                INSERT OR REPLACE INTO clip_images (clip_uuid, full_content, file_path, file_size, storage_kind, mime_type, created_at)
-                                VALUES (?, x'', ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                                "#
+                            .fetch_one(pool)
+                            .await
+                            .unwrap_or(0);
+
+                        let _ = sqlx::query(
+                            r#"
+                            INSERT INTO clips (
+                                uuid, clip_type, content, text_preview, content_hash,
+                                folder_id, is_deleted, is_thumbnail, source_app,
+                                source_icon, metadata, sort_order, created_at, last_accessed
                             )
-                            .bind(&new_uuid)
-                            .bind(file_path)
-                            .bind(file_size)
-                            .bind(storage_kind)
-                            .bind(mime_type)
-                            .execute(pool)
-                            .await;
+                            VALUES (?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                            "#
+                        )
+                        .bind(&new_uuid)
+                        .bind(&clip.clip_type)
+                        .bind(&clip.content)
+                        .bind(&clip.text_preview)
+                        .bind(&clip.content_hash)
+                        .bind(clip.is_thumbnail)
+                        .bind(&clip.source_app)
+                        .bind(&clip.source_icon)
+                        .bind(&clip.metadata)
+                        .bind(new_sort_order)
+                        .execute(pool)
+                        .await;
+
+                        let _ = db.place_at_live_slot(&new_uuid).await;
+
+                        if clip.clip_type == "image" {
+                            if let Ok(Some(r)) = sqlx::query(
+                                "SELECT file_path, file_size, storage_kind, mime_type FROM clip_images WHERE clip_uuid = ?"
+                            )
+                            .bind(&uuid)
+                            .fetch_optional(pool)
+                            .await
+                            {
+                                let file_path: Option<String> = r.get(0);
+                                let file_size: i64 = r.get(1);
+                                let storage_kind: String = r.get(2);
+                                let mime_type: String = r.get(3);
+
+                                let _ = sqlx::query(
+                                    r#"
+                                    INSERT OR REPLACE INTO clip_images (clip_uuid, full_content, file_path, file_size, storage_kind, mime_type, created_at)
+                                    VALUES (?, x'', ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                                    "#
+                                )
+                                .bind(&new_uuid)
+                                .bind(file_path)
+                                .bind(file_size)
+                                .bind(storage_kind)
+                                .bind(mime_type)
+                                .execute(pool)
+                                .await;
+                            }
                         }
                     }
                 }
             }
-
-            // Notify frontend to refresh list
-            let _ = app.emit("clipboard-change", ());
+            // Drop callers refresh only after success or rollback.
+            if !drop_sync {
+                let _ = app.emit("clipboard-change", ());
+            }
 
             // Restart monitor
             let app_clone = app.clone();
@@ -1985,7 +2003,11 @@ pub async fn copy_clip(
             }
 
             // Show standard copy toast notification
-            if final_res.is_ok() && settings.toast_enabled && !settings.notifications_paused() {
+            if !drop_sync
+                && final_res.is_ok()
+                && settings.toast_enabled
+                && !settings.notifications_paused()
+            {
                 let (image_b64, msg) = if clip.clip_type == "image" {
                     let full_bytes = load_full_image_content(pool, &mut clip).await.unwrap_or_default();
                     let thumb_b64 = if !full_bytes.is_empty() {
@@ -2287,6 +2309,14 @@ pub async fn copy_to_folder(
     db: tauri::State<'_, Arc<Database>>,
 ) -> Result<String, String> {
     crate::app_lock::require_unlocked()?;
+    copy_to_folder_impl(clip_id, folder_id, &db).await
+}
+
+pub(crate) async fn copy_to_folder_impl(
+    clip_id: String,
+    folder_id: Option<String>,
+    db: &Database,
+) -> Result<String, String> {
     let pool = &db.pool;
 
     let clip_info: Option<(
@@ -2705,6 +2735,26 @@ pub async fn move_to_folder(
     }
 
     Ok(())
+}
+
+#[tauri::command]
+pub async fn drop_clip(
+    clip_id: String,
+    folder_id: Option<String>,
+    copy: bool,
+    target_uuid: Option<String>,
+    position: Option<String>,
+    app: AppHandle,
+    db: tauri::State<'_, Arc<Database>>,
+) -> Result<bool, String> {
+    crate::app_lock::require_unlocked()?;
+    let _guard = crate::clipboard::CLIPBOARD_SYNC.lock().await;
+    let result = crate::clip_drop::apply(
+        &db, clip_id, folder_id, copy, target_uuid, position,
+        |id| copy_clip_impl(id, app.clone(), &db, true),
+    ).await;
+    let _ = app.emit("clipboard-change", ());
+    result
 }
 
 #[tauri::command]

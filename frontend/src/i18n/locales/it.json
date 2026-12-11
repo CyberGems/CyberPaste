@@ -1,4 +1,10 @@
 {
+  "clipDrop": {
+    "copied": "Primo clip copiato negli appunti.",
+    "copyFailed": "Impossibile copiare il primo clip. È stato ripristinato l’ordine precedente.",
+    "rollbackFailed": "Impossibile ripristinare l’ordine precedente. Gli appunti potrebbero non corrispondere al primo clip.",
+    "failed": "Impossibile completare il trascinamento."
+  },
   "common": {
     "donate": "Dona",
     "help": "Aiuto",

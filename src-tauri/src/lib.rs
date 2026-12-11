@@ -3,6 +3,7 @@
 mod github_star;
 mod github_star_cli;
 mod card_preview;
+mod clip_drop;
 mod clipboard_image_intent;
 mod sample_clips;
 mod i18n_languages;
@@ -1252,6 +1253,7 @@ pub fn run_app() {
             commands::move_to_folder,
             commands::copy_to_folder,
             commands::reorder_clip,
+            commands::drop_clip,
             commands::move_clip_to_edge,
             commands::reorder_folder,
             commands::create_folder,
