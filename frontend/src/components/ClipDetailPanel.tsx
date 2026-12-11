@@ -161,16 +161,18 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
     }
   };
 
+  const clipId = clip?.id;
+  const clipContent = clip?.content;
   useEffect(() => {
     setLoadedClip(null);
-    if (!clip || clip.content) {
+    if (clipId == null || clipContent) {
       setIsPreviewLoading(false);
       return;
     }
 
     let cancelled = false;
     setIsPreviewLoading(true);
-    invoke<ClipboardItem>('get_clip', { clipId: clip.id })
+    invoke<ClipboardItem>('get_clip', { clipId })
       .then((fullClip) => {
         if (!cancelled) setLoadedClip(fullClip);
       })
@@ -184,7 +186,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [clip?.id, clip?.content]);
+  }, [clipId, clipContent]);
 
   const previewClip = clip ? (loadedClip?.id === clip.id ? loadedClip : clip) : null;
   const previewSource = previewClip?.content || previewClip?.preview || '';

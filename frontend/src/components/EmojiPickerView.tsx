@@ -124,6 +124,14 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   }, [displayedEmojis]);
 
   // Handle keyboard navigation inside emoji grid
+  const handleSelectEmoji = useCallback(
+    (char: string) => {
+      setSelectedChar(char);
+      saveRecentEmoji(char);
+      onPasteEmoji(char);
+    },
+    [onPasteEmoji]
+  );
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (displayedEmojis.length === 0) return;
@@ -171,16 +179,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
         targetEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     },
-    [displayedEmojis, selectedIndex, mode, onPasteEmoji]
-  );
-
-  const handleSelectEmoji = useCallback(
-    (char: string) => {
-      setSelectedChar(char);
-      saveRecentEmoji(char);
-      onPasteEmoji(char);
-    },
-    [onPasteEmoji]
+    [displayedEmojis, selectedIndex, mode, handleSelectEmoji]
   );
 
   return (
