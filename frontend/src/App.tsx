@@ -469,7 +469,7 @@ function App() {
           ? t('full.actionPaste')
           : t('full.actionCopy');
 
-  const appWindow = getCurrentWindow();
+  const appWindow = useMemo(() => getCurrentWindow(), []);
   const [isMaximized, setIsMaximized] = useState(false);
   const selectedFolderRef = useRef(selectedFolder);
   selectedFolderRef.current = selectedFolder;
@@ -563,7 +563,7 @@ function App() {
 
     // Listen for open-settings from tray
     const unlistenOpenSettings = listen<string>('open-settings', (event) => {
-      openSettings(event.payload);
+      void mountActionsRef.current.openSettings(event.payload);
     });
 
     // Listen for select-clip from toast click
@@ -603,7 +603,7 @@ function App() {
 
     // Listen for reset-window-layout from settings
     const unlistenReset = listen('reset-window-layout', () => {
-      handleResetSize();
+      void mountActionsRef.current.handleResetSize();
     });
 
     // Persist window size on change
@@ -669,7 +669,7 @@ function App() {
         toast.success(t('settings.demoClipsLoaded'));
       }),
       listen('restore-actual-data', () => {
-        loadClips(selectedFolderRef.current, false, '');
+        loadClipsRef.current(selectedFolderRef.current, false, '');
         toast.success(t('settings.dataRestored'));
       }),
     ]);
@@ -687,7 +687,7 @@ function App() {
       unlistenResize.then((f) => f());
       unlistenDemo.then((fs) => fs.forEach((f) => f()));
     };
-  }, []);
+  }, [appWindow, t, i18n.language, i18n.resolvedLanguage]);
 
   const handleShowUpdate = useCallback(() => {
     void openUpdateNotice().catch(console.error);
@@ -1053,6 +1053,9 @@ function App() {
     },
     [clips.length, perfLogEnabled]
   );
+  // Latest-value ref: the mount subscription registers once.
+  const loadClipsRef = useRef(loadClips);
+  loadClipsRef.current = loadClips;
 
   const loadSourceApps = useCallback(async () => {
     if (isLockedRef.current) {
@@ -3201,6 +3204,10 @@ function App() {
       }, 2500);
     }
   }, [settings]);
+
+  // Latest-value ref: the mount subscription registers once.
+  const mountActionsRef = useRef({ handleResetSize, openSettings });
+  mountActionsRef.current = { handleResetSize, openSettings };
 
   const handleOpenPreview = useCallback((id: string) => {
     const found = clipsRef.current.find((c) => c.id === id);
