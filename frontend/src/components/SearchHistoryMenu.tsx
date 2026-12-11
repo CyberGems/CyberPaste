@@ -51,16 +51,19 @@ export function SearchHistoryMenu({
     (firstItem ?? closeButtonRef.current)?.focus();
   };
 
-  const closeMenu = useCallback((restoreFocus = true) => {
-    setOpen(false);
-    if (restoreFocus) {
-      suppressFocusOpenRef.current = true;
-      window.requestAnimationFrame(() => {
-        focusRef.current?.focus();
-        suppressFocusOpenRef.current = false;
-      });
-    }
-  }, []);
+  const closeMenu = useCallback(
+    (restoreFocus = true) => {
+      setOpen(false);
+      if (restoreFocus) {
+        suppressFocusOpenRef.current = true;
+        window.requestAnimationFrame(() => {
+          focusRef.current?.focus();
+          suppressFocusOpenRef.current = false;
+        });
+      }
+    },
+    [focusRef]
+  );
 
   useEffect(() => {
     if (!enabled || toggleToken === lastToggleTokenRef.current) return;
@@ -131,7 +134,7 @@ export function SearchHistoryMenu({
 
     input.addEventListener('keydown', handleKeyDown, true);
     return () => input.removeEventListener('keydown', handleKeyDown, true);
-  }, [enabled, focusRef, open, history.length]);
+  }, [enabled, focusRef, open, history.length, closeMenu]);
 
   useLayoutEffect(() => {
     if (!open) {
