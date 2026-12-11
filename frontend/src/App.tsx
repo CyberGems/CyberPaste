@@ -1051,7 +1051,7 @@ function App() {
         }
       }
     },
-    [clips.length]
+    [clips.length, perfLogEnabled]
   );
 
   const loadSourceApps = useCallback(async () => {
@@ -2904,7 +2904,7 @@ function App() {
       const clip = filtered[targetIndex];
       if (clip) handlePaste(clip.id);
     },
-    [settings?.clip_numbering]
+    [settings?.clip_numbering, handlePaste]
   );
 
   // Left/Right move between cards (stops at boundaries, no wrap-around)
@@ -3278,7 +3278,7 @@ function App() {
     return () => {
       unlisten.then((cleanup) => cleanup());
     };
-  }, []);
+  }, [handleAiAction]);
 
   const handleDeleteFolder = useCallback(
     async (folderId: string) => {
