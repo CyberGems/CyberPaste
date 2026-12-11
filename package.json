@@ -17,7 +17,8 @@
     "tooltip:check": "node scripts/check-tooltip-shortcuts.mjs",
     "test:checks": "npm run i18n:check && npm run tooltip:check && node scripts/smoke.mjs",
     "lint:hooks": "eslint frontend/src --max-warnings 0",
-    "shots": "node scripts/capture-shots.mjs"
+    "shots": "node scripts/capture-shots.mjs",
+    "lint:compiler": "node scripts/lint-compiler.mjs frontend/src"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
