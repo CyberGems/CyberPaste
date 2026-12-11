@@ -248,7 +248,7 @@ export const ClipCard = memo(
           </pre>
         );
       }
-    }, [clip.clip_type, clip.content, clip.preview, clip.card_preview, imageSrc, filePaths]);
+    }, [clip, cardFormat, t, imageSrc, filePaths]);
 
     const [menuHighlight, setMenuHighlight] = useState(false);
     const menuHighlightRef = useRef(false);
