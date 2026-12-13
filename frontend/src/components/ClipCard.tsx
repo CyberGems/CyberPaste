@@ -222,9 +222,11 @@ export const ClipCard = memo(
             <span className="text-xs font-bold uppercase tracking-wider text-warning">
               {t('common.files')}
             </span>
-            <span className="max-w-full truncate px-3 text-center text-xs text-muted-foreground/60">
-              {clip.preview || filePaths[0] || ''}
-            </span>
+            <Tooltip label={clip.preview || filePaths[0] || ''} placement="top">
+              <span className="max-w-full truncate px-3 text-center text-xs text-muted-foreground/60">
+                {clip.preview || filePaths[0] || ''}
+              </span>
+            </Tooltip>
             {filePaths.length > 1 && (
               <span className="text-[10px] text-muted-foreground/40">
                 {t('common.more', { count: filePaths.length - 1 })}

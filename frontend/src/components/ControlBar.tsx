@@ -737,7 +737,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               onClick={() => invoke('open_about').catch(console.error)}
             >
               <img src="/logo.png" alt="" className="h-5 w-5 object-contain" />
-              <span className="text-sm font-bold leading-5 tracking-tight text-foreground">
+              <span className="titlebar-brand-label text-sm font-bold leading-5 tracking-tight text-foreground">
                 CyberPaste
               </span>
             </button>
@@ -792,7 +792,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               <button
                 type="button"
                 onClick={onLockNow}
-                className={clsx(headerBtnClass, 'focus:outline-none')}
+                className={clsx(headerBtnClass, 'titlebar-secondary-action focus:outline-none')}
               >
                 <Lock size={15} />
               </button>
@@ -809,7 +809,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               aria-label={isPaused ? t('common.resumeMonitoring') : t('common.pauseMonitoring')}
               className={clsx(
                 TITLEBAR_ICON_BUTTON,
-                'h-8 w-8 rounded-lg',
+                'titlebar-secondary-action h-8 w-8 rounded-lg',
                 isPaused ? TITLEBAR_BTN_ON_AMBER : TITLEBAR_BTN_IDLE
               )}
             >
@@ -818,7 +818,10 @@ export const ControlBar: React.FC<ControlBarProps> = ({
           </Tooltip>
 
           <Tooltip label={hintWithHotkey(t, hints.settings)} placement="bottom">
-            <button onClick={onMoreClick} className={headerBtnClass}>
+            <button
+              onClick={onMoreClick}
+              className={clsx(headerBtnClass, 'titlebar-secondary-action')}
+            >
               <Settings size={15} />
             </button>
           </Tooltip>
@@ -1148,9 +1151,11 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     className="flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] font-medium text-muted-foreground/70"
                   >
                     <span className="shrink-0">{t('common.searchIn')}</span>
-                    <span className="min-w-0 truncate text-primary/80">
-                      {isEmojiMode ? 'Emojis' : currentFolderName}
-                    </span>
+                    <Tooltip label={currentFolderName} placement="bottom" disabled={isEmojiMode}>
+                      <span className="min-w-0 truncate text-primary/80">
+                        {isEmojiMode ? 'Emojis' : currentFolderName}
+                      </span>
+                    </Tooltip>
                   </label>
                 </div>
                 <Tooltip

@@ -1065,6 +1065,36 @@ textarea:focus:not(:focus-visible) {
   --drop-target-color: var(--drop-target-invalid);
 }
 
+/* Narrow windows: secondary titlebar actions yield before the brand or
+   the close button gets clipped by the overflowing titlebar. */
+@media (max-width: 760px) {
+  .titlebar-secondary-action {
+    display: none !important;
+  }
+  .titlebar-brand-label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .titlebar-brand-badge {
+    display: none !important;
+  }
+}
+
+/* On narrow windows the detail panel overlays the grid instead of
+   squeezing it (its parent <main> is relative). */
+@media (max-width: 1024px) {
+  .clip-detail-panel {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 40;
+    margin: 0;
+  }
+}
+
 /* Reduced motion: settle every CSS animation/transition immediately
    (marquees, pulses, shakes, entrance effects). Framer Motion layout and
    transform animations are covered by MotionConfig reducedMotion="user"
