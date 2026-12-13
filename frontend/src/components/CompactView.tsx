@@ -429,6 +429,8 @@ interface CompactViewProps {
   onToggleMaximize: () => void;
   onOpenSettings: () => void;
   isLoading: boolean;
+  loadFailed?: boolean;
+  onRetryLoad?: () => void;
   theme: 'light' | 'dark' | 'cyberpaste';
   totalClipCount: number;
   isPinned?: boolean;
@@ -696,6 +698,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
   onToggleMaximize,
   onOpenSettings,
   isLoading,
+  loadFailed = false,
+  onRetryLoad,
   theme,
   totalClipCount,
   isPinned = false,
@@ -2313,6 +2317,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   draggingClipId={draggingClipId}
                   clipNumbering={clipNumbering}
                   isLoading={isLoading}
+                  loadFailed={loadFailed}
+                  onRetryLoad={onRetryLoad}
                   isFiltering={isFiltering}
                   isPeekVisible={!!peekClipId}
                   onClosePeek={closePeek}
@@ -2744,6 +2750,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 draggingClipId={draggingClipId}
                 clipNumbering={clipNumbering}
                 isLoading={isLoading}
+                loadFailed={loadFailed}
+                onRetryLoad={onRetryLoad}
                 isFiltering={isFiltering}
                 emptyLabel={
                   searchQuery.trim()
@@ -3526,6 +3534,8 @@ function CompactClipList({
   draggingClipId,
   clipNumbering,
   isLoading,
+  loadFailed = false,
+  onRetryLoad,
   emptyLabel,
   onRowsRendered,
   selectedClipIds,
@@ -3567,6 +3577,8 @@ function CompactClipList({
   draggingClipId?: string | null;
   clipNumbering?: 'positional' | 'countdown';
   isLoading: boolean;
+  loadFailed?: boolean;
+  onRetryLoad?: () => void;
   isFiltering?: boolean;
   emptyLabel: string;
   onRowsRendered?: (
@@ -3735,9 +3747,30 @@ function CompactClipList({
     ]
   );
 
+  if (clips.length === 0 && !isLoading && loadFailed) {
+    return (
+      <div
+        role="alert"
+        className="flex h-full flex-col items-center justify-center px-4 text-center"
+      >
+        <p className="text-sm font-semibold text-destructive">{t('clipList.loadErrorTitle')}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t('clipList.loadErrorDesc')}</p>
+        {onRetryLoad && (
+          <button
+            type="button"
+            onClick={onRetryLoad}
+            className="mt-3 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            {t('common.retry')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (clips.length === 0 && !isLoading) {
     return (
-      <div className="flex h-full flex-col items-center justify-center px-2 text-sm italic opacity-30">
+      <div className="flex h-full flex-col items-center justify-center px-2 text-sm text-muted-foreground">
         <p>{emptyLabel}</p>
       </div>
     );

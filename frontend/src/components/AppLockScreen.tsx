@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Lock, X } from 'lucide-react';
 import type { AppLockStatus } from '../types';
 import { formatRecoveryKeyInput } from '../utils/appLock';
+import { useDelegatedTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
+import { ContextMenu } from './ContextMenu';
 import Tooltip from './Tooltip';
 
 function errorMessage(err: unknown, t: (key: string) => string, recovery: boolean): string {
@@ -42,6 +44,8 @@ export function AppLockScreen({
   const [newConfirm, setNewConfirm] = useState('');
 
   const isPin = status.mode !== 'password';
+  const secretMismatch = newSecret.length > 0 && newConfirm.length > 0 && newSecret !== newConfirm;
+  const textFieldMenu = useDelegatedTextFieldContextMenu();
   const lockedOut = lockoutMs > 0;
   const lockoutSecs = Math.ceil(lockoutMs / 1000);
   const lockoutActive = lockoutMs > 0;
@@ -157,6 +161,7 @@ export function AppLockScreen({
     <div
       data-tauri-drag-region
       className="absolute inset-0 z-[220] flex select-none flex-col bg-background/[0.80] backdrop-blur-xl"
+      onContextMenu={textFieldMenu.onContextMenu}
       onCopy={(e) => {
         const target = e.target as HTMLElement | null;
         if (target?.closest('input, textarea')) return;
@@ -256,15 +261,29 @@ export function AppLockScreen({
                 setError('');
               }}
               placeholder={t('settings.appLockConfirmSecret')}
-              className="no-drag mt-2 w-full select-text rounded-lg border border-border bg-input px-3 py-2 text-center text-sm text-foreground focus:border-ring focus:outline-none"
+              aria-invalid={secretMismatch}
+              aria-describedby={secretMismatch ? 'app-lock-recovery-mismatch' : undefined}
+              className={`no-drag mt-2 w-full select-text rounded-lg border border-border bg-input px-3 py-2 text-center text-sm text-foreground focus:border-ring focus:outline-none ${secretMismatch ? 'border-destructive' : ''}`}
             />
 
+            {secretMismatch && (
+              <p
+                id="app-lock-recovery-mismatch"
+                role="alert"
+                className="mt-2 text-center text-xs text-destructive"
+              >
+                {t('appLock.errors.mismatch')}
+              </p>
+            )}
+
             {lockedOut ? (
-              <p className="mt-3 text-center text-xs text-amber-400">
+              <p role="alert" className="mt-3 text-center text-xs text-amber-400">
                 {t('appLock.tryAgainIn', { seconds: lockoutSecs })}
               </p>
             ) : error ? (
-              <p className="mt-3 text-center text-xs text-destructive">{error}</p>
+              <p role="alert" className="mt-3 text-center text-xs text-destructive">
+                {error}
+              </p>
             ) : null}
 
             <button
@@ -338,11 +357,13 @@ export function AppLockScreen({
             </div>
 
             {lockedOut ? (
-              <p className="mt-3 text-center text-xs text-amber-400">
+              <p role="alert" className="mt-3 text-center text-xs text-amber-400">
                 {t('appLock.tryAgainIn', { seconds: lockoutSecs })}
               </p>
             ) : error ? (
-              <p className="mt-3 text-center text-xs text-destructive">{error}</p>
+              <p role="alert" className="mt-3 text-center text-xs text-destructive">
+                {error}
+              </p>
             ) : null}
 
             <button
@@ -369,6 +390,14 @@ export function AppLockScreen({
           </button>
         )}
       </div>
+      {textFieldMenu.menuPos && (
+        <ContextMenu
+          x={textFieldMenu.menuPos.x}
+          y={textFieldMenu.menuPos.y}
+          options={textFieldMenu.options}
+          onClose={textFieldMenu.closeMenu}
+        />
+      )}
     </div>
   );
 }

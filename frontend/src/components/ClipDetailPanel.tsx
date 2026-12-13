@@ -88,6 +88,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
   const { t, i18n } = useTranslation();
   const [loadedClip, setLoadedClip] = useState<ClipboardItem | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [imageZoom, setImageZoom] = useState(1);
   const [isImagePanning, setIsImagePanning] = useState(false);
   const imageViewportRef = useRef<HTMLDivElement>(null);
@@ -165,6 +166,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
   const clipContent = clip?.content;
   useEffect(() => {
     setLoadedClip(null);
+    setPreviewFailed(false);
     if (clipId == null || clipContent) {
       setIsPreviewLoading(false);
       return;
@@ -177,7 +179,10 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
         if (!cancelled) setLoadedClip(fullClip);
       })
       .catch((error) => {
-        if (!cancelled) console.warn('Clip detail preview unavailable:', error);
+        if (!cancelled) {
+          console.warn('Clip detail preview unavailable:', error);
+          setPreviewFailed(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setIsPreviewLoading(false);
@@ -430,7 +435,9 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       ) : (
                         <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground/60">
                           <ImageIcon size={22} />
-                          {t('detailPanel.noPreview')}
+                          {previewFailed
+                            ? t('detailPanel.previewFailed')
+                            : t('detailPanel.noPreview')}
                         </span>
                       )}
                     </div>
@@ -448,7 +455,9 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       ))
                     ) : (
                       <span className="text-xs text-muted-foreground/60">
-                        {t('detailPanel.noPreview')}
+                        {previewFailed
+                          ? t('detailPanel.previewFailed')
+                          : t('detailPanel.noPreview')}
                       </span>
                     )}
                   </div>
@@ -464,7 +473,9 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       </pre>
                     ) : (
                       <span className="text-xs text-muted-foreground/60">
-                        {t('detailPanel.noPreview')}
+                        {previewFailed
+                          ? t('detailPanel.previewFailed')
+                          : t('detailPanel.noPreview')}
                       </span>
                     )}
                   </div>

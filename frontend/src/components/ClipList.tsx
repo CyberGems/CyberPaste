@@ -21,6 +21,8 @@ import { SEARCH_HISTORY_EVENT } from './SearchHistoryMenu';
 interface ClipListProps {
   clips: ClipboardItem[];
   isLoading: boolean;
+  loadFailed?: boolean;
+  onRetryLoad?: () => void;
   hasMore: boolean;
   onLoadMore: () => void;
   onPaste: (id: string, forcePaste?: boolean) => void;
@@ -201,6 +203,8 @@ function ClipGridCell({
 export const ClipList: React.FC<ClipListProps> = ({
   clips,
   isLoading,
+  loadFailed = false,
+  onRetryLoad,
   hasMore,
   onLoadMore,
   onPaste,
@@ -697,7 +701,8 @@ export const ClipList: React.FC<ClipListProps> = ({
   );
 
   const showLoading = isLoading && clips.length === 0;
-  const showEmpty = !showLoading && clips.length === 0;
+  const showLoadError = !showLoading && loadFailed && clips.length === 0;
+  const showEmpty = !showLoading && !showLoadError && clips.length === 0;
 
   const gridHeight = containerHeight;
 
@@ -719,12 +724,31 @@ export const ClipList: React.FC<ClipListProps> = ({
             <p className="text-sm text-muted-foreground">{t('clipList.loadingClips')}</p>
           </div>
         </div>
+      ) : showLoadError ? (
+        <div
+          role="alert"
+          className="flex h-full w-full flex-col items-center justify-center p-8 text-center"
+        >
+          <h3 className="mb-2 text-lg font-semibold text-destructive">
+            {t('clipList.loadErrorTitle')}
+          </h3>
+          <p className="max-w-xs text-sm text-muted-foreground">{t('clipList.loadErrorDesc')}</p>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              {t('common.retry')}
+            </button>
+          )}
+        </div>
       ) : showEmpty ? (
         <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
-          <h3 className="mb-2 text-lg font-semibold text-gray-400">
+          <h3 className="mb-2 text-lg font-semibold text-muted-foreground">
             {emptyLabel ?? t('clipList.empty')}
           </h3>
-          <p className="max-w-xs text-sm text-gray-500">
+          <p className="max-w-xs text-sm text-muted-foreground">
             {emptyDescription ??
               (emptyLabel ? t('clipList.noResultsDesc') : t('clipList.emptyDesc'))}
           </p>
