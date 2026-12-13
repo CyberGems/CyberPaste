@@ -201,6 +201,12 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     descKey: 'settings.externalImageEditorDesc',
     sectionKey: 'settings.clipboardBehaviorSection',
   },
+  {
+    tab: 'clipboard',
+    labelKey: 'settings.preserveRichClipboard',
+    descKey: 'settings.preserveRichClipboardDesc',
+    sectionKey: 'settings.clipboardBehaviorSection',
+  },
   // Security
   {
     tab: 'security',
@@ -209,12 +215,53 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     sectionKey: 'settings.appLock',
     revealCard: true,
   },
+  {
+    tab: 'security',
+    labelKey: 'settings.appLockOnHide',
+    descKey: 'settings.appLockOnHideDesc',
+    sectionKey: 'settings.appLock',
+  },
+  {
+    tab: 'security',
+    labelKey: 'settings.appLockOnWindowsLock',
+    descKey: 'settings.appLockOnWindowsLockDesc',
+    sectionKey: 'settings.appLock',
+  },
+  {
+    tab: 'security',
+    labelKey: 'settings.appLockIdle',
+    descKey: 'settings.appLockIdleDesc',
+    sectionKey: 'settings.appLock',
+  },
+  {
+    tab: 'security',
+    labelKey: 'settings.appLockPauseCapture',
+    descKey: 'settings.appLockPauseCaptureDesc',
+    sectionKey: 'settings.appLock',
+  },
+  {
+    tab: 'security',
+    labelKey: 'settings.appLockHideToasts',
+    descKey: 'settings.appLockHideToastsDesc',
+    sectionKey: 'settings.appLock',
+  },
+  {
+    tab: 'security',
+    labelKey: 'settings.excludedApps',
+    descKey: 'settings.ignoredAppsDesc',
+    sectionKey: 'settings.security',
+  },
   // Folders
   {
     tab: 'folders',
     labelKey: 'settings.wheelFolderNavigation',
     descKey: 'settings.wheelFolderNavigationDesc',
     sectionKey: 'settings.appearanceBehavior',
+  },
+  {
+    tab: 'folders',
+    labelKey: 'settings.manageFolders',
+    sectionKey: 'settings.folders',
   },
   // Full Screen Mode
   {
@@ -337,6 +384,12 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   { tab: 'ai', labelKey: 'settings.apiKey', sectionKey: 'settings.aiConfiguration' },
   { tab: 'ai', labelKey: 'settings.model', sectionKey: 'settings.aiConfiguration' },
   { tab: 'ai', labelKey: 'settings.baseUrl', sectionKey: 'settings.aiConfiguration' },
+  {
+    tab: 'ai',
+    labelKey: 'settings.customPrompts',
+    descKey: 'settings.customPromptsDesc',
+    sectionKey: 'settings.aiConfiguration',
+  },
   // Notifications
   {
     tab: 'notifications',
@@ -426,6 +479,18 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     labelKey: 'settings.autoBackupRetention',
     descKey: 'settings.autoBackupRetentionDesc',
     sectionKey: 'settings.backupRestore',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'common.databaseSize',
+    descKey: 'settings.databaseSizeDesc',
+    sectionKey: 'settings.systemDebug',
+  },
+  // Achievements (mounted in search mode like the other tabs)
+  {
+    tab: 'achievements',
+    labelKey: 'settings.achievements',
+    sectionKey: 'settings.achievements',
   },
 ];
 
