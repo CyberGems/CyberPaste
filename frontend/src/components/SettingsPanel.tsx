@@ -47,7 +47,15 @@ import {
   ChevronDown,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  type ReactNode,
+} from 'react';
 import { useTheme } from '../hooks/useTheme';
 import { TINTS } from '../lib/tints';
 import { matchSettings, normalizeForSearch, SETTINGS_TAB_LABEL_KEYS } from './settingsSearchIndex';
@@ -98,6 +106,36 @@ function resolveSettingsTab(value: string | null | undefined): Tab | null {
   if (value === 'privacy') return 'security';
   if ((SETTINGS_TABS as readonly string[]).includes(value)) return value as Tab;
   return null;
+}
+
+/**
+ * One tabpanel per settings tab (APG pattern): the sidebar tab controls this
+ * wrapper, and only the active one is mounted. In search mode every section
+ * renders bare under its heading, with no tabpanel role, as before.
+ */
+function SettingsTabPanel({
+  tab,
+  activeTab,
+  searchMode,
+  children,
+}: {
+  tab: Tab;
+  activeTab: Tab;
+  searchMode: boolean;
+  children: ReactNode;
+}) {
+  if (searchMode) return <>{children}</>;
+  if (tab !== activeTab) return null;
+  return (
+    <div
+      role="tabpanel"
+      id={`settings-panel-${tab}`}
+      aria-labelledby={`settings-tab-${tab}`}
+      tabIndex={0}
+    >
+      {children}
+    </div>
+  );
 }
 
 interface StorageUsage {
@@ -1455,6 +1493,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-general'}
+                aria-controls="settings-panel-general"
                 aria-selected={activeTab === 'general'}
                 data-settings-tab="general"
                 onClick={() => selectTab('general')}
@@ -1471,6 +1510,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-clipboard'}
+                aria-controls="settings-panel-clipboard"
                 aria-selected={activeTab === 'clipboard'}
                 data-settings-tab="clipboard"
                 onClick={() => selectTab('clipboard')}
@@ -1487,6 +1527,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-security'}
+                aria-controls="settings-panel-security"
                 aria-selected={activeTab === 'security'}
                 data-settings-tab="security"
                 onClick={() => selectTab('security')}
@@ -1503,6 +1544,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-folders'}
+                aria-controls="settings-panel-folders"
                 aria-selected={activeTab === 'folders'}
                 data-settings-tab="folders"
                 onClick={() => selectTab('folders')}
@@ -1519,6 +1561,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-full'}
+                aria-controls="settings-panel-full"
                 aria-selected={activeTab === 'full'}
                 data-settings-tab="full"
                 onClick={() => selectTab('full')}
@@ -1536,6 +1579,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-achievements'}
+                aria-controls="settings-panel-achievements"
                 aria-selected={activeTab === 'achievements'}
                 data-settings-tab="achievements"
                 onClick={() => selectTab('achievements')}
@@ -1552,6 +1596,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-compact'}
+                aria-controls="settings-panel-compact"
                 aria-selected={activeTab === 'compact'}
                 data-settings-tab="compact"
                 onClick={() => selectTab('compact')}
@@ -1568,6 +1613,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-ai'}
+                aria-controls="settings-panel-ai"
                 aria-selected={activeTab === 'ai'}
                 data-settings-tab="ai"
                 onClick={() => selectTab('ai')}
@@ -1584,6 +1630,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-notifications'}
+                aria-controls="settings-panel-notifications"
                 aria-selected={activeTab === 'notifications'}
                 data-settings-tab="notifications"
                 onClick={() => selectTab('notifications')}
@@ -1600,6 +1647,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               <button
                 role="tab"
                 id={'settings-tab-maintenance'}
+                aria-controls="settings-panel-maintenance"
                 aria-selected={activeTab === 'maintenance'}
                 data-settings-tab="maintenance"
                 onClick={() => selectTab('maintenance')}
@@ -1653,12 +1701,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
           </div>
 
           {/* Content Area */}
-          <div
-            ref={settingsContentRef}
-            role={searchMode ? undefined : 'tabpanel'}
-            aria-labelledby={searchMode ? undefined : `settings-tab-${activeTab}`}
-            className="custom-scrollbar flex-1 overflow-y-auto p-6"
-          >
+          <div ref={settingsContentRef} className="custom-scrollbar flex-1 overflow-y-auto p-6">
             {searchMode && searchVisibleCount === 0 && (
               <div
                 data-search-empty
@@ -1679,654 +1722,661 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['general'])}
                 </h2>
               )}
-              {(activeTab === 'general' || searchMode) && (
-                <>
-                  {/* Appearance */}
-                  <section className="space-y-4">
-                    <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                      <div>
-                        <span className="text-sm font-medium">{t('onboarding.reopenTitle')}</span>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {t('onboarding.reopenDesc')}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
-                        onClick={() =>
-                          invoke('open_onboarding').catch(() =>
-                            toast.error(t('onboarding.openError'))
-                          )
-                        }
-                      >
-                        {t('onboarding.reopen')}
-                      </button>
-                    </div>
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <SettingsIcon size={14} className="shrink-0" />{' '}
-                      {t('settings.appearanceSection')}
-                    </h3>
-                    <div className="divide-y divide-border rounded-xl border border-border bg-card">
-                      {/* Row 1: Language */}
-                      <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
-                        <div className="flex gap-3">
-                          <Languages className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                          <div>
-                            <span className="block text-sm font-medium text-foreground">
-                              {t('settings.languageTitle')}
-                            </span>
-                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                              {t('settings.languageDesc')}
-                            </span>
-                          </div>
+              <SettingsTabPanel tab="general" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'general' || searchMode) && (
+                  <>
+                    {/* Appearance */}
+                    <section className="space-y-4">
+                      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                        <div>
+                          <span className="text-sm font-medium">{t('onboarding.reopenTitle')}</span>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {t('onboarding.reopenDesc')}
+                          </p>
                         </div>
-                        <div className="w-full flex-shrink-0 sm:w-[200px]">
-                          <Select
-                            aria-label={t('settings.languageTitle')}
-                            value={settings.language || 'auto'}
-                            onChange={handleLanguageChange}
-                            options={[
-                              {
-                                value: AUTO_LANGUAGE,
-                                label: `${t('settings.languageAuto')} (${t('settings.languageAutoDesc')})`,
-                              },
-                              ...LANGUAGES.map((language) => ({
-                                value: language.code,
-                                label: language.nativeName,
-                              })),
-                            ]}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Row 2: Theme */}
-                      <div className="flex flex-col gap-3 p-4">
-                        <div className="flex gap-3">
-                          <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                          <div>
-                            <span className="block text-sm font-medium text-foreground">
-                              {t('settings.themeTitle')}
-                            </span>
-                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                              {t('settings.themeDesc')}
-                            </span>
-                          </div>
-                        </div>
-                        <div
-                          role="radiogroup"
-                          className="flex flex-shrink-0 flex-wrap gap-3 pt-1 sm:pl-8"
-                        >
-                          {(['cyberpaste', 'dark', 'light', 'system'] as ThemeMode[]).map(
-                            (mode) => (
-                              <ThemeCard
-                                key={mode}
-                                mode={mode}
-                                caption={
-                                  mode === 'cyberpaste'
-                                    ? 'CyberPaste'
-                                    : t(
-                                        `settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}`
-                                      )
-                                }
-                                selected={settings.theme === mode}
-                                onSelect={(m) => handleThemeChange(m)}
-                              />
+                        <button
+                          type="button"
+                          className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+                          onClick={() =>
+                            invoke('open_onboarding').catch(() =>
+                              toast.error(t('onboarding.openError'))
                             )
-                          )}
+                          }
+                        >
+                          {t('onboarding.reopen')}
+                        </button>
+                      </div>
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <SettingsIcon size={14} className="shrink-0" />{' '}
+                        {t('settings.appearanceSection')}
+                      </h3>
+                      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+                        {/* Row 1: Language */}
+                        <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
+                          <div className="flex gap-3">
+                            <Languages className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                            <div>
+                              <span className="block text-sm font-medium text-foreground">
+                                {t('settings.languageTitle')}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-muted-foreground">
+                                {t('settings.languageDesc')}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full flex-shrink-0 sm:w-[200px]">
+                            <Select
+                              aria-label={t('settings.languageTitle')}
+                              value={settings.language || 'auto'}
+                              onChange={handleLanguageChange}
+                              options={[
+                                {
+                                  value: AUTO_LANGUAGE,
+                                  label: `${t('settings.languageAuto')} (${t('settings.languageAutoDesc')})`,
+                                },
+                                ...LANGUAGES.map((language) => ({
+                                  value: language.code,
+                                  label: language.nativeName,
+                                })),
+                              ]}
+                            />
+                          </div>
                         </div>
-                        <div className="flex flex-col gap-3 border-t border-border/60 pt-4">
+
+                        {/* Row 2: Theme */}
+                        <div className="flex flex-col gap-3 p-4">
                           <div className="flex gap-3">
                             <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                             <div>
                               <span className="block text-sm font-medium text-foreground">
-                                {t('settings.tintTitle')}
+                                {t('settings.themeTitle')}
                               </span>
                               <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {t('settings.tintDesc')}
+                                {t('settings.themeDesc')}
                               </span>
                             </div>
                           </div>
                           <div
                             role="radiogroup"
-                            aria-label={t('settings.tintTitle')}
-                            className="flex flex-wrap gap-2 sm:pl-8"
-                            onKeyDown={(event) => {
-                              // Arrow keys move between the swatches, skipping the
-                              // ones the gray theme disables.
-                              if (
-                                !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
-                                  event.key
-                                )
-                              )
-                                return;
-                              const options = [
-                                ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                                  '[role="radio"]:not(:disabled)'
-                                ),
-                              ];
-                              const index = options.indexOf(
-                                document.activeElement as HTMLButtonElement
-                              );
-                              if (index < 0) return;
-                              event.preventDefault();
-                              const step =
-                                event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
-                              const next =
-                                options[(index + step + options.length) % options.length];
-                              next.focus();
-                              next.click();
-                            }}
+                            className="flex flex-shrink-0 flex-wrap gap-3 pt-1 sm:pl-8"
                           >
-                            {TINTS.map((tint) => (
-                              <button
-                                key={tint.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={(settings.tint ?? 'cyan') === tint.id}
-                                aria-label={t(`settings.tints.${tint.id}`)}
-                                title={t(`settings.tints.${tint.id}`)}
-                                disabled={settings.theme === 'dark'}
-                                onClick={() => updateSetting('tint', tint.id)}
-                                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                                  (settings.tint ?? 'cyan') === tint.id
-                                    ? 'border-primary bg-primary/10 text-foreground'
-                                    : 'border-border bg-card text-muted-foreground hover:text-foreground'
-                                }`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="h-3 w-3 rounded-full ring-1 ring-black/30"
-                                  style={{
-                                    background:
-                                      settings.theme === 'light'
-                                        ? `hsl(${tint.light.hsl})`
-                                        : `hsl(${tint.cyberpaste.hsl})`,
-                                  }}
+                            {(['cyberpaste', 'dark', 'light', 'system'] as ThemeMode[]).map(
+                              (mode) => (
+                                <ThemeCard
+                                  key={mode}
+                                  mode={mode}
+                                  caption={
+                                    mode === 'cyberpaste'
+                                      ? 'CyberPaste'
+                                      : t(
+                                          `settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}`
+                                        )
+                                  }
+                                  selected={settings.theme === mode}
+                                  onSelect={(m) => handleThemeChange(m)}
                                 />
-                                {t(`settings.tints.${tint.id}`)}
-                              </button>
-                            ))}
+                              )
+                            )}
+                          </div>
+                          <div className="flex flex-col gap-3 border-t border-border/60 pt-4">
+                            <div className="flex gap-3">
+                              <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                              <div>
+                                <span className="block text-sm font-medium text-foreground">
+                                  {t('settings.tintTitle')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {t('settings.tintDesc')}
+                                </span>
+                              </div>
+                            </div>
+                            <div
+                              role="radiogroup"
+                              aria-label={t('settings.tintTitle')}
+                              className="flex flex-wrap gap-2 sm:pl-8"
+                              onKeyDown={(event) => {
+                                // Arrow keys move between the swatches, skipping the
+                                // ones the gray theme disables.
+                                if (
+                                  !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
+                                    event.key
+                                  )
+                                )
+                                  return;
+                                const options = [
+                                  ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                                    '[role="radio"]:not(:disabled)'
+                                  ),
+                                ];
+                                const index = options.indexOf(
+                                  document.activeElement as HTMLButtonElement
+                                );
+                                if (index < 0) return;
+                                event.preventDefault();
+                                const step =
+                                  event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+                                const next =
+                                  options[(index + step + options.length) % options.length];
+                                next.focus();
+                                next.click();
+                              }}
+                            >
+                              {TINTS.map((tint) => (
+                                <button
+                                  key={tint.id}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={(settings.tint ?? 'cyan') === tint.id}
+                                  aria-label={t(`settings.tints.${tint.id}`)}
+                                  title={t(`settings.tints.${tint.id}`)}
+                                  disabled={settings.theme === 'dark'}
+                                  onClick={() => updateSetting('tint', tint.id)}
+                                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                                    (settings.tint ?? 'cyan') === tint.id
+                                      ? 'border-primary bg-primary/10 text-foreground'
+                                      : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-3 w-3 rounded-full ring-1 ring-black/30"
+                                    style={{
+                                      background:
+                                        settings.theme === 'light'
+                                          ? `hsl(${tint.light.hsl})`
+                                          : `hsl(${tint.cyberpaste.hsl})`,
+                                    }}
+                                  />
+                                  {t(`settings.tints.${tint.id}`)}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </section>
+                    </section>
 
-                  <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                    <div>
-                      <span className="text-sm font-medium">
-                        {t('settings.startupWithWindows')}
-                      </span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.startupWithWindowsDesc')}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={settings.startup_with_windows}
-                      onChange={(val) => updateSetting('startup_with_windows', val)}
-                      aria-label={t('settings.startupWithWindows')}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.hideOnBlur')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.hideOnBlurDesc')}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={settings.hide_on_blur !== false}
-                      onChange={(val) => updateSetting('hide_on_blur', val)}
-                      aria-label={t('settings.hideOnBlur')}
-                    />
-                  </div>
-
-                  <div
-                    data-el="window-position-setting"
-                    className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.windowPosition')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.windowPositionDesc')}
-                      </p>
-                    </div>
-                    <div className="w-full shrink-0 sm:w-[240px]">
-                      <Select
-                        aria-label={t('settings.windowPosition')}
-                        value={settings.compact_view_position_mode || 'smart'}
-                        onChange={(value) => updateSetting('compact_view_position_mode', value)}
-                        options={[
-                          { value: 'smart', label: t('settings.positionSmart') },
-                          { value: 'cursor', label: t('settings.positionCursor') },
-                          { value: 'caret', label: t('settings.positionCaret') },
-                        ]}
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+                      <div>
+                        <span className="text-sm font-medium">
+                          {t('settings.startupWithWindows')}
+                        </span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.startupWithWindowsDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.startup_with_windows}
+                        onChange={(val) => updateSetting('startup_with_windows', val)}
+                        aria-label={t('settings.startupWithWindows')}
                       />
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.titleBarAnimation')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.titleBarAnimationDesc')}
-                      </p>
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+                      <div>
+                        <span className="text-sm font-medium">{t('settings.hideOnBlur')}</span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.hideOnBlurDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.hide_on_blur !== false}
+                        onChange={(val) => updateSetting('hide_on_blur', val)}
+                        aria-label={t('settings.hideOnBlur')}
+                      />
                     </div>
-                    <Switch
-                      checked={settings.title_bar_animation_enabled ?? true}
-                      onChange={(val) => updateSetting('title_bar_animation_enabled', val)}
-                      aria-label={t('settings.titleBarAnimation')}
-                    />
-                  </div>
 
-                  {/* Sounds */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Volume2 size={14} /> {t('settings.soundsSection')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      {/* Clipboard Sound Group */}
-                      <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <span className="text-sm font-medium">
-                              {t('settings.clipboardSound')}
-                            </span>
-                            <p className="text-xs text-muted-foreground">
-                              {t('settings.clipboardSoundDesc')}
-                            </p>
-                          </div>
-                          <Switch
-                            checked={settings.clipboard_sound_enabled ?? false}
-                            onChange={(val) => updateSetting('clipboard_sound_enabled', val)}
-                            aria-label={t('settings.clipboardSound')}
-                          />
-                        </div>
-                        {(settings.clipboard_sound_enabled ?? false) && (
-                          <div className="flex items-center gap-2 pt-1">
-                            <input
-                              type="text"
-                              value={settings.clipboard_sound_path || ''}
-                              onChange={(e) =>
-                                updateSetting('clipboard_sound_path', e.target.value)
-                              }
-                              placeholder={t('settings.soundPathPlaceholder')}
-                              className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                            />
-                            <button
-                              onClick={async () => {
-                                try {
-                                  const path = await invoke<string>('pick_file', {
-                                    filterName: 'Sound Files',
-                                    extensions: ['wav', 'mp3'],
-                                  });
-                                  if (path) updateSetting('clipboard_sound_path', path);
-                                } catch (e) {
-                                  if (e !== 'No file selected') console.error(e);
-                                }
-                              }}
-                              className="flex h-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent px-3 text-xs font-medium transition-all hover:bg-accent/80"
-                            >
-                              {t('common.browse')}
-                            </button>
-                            <Tooltip label={t('settings.previewSound')} placement="top">
-                              <button
-                                onClick={async () => {
-                                  try {
-                                    await invoke('play_clipboard_sound', {
-                                      soundPath: settings.clipboard_sound_path || 'default_capture',
-                                    });
-                                  } catch (e) {
-                                    console.error('Sound preview failed:', e);
-                                  }
-                                }}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80"
-                              >
-                                <Volume2 size={14} />
-                              </button>
-                            </Tooltip>
-                            <Tooltip label={t('settings.restoreDefaultSound')} placement="top">
-                              <button
-                                type="button"
-                                disabled={!settings.clipboard_sound_path}
-                                onClick={() => updateSetting('clipboard_sound_path', '')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <RotateCcw size={14} className="shrink-0" />
-                              </button>
-                            </Tooltip>
-                          </div>
-                        )}
+                    <div
+                      data-el="window-position-setting"
+                      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div>
+                        <span className="text-sm font-medium">{t('settings.windowPosition')}</span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.windowPositionDesc')}
+                        </p>
                       </div>
-
-                      {/* Startup Sound Group */}
-                      <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <span className="text-sm font-medium">
-                              {t('settings.startupSound')}
-                            </span>
-                            <p className="text-xs text-muted-foreground">
-                              {t('settings.startupSoundDesc')}
-                            </p>
-                          </div>
-                          <Switch
-                            checked={settings.startup_sound_enabled ?? false}
-                            onChange={(val) => updateSetting('startup_sound_enabled', val)}
-                            aria-label={t('settings.startupSound')}
-                          />
-                        </div>
-                        {(settings.startup_sound_enabled ?? false) && (
-                          <div className="flex items-center gap-2 pt-1">
-                            <input
-                              type="text"
-                              value={settings.startup_sound_path || ''}
-                              onChange={(e) => updateSetting('startup_sound_path', e.target.value)}
-                              placeholder={t('settings.soundPathPlaceholder')}
-                              className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                            />
-                            <button
-                              onClick={async () => {
-                                try {
-                                  const path = await invoke<string>('pick_file', {
-                                    filterName: 'Sound Files',
-                                    extensions: ['wav', 'mp3'],
-                                  });
-                                  if (path) updateSetting('startup_sound_path', path);
-                                } catch (e) {
-                                  if (e !== 'No file selected') console.error(e);
-                                }
-                              }}
-                              className="flex h-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent px-3 text-xs font-medium transition-all hover:bg-accent/80"
-                            >
-                              {t('common.browse')}
-                            </button>
-                            <Tooltip label={t('settings.previewSound')} placement="top">
-                              <button
-                                onClick={async () => {
-                                  try {
-                                    await invoke('play_clipboard_sound', {
-                                      soundPath: settings.startup_sound_path || 'default_startup',
-                                    });
-                                  } catch (e) {
-                                    console.error('Sound preview failed:', e);
-                                  }
-                                }}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80"
-                              >
-                                <Volume2 size={14} />
-                              </button>
-                            </Tooltip>
-                            <Tooltip label={t('settings.restoreDefaultSound')} placement="top">
-                              <button
-                                type="button"
-                                disabled={!settings.startup_sound_path}
-                                onClick={() => updateSetting('startup_sound_path', '')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <RotateCcw size={14} className="shrink-0" />
-                              </button>
-                            </Tooltip>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Shortcuts */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Command size={14} /> {t('settings.shortcuts')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">{t('settings.hotkey')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.hotkeyDesc')}
-                          </p>
-                        </label>
-                        {recordingTarget === 'hotkey' ? (
-                          <div className="space-y-2">
-                            <div className="flex w-full items-center gap-2 rounded-[4px] border border-primary bg-input px-2.5 py-1.5 text-[12px] text-foreground ring-2 ring-primary">
-                              <span className="animate-pulse font-mono text-primary">
-                                {shortcut.length > 0
-                                  ? formatHotkey(shortcut)
-                                  : savedShortcut.length > 0
-                                    ? formatHotkey(savedShortcut)
-                                    : t('settings.hotkeyRecording')}
-                              </span>
-                            </div>
-                            <div className="flex gap-2">
-                              <button
-                                onClick={handleSaveHotkey}
-                                disabled={savedShortcut.length === 0}
-                                className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50"
-                              >
-                                {t('common.save')}
-                              </button>
-                              <button
-                                onClick={handleCancelRecording}
-                                className="rounded bg-muted px-3 py-1 text-xs text-muted-foreground"
-                              >
-                                {t('common.cancel')}
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleStartRecording('hotkey')}
-                              className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
-                            >
-                              <span
-                                className={clsx(
-                                  'rounded px-2 py-0.5 font-mono text-xs font-medium transition-colors',
-                                  settings.hotkey
-                                    ? 'bg-accent group-hover:text-primary'
-                                    : 'bg-muted italic text-muted-foreground'
-                                )}
-                              >
-                                {settings.hotkey || t('common.none')}
-                              </span>
-                              <span
-                                className={clsx(
-                                  'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
-                                  settings.hotkey
-                                    ? 'opacity-0 group-hover:opacity-100'
-                                    : 'opacity-70 group-hover:opacity-100'
-                                )}
-                              >
-                                {t('settings.hotkeyPlaceholder')}
-                              </span>
-                            </button>
-                            <Tooltip label={t('settings.clearHotkey')} placement="top">
-                              <button
-                                type="button"
-                                disabled={!settings.hotkey}
-                                onClick={() => handleClearHotkey('hotkey')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <X size={14} />
-                              </button>
-                            </Tooltip>
-                            <Tooltip label={t('settings.restoreDefaultHotkey')} placement="top">
-                              <button
-                                type="button"
-                                disabled={settings.hotkey === 'Ctrl+Shift+V'}
-                                onClick={() => handleRestoreHotkey('hotkey')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <RotateCcw size={14} className="shrink-0" />
-                              </button>
-                            </Tooltip>
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.viewModeHotkey')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.viewModeHotkeyDesc')}
-                          </p>
-                        </label>
-                        {recordingTarget === 'view_mode_hotkey' ? (
-                          <div className="space-y-2">
-                            <div className="flex w-full items-center gap-2 rounded-[4px] border border-primary bg-input px-2.5 py-1.5 text-[12px] text-foreground ring-2 ring-primary">
-                              <span className="animate-pulse font-mono text-primary">
-                                {shortcut.length > 0
-                                  ? formatHotkey(shortcut)
-                                  : savedShortcut.length > 0
-                                    ? formatHotkey(savedShortcut)
-                                    : t('settings.hotkeyRecording')}
-                              </span>
-                            </div>
-                            <div className="flex gap-2">
-                              <button
-                                onClick={handleSaveHotkey}
-                                disabled={savedShortcut.length === 0}
-                                className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50"
-                              >
-                                {t('common.save')}
-                              </button>
-                              <button
-                                onClick={handleCancelRecording}
-                                className="rounded bg-muted px-3 py-1 text-xs text-muted-foreground"
-                              >
-                                {t('common.cancel')}
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleStartRecording('view_mode_hotkey')}
-                              className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
-                            >
-                              <span
-                                className={clsx(
-                                  'rounded px-2 py-0.5 font-mono text-xs font-medium transition-colors',
-                                  settings.view_mode_hotkey === ''
-                                    ? 'bg-muted italic text-muted-foreground'
-                                    : 'bg-accent group-hover:text-primary'
-                                )}
-                              >
-                                {settings.view_mode_hotkey === ''
-                                  ? t('common.none')
-                                  : settings.view_mode_hotkey || 'Ctrl+M'}
-                              </span>
-                              <span
-                                className={clsx(
-                                  'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
-                                  settings.view_mode_hotkey === ''
-                                    ? 'opacity-70 group-hover:opacity-100'
-                                    : 'opacity-0 group-hover:opacity-100'
-                                )}
-                              >
-                                {t('settings.hotkeyPlaceholder')}
-                              </span>
-                            </button>
-                            <Tooltip label={t('settings.clearHotkey')} placement="top">
-                              <button
-                                type="button"
-                                disabled={settings.view_mode_hotkey === ''}
-                                onClick={() => handleClearHotkey('view_mode_hotkey')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <X size={14} />
-                              </button>
-                            </Tooltip>
-                            <Tooltip label={t('settings.restoreDefaultHotkey')} placement="top">
-                              <button
-                                type="button"
-                                disabled={
-                                  settings.view_mode_hotkey === 'Ctrl+M' ||
-                                  settings.view_mode_hotkey === undefined
-                                }
-                                onClick={() => handleRestoreHotkey('view_mode_hotkey')}
-                                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
-                              >
-                                <RotateCcw size={14} className="shrink-0" />
-                              </button>
-                            </Tooltip>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Other Section */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <MoreHorizontal size={14} /> {t('settings.otherSection', {})}
-                    </h3>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                        <div className="flex min-w-0 gap-3">
-                          <Pin className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                          <div>
-                            <span className="text-sm font-medium">
-                              {t('settings.keepVisibleInTray')}
-                            </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {t('settings.keepVisibleInTrayDesc')}
-                            </p>
-                          </div>
-                        </div>
-                        <Tooltip label={t('settings.keepVisibleInTrayTooltip')} placement="top">
-                          <button
-                            type="button"
-                            onClick={() => invoke('open_tray_icon_settings').catch(console.error)}
-                            className="btn btn-primary shrink-0 rounded-[4px] px-3 py-1.5 text-xs"
-                          >
-                            {t('settings.openWindowsSettings')}
-                          </button>
-                        </Tooltip>
-                      </div>
-
-                      {!IS_PORTABLE_BUILD && (
-                        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                          <div className="min-w-0">
-                            <span className="text-sm font-medium">
-                              {t('settings.autoCheckUpdates')}
-                            </span>
-                            <p className="mt-1 text-xs text-secondary-foreground">
-                              {t('settings.autoCheckUpdatesDesc')}
-                            </p>
-                          </div>
-                          <Switch
-                            checked={initialSettings.auto_check_updates ?? false}
-                            onChange={changeUpdateNotifications}
-                            aria-label={t('settings.autoCheckUpdates')}
-                          />
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                        <div className="flex min-w-0 gap-3">
-                          <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                          <div>
-                            <span className="text-sm font-medium">
-                              {t('settings.showAppRecommendations')}
-                            </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {t('settings.showAppRecommendationsDesc')}
-                            </p>
-                          </div>
-                        </div>
-                        <Switch
-                          checked={settings.show_app_recommendations ?? true}
-                          onChange={(val) => updateSetting('show_app_recommendations', val)}
-                          aria-label={t('settings.showAppRecommendations')}
+                      <div className="w-full shrink-0 sm:w-[240px]">
+                        <Select
+                          aria-label={t('settings.windowPosition')}
+                          value={settings.compact_view_position_mode || 'smart'}
+                          onChange={(value) => updateSetting('compact_view_position_mode', value)}
+                          options={[
+                            { value: 'smart', label: t('settings.positionSmart') },
+                            { value: 'cursor', label: t('settings.positionCursor') },
+                            { value: 'caret', label: t('settings.positionCaret') },
+                          ]}
                         />
                       </div>
                     </div>
-                  </section>
-                </>
-              )}
+
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+                      <div>
+                        <span className="text-sm font-medium">
+                          {t('settings.titleBarAnimation')}
+                        </span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.titleBarAnimationDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.title_bar_animation_enabled ?? true}
+                        onChange={(val) => updateSetting('title_bar_animation_enabled', val)}
+                        aria-label={t('settings.titleBarAnimation')}
+                      />
+                    </div>
+
+                    {/* Sounds */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Volume2 size={14} /> {t('settings.soundsSection')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        {/* Clipboard Sound Group */}
+                        <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <span className="text-sm font-medium">
+                                {t('settings.clipboardSound')}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t('settings.clipboardSoundDesc')}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={settings.clipboard_sound_enabled ?? false}
+                              onChange={(val) => updateSetting('clipboard_sound_enabled', val)}
+                              aria-label={t('settings.clipboardSound')}
+                            />
+                          </div>
+                          {(settings.clipboard_sound_enabled ?? false) && (
+                            <div className="flex items-center gap-2 pt-1">
+                              <input
+                                type="text"
+                                value={settings.clipboard_sound_path || ''}
+                                onChange={(e) =>
+                                  updateSetting('clipboard_sound_path', e.target.value)
+                                }
+                                placeholder={t('settings.soundPathPlaceholder')}
+                                className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              />
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    const path = await invoke<string>('pick_file', {
+                                      filterName: 'Sound Files',
+                                      extensions: ['wav', 'mp3'],
+                                    });
+                                    if (path) updateSetting('clipboard_sound_path', path);
+                                  } catch (e) {
+                                    if (e !== 'No file selected') console.error(e);
+                                  }
+                                }}
+                                className="flex h-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent px-3 text-xs font-medium transition-all hover:bg-accent/80"
+                              >
+                                {t('common.browse')}
+                              </button>
+                              <Tooltip label={t('settings.previewSound')} placement="top">
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      await invoke('play_clipboard_sound', {
+                                        soundPath:
+                                          settings.clipboard_sound_path || 'default_capture',
+                                      });
+                                    } catch (e) {
+                                      console.error('Sound preview failed:', e);
+                                    }
+                                  }}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80"
+                                >
+                                  <Volume2 size={14} />
+                                </button>
+                              </Tooltip>
+                              <Tooltip label={t('settings.restoreDefaultSound')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={!settings.clipboard_sound_path}
+                                  onClick={() => updateSetting('clipboard_sound_path', '')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <RotateCcw size={14} className="shrink-0" />
+                                </button>
+                              </Tooltip>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Startup Sound Group */}
+                        <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <span className="text-sm font-medium">
+                                {t('settings.startupSound')}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t('settings.startupSoundDesc')}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={settings.startup_sound_enabled ?? false}
+                              onChange={(val) => updateSetting('startup_sound_enabled', val)}
+                              aria-label={t('settings.startupSound')}
+                            />
+                          </div>
+                          {(settings.startup_sound_enabled ?? false) && (
+                            <div className="flex items-center gap-2 pt-1">
+                              <input
+                                type="text"
+                                value={settings.startup_sound_path || ''}
+                                onChange={(e) =>
+                                  updateSetting('startup_sound_path', e.target.value)
+                                }
+                                placeholder={t('settings.soundPathPlaceholder')}
+                                className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              />
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    const path = await invoke<string>('pick_file', {
+                                      filterName: 'Sound Files',
+                                      extensions: ['wav', 'mp3'],
+                                    });
+                                    if (path) updateSetting('startup_sound_path', path);
+                                  } catch (e) {
+                                    if (e !== 'No file selected') console.error(e);
+                                  }
+                                }}
+                                className="flex h-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent px-3 text-xs font-medium transition-all hover:bg-accent/80"
+                              >
+                                {t('common.browse')}
+                              </button>
+                              <Tooltip label={t('settings.previewSound')} placement="top">
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      await invoke('play_clipboard_sound', {
+                                        soundPath: settings.startup_sound_path || 'default_startup',
+                                      });
+                                    } catch (e) {
+                                      console.error('Sound preview failed:', e);
+                                    }
+                                  }}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80"
+                                >
+                                  <Volume2 size={14} />
+                                </button>
+                              </Tooltip>
+                              <Tooltip label={t('settings.restoreDefaultSound')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={!settings.startup_sound_path}
+                                  onClick={() => updateSetting('startup_sound_path', '')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <RotateCcw size={14} className="shrink-0" />
+                                </button>
+                              </Tooltip>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Shortcuts */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Command size={14} /> {t('settings.shortcuts')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">{t('settings.hotkey')}</span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.hotkeyDesc')}
+                            </p>
+                          </label>
+                          {recordingTarget === 'hotkey' ? (
+                            <div className="space-y-2">
+                              <div className="flex w-full items-center gap-2 rounded-[4px] border border-primary bg-input px-2.5 py-1.5 text-[12px] text-foreground ring-2 ring-primary">
+                                <span className="animate-pulse font-mono text-primary">
+                                  {shortcut.length > 0
+                                    ? formatHotkey(shortcut)
+                                    : savedShortcut.length > 0
+                                      ? formatHotkey(savedShortcut)
+                                      : t('settings.hotkeyRecording')}
+                                </span>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={handleSaveHotkey}
+                                  disabled={savedShortcut.length === 0}
+                                  className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50"
+                                >
+                                  {t('common.save')}
+                                </button>
+                                <button
+                                  onClick={handleCancelRecording}
+                                  className="rounded bg-muted px-3 py-1 text-xs text-muted-foreground"
+                                >
+                                  {t('common.cancel')}
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleStartRecording('hotkey')}
+                                className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
+                              >
+                                <span
+                                  className={clsx(
+                                    'rounded px-2 py-0.5 font-mono text-xs font-medium transition-colors',
+                                    settings.hotkey
+                                      ? 'bg-accent group-hover:text-primary'
+                                      : 'bg-muted italic text-muted-foreground'
+                                  )}
+                                >
+                                  {settings.hotkey || t('common.none')}
+                                </span>
+                                <span
+                                  className={clsx(
+                                    'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
+                                    settings.hotkey
+                                      ? 'opacity-0 group-hover:opacity-100'
+                                      : 'opacity-70 group-hover:opacity-100'
+                                  )}
+                                >
+                                  {t('settings.hotkeyPlaceholder')}
+                                </span>
+                              </button>
+                              <Tooltip label={t('settings.clearHotkey')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={!settings.hotkey}
+                                  onClick={() => handleClearHotkey('hotkey')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </Tooltip>
+                              <Tooltip label={t('settings.restoreDefaultHotkey')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={settings.hotkey === 'Ctrl+Shift+V'}
+                                  onClick={() => handleRestoreHotkey('hotkey')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <RotateCcw size={14} className="shrink-0" />
+                                </button>
+                              </Tooltip>
+                            </div>
+                          )}
+                        </div>
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.viewModeHotkey')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.viewModeHotkeyDesc')}
+                            </p>
+                          </label>
+                          {recordingTarget === 'view_mode_hotkey' ? (
+                            <div className="space-y-2">
+                              <div className="flex w-full items-center gap-2 rounded-[4px] border border-primary bg-input px-2.5 py-1.5 text-[12px] text-foreground ring-2 ring-primary">
+                                <span className="animate-pulse font-mono text-primary">
+                                  {shortcut.length > 0
+                                    ? formatHotkey(shortcut)
+                                    : savedShortcut.length > 0
+                                      ? formatHotkey(savedShortcut)
+                                      : t('settings.hotkeyRecording')}
+                                </span>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={handleSaveHotkey}
+                                  disabled={savedShortcut.length === 0}
+                                  className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50"
+                                >
+                                  {t('common.save')}
+                                </button>
+                                <button
+                                  onClick={handleCancelRecording}
+                                  className="rounded bg-muted px-3 py-1 text-xs text-muted-foreground"
+                                >
+                                  {t('common.cancel')}
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleStartRecording('view_mode_hotkey')}
+                                className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
+                              >
+                                <span
+                                  className={clsx(
+                                    'rounded px-2 py-0.5 font-mono text-xs font-medium transition-colors',
+                                    settings.view_mode_hotkey === ''
+                                      ? 'bg-muted italic text-muted-foreground'
+                                      : 'bg-accent group-hover:text-primary'
+                                  )}
+                                >
+                                  {settings.view_mode_hotkey === ''
+                                    ? t('common.none')
+                                    : settings.view_mode_hotkey || 'Ctrl+M'}
+                                </span>
+                                <span
+                                  className={clsx(
+                                    'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
+                                    settings.view_mode_hotkey === ''
+                                      ? 'opacity-70 group-hover:opacity-100'
+                                      : 'opacity-0 group-hover:opacity-100'
+                                  )}
+                                >
+                                  {t('settings.hotkeyPlaceholder')}
+                                </span>
+                              </button>
+                              <Tooltip label={t('settings.clearHotkey')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={settings.view_mode_hotkey === ''}
+                                  onClick={() => handleClearHotkey('view_mode_hotkey')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </Tooltip>
+                              <Tooltip label={t('settings.restoreDefaultHotkey')} placement="top">
+                                <button
+                                  type="button"
+                                  disabled={
+                                    settings.view_mode_hotkey === 'Ctrl+M' ||
+                                    settings.view_mode_hotkey === undefined
+                                  }
+                                  onClick={() => handleRestoreHotkey('view_mode_hotkey')}
+                                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
+                                >
+                                  <RotateCcw size={14} className="shrink-0" />
+                                </button>
+                              </Tooltip>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Other Section */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <MoreHorizontal size={14} /> {t('settings.otherSection', {})}
+                      </h3>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                          <div className="flex min-w-0 gap-3">
+                            <Pin className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                            <div>
+                              <span className="text-sm font-medium">
+                                {t('settings.keepVisibleInTray')}
+                              </span>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {t('settings.keepVisibleInTrayDesc')}
+                              </p>
+                            </div>
+                          </div>
+                          <Tooltip label={t('settings.keepVisibleInTrayTooltip')} placement="top">
+                            <button
+                              type="button"
+                              onClick={() => invoke('open_tray_icon_settings').catch(console.error)}
+                              className="btn btn-primary shrink-0 rounded-[4px] px-3 py-1.5 text-xs"
+                            >
+                              {t('settings.openWindowsSettings')}
+                            </button>
+                          </Tooltip>
+                        </div>
+
+                        {!IS_PORTABLE_BUILD && (
+                          <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                            <div className="min-w-0">
+                              <span className="text-sm font-medium">
+                                {t('settings.autoCheckUpdates')}
+                              </span>
+                              <p className="mt-1 text-xs text-secondary-foreground">
+                                {t('settings.autoCheckUpdatesDesc')}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={initialSettings.auto_check_updates ?? false}
+                              onChange={changeUpdateNotifications}
+                              aria-label={t('settings.autoCheckUpdates')}
+                            />
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                          <div className="flex min-w-0 gap-3">
+                            <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                            <div>
+                              <span className="text-sm font-medium">
+                                {t('settings.showAppRecommendations')}
+                              </span>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {t('settings.showAppRecommendationsDesc')}
+                              </p>
+                            </div>
+                          </div>
+                          <Switch
+                            checked={settings.show_app_recommendations ?? true}
+                            onChange={(val) => updateSetting('show_app_recommendations', val)}
+                            aria-label={t('settings.showAppRecommendations')}
+                          />
+                        </div>
+                      </div>
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {/* --- CLIPBOARD TAB --- */}
               {searchMode && (
@@ -2337,331 +2387,341 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['clipboard'])}
                 </h2>
               )}
-              {(activeTab === 'clipboard' || searchMode) && (
-                <>
-                  {/* Limits & Storage */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Database size={14} /> {t('settings.clipboardLimitsSection', {})}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      {/* History limit slider */}
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">{t('settings.historyLimit')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.historyLimitDesc')}
-                          </p>
-                        </label>
-                        <div className="flex items-center gap-4 rounded-xl border border-border/40 bg-accent/10 p-3">
-                          <input
-                            type="range"
-                            min="50"
-                            max="1000"
-                            step="50"
-                            value={settings.max_items || 300}
-                            onChange={(e) => updateSetting('max_items', parseInt(e.target.value))}
-                            className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-accent accent-primary"
-                          />
-                          <span className="min-w-[3rem] rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-center font-mono text-sm font-bold text-primary shadow-sm">
-                            {settings.max_items || 300}
-                          </span>
+              <SettingsTabPanel tab="clipboard" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'clipboard' || searchMode) && (
+                  <>
+                    {/* Limits & Storage */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Database size={14} /> {t('settings.clipboardLimitsSection', {})}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        {/* History limit slider */}
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.historyLimit')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.historyLimitDesc')}
+                            </p>
+                          </label>
+                          <div className="flex items-center gap-4 rounded-xl border border-border/40 bg-accent/10 p-3">
+                            <input
+                              type="range"
+                              min="50"
+                              max="1000"
+                              step="50"
+                              value={settings.max_items || 300}
+                              onChange={(e) => updateSetting('max_items', parseInt(e.target.value))}
+                              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-accent accent-primary"
+                            />
+                            <span className="min-w-[3rem] rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-center font-mono text-sm font-bold text-primary shadow-sm">
+                              {settings.max_items || 300}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      {/* Auto delete */}
-                      <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-secondary p-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0 pr-4">
-                          <span className="text-sm font-medium">
-                            {t('settings.autoDeleteHistory')}
-                          </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.autoDeleteHistoryDesc')}
-                          </p>
-                        </div>
-                        <div className="w-full flex-shrink-0 sm:w-[180px]">
-                          <Select
-                            aria-label={t('settings.autoDeleteHistory')}
-                            value={String(settings.auto_delete_days ?? 0)}
-                            onChange={(value) =>
-                              updateSetting('auto_delete_days', parseInt(value, 10))
-                            }
-                            options={(() => {
-                              const currentValStr = String(settings.auto_delete_days ?? 0);
-                              const baseOptions = AUTO_DELETE_DAYS_OPTIONS.map((opt) => ({
-                                value: opt.value,
-                                label: t(opt.labelKey),
-                              }));
-                              if (AUTO_DELETE_DAYS_OPTIONS.some((o) => o.value === currentValStr)) {
-                                return baseOptions;
+                        {/* Auto delete */}
+                        <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-secondary p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="min-w-0 pr-4">
+                            <span className="text-sm font-medium">
+                              {t('settings.autoDeleteHistory')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.autoDeleteHistoryDesc')}
+                            </p>
+                          </div>
+                          <div className="w-full flex-shrink-0 sm:w-[180px]">
+                            <Select
+                              aria-label={t('settings.autoDeleteHistory')}
+                              value={String(settings.auto_delete_days ?? 0)}
+                              onChange={(value) =>
+                                updateSetting('auto_delete_days', parseInt(value, 10))
                               }
-                              return [
-                                ...baseOptions,
-                                {
-                                  value: currentValStr,
-                                  label: t('settings.autoDeleteCustomDays', {
-                                    days: settings.auto_delete_days,
-                                  }),
-                                },
-                              ];
-                            })()}
+                              options={(() => {
+                                const currentValStr = String(settings.auto_delete_days ?? 0);
+                                const baseOptions = AUTO_DELETE_DAYS_OPTIONS.map((opt) => ({
+                                  value: opt.value,
+                                  label: t(opt.labelKey),
+                                }));
+                                if (
+                                  AUTO_DELETE_DAYS_OPTIONS.some((o) => o.value === currentValStr)
+                                ) {
+                                  return baseOptions;
+                                }
+                                return [
+                                  ...baseOptions,
+                                  {
+                                    value: currentValStr,
+                                    label: t('settings.autoDeleteCustomDays', {
+                                      days: settings.auto_delete_days,
+                                    }),
+                                  },
+                                ];
+                              })()}
+                            />
+                          </div>
+                        </div>
+                        {/* Text limit */}
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.clipboardTextLimit')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.clipboardTextLimitDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.clipboardTextLimit')}
+                            value={String(
+                              Math.round(
+                                (settings.max_clipboard_text_bytes ??
+                                  DEFAULT_CLIPBOARD_TEXT_LIMIT_BYTES) /
+                                  (1024 * 1024)
+                              )
+                            )}
+                            onChange={(value) =>
+                              updateSetting(
+                                'max_clipboard_text_bytes',
+                                parseInt(value, 10) * 1024 * 1024
+                              )
+                            }
+                            options={CLIPBOARD_TEXT_LIMIT_OPTIONS_MB.map((size) => ({
+                              value: String(size),
+                              label: t('settings.clipboardTextLimitOption', { size }),
+                            }))}
+                            className="sm:max-w-[180px]"
+                          />
+                        </div>
+                        {/* Image limit */}
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.clipboardImageLimit')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.clipboardImageLimitDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.clipboardImageLimit')}
+                            value={String(
+                              Math.round(
+                                (settings.max_clipboard_image_bytes ??
+                                  DEFAULT_CLIPBOARD_IMAGE_LIMIT_BYTES) /
+                                  (1024 * 1024)
+                              )
+                            )}
+                            onChange={(value) =>
+                              updateSetting(
+                                'max_clipboard_image_bytes',
+                                parseInt(value, 10) * 1024 * 1024
+                              )
+                            }
+                            options={CLIPBOARD_IMAGE_LIMIT_OPTIONS_MB.map((size) => ({
+                              value: String(size),
+                              label: t('settings.clipboardImageLimitOption', { size }),
+                            }))}
+                            className="sm:max-w-[180px]"
+                          />
+                        </div>
+                        {/* Storage quota */}
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.storageQuota')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.storageQuotaDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.storageQuota')}
+                            value={String(
+                              Math.round(
+                                (settings.storage_quota_bytes ?? DEFAULT_STORAGE_QUOTA_BYTES) /
+                                  (1024 * 1024 * 1024)
+                              )
+                            )}
+                            onChange={(value) =>
+                              updateSetting(
+                                'storage_quota_bytes',
+                                parseInt(value, 10) * 1024 * 1024 * 1024
+                              )
+                            }
+                            options={STORAGE_QUOTA_OPTIONS_GB.map((size) => ({
+                              value: String(size),
+                              label: t('settings.storageQuotaOption', { size }),
+                            }))}
+                            className="sm:max-w-[180px]"
                           />
                         </div>
                       </div>
-                      {/* Text limit */}
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.clipboardTextLimit')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.clipboardTextLimitDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.clipboardTextLimit')}
-                          value={String(
-                            Math.round(
-                              (settings.max_clipboard_text_bytes ??
-                                DEFAULT_CLIPBOARD_TEXT_LIMIT_BYTES) /
-                                (1024 * 1024)
-                            )
-                          )}
-                          onChange={(value) =>
-                            updateSetting(
-                              'max_clipboard_text_bytes',
-                              parseInt(value, 10) * 1024 * 1024
-                            )
-                          }
-                          options={CLIPBOARD_TEXT_LIMIT_OPTIONS_MB.map((size) => ({
-                            value: String(size),
-                            label: t('settings.clipboardTextLimitOption', { size }),
-                          }))}
-                          className="sm:max-w-[180px]"
-                        />
-                      </div>
-                      {/* Image limit */}
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.clipboardImageLimit')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.clipboardImageLimitDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.clipboardImageLimit')}
-                          value={String(
-                            Math.round(
-                              (settings.max_clipboard_image_bytes ??
-                                DEFAULT_CLIPBOARD_IMAGE_LIMIT_BYTES) /
-                                (1024 * 1024)
-                            )
-                          )}
-                          onChange={(value) =>
-                            updateSetting(
-                              'max_clipboard_image_bytes',
-                              parseInt(value, 10) * 1024 * 1024
-                            )
-                          }
-                          options={CLIPBOARD_IMAGE_LIMIT_OPTIONS_MB.map((size) => ({
-                            value: String(size),
-                            label: t('settings.clipboardImageLimitOption', { size }),
-                          }))}
-                          className="sm:max-w-[180px]"
-                        />
-                      </div>
-                      {/* Storage quota */}
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">{t('settings.storageQuota')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.storageQuotaDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.storageQuota')}
-                          value={String(
-                            Math.round(
-                              (settings.storage_quota_bytes ?? DEFAULT_STORAGE_QUOTA_BYTES) /
-                                (1024 * 1024 * 1024)
-                            )
-                          )}
-                          onChange={(value) =>
-                            updateSetting(
-                              'storage_quota_bytes',
-                              parseInt(value, 10) * 1024 * 1024 * 1024
-                            )
-                          }
-                          options={STORAGE_QUOTA_OPTIONS_GB.map((size) => ({
-                            value: String(size),
-                            label: t('settings.storageQuotaOption', { size }),
-                          }))}
-                          className="sm:max-w-[180px]"
-                        />
-                      </div>
-                    </div>
-                  </section>
+                    </section>
 
-                  {/* Behavior & Pasting */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Clipboard size={14} className="shrink-0" />{' '}
-                      {t('settings.clipboardBehaviorSection', {})}
-                    </h3>
-                    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-                      {/* Pause monitoring */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.pauseMonitoring')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.pauseMonitoringDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={isPaused}
-                          onChange={handleTogglePause}
-                          aria-label={t('settings.pauseMonitoring')}
-                        />
-                      </div>
-                      {/* Single click paste */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="min-w-0 pr-4">
-                          <span className="text-sm font-medium">
-                            {t('settings.singleClickPaste')}
-                          </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.singleClickPasteDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={settings.single_click_paste ?? true}
-                          onChange={(val) => updateSetting('single_click_paste', val)}
-                          aria-label={t('settings.singleClickPaste')}
-                        />
-                      </div>
-                      {/* Auto paste */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">{t('settings.autoPaste')}</span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.autoPasteDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={settings.auto_paste}
-                          onChange={(enabled) => {
-                            updateSettings({
-                              auto_paste: enabled,
-                              ...(!enabled ? { auto_inject_paste: false } : {}),
-                            });
-                          }}
-                          aria-label={t('settings.autoPaste')}
-                        />
-                      </div>
-                      {/* Auto inject paste */}
-                      <div className="ml-4 flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="min-w-0 flex-1 pr-4">
-                          <span className="text-sm font-medium">
-                            {t('settings.autoInjectPaste')}
-                          </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.autoInjectPasteDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          disabled={!settings.auto_paste}
-                          checked={settings.auto_paste && settings.auto_inject_paste}
-                          onChange={(val) => updateSetting('auto_inject_paste', val)}
-                          aria-label={t('settings.autoInjectPaste')}
-                        />
-                      </div>
-                      {/* Type to search */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">{t('settings.typeToSearch')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.typeToSearchDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={settings.type_to_search ?? true}
-                          onChange={(val) => updateSetting('type_to_search', val)}
-                          aria-label={t('settings.typeToSearch')}
-                        />
-                      </div>
-                      {/* Reset view on paste */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="min-w-0 flex-1 pr-4">
-                          <span className="text-sm font-medium">
-                            {t('settings.resetViewOnPaste')}
-                          </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.resetViewOnPasteDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={settings.reset_view_on_paste}
-                          onChange={(val) => updateSetting('reset_view_on_paste', val)}
-                          aria-label={t('settings.resetViewOnPaste')}
-                        />
-                      </div>
-                      {/* Preserve rich clipboard flavors */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div className="min-w-0 flex-1 pr-4">
-                          <span className="text-sm font-medium">
-                            {t('settings.preserveRichClipboard')}
-                          </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.preserveRichClipboardDesc')}
-                          </p>
-                        </div>
-                        <Switch
-                          checked={settings.preserve_rich_clipboard}
-                          onChange={(val) => updateSetting('preserve_rich_clipboard', val)}
-                          aria-label={t('settings.preserveRichClipboard')}
-                        />
-                      </div>
-                      {/* External image editor */}
-                      <div className="space-y-3 pt-1">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.externalImageEditor')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.externalImageEditorDesc')}
-                          </p>
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={settings.image_editor_path || ''}
-                            onChange={(e) => updateSetting('image_editor_path', e.target.value)}
-                            placeholder={t('settings.externalViewerPlaceholder')}
-                            className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                    {/* Behavior & Pasting */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Clipboard size={14} className="shrink-0" />{' '}
+                        {t('settings.clipboardBehaviorSection', {})}
+                      </h3>
+                      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+                        {/* Pause monitoring */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.pauseMonitoring')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.pauseMonitoringDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={isPaused}
+                            onChange={handleTogglePause}
+                            aria-label={t('settings.pauseMonitoring')}
                           />
-                          <button
-                            onClick={async () => {
-                              try {
-                                const path = await invoke<string>('pick_file', {
-                                  filterName: 'Executables',
-                                  extensions: ['exe', 'app'],
-                                });
-                                if (path) updateSetting('image_editor_path', path);
-                              } catch (e) {}
+                        </div>
+                        {/* Single click paste */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="min-w-0 pr-4">
+                            <span className="text-sm font-medium">
+                              {t('settings.singleClickPaste')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.singleClickPasteDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.single_click_paste ?? true}
+                            onChange={(val) => updateSetting('single_click_paste', val)}
+                            aria-label={t('settings.singleClickPaste')}
+                          />
+                        </div>
+                        {/* Auto paste */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">{t('settings.autoPaste')}</span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.autoPasteDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.auto_paste}
+                            onChange={(enabled) => {
+                              updateSettings({
+                                auto_paste: enabled,
+                                ...(!enabled ? { auto_inject_paste: false } : {}),
+                              });
                             }}
-                            className="rounded-[4px] bg-accent px-3 py-2 text-sm font-medium transition-all hover:bg-accent/80"
-                          >
-                            {t('common.browse')}
-                          </button>
+                            aria-label={t('settings.autoPaste')}
+                          />
+                        </div>
+                        {/* Auto inject paste */}
+                        <div className="ml-4 flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="min-w-0 flex-1 pr-4">
+                            <span className="text-sm font-medium">
+                              {t('settings.autoInjectPaste')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.autoInjectPasteDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            disabled={!settings.auto_paste}
+                            checked={settings.auto_paste && settings.auto_inject_paste}
+                            onChange={(val) => updateSetting('auto_inject_paste', val)}
+                            aria-label={t('settings.autoInjectPaste')}
+                          />
+                        </div>
+                        {/* Type to search */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.typeToSearch')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.typeToSearchDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.type_to_search ?? true}
+                            onChange={(val) => updateSetting('type_to_search', val)}
+                            aria-label={t('settings.typeToSearch')}
+                          />
+                        </div>
+                        {/* Reset view on paste */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="min-w-0 flex-1 pr-4">
+                            <span className="text-sm font-medium">
+                              {t('settings.resetViewOnPaste')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.resetViewOnPasteDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.reset_view_on_paste}
+                            onChange={(val) => updateSetting('reset_view_on_paste', val)}
+                            aria-label={t('settings.resetViewOnPaste')}
+                          />
+                        </div>
+                        {/* Preserve rich clipboard flavors */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div className="min-w-0 flex-1 pr-4">
+                            <span className="text-sm font-medium">
+                              {t('settings.preserveRichClipboard')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.preserveRichClipboardDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.preserve_rich_clipboard}
+                            onChange={(val) => updateSetting('preserve_rich_clipboard', val)}
+                            aria-label={t('settings.preserveRichClipboard')}
+                          />
+                        </div>
+                        {/* External image editor */}
+                        <div className="space-y-3 pt-1">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.externalImageEditor')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.externalImageEditorDesc')}
+                            </p>
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={settings.image_editor_path || ''}
+                              onChange={(e) => updateSetting('image_editor_path', e.target.value)}
+                              placeholder={t('settings.externalViewerPlaceholder')}
+                              className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                            />
+                            <button
+                              onClick={async () => {
+                                try {
+                                  const path = await invoke<string>('pick_file', {
+                                    filterName: 'Executables',
+                                    extensions: ['exe', 'app'],
+                                  });
+                                  if (path) updateSetting('image_editor_path', path);
+                                } catch (e) {}
+                              }}
+                              className="rounded-[4px] bg-accent px-3 py-2 text-sm font-medium transition-all hover:bg-accent/80"
+                            >
+                              {t('common.browse')}
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </section>
-                </>
-              )}
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {searchMode && (
                 <h2
@@ -2671,343 +2731,349 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['security'])}
                 </h2>
               )}
-              {(activeTab === 'security' || searchMode) && (
-                <>
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Lock size={14} /> {t('settings.appLock')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <span className="text-sm font-medium">{t('settings.appLock')}</span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.appLockDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                        <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warning" />
-                        <span>{t('settings.appLockWarning')}</span>
-                      </div>
-                      <p className="rounded-lg border border-border bg-background/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                        {t('settings.appLockRecovery')}
-                      </p>
-                      <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/80">
-                        {t('settings.appLockRecoveryLastResort')}
-                      </p>
-
-                      {lockStatus?.enabled ? (
-                        <div className="space-y-3">
-                          <label className="block">
-                            <span className="text-xs font-medium">
-                              {t('settings.appLockDisableNeedSecret')}
-                            </span>
-                            <input
-                              type="password"
-                              value={lockCurrent}
-                              onChange={(e) => setLockCurrent(e.target.value)}
-                              className="mt-1 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground focus:border-ring focus:outline-none"
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={lockBusy || !lockCurrent.trim()}
-                            onClick={() => void handleDisableLock()}
-                            className="rounded-[4px] bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground disabled:opacity-50"
-                          >
-                            {t('settings.appLockDisable')}
-                          </button>
-
-                          <label className="flex items-center justify-between gap-3 pt-1">
-                            <span>
-                              <span className="block text-sm">{t('settings.appLockOnHide')}</span>
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                                {t('settings.appLockOnHideDesc')}
-                              </span>
-                            </span>
-                            <Switch
-                              checked={settings.app_lock_on_hide ?? true}
-                              onChange={(val) => updateSetting('app_lock_on_hide', val)}
-                              aria-label={t('settings.appLockOnHide')}
-                            />
-                          </label>
-                          <label className="flex items-center justify-between gap-3">
-                            <span>
-                              <span className="block text-sm">
-                                {t('settings.appLockOnWindowsLock')}
-                              </span>
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                                {t('settings.appLockOnWindowsLockDesc')}
-                              </span>
-                            </span>
-                            <Switch
-                              checked={settings.app_lock_on_windows_lock ?? true}
-                              onChange={(val) => updateSetting('app_lock_on_windows_lock', val)}
-                              aria-label={t('settings.appLockOnWindowsLock')}
-                            />
-                          </label>
-                          <label className="block">
-                            <span className="text-sm">{t('settings.appLockIdle')}</span>
-                            <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                              {t('settings.appLockIdleDesc')}
-                            </span>
-                            <div className="mt-1">
-                              <Select
-                                aria-label={t('settings.appLockIdle')}
-                                value={String(settings.app_lock_idle_seconds ?? 0)}
-                                onChange={(val) =>
-                                  updateSetting('app_lock_idle_seconds', parseInt(val, 10))
-                                }
-                                options={[
-                                  { value: '0', label: t('settings.appLockIdleOff') },
-                                  { value: '60', label: t('settings.appLockIdle1m') },
-                                  { value: '300', label: t('settings.appLockIdle5m') },
-                                  { value: '900', label: t('settings.appLockIdle15m') },
-                                  { value: '1800', label: t('settings.appLockIdle30m') },
-                                  { value: '3600', label: t('settings.appLockIdle1h') },
-                                  { value: '7200', label: t('settings.appLockIdle2h') },
-                                  { value: '14400', label: t('settings.appLockIdle4h') },
-                                  { value: '28800', label: t('settings.appLockIdle8h') },
-                                  { value: '43200', label: t('settings.appLockIdle12h') },
-                                ]}
-                              />
-                            </div>
-                          </label>
-                          <label className="flex items-center justify-between gap-3">
-                            <span>
-                              <span className="block text-sm">
-                                {t('settings.appLockPauseCapture')}
-                              </span>
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                                {t('settings.appLockPauseCaptureDesc')}
-                              </span>
-                            </span>
-                            <Switch
-                              checked={settings.app_lock_pause_capture ?? false}
-                              onChange={(val) => updateSetting('app_lock_pause_capture', val)}
-                              aria-label={t('settings.appLockPauseCapture')}
-                            />
-                          </label>
-                          <label className="flex items-center justify-between gap-3">
-                            <span>
-                              <span className="block text-sm">
-                                {t('settings.appLockHideToasts')}
-                              </span>
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                                {t('settings.appLockHideToastsDesc')}
-                              </span>
-                            </span>
-                            <Switch
-                              checked={settings.app_lock_hide_toasts ?? false}
-                              onChange={(val) => updateSetting('app_lock_hide_toasts', val)}
-                              aria-label={t('settings.appLockHideToasts')}
-                            />
-                          </label>
-
-                          <button
-                            type="button"
-                            className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                            onClick={() => setShowChangeSecret((v) => !v)}
-                          >
-                            {t('settings.appLockChangeSecret')}
-                          </button>
-                          {!lockStatus.has_recovery_key && (
-                            <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                              {t('settings.appLockRecoveryKeyMissing')}
-                            </p>
-                          )}
-                          <button
-                            type="button"
-                            disabled={lockBusy}
-                            className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
-                            onClick={() => void handleRotateRecoveryKey()}
-                          >
-                            {lockStatus.has_recovery_key
-                              ? t('settings.appLockRecoveryKeyRotate')
-                              : t('settings.appLockRecoveryKeyCreate')}
-                          </button>
-                          {showChangeSecret && (
-                            <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                              <Select
-                                aria-label={t('settings.appLockMode')}
-                                value={lockMode}
-                                onChange={(val) =>
-                                  setLockMode(val === 'password' ? 'password' : 'pin')
-                                }
-                                options={[
-                                  { value: 'pin', label: t('settings.appLockModePin') },
-                                  { value: 'password', label: t('settings.appLockModePassword') },
-                                ]}
-                              />
-                              <input
-                                type="password"
-                                value={lockSecret}
-                                onChange={(e) =>
-                                  setLockSecret(
-                                    lockMode === 'pin'
-                                      ? e.target.value.replace(/\D/g, '').slice(0, 8)
-                                      : e.target.value
-                                  )
-                                }
-                                placeholder={t('settings.appLockNewSecret')}
-                                className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
-                              />
-                              <input
-                                type="password"
-                                value={lockConfirm}
-                                onChange={(e) => setLockConfirm(e.target.value)}
-                                placeholder={t('settings.appLockConfirmSecret')}
-                                aria-invalid={lockMismatch}
-                                aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
-                                className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
-                              />
-                              {lockMismatch && (
-                                <p
-                                  id="app-lock-mismatch"
-                                  role="alert"
-                                  className="text-[11px] text-destructive"
-                                >
-                                  {t('appLock.errors.mismatch')}
-                                </p>
-                              )}
-                              <button
-                                type="button"
-                                disabled={
-                                  lockBusy ||
-                                  !lockCurrent.trim() ||
-                                  !lockSecret.trim() ||
-                                  !lockConfirm.trim() ||
-                                  lockMismatch
-                                }
-                                onClick={() => void handleChangeLockSecret()}
-                                className="rounded-[4px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
-                              >
-                                {t('common.save')}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <span className="text-xs font-medium">{t('settings.appLockMode')}</span>
-                          <Select
-                            aria-label={t('settings.appLockMode')}
-                            value={lockMode}
-                            onChange={(val) => setLockMode(val === 'password' ? 'password' : 'pin')}
-                            options={[
-                              { value: 'pin', label: t('settings.appLockModePin') },
-                              { value: 'password', label: t('settings.appLockModePassword') },
-                            ]}
-                          />
-                          <input
-                            type="password"
-                            inputMode={lockMode === 'pin' ? 'numeric' : 'text'}
-                            value={lockSecret}
-                            onChange={(e) =>
-                              setLockSecret(
-                                lockMode === 'pin'
-                                  ? e.target.value.replace(/\D/g, '').slice(0, 8)
-                                  : e.target.value
-                              )
-                            }
-                            placeholder={
-                              lockMode === 'pin'
-                                ? t('appLock.pinPlaceholder')
-                                : t('appLock.passwordPlaceholder')
-                            }
-                            className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
-                          />
-                          <input
-                            type="password"
-                            value={lockConfirm}
-                            onChange={(e) => setLockConfirm(e.target.value)}
-                            placeholder={t('settings.appLockConfirmSecret')}
-                            aria-invalid={lockMismatch}
-                            aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
-                            className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
-                          />
-                          {lockMismatch && (
-                            <p
-                              id="app-lock-mismatch"
-                              role="alert"
-                              className="text-[11px] text-destructive"
-                            >
-                              {t('appLock.errors.mismatch')}
-                            </p>
-                          )}
-                          <button
-                            type="button"
-                            disabled={lockBusy || !lockSecret.trim() || lockSecret !== lockConfirm}
-                            onClick={() => void handleEnableLock()}
-                            className="rounded-[4px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
-                          >
-                            {t('settings.appLockEnable')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </section>
-
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <EyeOff size={14} /> {t('settings.excludedApps')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      <p className="text-xs text-muted-foreground">
-                        {t('settings.ignoredAppsDesc')}
-                      </p>
-
-                      <div className="flex items-stretch gap-2">
-                        <input
-                          type="text"
-                          value={newIgnoredApp}
-                          onChange={(e) => setNewIgnoredApp(e.target.value)}
-                          placeholder={t('settings.ignoredAppPlaceholder')}
-                          className="h-8 flex-1 rounded-[4px] border border-border bg-input px-2.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                          onKeyDown={(e) => e.key === 'Enter' && handleAddIgnoredApp()}
-                        />
-                        <Tooltip label={t('settings.browseExecutable')} placement="top">
-                          <button
-                            type="button"
-                            onClick={handleBrowseFile}
-                            aria-label={t('settings.browseExecutable')}
-                            className="flex w-8 shrink-0 items-center justify-center rounded-[4px] border border-border bg-input text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-                          >
-                            <FolderOpen size={14} />
-                          </button>
-                        </Tooltip>
-                      </div>
-
-                      <div className="custom-scrollbar max-h-40 space-y-1 overflow-y-auto pr-1">
-                        {ignoredApps.length === 0 ? (
-                          <div className="rounded-lg border border-dashed border-border p-4 text-center">
+              <SettingsTabPanel tab="security" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'security' || searchMode) && (
+                  <>
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Lock size={14} /> {t('settings.appLock')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <span className="text-sm font-medium">{t('settings.appLock')}</span>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              {t('settings.noIgnoredApps')}
+                              {t('settings.appLockDesc')}
                             </p>
                           </div>
-                        ) : (
-                          ignoredApps.map((app) => (
-                            <div
-                              key={app}
-                              className="group flex items-center justify-between rounded-md border border-transparent bg-accent/30 px-3 py-2 text-sm hover:border-border hover:bg-accent/50"
+                        </div>
+                        <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                          <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warning" />
+                          <span>{t('settings.appLockWarning')}</span>
+                        </div>
+                        <p className="rounded-lg border border-border bg-background/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                          {t('settings.appLockRecovery')}
+                        </p>
+                        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/80">
+                          {t('settings.appLockRecoveryLastResort')}
+                        </p>
+
+                        {lockStatus?.enabled ? (
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-xs font-medium">
+                                {t('settings.appLockDisableNeedSecret')}
+                              </span>
+                              <input
+                                type="password"
+                                value={lockCurrent}
+                                onChange={(e) => setLockCurrent(e.target.value)}
+                                className="mt-1 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground focus:border-ring focus:outline-none"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={lockBusy || !lockCurrent.trim()}
+                              onClick={() => void handleDisableLock()}
+                              className="rounded-[4px] bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground disabled:opacity-50"
                             >
-                              <span className="font-mono text-xs">{app}</span>
-                              <button
-                                onClick={() => requestRemoveIgnoredApp(app)}
-                                aria-label={t('settings.removeIgnoredAppTitle', { app })}
-                                className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                              {t('settings.appLockDisable')}
+                            </button>
+
+                            <label className="flex items-center justify-between gap-3 pt-1">
+                              <span>
+                                <span className="block text-sm">{t('settings.appLockOnHide')}</span>
+                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                  {t('settings.appLockOnHideDesc')}
+                                </span>
+                              </span>
+                              <Switch
+                                checked={settings.app_lock_on_hide ?? true}
+                                onChange={(val) => updateSetting('app_lock_on_hide', val)}
+                                aria-label={t('settings.appLockOnHide')}
+                              />
+                            </label>
+                            <label className="flex items-center justify-between gap-3">
+                              <span>
+                                <span className="block text-sm">
+                                  {t('settings.appLockOnWindowsLock')}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                  {t('settings.appLockOnWindowsLockDesc')}
+                                </span>
+                              </span>
+                              <Switch
+                                checked={settings.app_lock_on_windows_lock ?? true}
+                                onChange={(val) => updateSetting('app_lock_on_windows_lock', val)}
+                                aria-label={t('settings.appLockOnWindowsLock')}
+                              />
+                            </label>
+                            <label className="block">
+                              <span className="text-sm">{t('settings.appLockIdle')}</span>
+                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                {t('settings.appLockIdleDesc')}
+                              </span>
+                              <div className="mt-1">
+                                <Select
+                                  aria-label={t('settings.appLockIdle')}
+                                  value={String(settings.app_lock_idle_seconds ?? 0)}
+                                  onChange={(val) =>
+                                    updateSetting('app_lock_idle_seconds', parseInt(val, 10))
+                                  }
+                                  options={[
+                                    { value: '0', label: t('settings.appLockIdleOff') },
+                                    { value: '60', label: t('settings.appLockIdle1m') },
+                                    { value: '300', label: t('settings.appLockIdle5m') },
+                                    { value: '900', label: t('settings.appLockIdle15m') },
+                                    { value: '1800', label: t('settings.appLockIdle30m') },
+                                    { value: '3600', label: t('settings.appLockIdle1h') },
+                                    { value: '7200', label: t('settings.appLockIdle2h') },
+                                    { value: '14400', label: t('settings.appLockIdle4h') },
+                                    { value: '28800', label: t('settings.appLockIdle8h') },
+                                    { value: '43200', label: t('settings.appLockIdle12h') },
+                                  ]}
+                                />
+                              </div>
+                            </label>
+                            <label className="flex items-center justify-between gap-3">
+                              <span>
+                                <span className="block text-sm">
+                                  {t('settings.appLockPauseCapture')}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                  {t('settings.appLockPauseCaptureDesc')}
+                                </span>
+                              </span>
+                              <Switch
+                                checked={settings.app_lock_pause_capture ?? false}
+                                onChange={(val) => updateSetting('app_lock_pause_capture', val)}
+                                aria-label={t('settings.appLockPauseCapture')}
+                              />
+                            </label>
+                            <label className="flex items-center justify-between gap-3">
+                              <span>
+                                <span className="block text-sm">
+                                  {t('settings.appLockHideToasts')}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                  {t('settings.appLockHideToastsDesc')}
+                                </span>
+                              </span>
+                              <Switch
+                                checked={settings.app_lock_hide_toasts ?? false}
+                                onChange={(val) => updateSetting('app_lock_hide_toasts', val)}
+                                aria-label={t('settings.appLockHideToasts')}
+                              />
+                            </label>
+
+                            <button
+                              type="button"
+                              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                              onClick={() => setShowChangeSecret((v) => !v)}
+                            >
+                              {t('settings.appLockChangeSecret')}
+                            </button>
+                            {!lockStatus.has_recovery_key && (
+                              <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                                {t('settings.appLockRecoveryKeyMissing')}
+                              </p>
+                            )}
+                            <button
+                              type="button"
+                              disabled={lockBusy}
+                              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                              onClick={() => void handleRotateRecoveryKey()}
+                            >
+                              {lockStatus.has_recovery_key
+                                ? t('settings.appLockRecoveryKeyRotate')
+                                : t('settings.appLockRecoveryKeyCreate')}
+                            </button>
+                            {showChangeSecret && (
+                              <div className="space-y-2 rounded-lg border border-border/70 p-3">
+                                <Select
+                                  aria-label={t('settings.appLockMode')}
+                                  value={lockMode}
+                                  onChange={(val) =>
+                                    setLockMode(val === 'password' ? 'password' : 'pin')
+                                  }
+                                  options={[
+                                    { value: 'pin', label: t('settings.appLockModePin') },
+                                    { value: 'password', label: t('settings.appLockModePassword') },
+                                  ]}
+                                />
+                                <input
+                                  type="password"
+                                  value={lockSecret}
+                                  onChange={(e) =>
+                                    setLockSecret(
+                                      lockMode === 'pin'
+                                        ? e.target.value.replace(/\D/g, '').slice(0, 8)
+                                        : e.target.value
+                                    )
+                                  }
+                                  placeholder={t('settings.appLockNewSecret')}
+                                  className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                                />
+                                <input
+                                  type="password"
+                                  value={lockConfirm}
+                                  onChange={(e) => setLockConfirm(e.target.value)}
+                                  placeholder={t('settings.appLockConfirmSecret')}
+                                  aria-invalid={lockMismatch}
+                                  aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
+                                  className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
+                                />
+                                {lockMismatch && (
+                                  <p
+                                    id="app-lock-mismatch"
+                                    role="alert"
+                                    className="text-[11px] text-destructive"
+                                  >
+                                    {t('appLock.errors.mismatch')}
+                                  </p>
+                                )}
+                                <button
+                                  type="button"
+                                  disabled={
+                                    lockBusy ||
+                                    !lockCurrent.trim() ||
+                                    !lockSecret.trim() ||
+                                    !lockConfirm.trim() ||
+                                    lockMismatch
+                                  }
+                                  onClick={() => void handleChangeLockSecret()}
+                                  className="rounded-[4px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                                >
+                                  {t('common.save')}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <span className="text-xs font-medium">{t('settings.appLockMode')}</span>
+                            <Select
+                              aria-label={t('settings.appLockMode')}
+                              value={lockMode}
+                              onChange={(val) =>
+                                setLockMode(val === 'password' ? 'password' : 'pin')
+                              }
+                              options={[
+                                { value: 'pin', label: t('settings.appLockModePin') },
+                                { value: 'password', label: t('settings.appLockModePassword') },
+                              ]}
+                            />
+                            <input
+                              type="password"
+                              inputMode={lockMode === 'pin' ? 'numeric' : 'text'}
+                              value={lockSecret}
+                              onChange={(e) =>
+                                setLockSecret(
+                                  lockMode === 'pin'
+                                    ? e.target.value.replace(/\D/g, '').slice(0, 8)
+                                    : e.target.value
+                                )
+                              }
+                              placeholder={
+                                lockMode === 'pin'
+                                  ? t('appLock.pinPlaceholder')
+                                  : t('appLock.passwordPlaceholder')
+                              }
+                              className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                            />
+                            <input
+                              type="password"
+                              value={lockConfirm}
+                              onChange={(e) => setLockConfirm(e.target.value)}
+                              placeholder={t('settings.appLockConfirmSecret')}
+                              aria-invalid={lockMismatch}
+                              aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
+                              className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
+                            />
+                            {lockMismatch && (
+                              <p
+                                id="app-lock-mismatch"
+                                role="alert"
+                                className="text-[11px] text-destructive"
                               >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ))
+                                {t('appLock.errors.mismatch')}
+                              </p>
+                            )}
+                            <button
+                              type="button"
+                              disabled={
+                                lockBusy || !lockSecret.trim() || lockSecret !== lockConfirm
+                              }
+                              onClick={() => void handleEnableLock()}
+                              className="rounded-[4px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                            >
+                              {t('settings.appLockEnable')}
+                            </button>
+                          </div>
                         )}
                       </div>
-                    </div>
-                  </section>
-                </>
-              )}
+                    </section>
+
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <EyeOff size={14} /> {t('settings.excludedApps')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
+                          {t('settings.ignoredAppsDesc')}
+                        </p>
+
+                        <div className="flex items-stretch gap-2">
+                          <input
+                            type="text"
+                            value={newIgnoredApp}
+                            onChange={(e) => setNewIgnoredApp(e.target.value)}
+                            placeholder={t('settings.ignoredAppPlaceholder')}
+                            className="h-8 flex-1 rounded-[4px] border border-border bg-input px-2.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddIgnoredApp()}
+                          />
+                          <Tooltip label={t('settings.browseExecutable')} placement="top">
+                            <button
+                              type="button"
+                              onClick={handleBrowseFile}
+                              aria-label={t('settings.browseExecutable')}
+                              className="flex w-8 shrink-0 items-center justify-center rounded-[4px] border border-border bg-input text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                            >
+                              <FolderOpen size={14} />
+                            </button>
+                          </Tooltip>
+                        </div>
+
+                        <div className="custom-scrollbar max-h-40 space-y-1 overflow-y-auto pr-1">
+                          {ignoredApps.length === 0 ? (
+                            <div className="rounded-lg border border-dashed border-border p-4 text-center">
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {t('settings.noIgnoredApps')}
+                              </p>
+                            </div>
+                          ) : (
+                            ignoredApps.map((app) => (
+                              <div
+                                key={app}
+                                className="group flex items-center justify-between rounded-md border border-transparent bg-accent/30 px-3 py-2 text-sm hover:border-border hover:bg-accent/50"
+                              >
+                                <span className="font-mono text-xs">{app}</span>
+                                <button
+                                  onClick={() => requestRemoveIgnoredApp(app)}
+                                  aria-label={t('settings.removeIgnoredAppTitle', { app })}
+                                  className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {/* --- FOLDERS TAB --- */}
               {searchMode && (
@@ -3018,134 +3084,136 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['folders'])}
                 </h2>
               )}
-              {(activeTab === 'folders' || searchMode) && (
-                <>
-                  {/* Folders Management */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <FolderIcon size={14} className="shrink-0" /> {t('settings.manageFolders')}
-                    </h3>
-                    <div className="space-y-3">
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newFolderName}
-                          onChange={(e) => setNewFolderName(e.target.value)}
-                          placeholder={t('settings.newFolderPlaceholder')}
-                          className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                          onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
-                        />
-                        <button
-                          onClick={handleCreateFolder}
-                          disabled={!newFolderName.trim()}
-                          className="btn btn-secondary flex items-center gap-1 rounded-[4px] px-3 py-1.5 text-xs"
-                        >
-                          <Plus size={14} />
-                          {t('settings.add')}
-                        </button>
-                      </div>
+              <SettingsTabPanel tab="folders" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'folders' || searchMode) && (
+                  <>
+                    {/* Folders Management */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <FolderIcon size={14} className="shrink-0" /> {t('settings.manageFolders')}
+                      </h3>
+                      <div className="space-y-3">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={newFolderName}
+                            onChange={(e) => setNewFolderName(e.target.value)}
+                            placeholder={t('settings.newFolderPlaceholder')}
+                            className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                            onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
+                          />
+                          <button
+                            onClick={handleCreateFolder}
+                            disabled={!newFolderName.trim()}
+                            className="btn btn-secondary flex items-center gap-1 rounded-[4px] px-3 py-1.5 text-xs"
+                          >
+                            <Plus size={14} />
+                            {t('settings.add')}
+                          </button>
+                        </div>
 
-                      <div className="custom-scrollbar max-h-[252px] space-y-1.5 overflow-y-auto pr-1">
-                        {folders.filter((f) => !f.is_system).length === 0 ? (
-                          <p className="rounded-lg border border-dashed border-border py-3 text-center text-xs text-muted-foreground">
-                            {t('settings.noFolders')}
-                          </p>
-                        ) : (
-                          folders
-                            .filter((f) => !f.is_system)
-                            .map((folder) => (
-                              <div
-                                key={folder.id}
-                                className="flex items-center justify-between rounded-lg border border-border/40 bg-card/30 px-3 py-1.5 text-xs transition-colors hover:border-border hover:bg-card/50"
-                              >
-                                {editingFolderId === folder.id ? (
-                                  <div className="flex flex-1 items-center gap-2">
-                                    <input
-                                      type="text"
-                                      value={renameValue}
-                                      onChange={(e) => setRenameValue(e.target.value)}
-                                      className="flex-1 rounded border border-input bg-background px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                                      autoFocus
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter') saveRenameFolder();
-                                        if (e.key === 'Escape') setEditingFolderId(null);
-                                      }}
-                                    />
-                                    <button
-                                      onClick={saveRenameFolder}
-                                      className="text-xs font-semibold text-primary hover:underline"
-                                    >
-                                      {t('common.save')}
-                                    </button>
-                                    <button
-                                      onClick={() => setEditingFolderId(null)}
-                                      className="text-xs text-muted-foreground hover:underline"
-                                    >
-                                      {t('common.cancel')}
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <>
-                                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                                      <FolderIcon
-                                        size={14}
-                                        className="flex-shrink-0 text-blue-400"
+                        <div className="custom-scrollbar max-h-[252px] space-y-1.5 overflow-y-auto pr-1">
+                          {folders.filter((f) => !f.is_system).length === 0 ? (
+                            <p className="rounded-lg border border-dashed border-border py-3 text-center text-xs text-muted-foreground">
+                              {t('settings.noFolders')}
+                            </p>
+                          ) : (
+                            folders
+                              .filter((f) => !f.is_system)
+                              .map((folder) => (
+                                <div
+                                  key={folder.id}
+                                  className="flex items-center justify-between rounded-lg border border-border/40 bg-card/30 px-3 py-1.5 text-xs transition-colors hover:border-border hover:bg-card/50"
+                                >
+                                  {editingFolderId === folder.id ? (
+                                    <div className="flex flex-1 items-center gap-2">
+                                      <input
+                                        type="text"
+                                        value={renameValue}
+                                        onChange={(e) => setRenameValue(e.target.value)}
+                                        className="flex-1 rounded border border-input bg-background px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                                        autoFocus
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') saveRenameFolder();
+                                          if (e.key === 'Escape') setEditingFolderId(null);
+                                        }}
                                       />
-                                      <span className="truncate font-medium">{folder.name}</span>
-                                      <span className="flex-shrink-0 text-[10px] text-muted-foreground">
-                                        {t('folders.itemCount', { count: folder.item_count })}
-                                      </span>
+                                      <button
+                                        onClick={saveRenameFolder}
+                                        className="text-xs font-semibold text-primary hover:underline"
+                                      >
+                                        {t('common.save')}
+                                      </button>
+                                      <button
+                                        onClick={() => setEditingFolderId(null)}
+                                        className="text-xs text-muted-foreground hover:underline"
+                                      >
+                                        {t('common.cancel')}
+                                      </button>
                                     </div>
-                                    <div className="flex flex-shrink-0 items-center gap-1">
-                                      <Tooltip label={t('folders.rename')} placement="top">
-                                        <button
-                                          onClick={() => startRenameFolder(folder)}
-                                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                                        >
-                                          <Pencil size={13} />
-                                        </button>
-                                      </Tooltip>
-                                      <Tooltip label={t('common.delete')} placement="top">
-                                        <button
-                                          onClick={() => requestDeleteFolder(folder)}
-                                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                                        >
-                                          <Trash2 size={13} />
-                                        </button>
-                                      </Tooltip>
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            ))
-                        )}
+                                  ) : (
+                                    <>
+                                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                                        <FolderIcon
+                                          size={14}
+                                          className="flex-shrink-0 text-blue-400"
+                                        />
+                                        <span className="truncate font-medium">{folder.name}</span>
+                                        <span className="flex-shrink-0 text-[10px] text-muted-foreground">
+                                          {t('folders.itemCount', { count: folder.item_count })}
+                                        </span>
+                                      </div>
+                                      <div className="flex flex-shrink-0 items-center gap-1">
+                                        <Tooltip label={t('folders.rename')} placement="top">
+                                          <button
+                                            onClick={() => startRenameFolder(folder)}
+                                            className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                          >
+                                            <Pencil size={13} />
+                                          </button>
+                                        </Tooltip>
+                                        <Tooltip label={t('common.delete')} placement="top">
+                                          <button
+                                            onClick={() => requestDeleteFolder(folder)}
+                                            className="rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                          >
+                                            <Trash2 size={13} />
+                                          </button>
+                                        </Tooltip>
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              ))
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </section>
+                    </section>
 
-                  {/* Wheel Folder Navigation Option */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Layers size={14} /> {t('settings.appearanceBehavior')}
-                    </h3>
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                      <div>
-                        <span className="text-sm font-medium">
-                          {t('settings.wheelFolderNavigation')}
-                        </span>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {t('settings.wheelFolderNavigationDesc')}
-                        </p>
+                    {/* Wheel Folder Navigation Option */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Layers size={14} /> {t('settings.appearanceBehavior')}
+                      </h3>
+                      <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+                        <div>
+                          <span className="text-sm font-medium">
+                            {t('settings.wheelFolderNavigation')}
+                          </span>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {t('settings.wheelFolderNavigationDesc')}
+                          </p>
+                        </div>
+                        <Switch
+                          checked={settings.wheel_folder_navigation ?? false}
+                          onChange={(val) => updateSetting('wheel_folder_navigation', val)}
+                          aria-label={t('settings.wheelFolderNavigation')}
+                        />
                       </div>
-                      <Switch
-                        checked={settings.wheel_folder_navigation ?? false}
-                        onChange={(val) => updateSetting('wheel_folder_navigation', val)}
-                        aria-label={t('settings.wheelFolderNavigation')}
-                      />
-                    </div>
-                  </section>
-                </>
-              )}
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {/* --- FULL MODE TAB --- */}
               {searchMode && (
@@ -3156,117 +3224,121 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['full'])}
                 </h2>
               )}
-              {(activeTab === 'full' || searchMode) && (
-                <>
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Layout size={14} /> {t('settings.fullLayout')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">{t('settings.fullGridScale')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.fullGridScaleDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.fullGridScale')}
-                          value={String(settings.full_grid_scale ?? 1)}
-                          onChange={(value) => updateSetting('full_grid_scale', Number(value))}
-                          options={[
-                            { value: '0.6', label: '60%' },
-                            { value: '0.75', label: '75%' },
-                            { value: '1', label: '100%' },
-                            { value: '1.25', label: '125%' },
-                            { value: '1.5', label: '150%' },
-                            { value: '1.75', label: '175%' },
-                          ]}
-                        />
-                      </div>
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.fullCardFormat')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.fullCardFormatDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.fullCardFormat')}
-                          value={settings.full_card_format ?? 'square'}
-                          onChange={(value) => updateSetting('full_card_format', value)}
-                          options={[
-                            { value: 'square', label: t('settings.fullCardFormatSquare') },
-                            { value: 'panoramic', label: t('settings.fullCardFormatPanoramic') },
-                          ]}
-                        />
-                      </div>
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.fullGridColumns')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.fullGridColumnsDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.fullGridColumns')}
-                          value={String(settings.full_grid_columns ?? 0)}
-                          onChange={(value) => updateSetting('full_grid_columns', Number(value))}
-                          options={[
-                            { value: '0', label: t('settings.fullGridColumnsAuto') },
-                            ...[2, 3, 4, 5, 6, 7, 8].map((count) => ({
-                              value: String(count),
-                              label: t('settings.fullGridColumnsCount', { count }),
-                            })),
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  </section>
-
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Eye size={14} /> {t('settings.fullVisibility')}
-                    </h3>
-                    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-                      {(
-                        [
-                          ['full_peek_enabled', 'fullPeekEnabled'],
-                          ['full_show_hud', 'fullShowHud'],
-                          ['full_show_source_icon', 'fullShowSourceIcon'],
-                          ['full_show_time', 'fullShowTime'],
-                          ['full_show_type_icon', 'fullShowTypeIcon'],
-                          ['full_show_number', 'fullShowNumber'],
-                          ['full_show_scrollbar', 'fullShowScrollbar'],
-                        ] as const
-                      ).map(([key, translationKey]) => (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3"
-                        >
-                          <div>
+              <SettingsTabPanel tab="full" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'full' || searchMode) && (
+                  <>
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Layout size={14} /> {t('settings.fullLayout')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        <div className="space-y-3">
+                          <label className="block">
                             <span className="text-sm font-medium">
-                              {t(`settings.${translationKey}`)}
+                              {t('settings.fullGridScale')}
                             </span>
                             <p className="text-xs text-muted-foreground">
-                              {t(`settings.${translationKey}Desc`)}
+                              {t('settings.fullGridScaleDesc')}
                             </p>
-                          </div>
-                          <Switch
-                            checked={settings[key] ?? true}
-                            onChange={(val) => updateSetting(key, val)}
-                            aria-label={t(`settings.${translationKey}`)}
+                          </label>
+                          <Select
+                            aria-label={t('settings.fullGridScale')}
+                            value={String(settings.full_grid_scale ?? 1)}
+                            onChange={(value) => updateSetting('full_grid_scale', Number(value))}
+                            options={[
+                              { value: '0.6', label: '60%' },
+                              { value: '0.75', label: '75%' },
+                              { value: '1', label: '100%' },
+                              { value: '1.25', label: '125%' },
+                              { value: '1.5', label: '150%' },
+                              { value: '1.75', label: '175%' },
+                            ]}
                           />
                         </div>
-                      ))}
-                    </div>
-                  </section>
-                </>
-              )}
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.fullCardFormat')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.fullCardFormatDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.fullCardFormat')}
+                            value={settings.full_card_format ?? 'square'}
+                            onChange={(value) => updateSetting('full_card_format', value)}
+                            options={[
+                              { value: 'square', label: t('settings.fullCardFormatSquare') },
+                              { value: 'panoramic', label: t('settings.fullCardFormatPanoramic') },
+                            ]}
+                          />
+                        </div>
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.fullGridColumns')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.fullGridColumnsDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.fullGridColumns')}
+                            value={String(settings.full_grid_columns ?? 0)}
+                            onChange={(value) => updateSetting('full_grid_columns', Number(value))}
+                            options={[
+                              { value: '0', label: t('settings.fullGridColumnsAuto') },
+                              ...[2, 3, 4, 5, 6, 7, 8].map((count) => ({
+                                value: String(count),
+                                label: t('settings.fullGridColumnsCount', { count }),
+                              })),
+                            ]}
+                          />
+                        </div>
+                      </div>
+                    </section>
+
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Eye size={14} /> {t('settings.fullVisibility')}
+                      </h3>
+                      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+                        {(
+                          [
+                            ['full_peek_enabled', 'fullPeekEnabled'],
+                            ['full_show_hud', 'fullShowHud'],
+                            ['full_show_source_icon', 'fullShowSourceIcon'],
+                            ['full_show_time', 'fullShowTime'],
+                            ['full_show_type_icon', 'fullShowTypeIcon'],
+                            ['full_show_number', 'fullShowNumber'],
+                            ['full_show_scrollbar', 'fullShowScrollbar'],
+                          ] as const
+                        ).map(([key, translationKey]) => (
+                          <div
+                            key={key}
+                            className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3"
+                          >
+                            <div>
+                              <span className="text-sm font-medium">
+                                {t(`settings.${translationKey}`)}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t(`settings.${translationKey}Desc`)}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={settings[key] ?? true}
+                              onChange={(val) => updateSetting(key, val)}
+                              aria-label={t(`settings.${translationKey}`)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {searchMode && (
                 <h2
@@ -3276,13 +3348,15 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['achievements'])}
                 </h2>
               )}
-              {(activeTab === 'achievements' || searchMode) && (
-                <AchievementProgressPanel
-                  settings={settings}
-                  onUpdate={(key, value) => updateSetting(key, value)}
-                  onRequestReset={handleResetAchievementProgress}
-                />
-              )}
+              <SettingsTabPanel tab="achievements" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'achievements' || searchMode) && (
+                  <AchievementProgressPanel
+                    settings={settings}
+                    onUpdate={(key, value) => updateSetting(key, value)}
+                    onRequestReset={handleResetAchievementProgress}
+                  />
+                )}
+              </SettingsTabPanel>
 
               {/* --- COMPACT MODE TAB --- */}
               {searchMode && (
@@ -3293,180 +3367,184 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['compact'])}
                 </h2>
               )}
-              {(activeTab === 'compact' || searchMode) && (
-                <>
-                  {/* Layout & Navigation */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Layout size={14} /> {t('settings.layoutNavigation')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      <div className="space-y-3 border-b border-border/60 pb-4">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t('settings.compactFolderLayout')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactFolderLayoutDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.compactFolderLayout')}
-                          value={settings.compact_folder_layout || 'horizontal'}
-                          onChange={(val) => updateSetting('compact_folder_layout', val)}
-                          options={[
-                            { value: 'horizontal', label: t('settings.scrollHorizontal') },
-                            { value: 'vertical', label: t('settings.scrollVertical') },
-                          ]}
-                        />
-                        {(settings.compact_folder_layout || 'horizontal') === 'vertical' && (
-                          <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                            <div>
-                              <span className="text-sm font-medium">
-                                {t('settings.compactSidebarCollapsed')}
-                              </span>
-                              <p className="text-xs text-muted-foreground">
-                                {t('settings.compactSidebarCollapsedDesc')}
-                              </p>
+              <SettingsTabPanel tab="compact" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'compact' || searchMode) && (
+                  <>
+                    {/* Layout & Navigation */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Layout size={14} /> {t('settings.layoutNavigation')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        <div className="space-y-3 border-b border-border/60 pb-4">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.compactFolderLayout')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactFolderLayoutDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.compactFolderLayout')}
+                            value={settings.compact_folder_layout || 'horizontal'}
+                            onChange={(val) => updateSetting('compact_folder_layout', val)}
+                            options={[
+                              { value: 'horizontal', label: t('settings.scrollHorizontal') },
+                              { value: 'vertical', label: t('settings.scrollVertical') },
+                            ]}
+                          />
+                          {(settings.compact_folder_layout || 'horizontal') === 'vertical' && (
+                            <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                              <div>
+                                <span className="text-sm font-medium">
+                                  {t('settings.compactSidebarCollapsed')}
+                                </span>
+                                <p className="text-xs text-muted-foreground">
+                                  {t('settings.compactSidebarCollapsedDesc')}
+                                </p>
+                              </div>
+                              <Switch
+                                checked={settings.compact_sidebar_collapsed ?? false}
+                                onChange={(val) => updateSetting('compact_sidebar_collapsed', val)}
+                                aria-label={t('settings.compactSidebarCollapsed')}
+                              />
                             </div>
-                            <Switch
-                              checked={settings.compact_sidebar_collapsed ?? false}
-                              onChange={(val) => updateSetting('compact_sidebar_collapsed', val)}
-                              aria-label={t('settings.compactSidebarCollapsed')}
-                            />
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-b border-border border-border/60 bg-secondary p-3 pb-4">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactPeekEnabled')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactPeekEnabledDesc')}
+                            </p>
                           </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-b border-border border-border/60 bg-secondary p-3 pb-4">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactPeekEnabled')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactPeekEnabledDesc')}
-                          </p>
+                          <Switch
+                            checked={settings.compact_peek_enabled ?? true}
+                            onChange={(val) => updateSetting('compact_peek_enabled', val)}
+                            aria-label={t('settings.compactPeekEnabled')}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_peek_enabled ?? true}
-                          onChange={(val) => updateSetting('compact_peek_enabled', val)}
-                          aria-label={t('settings.compactPeekEnabled')}
-                        />
-                      </div>
-                      <div className="space-y-3">
-                        <label className="block">
-                          <span className="text-sm font-medium">{t('settings.clipNumbering')}</span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.clipNumberingDesc')}
-                          </p>
-                        </label>
-                        <Select
-                          aria-label={t('settings.clipNumbering')}
-                          value={settings.clip_numbering || 'positional'}
-                          onChange={(val) => updateSetting('clip_numbering', val)}
-                          options={[
-                            { value: 'positional', label: t('settings.clipNumberingPositional') },
-                            { value: 'countdown', label: t('settings.clipNumberingCountdown') },
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Visibility Toggles */}
-                  <section className="space-y-4">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Layers size={14} /> {t('settings.compactVisibility')}
-                    </h3>
-                    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                      {/* Show Source Icon */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactShowSourceIcon')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactShowSourceIconDesc')}
-                          </p>
+                        <div className="space-y-3">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t('settings.clipNumbering')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.clipNumberingDesc')}
+                            </p>
+                          </label>
+                          <Select
+                            aria-label={t('settings.clipNumbering')}
+                            value={settings.clip_numbering || 'positional'}
+                            onChange={(val) => updateSetting('clip_numbering', val)}
+                            options={[
+                              { value: 'positional', label: t('settings.clipNumberingPositional') },
+                              { value: 'countdown', label: t('settings.clipNumberingCountdown') },
+                            ]}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_show_source_icon ?? true}
-                          onChange={(val) => updateSetting('compact_show_source_icon', val)}
-                          aria-label={t('settings.compactShowSourceIcon')}
-                        />
                       </div>
+                    </section>
 
-                      {/* Show Capture Time */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactShowTime')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactShowTimeDesc')}
-                          </p>
+                    {/* Visibility Toggles */}
+                    <section className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Layers size={14} /> {t('settings.compactVisibility')}
+                      </h3>
+                      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                        {/* Show Source Icon */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactShowSourceIcon')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactShowSourceIconDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.compact_show_source_icon ?? true}
+                            onChange={(val) => updateSetting('compact_show_source_icon', val)}
+                            aria-label={t('settings.compactShowSourceIcon')}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_show_time ?? true}
-                          onChange={(val) => updateSetting('compact_show_time', val)}
-                          aria-label={t('settings.compactShowTime')}
-                        />
-                      </div>
 
-                      {/* Show Type Icon */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactShowTypeIcon')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactShowTypeIconDesc')}
-                          </p>
+                        {/* Show Capture Time */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactShowTime')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactShowTimeDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.compact_show_time ?? true}
+                            onChange={(val) => updateSetting('compact_show_time', val)}
+                            aria-label={t('settings.compactShowTime')}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_show_type_icon ?? true}
-                          onChange={(val) => updateSetting('compact_show_type_icon', val)}
-                          aria-label={t('settings.compactShowTypeIcon')}
-                        />
-                      </div>
 
-                      {/* Show Clip Number */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactShowNumber')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactShowNumberDesc')}
-                          </p>
+                        {/* Show Type Icon */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactShowTypeIcon')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactShowTypeIconDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.compact_show_type_icon ?? true}
+                            onChange={(val) => updateSetting('compact_show_type_icon', val)}
+                            aria-label={t('settings.compactShowTypeIcon')}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_show_number ?? true}
-                          onChange={(val) => updateSetting('compact_show_number', val)}
-                          aria-label={t('settings.compactShowNumber')}
-                        />
-                      </div>
 
-                      {/* Show Scrollbar */}
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                        <div>
-                          <span className="text-sm font-medium">
-                            {t('settings.compactShowScrollbar')}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.compactShowScrollbarDesc')}
-                          </p>
+                        {/* Show Clip Number */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactShowNumber')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactShowNumberDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.compact_show_number ?? true}
+                            onChange={(val) => updateSetting('compact_show_number', val)}
+                            aria-label={t('settings.compactShowNumber')}
+                          />
                         </div>
-                        <Switch
-                          checked={settings.compact_show_scrollbar ?? true}
-                          onChange={(val) => updateSetting('compact_show_scrollbar', val)}
-                          aria-label={t('settings.compactShowScrollbar')}
-                        />
+
+                        {/* Show Scrollbar */}
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('settings.compactShowScrollbar')}
+                            </span>
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.compactShowScrollbarDesc')}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={settings.compact_show_scrollbar ?? true}
+                            onChange={(val) => updateSetting('compact_show_scrollbar', val)}
+                            aria-label={t('settings.compactShowScrollbar')}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  </section>
-                </>
-              )}
+                    </section>
+                  </>
+                )}
+              </SettingsTabPanel>
 
               {/* --- AI PROCESSING TAB --- */}
               {searchMode && (
@@ -3477,291 +3555,295 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['ai'])}
                 </h2>
               )}
-              {(activeTab === 'ai' || searchMode) &&
-                (() => {
-                  const currentProvider = settings.ai_provider || 'openai';
-                  const modelsForProvider = [
-                    ...(PROVIDER_MODELS[currentProvider] || []),
-                    { value: 'custom', label: t('settings.customModel') },
-                  ];
-                  const isPredefinedModel = modelsForProvider.some(
-                    (m) => m.value === settings.ai_model
-                  );
-                  const selectedModelValue = isPredefinedModel ? settings.ai_model || '' : 'custom';
+              <SettingsTabPanel tab="ai" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'ai' || searchMode) &&
+                  (() => {
+                    const currentProvider = settings.ai_provider || 'openai';
+                    const modelsForProvider = [
+                      ...(PROVIDER_MODELS[currentProvider] || []),
+                      { value: 'custom', label: t('settings.customModel') },
+                    ];
+                    const isPredefinedModel = modelsForProvider.some(
+                      (m) => m.value === settings.ai_model
+                    );
+                    const selectedModelValue = isPredefinedModel
+                      ? settings.ai_model || ''
+                      : 'custom';
 
-                  const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; model: string }> = {
-                    openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-5.6-luna' },
-                    deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-flash' },
-                    kimi: { baseUrl: 'https://api.moonshot.ai/v1', model: 'kimi-k2.6' },
-                    gemini: {
-                      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-                      model: 'gemini-3.5-flash',
-                    },
-                    grok: { baseUrl: 'https://api.x.ai/v1', model: 'grok-4.6' },
-                    meta: { baseUrl: 'https://api.meta.ai/v1', model: 'muse-spark-1.3' },
-                  };
+                    const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; model: string }> = {
+                      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-5.6-luna' },
+                      deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-flash' },
+                      kimi: { baseUrl: 'https://api.moonshot.ai/v1', model: 'kimi-k2.6' },
+                      gemini: {
+                        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+                        model: 'gemini-3.5-flash',
+                      },
+                      grok: { baseUrl: 'https://api.x.ai/v1', model: 'grok-4.6' },
+                      meta: { baseUrl: 'https://api.meta.ai/v1', model: 'muse-spark-1.3' },
+                    };
 
-                  const applyProviderChange = (newProvider: string) => {
-                    const updates: Partial<Settings> = { ai_provider: newProvider };
-                    const defaults = PROVIDER_DEFAULTS[newProvider];
-                    if (defaults) {
-                      updates.ai_base_url = defaults.baseUrl;
-                      updates.ai_model = defaults.model;
-                      setLocalBaseUrl(defaults.baseUrl);
-                      setLocalModel(defaults.model);
-                      setIsCustomModel(false);
-                    } else {
-                      setIsCustomModel(true);
-                    }
-                    updateSettings(updates);
-                  };
+                    const applyProviderChange = (newProvider: string) => {
+                      const updates: Partial<Settings> = { ai_provider: newProvider };
+                      const defaults = PROVIDER_DEFAULTS[newProvider];
+                      if (defaults) {
+                        updates.ai_base_url = defaults.baseUrl;
+                        updates.ai_model = defaults.model;
+                        setLocalBaseUrl(defaults.baseUrl);
+                        setLocalModel(defaults.model);
+                        setIsCustomModel(false);
+                      } else {
+                        setIsCustomModel(true);
+                      }
+                      updateSettings(updates);
+                    };
 
-                  const handleProviderChange = (newProvider: string) => {
-                    if (newProvider === currentProvider) return;
-                    const currentDefaults = PROVIDER_DEFAULTS[currentProvider];
-                    const hasCustomModel =
-                      isCustomModel ||
-                      Boolean(
-                        settings.ai_model &&
-                        !(PROVIDER_MODELS[currentProvider] || []).some(
-                          (m) => m.value === settings.ai_model
-                        )
-                      );
-                    const hasCustomBaseUrl =
-                      localBaseUrl.trim() !== '' &&
-                      Boolean(currentDefaults) &&
-                      localBaseUrl.trim() !== currentDefaults!.baseUrl;
-                    if (hasCustomModel || hasCustomBaseUrl) {
-                      setConfirmDialog({
-                        isOpen: true,
-                        title: t('settings.providerChangeTitle'),
-                        message: t('settings.providerChangeDesc'),
-                        action: async () => {
-                          applyProviderChange(newProvider);
-                        },
-                      });
-                    } else {
-                      applyProviderChange(newProvider);
-                    }
-                  };
+                    const handleProviderChange = (newProvider: string) => {
+                      if (newProvider === currentProvider) return;
+                      const currentDefaults = PROVIDER_DEFAULTS[currentProvider];
+                      const hasCustomModel =
+                        isCustomModel ||
+                        Boolean(
+                          settings.ai_model &&
+                          !(PROVIDER_MODELS[currentProvider] || []).some(
+                            (m) => m.value === settings.ai_model
+                          )
+                        );
+                      const hasCustomBaseUrl =
+                        localBaseUrl.trim() !== '' &&
+                        Boolean(currentDefaults) &&
+                        localBaseUrl.trim() !== currentDefaults!.baseUrl;
+                      if (hasCustomModel || hasCustomBaseUrl) {
+                        setConfirmDialog({
+                          isOpen: true,
+                          title: t('settings.providerChangeTitle'),
+                          message: t('settings.providerChangeDesc'),
+                          action: async () => {
+                            applyProviderChange(newProvider);
+                          },
+                        });
+                      } else {
+                        applyProviderChange(newProvider);
+                      }
+                    };
 
-                  return (
-                    <>
-                      <section className="space-y-4">
-                        <div>
-                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                            <BrainCircuit size={14} className="shrink-0" />{' '}
-                            {t('settings.aiConfiguration')}
-                          </h3>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.aiConfigurationDesc')}
-                          </p>
-                        </div>
-
-                        <div className="space-y-3">
-                          <label className="block">
-                            <span className="text-sm font-medium">{t('settings.provider')}</span>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {t('settings.providerDesc')}
+                    return (
+                      <>
+                        <section className="space-y-4">
+                          <div>
+                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                              <BrainCircuit size={14} className="shrink-0" />{' '}
+                              {t('settings.aiConfiguration')}
+                            </h3>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.aiConfigurationDesc')}
                             </p>
-                          </label>
-                          <Select
-                            aria-label={t('settings.provider')}
-                            value={settings.ai_provider || 'openai'}
-                            onChange={handleProviderChange}
-                            options={[
-                              { value: 'openai', label: t('settings.providerOpenAI') },
-                              { value: 'deepseek', label: t('settings.providerDeepSeek') },
-                              { value: 'kimi', label: t('settings.providerKimi') },
-                              { value: 'gemini', label: t('settings.providerGemini') },
-                              { value: 'grok', label: t('settings.providerGrok') },
-                              { value: 'meta', label: t('settings.providerMeta') },
-                              { value: 'custom', label: t('settings.providerCustom') },
-                            ]}
-                          />
-                        </div>
-
-                        <div className="space-y-3">
-                          <label className="block">
-                            <span className="text-sm font-medium">{t('settings.apiKey')}</span>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {t('settings.apiKeyDesc')}
-                            </p>
-                          </label>
-                          <div className="relative">
-                            <input
-                              type={showApiKey ? 'text' : 'password'}
-                              value={localApiKey}
-                              onChange={(e) => {
-                                setApiKeyDirty(true);
-                                setLocalApiKey(e.target.value);
-                              }}
-                              onBlur={() => {
-                                if (!apiKeyDirty) return;
-                                const trimmed = localApiKey.trim();
-                                setLocalApiKey(trimmed);
-                                updateSetting(
-                                  'ai_api_key',
-                                  trimmed ? trimmed : '__CYBERPASTE_API_KEY_CLEAR__'
-                                );
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                              }}
-                              placeholder={
-                                settings.ai_api_key_configured && !apiKeyDirty
-                                  ? t('settings.apiKeySaved')
-                                  : t('settings.apiKeyPlaceholder')
-                              }
-                              className="w-full rounded-[4px] border border-border bg-input py-1.5 pl-2.5 pr-10 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowApiKey(!showApiKey)}
-                              aria-label={
-                                showApiKey ? t('appLock.hideSecret') : t('appLock.showSecret')
-                              }
-                              aria-pressed={showApiKey}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                            >
-                              {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
-                            </button>
                           </div>
-                          {settings.ai_api_key_configured && (
-                            <button
-                              type="button"
-                              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
-                              onClick={() =>
-                                setConfirmDialog({
-                                  isOpen: true,
-                                  title: t('settings.apiKeyClear'),
-                                  message: t('settings.deleteApiKeyDesc'),
-                                  action: async () => {
-                                    setLocalApiKey('');
-                                    setApiKeyDirty(false);
-                                    updateSetting('ai_api_key', '__CYBERPASTE_API_KEY_CLEAR__');
-                                    toast.success(t('settings.apiKeyCleared'));
-                                  },
-                                })
-                              }
-                            >
-                              {t('settings.apiKeyClear')}
-                            </button>
-                          )}
-                        </div>
 
-                        <div className="space-y-3">
-                          <label className="block">
-                            <span className="text-sm font-medium">{t('settings.model')}</span>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {t('settings.modelDesc')}
-                            </p>
-                          </label>
-                          <Select
-                            aria-label={t('settings.model')}
-                            value={isCustomModel ? 'custom' : selectedModelValue}
-                            onChange={(val) => {
-                              if (val === 'custom') {
-                                setIsCustomModel(true);
-                              } else {
-                                setIsCustomModel(false);
-                                updateSetting('ai_model', val);
-                                setLocalModel(val);
-                              }
-                            }}
-                            options={modelsForProvider}
-                          />
-                          {(isCustomModel || currentProvider === 'custom') && (
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-sm font-medium">{t('settings.provider')}</span>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {t('settings.providerDesc')}
+                              </p>
+                            </label>
+                            <Select
+                              aria-label={t('settings.provider')}
+                              value={settings.ai_provider || 'openai'}
+                              onChange={handleProviderChange}
+                              options={[
+                                { value: 'openai', label: t('settings.providerOpenAI') },
+                                { value: 'deepseek', label: t('settings.providerDeepSeek') },
+                                { value: 'kimi', label: t('settings.providerKimi') },
+                                { value: 'gemini', label: t('settings.providerGemini') },
+                                { value: 'grok', label: t('settings.providerGrok') },
+                                { value: 'meta', label: t('settings.providerMeta') },
+                                { value: 'custom', label: t('settings.providerCustom') },
+                              ]}
+                            />
+                          </div>
+
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-sm font-medium">{t('settings.apiKey')}</span>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {t('settings.apiKeyDesc')}
+                              </p>
+                            </label>
+                            <div className="relative">
+                              <input
+                                type={showApiKey ? 'text' : 'password'}
+                                value={localApiKey}
+                                onChange={(e) => {
+                                  setApiKeyDirty(true);
+                                  setLocalApiKey(e.target.value);
+                                }}
+                                onBlur={() => {
+                                  if (!apiKeyDirty) return;
+                                  const trimmed = localApiKey.trim();
+                                  setLocalApiKey(trimmed);
+                                  updateSetting(
+                                    'ai_api_key',
+                                    trimmed ? trimmed : '__CYBERPASTE_API_KEY_CLEAR__'
+                                  );
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                                }}
+                                placeholder={
+                                  settings.ai_api_key_configured && !apiKeyDirty
+                                    ? t('settings.apiKeySaved')
+                                    : t('settings.apiKeyPlaceholder')
+                                }
+                                className="w-full rounded-[4px] border border-border bg-input py-1.5 pl-2.5 pr-10 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowApiKey(!showApiKey)}
+                                aria-label={
+                                  showApiKey ? t('appLock.hideSecret') : t('appLock.showSecret')
+                                }
+                                aria-pressed={showApiKey}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                              >
+                                {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                            {settings.ai_api_key_configured && (
+                              <button
+                                type="button"
+                                className="text-[11px] text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                                onClick={() =>
+                                  setConfirmDialog({
+                                    isOpen: true,
+                                    title: t('settings.apiKeyClear'),
+                                    message: t('settings.deleteApiKeyDesc'),
+                                    action: async () => {
+                                      setLocalApiKey('');
+                                      setApiKeyDirty(false);
+                                      updateSetting('ai_api_key', '__CYBERPASTE_API_KEY_CLEAR__');
+                                      toast.success(t('settings.apiKeyCleared'));
+                                    },
+                                  })
+                                }
+                              >
+                                {t('settings.apiKeyClear')}
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-sm font-medium">{t('settings.model')}</span>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {t('settings.modelDesc')}
+                              </p>
+                            </label>
+                            <Select
+                              aria-label={t('settings.model')}
+                              value={isCustomModel ? 'custom' : selectedModelValue}
+                              onChange={(val) => {
+                                if (val === 'custom') {
+                                  setIsCustomModel(true);
+                                } else {
+                                  setIsCustomModel(false);
+                                  updateSetting('ai_model', val);
+                                  setLocalModel(val);
+                                }
+                              }}
+                              options={modelsForProvider}
+                            />
+                            {(isCustomModel || currentProvider === 'custom') && (
+                              <input
+                                type="text"
+                                value={localModel}
+                                onChange={(e) => setLocalModel(e.target.value)}
+                                onBlur={() => updateSetting('ai_model', localModel)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                                }}
+                                placeholder={t('settings.modelPlaceholder')}
+                                className="mt-2 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              />
+                            )}
+                          </div>
+
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-sm font-medium">{t('settings.baseUrl')}</span>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {t('settings.baseUrlDesc')}
+                              </p>
+                            </label>
                             <input
                               type="text"
-                              value={localModel}
-                              onChange={(e) => setLocalModel(e.target.value)}
-                              onBlur={() => updateSetting('ai_model', localModel)}
+                              value={localBaseUrl}
+                              onChange={(e) => setLocalBaseUrl(e.target.value)}
+                              onBlur={() => updateSetting('ai_base_url', localBaseUrl)}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                               }}
-                              placeholder={t('settings.modelPlaceholder')}
-                              className="mt-2 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              placeholder={t('settings.baseUrlPlaceholder')}
+                              className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
                             />
-                          )}
-                        </div>
+                          </div>
+                        </section>
 
-                        <div className="space-y-3">
-                          <label className="block">
-                            <span className="text-sm font-medium">{t('settings.baseUrl')}</span>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {t('settings.baseUrlDesc')}
+                        <section className="space-y-4 border-t border-border pt-4">
+                          <div>
+                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                              <Sparkles size={14} /> {t('settings.customPrompts')}
+                            </h3>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('settings.customPromptsDesc')}
                             </p>
-                          </label>
-                          <input
-                            type="text"
-                            value={localBaseUrl}
-                            onChange={(e) => setLocalBaseUrl(e.target.value)}
-                            onBlur={() => updateSetting('ai_base_url', localBaseUrl)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                            }}
-                            placeholder={t('settings.baseUrlPlaceholder')}
-                            className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
-                          />
-                        </div>
-                      </section>
+                          </div>
 
-                      <section className="space-y-4 border-t border-border pt-4">
-                        <div>
-                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                            <Sparkles size={14} /> {t('settings.customPrompts')}
-                          </h3>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('settings.customPromptsDesc')}
-                          </p>
-                        </div>
+                          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                            <PromptEditor
+                              icon={AlignLeft}
+                              label={t('settings.aiSummarize')}
+                              value={settings.ai_prompt_summarize || ''}
+                              titleValue={settings.ai_title_summarize}
+                              onSave={(val) => updateSetting('ai_prompt_summarize', val)}
+                              onSaveTitle={(val) => updateSetting('ai_title_summarize', val)}
+                              placeholder={t('settings.aiSummarizePlaceholder')}
+                            />
 
-                        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                          <PromptEditor
-                            icon={AlignLeft}
-                            label={t('settings.aiSummarize')}
-                            value={settings.ai_prompt_summarize || ''}
-                            titleValue={settings.ai_title_summarize}
-                            onSave={(val) => updateSetting('ai_prompt_summarize', val)}
-                            onSaveTitle={(val) => updateSetting('ai_title_summarize', val)}
-                            placeholder={t('settings.aiSummarizePlaceholder')}
-                          />
+                            <PromptEditor
+                              icon={Languages}
+                              label={t('settings.aiTranslate')}
+                              value={settings.ai_prompt_translate || ''}
+                              titleValue={settings.ai_title_translate}
+                              onSave={(val) => updateSetting('ai_prompt_translate', val)}
+                              onSaveTitle={(val) => updateSetting('ai_title_translate', val)}
+                              placeholder={t('settings.aiTranslatePlaceholder')}
+                            />
 
-                          <PromptEditor
-                            icon={Languages}
-                            label={t('settings.aiTranslate')}
-                            value={settings.ai_prompt_translate || ''}
-                            titleValue={settings.ai_title_translate}
-                            onSave={(val) => updateSetting('ai_prompt_translate', val)}
-                            onSaveTitle={(val) => updateSetting('ai_title_translate', val)}
-                            placeholder={t('settings.aiTranslatePlaceholder')}
-                          />
+                            <PromptEditor
+                              icon={Code2}
+                              label={t('settings.aiExplainCode')}
+                              value={settings.ai_prompt_explain_code || ''}
+                              titleValue={settings.ai_title_explain_code}
+                              onSave={(val) => updateSetting('ai_prompt_explain_code', val)}
+                              onSaveTitle={(val) => updateSetting('ai_title_explain_code', val)}
+                              placeholder={t('settings.aiExplainCodePlaceholder')}
+                            />
 
-                          <PromptEditor
-                            icon={Code2}
-                            label={t('settings.aiExplainCode')}
-                            value={settings.ai_prompt_explain_code || ''}
-                            titleValue={settings.ai_title_explain_code}
-                            onSave={(val) => updateSetting('ai_prompt_explain_code', val)}
-                            onSaveTitle={(val) => updateSetting('ai_title_explain_code', val)}
-                            placeholder={t('settings.aiExplainCodePlaceholder')}
-                          />
-
-                          <PromptEditor
-                            icon={CheckSquare}
-                            label={t('settings.aiFixGrammar')}
-                            value={settings.ai_prompt_fix_grammar || ''}
-                            titleValue={settings.ai_title_fix_grammar}
-                            onSave={(val) => updateSetting('ai_prompt_fix_grammar', val)}
-                            onSaveTitle={(val) => updateSetting('ai_title_fix_grammar', val)}
-                            placeholder={t('settings.aiFixGrammarPlaceholder')}
-                          />
-                        </div>
-                      </section>
-                    </>
-                  );
-                })()}
+                            <PromptEditor
+                              icon={CheckSquare}
+                              label={t('settings.aiFixGrammar')}
+                              value={settings.ai_prompt_fix_grammar || ''}
+                              titleValue={settings.ai_title_fix_grammar}
+                              onSave={(val) => updateSetting('ai_prompt_fix_grammar', val)}
+                              onSaveTitle={(val) => updateSetting('ai_title_fix_grammar', val)}
+                              placeholder={t('settings.aiFixGrammarPlaceholder')}
+                            />
+                          </div>
+                        </section>
+                      </>
+                    );
+                  })()}
+              </SettingsTabPanel>
 
               {/* --- NOTIFICATIONS TAB --- */}
               {searchMode && (
@@ -3772,387 +3854,395 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['notifications'])}
                 </h2>
               )}
-              {(activeTab === 'notifications' || searchMode) && (
-                <section className="space-y-4">
-                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                    <Bell size={14} className="shrink-0" /> {t('settings.toasts')}
-                  </h3>
+              <SettingsTabPanel tab="notifications" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'notifications' || searchMode) && (
+                  <section className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <Bell size={14} className="shrink-0" /> {t('settings.toasts')}
+                    </h3>
 
-                  {(() => {
-                    const until = settings.notifications_pause_until
-                      ? new Date(settings.notifications_pause_until)
-                      : null;
-                    const paused =
-                      settings.notifications_pause_permanent ||
-                      (until !== null &&
-                        !Number.isNaN(until.getTime()) &&
-                        until.getTime() > Date.now());
-                    if (!paused) return null;
-                    const timeLabel = settings.notifications_pause_permanent
-                      ? t('settings.pausedPermanently')
-                      : t('settings.pausedUntilTime', {
-                          time: until?.toLocaleTimeString(i18n.language || 'en', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          }),
-                        });
-                    return (
-                      <div className="flex items-center justify-between gap-4 rounded-[4px] border border-amber-500/20 bg-amber-500/5 p-3">
-                        <div className="flex items-center gap-2.5">
-                          <BellOff size={15} className="shrink-0 text-warning" />
+                    {(() => {
+                      const until = settings.notifications_pause_until
+                        ? new Date(settings.notifications_pause_until)
+                        : null;
+                      const paused =
+                        settings.notifications_pause_permanent ||
+                        (until !== null &&
+                          !Number.isNaN(until.getTime()) &&
+                          until.getTime() > Date.now());
+                      if (!paused) return null;
+                      const timeLabel = settings.notifications_pause_permanent
+                        ? t('settings.pausedPermanently')
+                        : t('settings.pausedUntilTime', {
+                            time: until?.toLocaleTimeString(i18n.language || 'en', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            }),
+                          });
+                      return (
+                        <div className="flex items-center justify-between gap-4 rounded-[4px] border border-amber-500/20 bg-amber-500/5 p-3">
+                          <div className="flex items-center gap-2.5">
+                            <BellOff size={15} className="shrink-0 text-warning" />
+                            <div>
+                              <p className="text-xs font-medium text-foreground">
+                                {t('settings.notificationsPausedBanner')}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {timeLabel} · {t('settings.notificationsPausedDesc')}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              invoke('tray_menu_action', { action: 'resume_notifications' }).catch(
+                                console.error
+                              )
+                            }
+                            className="btn flex-shrink-0 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-amber-500/20"
+                          >
+                            {t('settings.resumeNow')}
+                          </button>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                      <div>
+                        <span className="text-sm font-medium">{t('settings.enableToasts')}</span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.enableToastsDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.toast_enabled ?? true}
+                        onCheckedChange={(checked) => updateSetting('toast_enabled', checked)}
+                        ariaLabel={t('settings.enableToasts')}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                      <div>
+                        <span className="text-sm font-medium">{t('settings.duplicateToasts')}</span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.duplicateToastsDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.duplicate_toast_enabled ?? true}
+                        onCheckedChange={(checked) =>
+                          updateSetting('duplicate_toast_enabled', checked)
+                        }
+                        ariaLabel={t('settings.duplicateToasts')}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                      <div>
+                        <span className="text-sm font-medium">
+                          {t('settings.showActionMessages')}
+                        </span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.showActionMessagesDesc')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={settings.show_action_messages ?? false}
+                        onCheckedChange={(checked) =>
+                          updateSetting('show_action_messages', checked)
+                        }
+                        ariaLabel={t('settings.showActionMessages')}
+                      />
+                    </div>
+
+                    <div className="rounded-[4px] border border-border bg-secondary p-3">
+                      <div
+                        className={`flex items-center justify-between gap-4 ${!(settings.toast_enabled ?? true) ? 'opacity-50' : ''}`}
+                      >
+                        <div className="flex gap-3">
+                          <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                           <div>
-                            <p className="text-xs font-medium text-foreground">
-                              {t('settings.notificationsPausedBanner')}
+                            <span className="block text-sm font-medium">
+                              {t('settings.quietHoursTitle')}
+                            </span>
+                            <p className="mt-1 max-w-[480px] text-xs text-muted-foreground">
+                              {t('settings.quietHoursDesc')}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {timeLabel} · {t('settings.notificationsPausedDesc')}
+                          </div>
+                        </div>
+                        <Switch
+                          checked={Boolean(
+                            settings.quiet_hours_enabled && (settings.toast_enabled ?? true)
+                          )}
+                          disabled={!(settings.toast_enabled ?? true)}
+                          onCheckedChange={(checked) =>
+                            updateSetting('quiet_hours_enabled', checked)
+                          }
+                          ariaLabel={t('settings.quietHoursTitle')}
+                        />
+                      </div>
+
+                      <div
+                        className={`mt-3 flex items-center justify-between gap-4 border-t border-border/60 pt-3 ${
+                          !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
+                            ? 'opacity-50'
+                            : ''
+                        }`}
+                      >
+                        <div className="flex gap-3">
+                          <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                          <div>
+                            <span className="block text-sm font-medium">
+                              {t('settings.quietHoursSchedule')}
+                            </span>
+                            <p className="mt-1 max-w-[480px] text-xs text-muted-foreground">
+                              {t('settings.quietHoursScheduleDesc')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-shrink-0 items-center gap-2">
+                          <span className="text-xs text-muted-foreground">
+                            {t('settings.quietHoursFrom')}
+                          </span>
+                          <div className="w-[92px]">
+                            <Select
+                              aria-label={t('settings.quietHoursFrom')}
+                              value={settings.quiet_hours_start || '22:00'}
+                              onChange={(value) => updateSetting('quiet_hours_start', value)}
+                              options={QUIET_HOURS_TIME_OPTIONS}
+                              disabled={
+                                !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
+                              }
+                            />
+                          </div>
+                          <span className="text-xs text-muted-foreground">
+                            {t('settings.quietHoursTo')}
+                          </span>
+                          <div className="w-[92px]">
+                            <Select
+                              aria-label={t('settings.quietHoursTo')}
+                              value={settings.quiet_hours_end || '07:00'}
+                              onChange={(value) => updateSetting('quiet_hours_end', value)}
+                              options={QUIET_HOURS_TIME_OPTIONS}
+                              disabled={
+                                !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
+                      <div>
+                        <span className="text-sm font-medium">
+                          {t('settings.toastClickAction')}
+                        </span>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('settings.toastClickActionDesc')}
+                        </p>
+                      </div>
+                      <div className="w-[180px] flex-shrink-0">
+                        <Select
+                          aria-label={t('settings.toastClickAction')}
+                          value={settings.toast_click_action || 'close'}
+                          onChange={(val) => updateSetting('toast_click_action', val)}
+                          options={[
+                            { value: 'none', label: t('settings.toastClickActionNone') },
+                            { value: 'close', label: t('settings.toastClickActionClose') },
+                            { value: 'open', label: t('settings.toastClickActionOpen') },
+                            {
+                              value: 'system_viewer',
+                              label: t('settings.toastClickActionSystemViewer'),
+                            },
+                            { value: 'toggle_pin', label: t('settings.toastClickActionTogglePin') },
+                          ]}
+                        />
+                      </div>
+                    </div>
+
+                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <Layout size={14} /> {t('settings.locationSection')}
+                    </h3>
+
+                    <div className="divide-y divide-border/60 rounded-xl border border-border bg-card p-4">
+                      {/* Row 1: Posición de notificación */}
+                      <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                        <div className="flex gap-3">
+                          <Layout className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                          <div>
+                            <span className="block text-sm font-medium text-foreground">
+                              {t('settings.toastPositionTitle')}
+                            </span>
+                            <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
+                              {t('settings.toastPositionDesc')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex-shrink-0">
+                          <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
+                            <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1">
+                              {[
+                                {
+                                  value: 'top-left',
+                                  label: t('settings.posTopLeft'),
+                                  dotClass: 'top-0.5 left-0.5',
+                                },
+                                {
+                                  value: 'top-center',
+                                  label: t('settings.posTopCenter'),
+                                  dotClass: 'top-0.5 left-1/2 -translate-x-1/2',
+                                },
+                                {
+                                  value: 'top-right',
+                                  label: t('settings.posTopRight'),
+                                  dotClass: 'top-0.5 right-0.5',
+                                },
+                                {
+                                  value: 'center-left',
+                                  label: t('settings.posCenterLeft'),
+                                  dotClass: 'top-1/2 -translate-y-1/2 left-0.5',
+                                },
+                                { value: 'center', label: '', isCenter: true },
+                                {
+                                  value: 'center-right',
+                                  label: t('settings.posCenterRight'),
+                                  dotClass: 'top-1/2 -translate-y-1/2 right-0.5',
+                                },
+                                {
+                                  value: 'bottom-left',
+                                  label: t('settings.posBottomLeft'),
+                                  dotClass: 'bottom-0.5 left-0.5',
+                                },
+                                {
+                                  value: 'bottom-center',
+                                  label: t('settings.posBottomCenter'),
+                                  dotClass: 'bottom-0.5 left-1/2 -translate-x-1/2',
+                                },
+                                {
+                                  value: 'bottom-right',
+                                  label: t('settings.posBottomRight'),
+                                  dotClass: 'bottom-0.5 right-0.5',
+                                },
+                              ].map((pos, idx) => {
+                                if (pos.isCenter) {
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className="pointer-events-none flex items-center justify-center opacity-20"
+                                    >
+                                      <div className="h-1.5 w-1.5 rounded-[2px] bg-white/40" />
+                                    </div>
+                                  );
+                                }
+                                const activePosition = settings.toast_position || 'bottom-right';
+                                const isActive = activePosition === pos.value;
+                                return (
+                                  <Tooltip key={pos.value} label={pos.label} placement="top">
+                                    <button
+                                      type="button"
+                                      onClick={() => updateSetting('toast_position', pos.value)}
+                                      className={`relative rounded-[4px] transition-colors hover:bg-accent focus:outline-none ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
+                                    >
+                                      <span
+                                        className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-neutral-400 darkface:bg-white/20'}`}
+                                      />
+                                    </button>
+                                  </Tooltip>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Row 2: Monitor de notificación */}
+                      <div className="flex items-center justify-between gap-4 py-4">
+                        <div className="flex gap-3">
+                          <Monitor className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                          <div>
+                            <span className="block text-sm font-medium text-foreground">
+                              {t('settings.toastMonitorTitle')}
+                            </span>
+                            <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
+                              {t('settings.toastMonitorDesc')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="w-[180px] flex-shrink-0">
+                          <Select
+                            aria-label={t('settings.toastMonitorTitle')}
+                            value={settings.toast_monitor || 'primary'}
+                            onChange={(val) => updateSetting('toast_monitor', val)}
+                            options={[
+                              { value: 'primary', label: t('settings.toastMonitorPrimary') },
+                              ...monitorList.map((m) => ({
+                                value: m.index.toString(),
+                                label: m.name,
+                              })),
+                            ]}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 3: Duración de notificación */}
+                      <div className="flex items-center justify-between gap-4 py-4">
+                        <div className="flex gap-3">
+                          <Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                          <div>
+                            <span className="block text-sm font-medium text-foreground">
+                              {t('settings.toastDurationTitle')}
+                            </span>
+                            <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
+                              {t('settings.toastDurationDesc')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="w-[180px] flex-shrink-0">
+                          <Select
+                            aria-label={t('settings.toastDurationTitle')}
+                            value={(settings.toast_duration || 3000).toString()}
+                            onChange={(val) => updateSetting('toast_duration', parseInt(val))}
+                            options={[
+                              { value: '1500', label: t('settings.durationShort') },
+                              { value: '3000', label: t('settings.durationNormal') },
+                              { value: '5000', label: t('settings.durationLong') },
+                              { value: '8000', label: t('settings.durationVeryLong') },
+                            ]}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 4: Probar notificación */}
+                      <div className="flex items-center justify-between gap-4 py-4 last:pb-0">
+                        <div className="flex gap-3">
+                          <Send className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
+                          <div>
+                            <span className="block text-sm font-medium text-foreground">
+                              {t('settings.testNotificationTitle')}
+                            </span>
+                            <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
+                              {t('settings.testNotificationDesc')}
                             </p>
                           </div>
                         </div>
                         <button
-                          type="button"
-                          onClick={() =>
-                            invoke('tray_menu_action', { action: 'resume_notifications' }).catch(
-                              console.error
-                            )
-                          }
-                          className="btn flex-shrink-0 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-amber-500/20"
+                          onClick={() => {
+                            import('../utils/toast').then((m) =>
+                              m.systemToast.success(t('settings.testToastMsg'), {
+                                bypassQuietHours: true,
+                              })
+                            );
+                          }}
+                          className="btn btn-primary flex-shrink-0 rounded-[4px] border border-border px-5 py-1.5 text-xs font-semibold"
                         >
-                          {t('settings.resumeNow')}
+                          {t('settings.testToast')}
                         </button>
                       </div>
-                    );
-                  })()}
-
-                  <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.enableToasts')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.enableToastsDesc')}
-                      </p>
                     </div>
-                    <Switch
-                      checked={settings.toast_enabled ?? true}
-                      onCheckedChange={(checked) => updateSetting('toast_enabled', checked)}
-                      ariaLabel={t('settings.enableToasts')}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.duplicateToasts')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.duplicateToastsDesc')}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={settings.duplicate_toast_enabled ?? true}
-                      onCheckedChange={(checked) =>
-                        updateSetting('duplicate_toast_enabled', checked)
-                      }
-                      ariaLabel={t('settings.duplicateToasts')}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                    <div>
-                      <span className="text-sm font-medium">
-                        {t('settings.showActionMessages')}
-                      </span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.showActionMessagesDesc')}
-                      </p>
-                    </div>
-                    <Switch
-                      checked={settings.show_action_messages ?? false}
-                      onCheckedChange={(checked) => updateSetting('show_action_messages', checked)}
-                      ariaLabel={t('settings.showActionMessages')}
-                    />
-                  </div>
-
-                  <div className="rounded-[4px] border border-border bg-secondary p-3">
-                    <div
-                      className={`flex items-center justify-between gap-4 ${!(settings.toast_enabled ?? true) ? 'opacity-50' : ''}`}
-                    >
-                      <div className="flex gap-3">
-                        <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium">
-                            {t('settings.quietHoursTitle')}
-                          </span>
-                          <p className="mt-1 max-w-[480px] text-xs text-muted-foreground">
-                            {t('settings.quietHoursDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <Switch
-                        checked={Boolean(
-                          settings.quiet_hours_enabled && (settings.toast_enabled ?? true)
-                        )}
-                        disabled={!(settings.toast_enabled ?? true)}
-                        onCheckedChange={(checked) => updateSetting('quiet_hours_enabled', checked)}
-                        ariaLabel={t('settings.quietHoursTitle')}
-                      />
-                    </div>
-
-                    <div
-                      className={`mt-3 flex items-center justify-between gap-4 border-t border-border/60 pt-3 ${
-                        !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
-                          ? 'opacity-50'
-                          : ''
-                      }`}
-                    >
-                      <div className="flex gap-3">
-                        <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium">
-                            {t('settings.quietHoursSchedule')}
-                          </span>
-                          <p className="mt-1 max-w-[480px] text-xs text-muted-foreground">
-                            {t('settings.quietHoursScheduleDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-shrink-0 items-center gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          {t('settings.quietHoursFrom')}
-                        </span>
-                        <div className="w-[92px]">
-                          <Select
-                            aria-label={t('settings.quietHoursFrom')}
-                            value={settings.quiet_hours_start || '22:00'}
-                            onChange={(value) => updateSetting('quiet_hours_start', value)}
-                            options={QUIET_HOURS_TIME_OPTIONS}
-                            disabled={
-                              !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
-                            }
-                          />
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          {t('settings.quietHoursTo')}
-                        </span>
-                        <div className="w-[92px]">
-                          <Select
-                            aria-label={t('settings.quietHoursTo')}
-                            value={settings.quiet_hours_end || '07:00'}
-                            onChange={(value) => updateSetting('quiet_hours_end', value)}
-                            options={QUIET_HOURS_TIME_OPTIONS}
-                            disabled={
-                              !(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-                    <div>
-                      <span className="text-sm font-medium">{t('settings.toastClickAction')}</span>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t('settings.toastClickActionDesc')}
-                      </p>
-                    </div>
-                    <div className="w-[180px] flex-shrink-0">
-                      <Select
-                        aria-label={t('settings.toastClickAction')}
-                        value={settings.toast_click_action || 'close'}
-                        onChange={(val) => updateSetting('toast_click_action', val)}
-                        options={[
-                          { value: 'none', label: t('settings.toastClickActionNone') },
-                          { value: 'close', label: t('settings.toastClickActionClose') },
-                          { value: 'open', label: t('settings.toastClickActionOpen') },
-                          {
-                            value: 'system_viewer',
-                            label: t('settings.toastClickActionSystemViewer'),
-                          },
-                          { value: 'toggle_pin', label: t('settings.toastClickActionTogglePin') },
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                    <Layout size={14} /> {t('settings.locationSection')}
-                  </h3>
-
-                  <div className="divide-y divide-border/60 rounded-xl border border-border bg-card p-4">
-                    {/* Row 1: Posición de notificación */}
-                    <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
-                      <div className="flex gap-3">
-                        <Layout className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium text-foreground">
-                            {t('settings.toastPositionTitle')}
-                          </span>
-                          <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
-                            {t('settings.toastPositionDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex-shrink-0">
-                        <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
-                          <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1">
-                            {[
-                              {
-                                value: 'top-left',
-                                label: t('settings.posTopLeft'),
-                                dotClass: 'top-0.5 left-0.5',
-                              },
-                              {
-                                value: 'top-center',
-                                label: t('settings.posTopCenter'),
-                                dotClass: 'top-0.5 left-1/2 -translate-x-1/2',
-                              },
-                              {
-                                value: 'top-right',
-                                label: t('settings.posTopRight'),
-                                dotClass: 'top-0.5 right-0.5',
-                              },
-                              {
-                                value: 'center-left',
-                                label: t('settings.posCenterLeft'),
-                                dotClass: 'top-1/2 -translate-y-1/2 left-0.5',
-                              },
-                              { value: 'center', label: '', isCenter: true },
-                              {
-                                value: 'center-right',
-                                label: t('settings.posCenterRight'),
-                                dotClass: 'top-1/2 -translate-y-1/2 right-0.5',
-                              },
-                              {
-                                value: 'bottom-left',
-                                label: t('settings.posBottomLeft'),
-                                dotClass: 'bottom-0.5 left-0.5',
-                              },
-                              {
-                                value: 'bottom-center',
-                                label: t('settings.posBottomCenter'),
-                                dotClass: 'bottom-0.5 left-1/2 -translate-x-1/2',
-                              },
-                              {
-                                value: 'bottom-right',
-                                label: t('settings.posBottomRight'),
-                                dotClass: 'bottom-0.5 right-0.5',
-                              },
-                            ].map((pos, idx) => {
-                              if (pos.isCenter) {
-                                return (
-                                  <div
-                                    key={idx}
-                                    className="pointer-events-none flex items-center justify-center opacity-20"
-                                  >
-                                    <div className="h-1.5 w-1.5 rounded-[2px] bg-white/40" />
-                                  </div>
-                                );
-                              }
-                              const activePosition = settings.toast_position || 'bottom-right';
-                              const isActive = activePosition === pos.value;
-                              return (
-                                <Tooltip key={pos.value} label={pos.label} placement="top">
-                                  <button
-                                    type="button"
-                                    onClick={() => updateSetting('toast_position', pos.value)}
-                                    className={`relative rounded-[4px] transition-colors hover:bg-accent focus:outline-none ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
-                                  >
-                                    <span
-                                      className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-neutral-400 darkface:bg-white/20'}`}
-                                    />
-                                  </button>
-                                </Tooltip>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 2: Monitor de notificación */}
-                    <div className="flex items-center justify-between gap-4 py-4">
-                      <div className="flex gap-3">
-                        <Monitor className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium text-foreground">
-                            {t('settings.toastMonitorTitle')}
-                          </span>
-                          <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
-                            {t('settings.toastMonitorDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="w-[180px] flex-shrink-0">
-                        <Select
-                          aria-label={t('settings.toastMonitorTitle')}
-                          value={settings.toast_monitor || 'primary'}
-                          onChange={(val) => updateSetting('toast_monitor', val)}
-                          options={[
-                            { value: 'primary', label: t('settings.toastMonitorPrimary') },
-                            ...monitorList.map((m) => ({
-                              value: m.index.toString(),
-                              label: m.name,
-                            })),
-                          ]}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 3: Duración de notificación */}
-                    <div className="flex items-center justify-between gap-4 py-4">
-                      <div className="flex gap-3">
-                        <Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium text-foreground">
-                            {t('settings.toastDurationTitle')}
-                          </span>
-                          <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
-                            {t('settings.toastDurationDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="w-[180px] flex-shrink-0">
-                        <Select
-                          aria-label={t('settings.toastDurationTitle')}
-                          value={(settings.toast_duration || 3000).toString()}
-                          onChange={(val) => updateSetting('toast_duration', parseInt(val))}
-                          options={[
-                            { value: '1500', label: t('settings.durationShort') },
-                            { value: '3000', label: t('settings.durationNormal') },
-                            { value: '5000', label: t('settings.durationLong') },
-                            { value: '8000', label: t('settings.durationVeryLong') },
-                          ]}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 4: Probar notificación */}
-                    <div className="flex items-center justify-between gap-4 py-4 last:pb-0">
-                      <div className="flex gap-3">
-                        <Send className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-                        <div>
-                          <span className="block text-sm font-medium text-foreground">
-                            {t('settings.testNotificationTitle')}
-                          </span>
-                          <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
-                            {t('settings.testNotificationDesc')}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => {
-                          import('../utils/toast').then((m) =>
-                            m.systemToast.success(t('settings.testToastMsg'), {
-                              bypassQuietHours: true,
-                            })
-                          );
-                        }}
-                        className="btn btn-primary flex-shrink-0 rounded-[4px] border border-border px-5 py-1.5 text-xs font-semibold"
-                      >
-                        {t('settings.testToast')}
-                      </button>
-                    </div>
-                  </div>
-                </section>
-              )}
+                  </section>
+                )}
+              </SettingsTabPanel>
 
               {/* --- MAINTENANCE TAB --- */}
               {searchMode && (
@@ -4163,295 +4253,297 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {t(SETTINGS_TAB_LABEL_KEYS['maintenance'])}
                 </h2>
               )}
-              {(activeTab === 'maintenance' || searchMode) && (
-                <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
-                  {/* System & Storage */}
-                  <section className="space-y-3">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <FolderOpen size={14} /> {t('settings.systemDebug')}
-                    </h3>
-                    <div className="rounded-xl border border-border bg-card p-4">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex gap-3">
-                            <HardDrive className="h-5 w-5 flex-shrink-0 text-primary/80" />
-                            <div>
-                              <span className="block text-sm font-medium text-foreground">
-                                {t('settings.storageUsage')}
-                              </span>
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {t('settings.storageUsageDesc')}
-                              </span>
+              <SettingsTabPanel tab="maintenance" activeTab={activeTab} searchMode={searchMode}>
+                {(activeTab === 'maintenance' || searchMode) && (
+                  <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
+                    {/* System & Storage */}
+                    <section className="space-y-3">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <FolderOpen size={14} /> {t('settings.systemDebug')}
+                      </h3>
+                      <div className="rounded-xl border border-border bg-card p-4">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex gap-3">
+                              <HardDrive className="h-5 w-5 flex-shrink-0 text-primary/80" />
+                              <div>
+                                <span className="block text-sm font-medium text-foreground">
+                                  {t('settings.storageUsage')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {t('settings.storageUsageDesc')}
+                                </span>
+                              </div>
                             </div>
+                            <span className="font-mono text-sm font-semibold tabular-nums text-primary sm:text-right">
+                              {storageUsage == null
+                                ? '—'
+                                : `${formatDbSize(storageUsage.total_bytes)} / ${formatDbSize(
+                                    settings.storage_quota_bytes ?? DEFAULT_STORAGE_QUOTA_BYTES
+                                  )}`}
+                            </span>
                           </div>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-primary sm:text-right">
-                            {storageUsage == null
-                              ? '—'
-                              : `${formatDbSize(storageUsage.total_bytes)} / ${formatDbSize(
-                                  settings.storage_quota_bytes ?? DEFAULT_STORAGE_QUOTA_BYTES
-                                )}`}
-                          </span>
-                        </div>
-                        <div className="h-px bg-border" />
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex gap-3">
-                            <HardDrive className="h-5 w-5 flex-shrink-0 text-warning/80" />
-                            <div>
-                              <span className="block text-sm font-medium text-foreground">
-                                {t('common.databaseSize')}
-                              </span>
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {t('settings.databaseSizeDesc')}
-                              </span>
+                          <div className="h-px bg-border" />
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex gap-3">
+                              <HardDrive className="h-5 w-5 flex-shrink-0 text-warning/80" />
+                              <div>
+                                <span className="block text-sm font-medium text-foreground">
+                                  {t('common.databaseSize')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {t('settings.databaseSizeDesc')}
+                                </span>
+                              </div>
                             </div>
+                            <span className="font-mono text-sm font-semibold tabular-nums text-warning sm:text-right">
+                              {dbSizeBytes == null ? '—' : formatDbSize(dbSizeBytes)}
+                            </span>
                           </div>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-warning sm:text-right">
-                            {dbSizeBytes == null ? '—' : formatDbSize(dbSizeBytes)}
-                          </span>
-                        </div>
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex gap-3">
-                            <HardDrive className="h-5 w-5 flex-shrink-0 text-cyan-500/80" />
-                            <div>
-                              <span className="block text-sm font-medium text-foreground">
-                                {t('settings.storageImages')}
-                              </span>
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {t('settings.storageImagesDesc')}
-                              </span>
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex gap-3">
+                              <HardDrive className="h-5 w-5 flex-shrink-0 text-cyan-500/80" />
+                              <div>
+                                <span className="block text-sm font-medium text-foreground">
+                                  {t('settings.storageImages')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                  {t('settings.storageImagesDesc')}
+                                </span>
+                              </div>
                             </div>
+                            <span className="font-mono text-sm font-semibold tabular-nums text-info sm:text-right">
+                              {storageUsage == null ? '—' : formatDbSize(storageUsage.image_bytes)}
+                            </span>
                           </div>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-info sm:text-right">
-                            {storageUsage == null ? '—' : formatDbSize(storageUsage.image_bytes)}
-                          </span>
-                        </div>
-                        <div className="h-px bg-border" />
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="max-w-[520px] text-sm leading-relaxed text-muted-foreground/80">
-                            {t('settings.systemDebugDesc')}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              onClick={openDataDir}
-                              className="flex items-center gap-2 rounded-[4px] border border-border bg-input px-3 py-2 text-xs font-medium transition-all hover:bg-white/10"
-                            >
-                              <FolderOpen size={16} />
-                              {t('settings.dataDirectory')}
-                            </button>
+                          <div className="h-px bg-border" />
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="max-w-[520px] text-sm leading-relaxed text-muted-foreground/80">
+                              {t('settings.systemDebugDesc')}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                onClick={openDataDir}
+                                className="flex items-center gap-2 rounded-[4px] border border-border bg-input px-3 py-2 text-xs font-medium transition-all hover:bg-white/10"
+                              >
+                                <FolderOpen size={16} />
+                                {t('settings.dataDirectory')}
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </section>
+                    </section>
 
-                  {/* Data Management */}
-                  <section className="space-y-3">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
-                      <Database size={14} /> {t('settings.dataManagement')}
-                    </h3>
-                    <div className="rounded-xl border border-destructive/20 bg-card p-4">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <button
-                          onClick={confirmClearHistory}
-                          className="btn w-full rounded-[4px] border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20"
-                        >
-                          <Trash2 size={16} className="mr-2" />
-                          {t('settings.clearHistory')}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setConfirmDialog({
-                              isOpen: true,
-                              title: t('settings.loadDemoClipsTitle', {}),
-                              message: t('settings.loadDemoClipsMessage'),
-                              action: async () => {
-                                await emit('load-demo-data');
-                                toast.success(t('settings.demoClipsLoaded'));
-                              },
-                            });
-                          }}
-                          className="btn w-full rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
-                        >
-                          <Eye size={16} className="mr-2" />
-                          {t('settings.loadDemoClips')}
-                        </button>
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Backup & Restore */}
-                  <section className="space-y-3">
-                    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Database size={14} />
-                      {t('settings.backupRestore')}
-                    </h3>
-                    <div className="rounded-xl border border-border bg-card p-4">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <button
-                          onClick={async () => {
-                            const id = toast.loading(t('settings.generatingBackup'));
-                            try {
-                              await invoke('export_backup_to_file');
-                              toast.success(t('settings.backupSaved'), { id });
-                            } catch (error) {
-                              if (isExportCancelled(error)) {
-                                toast.dismiss(id);
-                              } else {
-                                toast.error(t('settings.exportFailed', { error }), { id });
-                              }
-                            }
-                          }}
-                          className="btn rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
-                        >
-                          <FolderOpen size={16} className="mr-2" />
-                          {t('settings.exportBackup')}
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setConfirmDialog({
-                              isOpen: true,
-                              title: t('settings.importBackupTitle'),
-                              message: t('settings.importBackupMessage'),
-                              action: async () => {
-                                const id = toast.loading(t('settings.generatingBackup'));
-                                try {
-                                  await invoke('import_backup_from_file');
-                                  toast.success(t('settings.restoreComplete'), {
-                                    id,
-                                  });
-                                  setTimeout(() => window.location.reload(), 1500);
-                                } catch (error) {
-                                  if (isImportCancelled(error)) {
-                                    toast.dismiss(id);
-                                  } else {
-                                    toast.error(t('settings.importFailed', { error }), { id });
-                                  }
-                                }
-                              },
-                            });
-                          }}
-                          className="btn rounded-[4px] border border-orange-500/20 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
-                        >
-                          <Plus size={16} className="mr-2" />
-                          {t('settings.importBackup')}
-                        </button>
-                      </div>
-                      <p className="mt-3 text-[10px] text-muted-foreground">
-                        {t('settings.backupDesc')}
-                      </p>
-                      <div className="mt-4 space-y-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-3">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="min-w-0">
-                            <span className="block text-sm font-medium text-foreground">
-                              {t('settings.autoBackupTitle')}
-                            </span>
-                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                              {t('settings.autoBackupDesc')}
-                            </p>
-                          </div>
-                          <Switch
-                            checked={settings.auto_backup_enabled ?? true}
-                            onCheckedChange={(checked) =>
-                              updateSetting('auto_backup_enabled', checked)
-                            }
-                            ariaLabel={t('settings.autoBackupTitle')}
-                          />
-                        </div>
-                        <div className="h-px bg-border/60" />
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="min-w-0">
-                            <span className="block text-sm font-medium text-foreground">
-                              {t('settings.autoBackupFolder')}
-                            </span>
-                            <p
-                              className="mt-1 truncate text-xs text-muted-foreground"
-                              title={settings.auto_backup_folder || defaultAutoBackupFolder}
-                            >
-                              {settings.auto_backup_folder || defaultAutoBackupFolder}
-                            </p>
-                          </div>
-                          <div className="flex flex-shrink-0 gap-2">
-                            <button
-                              onClick={openAutomaticBackupFolder}
-                              className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
-                            >
-                              <FolderOpen size={14} className="mr-1.5 inline-block" />
-                              {t('settings.openAutoBackupFolder')}
-                            </button>
-                            <button
-                              onClick={selectAutoBackupFolder}
-                              className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
-                            >
-                              {t('settings.chooseAutoBackupFolder')}
-                            </button>
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <span className="block text-sm font-medium text-foreground">
-                              {t('settings.autoBackupRetention')}
-                            </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {t('settings.autoBackupRetentionDesc')}
-                            </p>
-                          </div>
-                          <div className="w-full flex-shrink-0 sm:w-[170px]">
-                            <Select
-                              aria-label={t('settings.autoBackupRetention')}
-                              value={String(settings.auto_backup_retention ?? 3)}
-                              onChange={(value) =>
-                                updateSetting(
-                                  'auto_backup_retention',
-                                  Math.max(1, Math.min(20, parseInt(value, 10) || 3))
-                                )
-                              }
-                              options={[1, 2, 3, 5, 10, 20].map((count) => ({
-                                value: String(count),
-                                label: t('settings.autoBackupRetentionOption', { count }),
-                              }))}
-                            />
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
-                          <p className="text-xs text-muted-foreground">
-                            {t('settings.autoBackupNowDesc')}
-                          </p>
+                    {/* Data Management */}
+                    <section className="space-y-3">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
+                        <Database size={14} /> {t('settings.dataManagement')}
+                      </h3>
+                      <div className="rounded-xl border border-destructive/20 bg-card p-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <button
-                            onClick={handleRunAutomaticBackup}
-                            disabled={autoBackupStatus.state === 'working'}
-                            aria-busy={autoBackupStatus.state === 'working'}
-                            className="btn flex-shrink-0 rounded-[4px] border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 disabled:cursor-wait disabled:opacity-60"
+                            onClick={confirmClearHistory}
+                            className="btn w-full rounded-[4px] border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20"
                           >
-                            {autoBackupStatus.state === 'working'
-                              ? t('settings.autoBackupInProgress')
-                              : t('settings.autoBackupNow')}
+                            <Trash2 size={16} className="mr-2" />
+                            {t('settings.clearHistory')}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setConfirmDialog({
+                                isOpen: true,
+                                title: t('settings.loadDemoClipsTitle', {}),
+                                message: t('settings.loadDemoClipsMessage'),
+                                action: async () => {
+                                  await emit('load-demo-data');
+                                  toast.success(t('settings.demoClipsLoaded'));
+                                },
+                              });
+                            }}
+                            className="btn w-full rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+                          >
+                            <Eye size={16} className="mr-2" />
+                            {t('settings.loadDemoClips')}
                           </button>
                         </div>
-                        {autoBackupStatus.state !== 'idle' && (
-                          <div
-                            role="status"
-                            className={`rounded-md border px-3 py-2 text-xs ${
-                              autoBackupStatus.state === 'success'
-                                ? 'border-emerald-500/30 bg-emerald-500/10 text-success'
-                                : autoBackupStatus.state === 'error'
-                                  ? 'border-red-500/30 bg-red-500/10 text-destructive'
-                                  : 'border-primary/20 bg-primary/10 text-primary'
-                            }`}
-                          >
-                            <span>{autoBackupStatus.message}</span>
-                            {autoBackupStatus.fileName && (
-                              <span className="mt-1 block truncate font-mono text-[10px] opacity-80">
-                                {autoBackupStatus.fileName}
-                              </span>
-                            )}
-                          </div>
-                        )}
                       </div>
-                    </div>
-                  </section>
-                </div>
-              )}
+                    </section>
+
+                    {/* Backup & Restore */}
+                    <section className="space-y-3">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <Database size={14} />
+                        {t('settings.backupRestore')}
+                      </h3>
+                      <div className="rounded-xl border border-border bg-card p-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <button
+                            onClick={async () => {
+                              const id = toast.loading(t('settings.generatingBackup'));
+                              try {
+                                await invoke('export_backup_to_file');
+                                toast.success(t('settings.backupSaved'), { id });
+                              } catch (error) {
+                                if (isExportCancelled(error)) {
+                                  toast.dismiss(id);
+                                } else {
+                                  toast.error(t('settings.exportFailed', { error }), { id });
+                                }
+                              }
+                            }}
+                            className="btn rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+                          >
+                            <FolderOpen size={16} className="mr-2" />
+                            {t('settings.exportBackup')}
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setConfirmDialog({
+                                isOpen: true,
+                                title: t('settings.importBackupTitle'),
+                                message: t('settings.importBackupMessage'),
+                                action: async () => {
+                                  const id = toast.loading(t('settings.generatingBackup'));
+                                  try {
+                                    await invoke('import_backup_from_file');
+                                    toast.success(t('settings.restoreComplete'), {
+                                      id,
+                                    });
+                                    setTimeout(() => window.location.reload(), 1500);
+                                  } catch (error) {
+                                    if (isImportCancelled(error)) {
+                                      toast.dismiss(id);
+                                    } else {
+                                      toast.error(t('settings.importFailed', { error }), { id });
+                                    }
+                                  }
+                                },
+                              });
+                            }}
+                            className="btn rounded-[4px] border border-orange-500/20 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
+                          >
+                            <Plus size={16} className="mr-2" />
+                            {t('settings.importBackup')}
+                          </button>
+                        </div>
+                        <p className="mt-3 text-[10px] text-muted-foreground">
+                          {t('settings.backupDesc')}
+                        </p>
+                        <div className="mt-4 space-y-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-3">
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="min-w-0">
+                              <span className="block text-sm font-medium text-foreground">
+                                {t('settings.autoBackupTitle')}
+                              </span>
+                              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                {t('settings.autoBackupDesc')}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={settings.auto_backup_enabled ?? true}
+                              onCheckedChange={(checked) =>
+                                updateSetting('auto_backup_enabled', checked)
+                              }
+                              ariaLabel={t('settings.autoBackupTitle')}
+                            />
+                          </div>
+                          <div className="h-px bg-border/60" />
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                              <span className="block text-sm font-medium text-foreground">
+                                {t('settings.autoBackupFolder')}
+                              </span>
+                              <p
+                                className="mt-1 truncate text-xs text-muted-foreground"
+                                title={settings.auto_backup_folder || defaultAutoBackupFolder}
+                              >
+                                {settings.auto_backup_folder || defaultAutoBackupFolder}
+                              </p>
+                            </div>
+                            <div className="flex flex-shrink-0 gap-2">
+                              <button
+                                onClick={openAutomaticBackupFolder}
+                                className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
+                              >
+                                <FolderOpen size={14} className="mr-1.5 inline-block" />
+                                {t('settings.openAutoBackupFolder')}
+                              </button>
+                              <button
+                                onClick={selectAutoBackupFolder}
+                                className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
+                              >
+                                {t('settings.chooseAutoBackupFolder')}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <span className="block text-sm font-medium text-foreground">
+                                {t('settings.autoBackupRetention')}
+                              </span>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {t('settings.autoBackupRetentionDesc')}
+                              </p>
+                            </div>
+                            <div className="w-full flex-shrink-0 sm:w-[170px]">
+                              <Select
+                                aria-label={t('settings.autoBackupRetention')}
+                                value={String(settings.auto_backup_retention ?? 3)}
+                                onChange={(value) =>
+                                  updateSetting(
+                                    'auto_backup_retention',
+                                    Math.max(1, Math.min(20, parseInt(value, 10) || 3))
+                                  )
+                                }
+                                options={[1, 2, 3, 5, 10, 20].map((count) => ({
+                                  value: String(count),
+                                  label: t('settings.autoBackupRetentionOption', { count }),
+                                }))}
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+                            <p className="text-xs text-muted-foreground">
+                              {t('settings.autoBackupNowDesc')}
+                            </p>
+                            <button
+                              onClick={handleRunAutomaticBackup}
+                              disabled={autoBackupStatus.state === 'working'}
+                              aria-busy={autoBackupStatus.state === 'working'}
+                              className="btn flex-shrink-0 rounded-[4px] border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 disabled:cursor-wait disabled:opacity-60"
+                            >
+                              {autoBackupStatus.state === 'working'
+                                ? t('settings.autoBackupInProgress')
+                                : t('settings.autoBackupNow')}
+                            </button>
+                          </div>
+                          {autoBackupStatus.state !== 'idle' && (
+                            <div
+                              role="status"
+                              className={`rounded-md border px-3 py-2 text-xs ${
+                                autoBackupStatus.state === 'success'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-success'
+                                  : autoBackupStatus.state === 'error'
+                                    ? 'border-red-500/30 bg-red-500/10 text-destructive'
+                                    : 'border-primary/20 bg-primary/10 text-primary'
+                              }`}
+                            >
+                              <span>{autoBackupStatus.message}</span>
+                              {autoBackupStatus.fileName && (
+                                <span className="mt-1 block truncate font-mono text-[10px] opacity-80">
+                                  {autoBackupStatus.fileName}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                )}
+              </SettingsTabPanel>
             </div>
           </div>
         </div>

@@ -294,6 +294,18 @@ if (APP === 'CyberPaste') {
   if (!/\.titlebar-narrow \.titlebar-secondary-action/.test(titlebarCss)) {
     problems.push('narrow titlebars must keep hiding only the secondary actions');
   }
+  const settingsPanelSource = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
+  for (const tab of ['general', 'clipboard', 'security', 'folders', 'full', 'achievements', 'compact', 'ai', 'notifications', 'maintenance']) {
+    if (!settingsPanelSource.includes(`aria-controls="settings-panel-${tab}"`) ||
+        !settingsPanelSource.includes(`tab="${tab}"`)) {
+      problems.push(`settings tab ${tab} must control its own tabpanel`);
+    }
+  }
+  if (!settingsPanelSource.includes('role="tabpanel"') ||
+      !settingsPanelSource.includes('id={`settings-panel-${tab}`}') ||
+      !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')) {
+    problems.push('settings tabs must render one tabpanel per tab (APG pattern)');
+  }
 }
 
 const skip = new Set(['node_modules', 'dist', 'target', 'bin', 'obj', '.git', 'artifacts']);
