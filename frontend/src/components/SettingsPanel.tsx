@@ -1139,6 +1139,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     }
   };
 
+  const requestRemoveIgnoredApp = (app: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: t('settings.removeIgnoredAppTitle'),
+      message: t('settings.removeIgnoredAppDesc', { app }),
+      action: async () => {
+        await handleRemoveIgnoredApp(app);
+      },
+    });
+  };
+
   const handleResetAchievementProgress = () => {
     setConfirmDialog({
       isOpen: true,
@@ -2976,8 +2987,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             >
                               <span className="font-mono text-xs">{app}</span>
                               <button
-                                onClick={() => handleRemoveIgnoredApp(app)}
-                                className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                                onClick={() => requestRemoveIgnoredApp(app)}
+                                aria-label={t('settings.removeIgnoredAppTitle', { app })}
+                                className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
                               >
                                 <X size={14} />
                               </button>
@@ -3579,6 +3591,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <button
                               type="button"
                               onClick={() => setShowApiKey(!showApiKey)}
+                              aria-label={
+                                showApiKey ? t('appLock.hideSecret') : t('appLock.showSecret')
+                              }
+                              aria-pressed={showApiKey}
                               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                             >
                               {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -3588,12 +3604,19 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <button
                               type="button"
                               className="text-[11px] text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
-                              onClick={() => {
-                                setLocalApiKey('');
-                                setApiKeyDirty(false);
-                                updateSetting('ai_api_key', '__CYBERPASTE_API_KEY_CLEAR__');
-                                toast.success(t('settings.apiKeyCleared'));
-                              }}
+                              onClick={() =>
+                                setConfirmDialog({
+                                  isOpen: true,
+                                  title: t('settings.apiKeyClear'),
+                                  message: t('settings.deleteApiKeyDesc'),
+                                  action: async () => {
+                                    setLocalApiKey('');
+                                    setApiKeyDirty(false);
+                                    updateSetting('ai_api_key', '__CYBERPASTE_API_KEY_CLEAR__');
+                                    toast.success(t('settings.apiKeyCleared'));
+                                  },
+                                })
+                              }
                             >
                               {t('settings.apiKeyClear')}
                             </button>

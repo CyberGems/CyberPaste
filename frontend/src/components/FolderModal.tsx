@@ -48,6 +48,7 @@ import { useTranslation } from 'react-i18next';
 import { ContextMenu } from './ContextMenu';
 import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { ConfirmDialog } from './ConfirmDialog';
 import Tooltip from './Tooltip';
 
 const IconMap: Record<string, any> = {
@@ -134,11 +135,24 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     onSave(name, selectedIcon, selectedColor);
   }, [name, onSave, selectedColor, selectedIcon]);
 
+  const [showDiscard, setShowDiscard] = useState(false);
+  const isDirty =
+    name !== initialName ||
+    selectedIcon !== (initialIcon || 'Folder') ||
+    selectedColor !== (initialColor || '');
+  const requestClose = useCallback(() => {
+    if (isDirty) {
+      setShowDiscard(true);
+    } else {
+      onClose();
+    }
+  }, [isDirty, onClose]);
+
   const panelRef = useRef<HTMLDivElement>(null);
-  useDialogFocusTrap(panelRef, { enabled: isOpen });
+  useDialogFocusTrap(panelRef, { enabled: isOpen && !showDiscard });
   useModalKeys({
     enabled: isOpen,
-    onEsc: onClose,
+    onEsc: requestClose,
     onEnter: handleSave,
   });
 
@@ -169,7 +183,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <Tooltip label={t('common.close')} placement="bottom">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              aria-label={t('common.close')}
               className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:p-1.5"
             >
               <X size={16} />
@@ -274,7 +289,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         <div className="flex flex-shrink-0 justify-end gap-2 border-t border-border bg-muted/30 px-5 py-3">
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
           >
             {t('common.cancel')}
@@ -291,6 +306,18 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscard}
+        variant="warning"
+        title={t('common.discardChangesTitle')}
+        message={t('common.discardChangesDesc')}
+        onConfirm={() => {
+          setShowDiscard(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
 
       {menuPos && <ContextMenu x={menuPos.x} y={menuPos.y} options={options} onClose={closeMenu} />}
     </div>

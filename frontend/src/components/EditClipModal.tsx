@@ -6,7 +6,8 @@ import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import { ModalIcon } from './ModalIcon';
-import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { ConfirmDialog } from './ConfirmDialog';
 import { toast } from '../utils/toast';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 
@@ -104,16 +105,27 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
     [editedContent, onSave, updateCursorPosition]
   );
 
+  const [showDiscard, setShowDiscard] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const isDirty = editedContent !== content;
+  const requestClose = useCallback(() => {
+    if (isDirty) {
+      setShowDiscard(true);
+    } else {
+      onClose();
+    }
+  }, [isDirty, onClose]);
+
   const handleModalEscape = useCallback(() => {
     if (menuPos) {
       closeMenu();
     } else {
-      onClose();
+      requestClose();
     }
-  }, [closeMenu, menuPos, onClose]);
+  }, [closeMenu, menuPos, requestClose]);
 
   const panelRef = useRef<HTMLDivElement>(null);
-  useDialogFocusTrap(panelRef, { enabled: isOpen });
+  useDialogFocusTrap(panelRef, { enabled: isOpen && !showDiscard && !showClearConfirm });
   useModalKeys({
     enabled: isOpen,
     onEsc: handleModalEscape,
@@ -158,11 +170,19 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
     }
   };
 
-  const handleClear = () => {
+  const clearNow = () => {
     setEditedContent('');
     setCursorPos({ line: 1, col: 1 });
     if (textareaRef.current) {
       textareaRef.current.focus();
+    }
+  };
+
+  const handleClear = () => {
+    if (editedContent.length > 0) {
+      setShowClearConfirm(true);
+    } else {
+      clearNow();
     }
   };
 
@@ -270,7 +290,8 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              aria-label={t('common.close')}
               className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X size={15} />
@@ -355,7 +376,7 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-transparent px-3 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-accent hover:text-foreground sm:gap-2 sm:px-3.5 sm:py-1.5"
             >
               {t('common.cancel')}
@@ -367,11 +388,33 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] hover:shadow-primary/35 active:scale-[0.98] sm:gap-2 sm:px-4 sm:py-1.5"
             >
               {t('common.save')}
-              <EnterGlyph />
             </button>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscard}
+        variant="warning"
+        title={t('common.discardChangesTitle')}
+        message={t('common.discardChangesDesc')}
+        onConfirm={() => {
+          setShowDiscard(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        variant="danger"
+        title={t('common.clearAllTitle')}
+        message={t('common.clearAllDesc')}
+        onConfirm={() => {
+          setShowClearConfirm(false);
+          clearNow();
+        }}
+        onCancel={() => setShowClearConfirm(false)}
+      />
 
       {menuPos && <ContextMenu x={menuPos.x} y={menuPos.y} options={options} onClose={closeMenu} />}
     </div>
