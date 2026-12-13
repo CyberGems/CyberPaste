@@ -10,6 +10,7 @@ import {
   Copy,
   Grid2X2,
   Languages,
+  Loader2,
   Rows,
   ShieldCheck,
   Sparkles,
@@ -191,7 +192,13 @@ export function OnboardingWindow() {
     }
   };
 
-  if (!draft || !settings) return <div className="onboarding-loading">{t('common.loading')}</div>;
+  if (!draft || !settings)
+    return (
+      <div className="onboarding-loading" role="status" aria-busy="true">
+        <Loader2 size={22} className="animate-spin" aria-hidden="true" />
+        <span>{t('common.loading')}</span>
+      </div>
+    );
   const titles = [
     t('onboarding.languageTitle'),
     t('onboarding.appearanceTitle'),

@@ -575,6 +575,8 @@
   display: grid;
   height: 100dvh;
   place-items: center;
+  align-content: center;
+  gap: 10px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }

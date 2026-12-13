@@ -7,6 +7,7 @@ import { Settings } from '../types';
 import { SettingsPanel } from '../components/SettingsPanel';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
+import { Loader2 } from 'lucide-react';
 
 import { Toaster } from 'sonner';
 
@@ -118,8 +119,13 @@ export function SettingsWindow() {
 
   if (!settings) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background text-foreground">
-        {t('common.loading')}
+      <div
+        role="status"
+        aria-busy="true"
+        className="flex h-screen flex-col items-center justify-center gap-3 bg-background text-foreground"
+      >
+        <Loader2 size={22} className="animate-spin" aria-hidden="true" />
+        <span>{t('common.loading')}</span>
       </div>
     );
   }
