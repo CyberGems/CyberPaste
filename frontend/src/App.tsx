@@ -172,6 +172,10 @@ function App() {
   const [searchFocusToken, setSearchFocusToken] = useState(0);
   const [previewClip, setPreviewClip] = useState<AppClipboardItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // A failed load must not look like an empty history: lists show this
+  // state (with retry) instead of the empty state when either load failed.
+  const [clipsLoadFailed, setClipsLoadFailed] = useState(false);
+  const [foldersLoadFailed, setFoldersLoadFailed] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [initialDataReady, setInitialDataReady] = useState(false);
   const [windowShowRequest, setWindowShowRequest] = useState<string | null>(null);
@@ -966,6 +970,7 @@ function App() {
         }
 
         if (requestId !== latestLoadRequestRef.current) return;
+        setClipsLoadFailed(false);
 
         if (normalizedQuery && !append) {
           const now = Date.now();
@@ -1052,6 +1057,9 @@ function App() {
         }
       } catch (error) {
         console.error('Failed to load clips:', error);
+        if (requestId === latestLoadRequestRef.current) {
+          setClipsLoadFailed(true);
+        }
       } finally {
         if (requestId === latestLoadRequestRef.current) {
           setIsLoading(false);
@@ -1088,10 +1096,12 @@ function App() {
       const data = await invoke<FolderItem[]>('get_folders');
 
       setFolders(data);
+      setFoldersLoadFailed(false);
       void loadSourceApps();
       return data;
     } catch (error) {
       console.error('Failed to load folders:', error);
+      setFoldersLoadFailed(true);
       return [];
     }
   }, [loadSourceApps]);
@@ -1101,6 +1111,14 @@ function App() {
     loadClips(selectedFolderRef.current, false, searchQuery, clipLimit, fullTypeFilter, appFilter);
     void loadSourceApps();
   }, [loadClips, searchQuery, fullTypeFilter, appFilter, loadSourceApps]);
+
+  const loadFailed = clipsLoadFailed || foldersLoadFailed;
+  const handleRetryLoad = useCallback(() => {
+    setClipsLoadFailed(false);
+    setFoldersLoadFailed(false);
+    void loadFolders();
+    refreshCurrentFolder();
+  }, [loadFolders, refreshCurrentFolder]);
 
   const handleSearch = useCallback(
     (query: string) => {
@@ -4032,6 +4050,8 @@ function App() {
               onToggleMaximize={handleToggleMaximize}
               onOpenSettings={openSettings}
               isLoading={isLoading}
+              loadFailed={loadFailed}
+              onRetryLoad={handleRetryLoad}
               theme={effectiveTheme}
               resetToken={clipListResetToken}
               peekContextKey={peekContextKey}
@@ -4228,6 +4248,8 @@ function App() {
                     <ClipList
                       clips={clips}
                       isLoading={isLoading}
+                      loadFailed={loadFailed}
+                      onRetryLoad={handleRetryLoad}
                       hasMore={hasMore}
                       resetToken={clipListResetToken}
                       peekContextKey={peekContextKey}

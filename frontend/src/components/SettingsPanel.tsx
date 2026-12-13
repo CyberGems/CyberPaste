@@ -67,6 +67,8 @@ import { ThemeCard, ThemeMode } from './ThemeCard';
 import { useShortcutRecorder } from 'use-shortcut-recorder';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
+import { ContextMenu } from './ContextMenu';
+import { useDelegatedTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { TitleBarMenu } from './TitleBarMenu';
 import { AUTO_LANGUAGE, LANGUAGES } from '../i18n/languages';
 import { resolveLanguage } from '../hooks/useLanguage';
@@ -395,6 +397,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   const [lockSecret, setLockSecret] = useState('');
   const [lockConfirm, setLockConfirm] = useState('');
   const [lockCurrent, setLockCurrent] = useState('');
+  const lockMismatch =
+    lockSecret.length > 0 && lockConfirm.length > 0 && lockSecret !== lockConfirm;
+  // One delegated text-field menu for every editable field on this surface.
+  const textFieldMenu = useDelegatedTextFieldContextMenu();
   const [lockBusy, setLockBusy] = useState(false);
   const [showChangeSecret, setShowChangeSecret] = useState(false);
   const [recoveryKeyModal, setRecoveryKeyModal] = useState<string | null>(null);
@@ -1240,7 +1246,18 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
           onClose={() => setRecoveryKeyModal(null)}
         />
       )}
-      <div className="flex h-full select-none flex-col bg-background text-foreground">
+      {textFieldMenu.menuPos && (
+        <ContextMenu
+          x={textFieldMenu.menuPos.x}
+          y={textFieldMenu.menuPos.y}
+          options={textFieldMenu.options}
+          onClose={textFieldMenu.closeMenu}
+        />
+      )}
+      <div
+        className="flex h-full select-none flex-col bg-background text-foreground"
+        onContextMenu={textFieldMenu.onContextMenu}
+      >
         {/* Header */}
         <div
           data-tauri-drag-region
@@ -2722,11 +2739,28 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 value={lockConfirm}
                                 onChange={(e) => setLockConfirm(e.target.value)}
                                 placeholder={t('settings.appLockConfirmSecret')}
-                                className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                                aria-invalid={lockMismatch}
+                                aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
+                                className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
                               />
+                              {lockMismatch && (
+                                <p
+                                  id="app-lock-mismatch"
+                                  role="alert"
+                                  className="text-[11px] text-destructive"
+                                >
+                                  {t('appLock.errors.mismatch')}
+                                </p>
+                              )}
                               <button
                                 type="button"
-                                disabled={lockBusy || !lockCurrent.trim() || !lockSecret.trim()}
+                                disabled={
+                                  lockBusy ||
+                                  !lockCurrent.trim() ||
+                                  !lockSecret.trim() ||
+                                  !lockConfirm.trim() ||
+                                  lockMismatch
+                                }
                                 onClick={() => void handleChangeLockSecret()}
                                 className="rounded-[4px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                               >
@@ -2769,8 +2803,19 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             value={lockConfirm}
                             onChange={(e) => setLockConfirm(e.target.value)}
                             placeholder={t('settings.appLockConfirmSecret')}
-                            className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                            aria-invalid={lockMismatch}
+                            aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
+                            className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
                           />
+                          {lockMismatch && (
+                            <p
+                              id="app-lock-mismatch"
+                              role="alert"
+                              className="text-[11px] text-destructive"
+                            >
+                              {t('appLock.errors.mismatch')}
+                            </p>
+                          )}
                           <button
                             type="button"
                             disabled={lockBusy || !lockSecret.trim() || lockSecret !== lockConfirm}
