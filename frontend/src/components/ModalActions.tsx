@@ -108,7 +108,7 @@ export function useDialogFocusTrap(
       }
       const active = document.activeElement as HTMLElement | null;
       const index = active ? items.indexOf(active) : -1;
-      if (event.shiftKey) {
+      if (event.getModifierState('Shift')) {
         if (index <= 0) {
           event.preventDefault();
           items[items.length - 1].focus({ preventScroll: true });
