@@ -6,6 +6,7 @@ import { listen, emit } from '@tauri-apps/api/event';
 import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useLanguage } from '../hooks/useLanguage';
+import { useTheme } from '../hooks/useTheme';
 import Tooltip from '../components/Tooltip';
 
 /**
@@ -154,24 +155,24 @@ function getHeaderClipIcon(
   isLight = false
 ): React.ReactNode {
   const cls = 'h-3.5 w-3.5';
-  const pink = isLight ? '#C026D3' : '#FF00D0';
+  const alertColor = 'hsl(var(--destructive))';
   const duplicateColor = isLight ? '#D97706' : '#F6C453';
 
   if (toastType === 'duplicate') {
     return <DuplicateIcon className={cls} style={{ color: duplicateColor }} />;
   }
   if (toastType === 'cut') {
-    return <ScissorsIcon className={cls} style={{ color: pink }} />;
+    return <ScissorsIcon className={cls} style={{ color }} />;
   }
   if (!clipType) {
     if (toastType === 'success') return <CheckIcon className={cls} style={{ color }} />;
-    if (toastType === 'error') return <AlertIcon className={cls} style={{ color: pink }} />;
+    if (toastType === 'error') return <AlertIcon className={cls} style={{ color: alertColor }} />;
     return <InfoIcon className={cls} style={{ color }} />;
   }
   switch (clipType) {
     case 'content_limit':
     case 'image_limit':
-      return <AlertIcon className={cls} style={{ color: pink }} />;
+      return <AlertIcon className={cls} style={{ color: alertColor }} />;
     case 'storage_quota':
       return <InfoIcon className={cls} style={{ color }} />;
     case 'welcome':
@@ -193,23 +194,13 @@ function getHeaderClipIcon(
   }
 }
 
-function resolveToastTheme(settings: Settings | null): 'cyberpaste' | 'dark' | 'light' {
-  const t = settings?.theme || 'cyberpaste';
-  if (t === 'dark' || t === 'light') return t;
-  // system follows OS; cyberpaste is the signature (dark) look.
-  if (t === 'system') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'cyberpaste' : 'light';
-  }
-  return 'cyberpaste';
-}
-
 interface ToastThemeVars {
   container: string;
   title: string;
   body: string;
   closeBtn: string;
   track: string;
-  progressColor: string; // CSS color (hex/gradient), used via style for the gradient
+  progressColor: string; // CSS color, resolved from theme tokens at the call site
   iconColor: string;
   previewBg: string;
   previewBorder: string;
@@ -219,64 +210,29 @@ interface ToastThemeVars {
   imageBorder: string;
 }
 
-function toastThemeVars(theme: 'cyberpaste' | 'dark' | 'light', gradient: string): ToastThemeVars {
-  if (theme === 'light') {
-    return {
-      container:
-        'bg-[#E0E9EB] border border-[#CAD9DD] text-neutral-900 shadow-[0_4px_20px_rgba(0,0,0,0.14)]',
-      title: 'text-neutral-900',
-      body: 'text-neutral-700',
-      closeBtn: 'text-neutral-500 hover:bg-[#D7E2E5] hover:text-neutral-800',
-      track: 'bg-[#CAD9DD]/50',
-      // The light face is cyan now, so the progress bar and the icon follow the
-      // same family instead of the old Windows blue.
-      progressColor: 'linear-gradient(90deg, #0B6A84, #0891B2, #0E7490)',
-      iconColor: '#0B6A84',
-      previewBg: 'bg-[#EEF5F7]',
-      previewBorder: 'border-[#CAD9DD]',
-      headerBorder: 'border-[#CAD9DD]/60',
-      headerText: 'text-neutral-600',
-      sourceAppText: 'text-neutral-800',
-      imageBorder: 'border-[#CAD9DD]',
-    };
-  }
-  if (theme === 'dark') {
-    return {
-      container:
-        'bg-[#16181B] border border-white/10 text-neutral-100 shadow-[0_3px_18px_rgba(0,0,0,0.4)]',
-      title: 'text-neutral-100',
-      body: 'text-neutral-300',
-      closeBtn: 'text-neutral-500 hover:bg-white/10 hover:text-white',
-      track: 'bg-white/5',
-      progressColor: '#B8BEC6',
-      iconColor: '#B8BEC6',
-      previewBg: 'bg-black/35',
-      previewBorder: 'border-white/5',
-      headerBorder: 'border-white/5',
-      headerText: 'text-neutral-400',
-      sourceAppText: 'text-neutral-200',
-      imageBorder: 'border-white/10',
-    };
-  }
-  // cyberpaste — current signature look
+/**
+ * One token-based palette for every face. The resolved theme class (set by
+ * useTheme) and the tint variables do the per-theme work, so the toast no
+ * longer carries its own hex palette per theme.
+ */
+function toastThemeVars(progressColor: string): ToastThemeVars {
   return {
     container:
-      'bg-[#1A1B1F] border border-[rgba(0,200,215,0.627)] text-white shadow-[0_3px_18px_rgba(0,0,0,0.32)]',
-    title: 'text-white',
-    body: 'text-neutral-300',
-    closeBtn: 'text-neutral-500 hover:bg-white/10 hover:text-white',
-    track: 'bg-white/5',
-    progressColor: gradient,
-    iconColor: '#00F2FF',
-    previewBg: 'bg-black/35',
-    previewBorder: 'border-white/5',
-    headerBorder: 'border-white/5',
-    headerText: 'text-neutral-400',
-    sourceAppText: 'text-neutral-200',
-    imageBorder: 'border-white/10',
+      'border border-primary/40 bg-card text-card-foreground shadow-[0_3px_18px_rgba(0,0,0,0.35)]',
+    title: 'text-card-foreground',
+    body: 'text-muted-foreground',
+    closeBtn: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+    track: 'bg-border/50',
+    progressColor,
+    iconColor: 'hsl(var(--primary))',
+    previewBg: 'bg-muted/40',
+    previewBorder: 'border-border',
+    headerBorder: 'border-border/60',
+    headerText: 'text-muted-foreground',
+    sourceAppText: 'text-foreground',
+    imageBorder: 'border-border',
   };
 }
-
 function computeAdaptiveToastWidth(
   toast: ToastPayload | null,
   title: string,
@@ -336,6 +292,11 @@ export function ToastWindow() {
   const isPinnedRef = useRef(false);
   const toastCardRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage(settings?.language);
+  // Applying the shared theme hook puts the resolved face class and the
+  // chosen tint variables on the document, so token classes below follow
+  // the same theme/tint as every other window.
+  const effectiveTheme = useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
+  const isLightTheme = effectiveTheme === 'light';
 
   const setIsPinned = (val: boolean) => {
     isPinnedRef.current = val;
@@ -699,16 +660,9 @@ export function ToastWindow() {
   const hasImagePreview = toast.clip_type === 'image' && toast.image_preview;
   const isWelcome = toast.clip_type === 'welcome';
   const title = getClipTitle(toast.clip_type, toast.toast_type, t);
-  const themeId = resolveToastTheme(settings);
-  // Cyan-leaning half of the CyberGems ramp: keeps the suite palette while staying
-  // distinguishable from CyberSnap's toast, which owns the purple->magenta half.
-  const gradient =
-    toast.toast_type === 'duplicate'
-      ? themeId === 'light'
-        ? 'linear-gradient(90deg, #D97706, #EA580C, #0B6A84)'
-        : 'linear-gradient(90deg, #F6C453, #FF9F43, #00C2C7)'
-      : 'linear-gradient(90deg, #00F2FF, #00A8FF, #7A00FF)';
-  const tv = toastThemeVars(themeId, gradient);
+  // The progress bar follows the chosen tint; duplicates keep the amber
+  // warning hue (there is no warning token yet).
+  const tv = toastThemeVars(toast.toast_type === 'duplicate' ? '#D97706' : 'hsl(var(--primary))');
 
   const containerClasses = tv.container;
 
@@ -985,8 +939,8 @@ export function ToastWindow() {
           {isWelcome ? (
             <div className="flex h-full w-full select-none items-center px-3.5 py-2.5">
               {/* CyberSnap-like layout with the app logo on the left */}
-              <div className="mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 p-1">
-                <img src="/logo.png" alt="CyberPaste Logo" className="h-8 w-8 object-contain" />
+              <div className="mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 p-1">
+                <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col justify-center pr-6">
@@ -1046,11 +1000,11 @@ export function ToastWindow() {
                       toast.clip_type,
                       toast.toast_type,
                       tv.iconColor,
-                      themeId === 'light'
+                      isLightTheme
                     )}
                   </div>
                   <span className="truncate text-[11px] font-medium">{title}</span>
-                  <span className="shrink-0 px-0.5 text-[10px] font-normal lowercase text-neutral-500">
+                  <span className="shrink-0 px-0.5 text-[10px] font-normal lowercase text-muted-foreground">
                     {t('toasts.fromApp')}
                   </span>
                   {toast.source_icon ? (
@@ -1076,7 +1030,7 @@ export function ToastWindow() {
                       toast.clip_type,
                       toast.toast_type,
                       tv.iconColor,
-                      themeId === 'light'
+                      isLightTheme
                     )}
                   </div>
                   <h4 className={`truncate text-sm font-semibold ${tv.title}`}>{title}</h4>
@@ -1086,7 +1040,7 @@ export function ToastWindow() {
               {/* Content Row: Preview & Details */}
               {toast.toast_type === 'duplicate' && (
                 <p
-                  className={`mb-1.5 text-[9.5px] font-semibold ${themeId === 'light' ? 'text-amber-800' : 'text-amber-300'}`}
+                  className={`mb-1.5 text-[11px] font-semibold ${isLightTheme ? 'text-amber-700' : 'text-amber-300'}`}
                 >
                   {toast.source_app || toast.clip_type
                     ? t('toasts.duplicateInHistory')
