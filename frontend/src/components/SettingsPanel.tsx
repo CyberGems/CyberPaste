@@ -538,6 +538,31 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     setActiveTab(tab);
   }, []);
 
+  // Arrow/Home/End navigation across the sidebar tabs (APG tablist pattern):
+  // moving focus also activates the tab, matching click behaviour.
+  const handleTabListKeyDown = (e: React.KeyboardEvent) => {
+    const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const buttons = Array.from(
+      e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-settings-tab]')
+    );
+    if (!buttons.length) return;
+    e.preventDefault();
+    const current = buttons.findIndex((b) => b === document.activeElement);
+    let next: number;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = buttons.length - 1;
+    else {
+      const delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+      next = (current + delta + buttons.length) % buttons.length;
+    }
+    const tab = buttons[next]?.dataset.settingsTab as Tab | undefined;
+    if (tab) {
+      selectTab(tab);
+      buttons[next]?.focus();
+    }
+  };
+
   // Focus the search bar as soon as the settings window opens
   useEffect(() => {
     const timer = setTimeout(() => searchInputRef.current?.focus(), 60);
@@ -1409,11 +1434,21 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchActiveAnnouncement}
               </p>
             </div>
-            <div className="flex flex-col gap-1">
+            <div
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label={t('common.settings')}
+              onKeyDown={handleTabListKeyDown}
+              className="flex flex-col gap-1"
+            >
               <button
+                role="tab"
+                id={'settings-tab-general'}
+                aria-selected={activeTab === 'general'}
+                data-settings-tab="general"
                 onClick={() => selectTab('general')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'general'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1423,9 +1458,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.general')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-clipboard'}
+                aria-selected={activeTab === 'clipboard'}
+                data-settings-tab="clipboard"
                 onClick={() => selectTab('clipboard')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'clipboard'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1435,9 +1474,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.clipboardTab', { defaultValue: 'Portapapeles' })}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-notifications'}
+                aria-selected={activeTab === 'notifications'}
+                data-settings-tab="notifications"
                 onClick={() => selectTab('notifications')}
                 className={clsx(
-                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'notifications'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1447,9 +1490,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.toasts')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-compact'}
+                aria-selected={activeTab === 'compact'}
+                data-settings-tab="compact"
                 onClick={() => selectTab('compact')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'compact'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1459,9 +1506,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.compactTab')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-full'}
+                aria-selected={activeTab === 'full'}
+                data-settings-tab="full"
                 onClick={() => selectTab('full')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'full'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1471,9 +1522,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.fullTab')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-security'}
+                aria-selected={activeTab === 'security'}
+                data-settings-tab="security"
                 onClick={() => selectTab('security')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'security'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1483,9 +1538,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.security')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-folders'}
+                aria-selected={activeTab === 'folders'}
+                data-settings-tab="folders"
                 onClick={() => selectTab('folders')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'folders'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1495,9 +1554,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.folders')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-ai'}
+                aria-selected={activeTab === 'ai'}
+                data-settings-tab="ai"
                 onClick={() => selectTab('ai')}
                 className={clsx(
-                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'ai'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1507,9 +1570,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.ai')}
               </button>
               <button
+                role="tab"
+                id={'settings-tab-maintenance'}
+                aria-selected={activeTab === 'maintenance'}
+                data-settings-tab="maintenance"
                 onClick={() => selectTab('maintenance')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'maintenance'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1520,9 +1587,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               </button>
               <div className="my-2 border-t border-border/70" role="separator" />
               <button
+                role="tab"
+                id={'settings-tab-achievements'}
+                aria-selected={activeTab === 'achievements'}
+                data-settings-tab="achievements"
                 onClick={() => selectTab('achievements')}
                 className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150',
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   activeTab === 'achievements'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'

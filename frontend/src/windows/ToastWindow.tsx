@@ -307,6 +307,7 @@ export function ToastWindow() {
   const toastEpochRef = useRef(0);
   const hasShownToastRef = useRef(false);
   const isMouseInsideRef = useRef(false);
+  const isFocusInsideRef = useRef(false);
   const TOAST_BLEED = 8;
   const TOAST_VERTICAL_BLEED = 12;
   const normalWidthRef = useRef(300);
@@ -414,13 +415,31 @@ export function ToastWindow() {
     closeToast();
   };
 
+  // Errors and storage limits stay up longer so they can be read; a
+  // duplicate notice gets a middle ground. Everything else uses the
+  // configured duration unchanged.
+  const toastDurationFor = (payload: ToastPayload | null, base: number): number => {
+    if (!payload) return base;
+    const isLimit =
+      payload.toast_type === 'error' ||
+      ['content_limit', 'image_limit', 'storage_quota'].includes(payload.clip_type ?? '');
+    if (isLimit) return Math.min(base * 2, 12000);
+    if (payload.toast_type === 'duplicate') return Math.round(base * 1.5);
+    return base;
+  };
+
   const startCloseTimer = () => {
-    if (isMouseInsideRef.current || contextMenu || isPinnedRef.current) {
+    if (
+      isMouseInsideRef.current ||
+      isFocusInsideRef.current ||
+      contextMenu ||
+      isPinnedRef.current
+    ) {
       return;
     }
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
 
-    const duration = settings?.toast_duration || 3000;
+    const duration = toastDurationFor(toast, settings?.toast_duration || 3000);
     const bar = document.getElementById('toast-progress-bar');
     if (bar) {
       bar.style.transition = 'none';
@@ -505,7 +524,10 @@ export function ToastWindow() {
 
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
 
-    const duration = freshSettings?.toast_duration || settings?.toast_duration || 3000;
+    const duration = toastDurationFor(
+      payload,
+      freshSettings?.toast_duration || settings?.toast_duration || 3000
+    );
 
     requestAnimationFrame(() => {
       const bar = document.getElementById('toast-progress-bar');
@@ -531,25 +553,43 @@ export function ToastWindow() {
     }
   };
 
-  const handleMouseEnter = () => {
-    isMouseInsideRef.current = true;
+  const pauseToastTimer = () => {
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current);
       hideTimeoutRef.current = null;
     }
     const bar = document.getElementById('toast-progress-bar');
     if (bar) {
-      const duration = settings?.toast_duration || 3000;
-      const refillDuration = duration / 3;
+      const refillDuration = toastDurationFor(toast, settings?.toast_duration || 3000) / 3;
       bar.style.animation = 'none';
       bar.style.transition = `transform ${refillDuration}ms linear`;
       bar.style.transform = 'scaleX(1)';
     }
   };
 
+  const handleMouseEnter = () => {
+    isMouseInsideRef.current = true;
+    pauseToastTimer();
+  };
+
   const handleMouseLeave = () => {
     isMouseInsideRef.current = false;
-    if (!contextMenu) {
+    if (!contextMenu && !isFocusInsideRef.current) {
+      startCloseTimer();
+    }
+  };
+
+  // Keyboard users get the same pause as the pointer: focusing any control
+  // inside the toast holds it until focus leaves the card entirely.
+  const handleFocusCapture = () => {
+    isFocusInsideRef.current = true;
+    pauseToastTimer();
+  };
+
+  const handleBlurCapture = (e: React.FocusEvent) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    isFocusInsideRef.current = false;
+    if (!contextMenu && !isMouseInsideRef.current) {
       startCloseTimer();
     }
   };
@@ -933,6 +973,8 @@ export function ToastWindow() {
           onContextMenu={handleContextMenu}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
+          onFocusCapture={handleFocusCapture}
+          onBlurCapture={handleBlurCapture}
           className={`pointer-events-auto relative w-full select-none overflow-hidden rounded-xl transition-all duration-300 ${containerClasses} ${isClickable ? 'cursor-pointer' : 'cursor-default'} ${isClosing ? 'translate-y-2 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'}`}
           data-tauri-drag-region
         >
