@@ -526,6 +526,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   const highlightedRef = useRef<HTMLElement[]>([]);
   const [settingsQuery, setSettingsQuery] = useState('');
   const [searchVisibleCount, setSearchVisibleCount] = useState(0);
+  const [searchActiveAnnouncement, setSearchActiveAnnouncement] = useState('');
 
   // While a query is active every tab renders at once and the layout effect
   // below hides non-matching rows, leaving the real, editable controls in
@@ -643,12 +644,31 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
       const normLabel = norm(t(entry.labelKey));
       if (!normLabel) continue;
-      const label = labelSpans.find((el) => inRegion(el) && norm(el.textContent) === normLabel);
+      let label =
+        labelSpans.find((el) => inRegion(el) && norm(el.textContent) === normLabel) ?? null;
+      if (!label) {
+        // Fallback for rows whose title is not a text-sm/font-medium span
+        // (switch subtitles, section headings): any leaf element in the
+        // tab region carrying exactly the localized label text.
+        label =
+          Array.from(root.querySelectorAll<HTMLElement>('span, p, h2, h3, h4')).find(
+            (el) => inRegion(el) && el.children.length === 0 && norm(el.textContent) === normLabel
+          ) ?? null;
+      }
       if (!label) {
         console.warn('[SettingsSearch] row not found for', entry.labelKey);
         continue;
       }
-      let row = label.closest<HTMLElement>('[class*="p-3"], [class*="p-4"], label') ?? label;
+      let row: HTMLElement =
+        label.closest<HTMLElement>('[class*="p-3"], [class*="p-4"], label') ?? label;
+      if (label.hasAttribute('data-search-tab')) {
+        // Tab-level entries (e.g. Achievements): reveal the panel that
+        // follows the search heading, never the whole content area.
+        row = (label.nextElementSibling as HTMLElement | null) ?? row;
+      } else if (/^H[2-4]$/.test(label.tagName)) {
+        // Section entries: reveal the section the heading belongs to.
+        row = label.parentElement ?? row;
+      }
       if (entry.revealCard) {
         // Section-level features (App Lock): reveal the whole card so its
         // related controls and notes show together with the label.
@@ -700,6 +720,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     const clamped = ((index % rows.length) + rows.length) % rows.length;
     matchCursorRef.current = clamped;
     const row = rows[clamped];
+    const labelText = row.querySelector('span, p, h3')?.textContent?.trim().slice(0, 80) ?? '';
+    setSearchActiveAnnouncement(labelText ? `${labelText} (${clamped + 1}/${rows.length})` : '');
     row.scrollIntoView({ block: 'center', behavior: 'smooth' });
     row.classList.remove('settings-row-flash');
     // Force a reflow so consecutive flashes restart the animation
@@ -729,6 +751,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     } else if (e.key === 'Enter') {
       e.preventDefault();
       scrollToMatch(matchCursorRef.current);
+      matchRowsRef.current[matchCursorRef.current]
+        ?.querySelector<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]'
+        )
+        ?.focus();
     }
   };
   // ── End settings search ────────────────────────────────────────────────
@@ -1370,7 +1397,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 )}
               </div>
               {settingsQuery && (
-                <p className="mt-1 px-1 text-[10px] text-muted-foreground/70">
+                <p role="status" className="mt-1 px-1 text-[10px] text-muted-foreground/70">
                   {searchMode
                     ? searchVisibleCount > 0
                       ? t('settings.searchResultsCount', { count: searchVisibleCount })
@@ -1378,6 +1405,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     : ''}
                 </p>
               )}
+              <p role="status" aria-live="polite" className="sr-only">
+                {searchActiveAnnouncement}
+              </p>
             </div>
             <div className="flex flex-col gap-1">
               <button
@@ -1545,6 +1575,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
             {searchMode && searchVisibleCount === 0 && (
               <div
                 data-search-empty
+                role="status"
                 className="flex flex-col items-center justify-center gap-2 py-20 text-center"
               >
                 <Search size={28} className="text-muted-foreground/40" />
@@ -3144,7 +3175,15 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 </>
               )}
 
-              {activeTab === 'achievements' && (
+              {searchMode && (
+                <h2
+                  data-search-tab="achievements"
+                  className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                >
+                  {t(SETTINGS_TAB_LABEL_KEYS['achievements'])}
+                </h2>
+              )}
+              {(activeTab === 'achievements' || searchMode) && (
                 <AchievementProgressPanel
                   settings={settings}
                   onUpdate={(key, value) => updateSetting(key, value)}
