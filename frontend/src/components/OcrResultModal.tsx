@@ -5,8 +5,9 @@ import { toast } from '../utils/toast';
 import { ContextMenu } from './ContextMenu';
 import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
-import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
-import Tooltip from './Tooltip';
+import { EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { ConfirmDialog } from './ConfirmDialog';
+import Tooltip, { TooltipShortcut } from './Tooltip';
 import { Switch } from './ui/Switch';
 
 interface OcrResultModalProps {
@@ -60,16 +61,25 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
     }
   }, [isOpen, content, t, resetHistory]);
 
+  const [showDiscard, setShowDiscard] = useState(false);
+  const requestClose = useCallback(() => {
+    if (editedText !== content) {
+      setShowDiscard(true);
+    } else {
+      onClose();
+    }
+  }, [editedText, content, onClose]);
+
   const handleModalEscape = useCallback(() => {
     if (menuPos) {
       closeMenu();
     } else {
-      onClose();
+      requestClose();
     }
-  }, [closeMenu, menuPos, onClose]);
+  }, [closeMenu, menuPos, requestClose]);
 
   const panelRef = useRef<HTMLDivElement>(null);
-  useDialogFocusTrap(panelRef, { enabled: isOpen });
+  useDialogFocusTrap(panelRef, { enabled: isOpen && !showDiscard });
   useModalKeys({
     enabled: isOpen,
     onEsc: handleModalEscape,
@@ -133,7 +143,8 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
           <Tooltip label={t('common.close')} placement="bottom">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              aria-label={t('common.close')}
               className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-white/10 sm:p-1.5"
             >
               <X size={16} className="sm:size-[18px]" />
@@ -147,6 +158,12 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
             value={editedText}
             onChange={handleChange}
             onContextMenu={onContextMenu}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === 's')) {
+                e.preventDefault();
+                onSave(editedText);
+              }
+            }}
             className="scrollbar-thin h-40 w-full resize-none rounded-lg border border-border bg-background/50 p-2.5 font-mono text-xs leading-relaxed transition-all focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20 sm:h-64 sm:rounded-xl sm:p-3"
             spellCheck={false}
             autoFocus
@@ -182,7 +199,7 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-white/5 sm:gap-2 sm:px-3 sm:py-1.5"
             >
               {t('common.cancel') || 'Cancel'}
@@ -194,11 +211,23 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98] sm:gap-2 sm:px-4 sm:py-1.5"
             >
               {t('common.save') || 'Save'}
-              <EnterGlyph />
+              <TooltipShortcut>{t('common.ctrlEnter')}</TooltipShortcut>
             </button>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscard}
+        variant="warning"
+        title={t('common.discardChangesTitle')}
+        message={t('common.discardChangesDesc')}
+        onConfirm={() => {
+          setShowDiscard(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
 
       {menuPos && <ContextMenu x={menuPos.x} y={menuPos.y} options={options} onClose={closeMenu} />}
     </div>
