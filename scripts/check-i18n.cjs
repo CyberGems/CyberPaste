@@ -393,6 +393,7 @@ function main() {
   checkInstallerLanguages();
   checkErrorCodes();
   checkEmojiKeywords();
+  checkEmojiNames();
   checkPluralCategories();
   checkInlineUiText();
   checkInlineJsxText();
@@ -735,6 +736,62 @@ function checkEmojiKeywords() {
         recordFailure('Emoji keywords');
         failed = true;
       }
+    }
+  }
+  if (failed) process.exitCode = 1;
+}
+
+/**
+ * Localized emoji display names (de/fr/it/pt) in `emoji-names.json`.
+ *
+ * The catalog carries English and Spanish names per row; the other four
+ * shipped languages read theirs from the names file, keyed by character.
+ * A row missing a spelling would silently show the English name, and a
+ * stale key would name an emoji the catalog no longer ships.
+ */
+function checkEmojiNames() {
+  const readJson = (file) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const catalog = readJson('frontend/src/data/emoji-catalog.json');
+  const namesFile = readJson('frontend/src/data/emoji-names.json');
+  if (!catalog || !namesFile) {
+    console.error('i18n:check: cannot read emoji catalog or emoji-names.json');
+    recordFailure('Emoji names');
+    process.exitCode = 1;
+    return;
+  }
+  const rows = Array.isArray(catalog.rows) ? catalog.rows : [];
+  const chars = new Set(rows.map((row) => row.char));
+  const nameByChar = new Map(rows.map((row) => [row.char, row.name]));
+  let failed = false;
+  for (const lang of ['de', 'fr', 'it', 'pt']) {
+    const localized = namesFile.names?.[lang];
+    if (!localized || typeof localized !== 'object') {
+      console.error(`i18n:check: emoji-names.json has no "${lang}" name map`);
+      recordFailure('Emoji names');
+      failed = true;
+      continue;
+    }
+    const missing = [...chars].filter((char) => !String(localized[char] ?? '').trim());
+    if (missing.length) {
+      console.error(`i18n:check: ${missing.length} emoji(s) have no ${lang} name:`);
+      for (const char of missing.slice(0, 20)) console.error(`  - ${char} (${nameByChar.get(char) ?? '?'})`);
+      recordFailure('Emoji names', missing.length);
+      failed = true;
+    }
+    const orphaned = Object.keys(localized).filter((char) => !chars.has(char));
+    if (orphaned.length) {
+      console.error(
+        `i18n:check: ${orphaned.length} ${lang} emoji name(s) name a character the catalog no longer has:`
+      );
+      for (const char of orphaned.slice(0, 20)) console.error(`  - ${char}`);
+      recordFailure('Emoji names', orphaned.length);
+      failed = true;
     }
   }
   if (failed) process.exitCode = 1;

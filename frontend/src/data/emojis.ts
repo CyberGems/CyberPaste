@@ -1,4 +1,5 @@
 import rawCatalog from './emoji-catalog.json';
+import rawNames from './emoji-names.json';
 import { EMOJI_KEYWORD_TRANSLATIONS } from './emojiKeywords';
 
 export {
@@ -11,10 +12,16 @@ export {
 } from './emojiShared';
 export type { EmojiCategory } from './emojiShared';
 
+/** Languages whose display names live in `emoji-names.json` (CLDR). */
+export const EMOJI_NAME_LANGUAGES = ['de', 'fr', 'it', 'pt'] as const;
+export type EmojiNameLanguage = (typeof EMOJI_NAME_LANGUAGES)[number];
+
 export interface EmojiItem {
   char: string;
   name: string;
   nameEs: string;
+  /** Localized display names (de/fr/it/pt), keyed by character in the names file. */
+  names: Partial<Record<EmojiNameLanguage, string>>;
   category: string;
   /** Skin-tone variants folded under this emoji, base excluded. */
   tones: string[];
@@ -38,7 +45,15 @@ interface CatalogFile {
   rows: CatalogRow[];
 }
 
+interface EmojiNamesFile {
+  version: string;
+  license: string;
+  source: string;
+  names: Record<EmojiNameLanguage, Record<string, string>>;
+}
+
 const CATALOG = rawCatalog as CatalogFile;
+const EMOJI_NAMES = (rawNames as EmojiNamesFile).names;
 
 /**
  * The Unicode groups the catalog ships, mapped onto this picker's coarser
@@ -74,13 +89,20 @@ function toItem(row: CatalogRow): EmojiItem {
     const entry = EMOJI_KEYWORD_TRANSLATIONS[keyword];
     if (entry) translated.push(...Object.values(entry));
   }
-  const search = translated.length
-    ? `${row.search} ${normalize(translated.join(' '))}`
+  const names: Partial<Record<EmojiNameLanguage, string>> = {};
+  for (const lang of EMOJI_NAME_LANGUAGES) {
+    const localized = EMOJI_NAMES[lang][row.char];
+    if (localized) names[lang] = localized;
+  }
+  const extraSearch = [...translated, ...Object.values(names)];
+  const search = extraSearch.length
+    ? `${row.search} ${normalize(extraSearch.join(' '))}`
     : row.search;
   return {
     char: row.char,
     name: row.name,
     nameEs: row.nameEs,
+    names,
     category,
     tones: row.tones,
     search,
@@ -143,5 +165,24 @@ export function searchEmojis(query: string, category?: string | null): EmojiItem
 
 /** Kept for callers that need the raw terms rather than a search result. */
 export function emojiSearchTerms(item: EmojiItem): string[] {
-  return [...item.name.split(' '), item.nameEs, ...item.search.split(' ')];
+  return [
+    ...item.name.split(' '),
+    item.nameEs,
+    ...Object.values(item.names),
+    ...item.search.split(' '),
+  ];
+}
+
+/**
+ * The name to show for an emoji in the UI language: Spanish from the catalog,
+ * de/fr/it/pt from the CLDR names file, English for everything else (and as
+ * the fallback when a localized name is missing).
+ */
+export function emojiDisplayName(item: EmojiItem, language?: string | null): string {
+  const lang = language?.toLowerCase() ?? '';
+  if (lang.startsWith('es')) return item.nameEs || item.name;
+  for (const code of EMOJI_NAME_LANGUAGES) {
+    if (lang.startsWith(code)) return item.names[code] || item.name;
+  }
+  return item.name;
 }

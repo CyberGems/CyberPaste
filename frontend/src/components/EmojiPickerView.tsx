@@ -15,6 +15,7 @@ import {
   EMOJI_CATEGORIES,
   EMOJI_LIST,
   emojiBaseOf,
+  emojiDisplayName,
   emojiTones,
   getRecentEmojis,
   saveRecentEmoji,
@@ -50,11 +51,10 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   showCategoryTabs = true,
 }) => {
   const { t, i18n } = useTranslation();
-  // The catalog carries an English name plus a Spanish one; every other
-  // shipped locale falls back to the English name for display.
+  // Display names follow the UI language (see emojiDisplayName): Spanish
+  // from the catalog, de/fr/it/pt from the CLDR names file, English otherwise.
   const emojiName = useCallback(
-    (item: EmojiItem) =>
-      i18n.language?.toLowerCase().startsWith('es') ? item.nameEs || item.name : item.name,
+    (item: EmojiItem) => emojiDisplayName(item, i18n.language),
     [i18n.language]
   );
 
