@@ -331,7 +331,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                           onClick={() => changePreviewZoom(-1)}
                           disabled={previewZoom <= previewZoomMin}
                           aria-label={t('common.zoomOut')}
-                          className={`flex h-5 w-5 items-center justify-center rounded-l-md transition-colors ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-l-md transition-colors ${
                             previewZoom <= previewZoomMin
                               ? 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
                               : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
@@ -363,7 +363,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                           onClick={() => changePreviewZoom(1)}
                           disabled={previewZoom >= PREVIEW_ZOOM_MAX}
                           aria-label={t('common.zoomIn')}
-                          className={`flex h-5 w-5 items-center justify-center rounded-r-md transition-colors ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-r-md transition-colors ${
                             previewZoom >= PREVIEW_ZOOM_MAX
                               ? 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
                               : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'

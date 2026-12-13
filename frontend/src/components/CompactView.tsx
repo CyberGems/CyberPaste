@@ -421,7 +421,10 @@ interface CompactViewProps {
   onSelectSearchHistory: (query: string) => void;
   onClearSearchHistory: () => void;
   onPaste: (id: string) => void;
-  onSelectClip?: (id: string, event: React.MouseEvent) => void;
+  onSelectClip?: (
+    id: string,
+    event: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
+  ) => void;
   singleClickPaste?: boolean;
   onDelete: (id: string) => void;
   onToggleMode: () => void;
@@ -1440,52 +1443,14 @@ export const CompactView: React.FC<CompactViewProps> = ({
     [onLoadMore, filteredClips.length]
   );
 
-  // NUEVO: handlers para peek popover
-  const handleRowMouseEnter = useCallback(
-    (clip: AppClip, e: React.MouseEvent) => {
-      if (isListHoverLocked()) return;
-      if (searchHistoryOpenRef.current) return;
-      if (!compactPeekEnabled || isDragging) return;
-
-      notePeekPointer(e.screenX, e.screenY);
-      if (!peekArmedRef.current) return;
-      if (!peekReentry.canOpen(clip.id, { x: e.clientX, y: e.clientY })) return;
-
-      peekContentLoader.cancel();
-      setLoadedPeekClip((previous) => (previous?.id === clip.id ? previous : null));
-      // Si pasamos a un clip diferente, cerramos el peek activo inmediatamente
-      setPeekClipId((prevId) => {
-        if (prevId && prevId !== clip.id) {
-          setPeekAnchor(null);
-          return null;
-        }
-        return prevId;
-      });
-
-      // Evitar iniciar el peek si el cursor está sobre la zona de botones/iconos de la derecha
-      const target = e.target as HTMLElement;
-      if (target.closest('.pr-2') || target.closest('button')) {
-        if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-        return;
-      }
-
+  // Shared by the hover peek and the keyboard (focus) peek: schedules the
+  // 750ms load for a row element whose clip is already resolved.
+  const scheduleCompactPeek = useCallback(
+    (clip: AppClip, rowEl: HTMLElement) => {
       const isTextType = ['text', 'code', 'url', 'rtf'].includes(clip.clip_type);
-      // File previews retain their existing eligibility; images always allow a peek.
-      if (clip.clip_type === 'file') {
-        const label = (clip.preview || '').trim();
-        if (label.length <= 50 && !/[\n\r]/.test(label)) {
-          if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-          return;
-        }
-      }
-
       if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-      const rowEl =
-        (e.currentTarget as HTMLElement).closest('[data-clip-id]') ||
-        (e.currentTarget as HTMLElement);
-      const startX = e.clientX;
-      const startY = e.clientY;
-      peekOriginMousePosRef.current = { x: startX, y: startY };
+      const startX = peekOriginMousePosRef.current?.x ?? rowEl.getBoundingClientRect().left;
+      const startY = peekOriginMousePosRef.current?.y ?? rowEl.getBoundingClientRect().top;
       peekTimerRef.current = setTimeout(async () => {
         try {
           const complete = await peekContentLoader.load(clip, (full) => {
@@ -1515,9 +1480,64 @@ export const CompactView: React.FC<CompactViewProps> = ({
         } catch (error) {
           console.warn('Compact peek content unavailable:', error);
         }
-      }, 750); // delay de 750ms para menor invasión
+      }, 750);
     },
-    [compactPeekEnabled, isDragging, notePeekPointer, peekArmedRef, peekContentLoader, peekReentry]
+    [peekContentLoader, peekReentry]
+  );
+
+  // NUEVO: handlers para peek popover
+  const handleRowMouseEnter = useCallback(
+    (clip: AppClip, e: React.MouseEvent) => {
+      if (isListHoverLocked()) return;
+      if (searchHistoryOpenRef.current) return;
+      if (!compactPeekEnabled || isDragging) return;
+
+      notePeekPointer(e.screenX, e.screenY);
+      if (!peekArmedRef.current) return;
+      if (!peekReentry.canOpen(clip.id, { x: e.clientX, y: e.clientY })) return;
+
+      peekContentLoader.cancel();
+      setLoadedPeekClip((previous) => (previous?.id === clip.id ? previous : null));
+      // Si pasamos a un clip diferente, cerramos el peek activo inmediatamente
+      setPeekClipId((prevId) => {
+        if (prevId && prevId !== clip.id) {
+          setPeekAnchor(null);
+          return null;
+        }
+        return prevId;
+      });
+
+      // Evitar iniciar el peek si el cursor está sobre la zona de botones/iconos de la derecha
+      const target = e.target as HTMLElement;
+      if (target.closest('.pr-2') || target.closest('button')) {
+        if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+        return;
+      }
+
+      // File previews retain their existing eligibility; images always allow a peek.
+      if (clip.clip_type === 'file') {
+        const label = (clip.preview || '').trim();
+        if (label.length <= 50 && !/[\n\r]/.test(label)) {
+          if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+          return;
+        }
+      }
+
+      const rowEl =
+        ((e.currentTarget as HTMLElement).closest('[data-clip-id]') as HTMLElement | null) ||
+        (e.currentTarget as HTMLElement);
+      peekOriginMousePosRef.current = { x: e.clientX, y: e.clientY };
+      scheduleCompactPeek(clip, rowEl);
+    },
+    [
+      compactPeekEnabled,
+      isDragging,
+      notePeekPointer,
+      peekArmedRef,
+      peekContentLoader,
+      peekReentry,
+      scheduleCompactPeek,
+    ]
   );
 
   const handleRowMouseLeave = useCallback(() => {
@@ -1525,6 +1545,36 @@ export const CompactView: React.FC<CompactViewProps> = ({
     if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
     peekTimerRef.current = null;
   }, [peekContentLoader]);
+
+  // Keyboard peek: focusing a row selects it and arms the same peek the
+  // hover path uses; blurring the row closes it.
+  const handleRowFocus = useCallback(
+    (clip: AppClip, rowEl: HTMLElement) => {
+      onSelectClip?.(clip.id, { ctrlKey: false, metaKey: false, shiftKey: false });
+      if (!compactPeekEnabled || isDragging || searchHistoryOpenRef.current) return;
+      peekContentLoader.cancel();
+      setLoadedPeekClip((previous) => (previous?.id === clip.id ? previous : null));
+      setPeekClipId((prevId) => {
+        if (prevId && prevId !== clip.id) {
+          setPeekAnchor(null);
+          return null;
+        }
+        return prevId;
+      });
+      if (clip.clip_type === 'file') {
+        const label = (clip.preview || '').trim();
+        if (label.length <= 50 && !/[\n\r]/.test(label)) return;
+      }
+      const rect = rowEl.getBoundingClientRect();
+      peekOriginMousePosRef.current = { x: rect.left, y: rect.top };
+      scheduleCompactPeek(clip, rowEl);
+    },
+    [compactPeekEnabled, isDragging, onSelectClip, peekContentLoader, scheduleCompactPeek]
+  );
+
+  const handleRowBlur = useCallback(() => {
+    closePeek();
+  }, [closePeek]);
 
   const peekClip = useMemo(() => {
     const row = peekClipId ? filteredClips.find((clip) => clip.id === peekClipId) : null;
@@ -2342,6 +2392,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   onToggleClipSelect={onToggleClipSelect}
                   rowHeight={rowHeight}
                   onRowMouseEnter={handleRowMouseEnter}
+                  onRowFocus={handleRowFocus}
+                  onRowBlur={handleRowBlur}
                   onRowMouseLeave={handleRowMouseLeave}
                   appFilter={appFilter}
                   onAppFilterChange={onAppFilterChange}
@@ -2768,6 +2820,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 onToggleClipSelect={onToggleClipSelect}
                 rowHeight={rowHeight}
                 onRowMouseEnter={handleRowMouseEnter}
+                onRowFocus={handleRowFocus}
+                onRowBlur={handleRowBlur}
                 onRowMouseLeave={handleRowMouseLeave}
                 isPeekVisible={!!peekClipId}
                 onClosePeek={closePeek}
@@ -2890,6 +2944,8 @@ const ClipRow = memo(function ClipRow({
   isPeekVisible,
   peekClipId,
   onRowMouseEnter,
+  onRowFocus,
+  onRowBlur,
   onRowMouseLeave,
   onClosePeek,
   compactShowSourceIcon = true,
@@ -2909,7 +2965,10 @@ const ClipRow = memo(function ClipRow({
   isDefaultFirst?: boolean;
   selectedFolder: string | null;
   onPaste: (id: string) => void;
-  onSelectClip?: (id: string, event: React.MouseEvent) => void;
+  onSelectClip?: (
+    id: string,
+    event: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
+  ) => void;
   singleClickPaste?: boolean;
   onDelete: (id: string) => void;
   onContextMenu?: (e: React.MouseEvent, id: string) => void;
@@ -2927,6 +2986,8 @@ const ClipRow = memo(function ClipRow({
   isPeekVisible?: boolean;
   peekClipId?: string | null;
   onRowMouseEnter?: (clip: AppClip, e: React.MouseEvent) => void;
+  onRowFocus?: (clip: AppClip, el: HTMLElement) => void;
+  onRowBlur?: () => void;
   onRowMouseLeave?: () => void;
   onClosePeek?: () => void;
   compactShowSourceIcon?: boolean;
@@ -2978,6 +3039,7 @@ const ClipRow = memo(function ClipRow({
   );
 
   const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const hoverLocked = useListHoverLocked();
   const [menuHighlight, setMenuHighlight] = useState(false);
   const menuHighlightRef = useRef(false);
@@ -2989,7 +3051,7 @@ const ClipRow = memo(function ClipRow({
   const isDeleting = useDeleteFlash(clip.id);
   const isActiveTarget = !isDeleting && (isNavTarget || isDefaultFirst || menuHighlight);
   const isHovered = !isDeleting && pointerHover && !isActiveTarget && !isSelected;
-  const showActions = !isDeleting && (menuHighlight || pointerHover || isNavTarget);
+  const showActions = !isDeleting && (menuHighlight || pointerHover || isNavTarget || focused);
   const shouldBlurForPeek = isPeekVisible && peekClipId !== clip.id;
   const pinFlash = usePinFlash(clip.id);
 
@@ -3027,6 +3089,35 @@ const ClipRow = memo(function ClipRow({
       )}
       <div
         data-clip-id={clip.id}
+        tabIndex={isNavigationSelected ? 0 : -1}
+        role="option"
+        aria-selected={isNavigationSelected}
+        onFocus={(e) => {
+          setFocused(true);
+          setHovered(true);
+          onRowFocus?.(clip, e.currentTarget);
+        }}
+        onBlur={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+          setFocused(false);
+          setHovered(false);
+          onRowBlur?.();
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if ((e.ctrlKey || e.metaKey) && onToggleSelect) {
+            onToggleSelect(clip.id, true);
+          } else if (!singleClickPaste && onSelectClip) {
+            onSelectClip(clip.id, {
+              ctrlKey: e.ctrlKey,
+              metaKey: e.metaKey,
+              shiftKey: e.shiftKey,
+            });
+          } else {
+            onPaste(clip.id);
+          }
+        }}
         onClick={(e) => {
           if ((e.ctrlKey || e.metaKey) && onToggleSelect) {
             e.stopPropagation();
@@ -3067,7 +3158,7 @@ const ClipRow = memo(function ClipRow({
         }}
         draggable="false"
         className={clsx(
-          'relative flex h-full w-full cursor-pointer items-center gap-3 overflow-hidden rounded-lg border bg-card px-2 py-0.5 transition-all',
+          'relative flex h-full w-full cursor-pointer items-center gap-3 overflow-hidden rounded-lg border bg-card px-2 py-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           !hoverLocked && 'group',
           isDeleting &&
             'clip-deleting-row pointer-events-none border-destructive/70 bg-destructive/15 shadow-[0_0_16px_rgba(239,68,68,0.25)]',
@@ -3269,7 +3360,7 @@ const ClipRow = memo(function ClipRow({
                         }
                       }}
                       className={clsx(
-                        'flex items-center justify-center rounded p-0.5 transition-all focus:outline-none',
+                        'flex min-h-[32px] min-w-[32px] items-center justify-center rounded p-0.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         onTypeFilterChange &&
                           'cursor-pointer hover:scale-110 hover:text-foreground active:scale-95',
                         isFilterActive
@@ -3309,7 +3400,7 @@ const ClipRow = memo(function ClipRow({
                     }
                   }}
                   className={cn(
-                    'flex items-center justify-center rounded p-0.5 transition-all focus:outline-none',
+                    'flex min-h-[32px] min-w-[32px] items-center justify-center rounded p-0.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     clip.source_app &&
                       onAppFilterChange &&
                       'hover:scale-115 cursor-pointer active:scale-95'
@@ -3343,7 +3434,7 @@ const ClipRow = memo(function ClipRow({
 
           <div
             className={clsx(
-              'flex w-5 flex-shrink-0 items-center justify-center transition-opacity duration-150',
+              'flex min-w-[32px] flex-shrink-0 items-center justify-center transition-opacity duration-150',
               showActions ? 'opacity-100' : 'pointer-events-none opacity-0'
             )}
           >
@@ -3371,7 +3462,7 @@ const ClipRow = memo(function ClipRow({
                   dismissAllTooltips();
                   onContextMenu?.(e, clip.id);
                 }}
-                className="flex h-6 w-5 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-white/10 hover:text-foreground active:scale-95"
+                className="flex h-8 min-w-[32px] items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-white/10 hover:text-foreground active:scale-95"
               >
                 <MoreVertical size={14} className="pointer-events-none" />
               </button>
@@ -3391,7 +3482,10 @@ type CompactListRowProps = {
   selectedClipId: string | null;
   selectedFolder: string | null;
   onPaste: (id: string) => void;
-  onSelectClip?: (id: string, event: React.MouseEvent) => void;
+  onSelectClip?: (
+    id: string,
+    event: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
+  ) => void;
   singleClickPaste?: boolean;
   onDelete: (id: string) => void;
   onContextMenu?: (e: React.MouseEvent, id: string) => void;
@@ -3407,6 +3501,8 @@ type CompactListRowProps = {
   selectedClipIds?: Set<string>;
   onToggleClipSelect?: (id: string, multi: boolean) => void;
   onRowMouseEnter?: (clip: AppClip, e: React.MouseEvent) => void;
+  onRowFocus?: (clip: AppClip, el: HTMLElement) => void;
+  onRowBlur?: () => void;
   onRowMouseLeave?: () => void;
   isPeekVisible?: boolean;
   peekClipId?: string | null;
@@ -3446,6 +3542,8 @@ function CompactListRow({
   selectedClipIds,
   onToggleClipSelect,
   onRowMouseEnter,
+  onRowFocus,
+  onRowBlur,
   onRowMouseLeave,
   isPeekVisible,
   peekClipId,
@@ -3498,6 +3596,8 @@ function CompactListRow({
         peekClipId={peekClipId}
         onRowMouseEnter={onRowMouseEnter}
         onRowMouseLeave={onRowMouseLeave}
+        onRowFocus={onRowFocus}
+        onRowBlur={onRowBlur}
         onClosePeek={onClosePeek}
         compactShowSourceIcon={compactShowSourceIcon}
         compactShowTime={compactShowTime}
@@ -3543,6 +3643,8 @@ function CompactClipList({
   onToggleClipSelect,
   rowHeight,
   onRowMouseEnter,
+  onRowFocus,
+  onRowBlur,
   onRowMouseLeave,
   isPeekVisible,
   peekClipId,
@@ -3563,7 +3665,10 @@ function CompactClipList({
   selectedClipId: string | null;
   selectedFolder: string | null;
   onPaste: (id: string) => void;
-  onSelectClip?: (id: string, event: React.MouseEvent) => void;
+  onSelectClip?: (
+    id: string,
+    event: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
+  ) => void;
   singleClickPaste?: boolean;
   onDelete: (id: string) => void;
   onContextMenu?: (e: React.MouseEvent, id: string) => void;
@@ -3590,6 +3695,8 @@ function CompactClipList({
   onToggleClipSelect?: (id: string, multi: boolean) => void;
   rowHeight?: number;
   onRowMouseEnter?: (clip: AppClip, e: React.MouseEvent) => void;
+  onRowFocus?: (clip: AppClip, el: HTMLElement) => void;
+  onRowBlur?: () => void;
   onRowMouseLeave?: () => void;
   isPeekVisible: boolean;
   peekClipId?: string | null;
@@ -3606,6 +3713,18 @@ function CompactClipList({
 }) {
   const { i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Arrow-key navigation moves the selection; when focus already lives on
+  // a row, move DOM focus with it so the ring follows the selection.
+  useEffect(() => {
+    if (!selectedClipId) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (!active?.closest?.('[data-clip-id]')) return;
+    containerRef.current
+      ?.querySelector<HTMLElement>(`[data-clip-id="${CSS.escape(selectedClipId)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [selectedClipId]);
+
   // Start with a sensible fallback so the list paints before the first ResizeObserver tick
   // (Tauri windows often measure as 0px on the initial hidden/layout frame).
   const [height, setHeight] = useState(() => Math.max(120, LAYOUT.COMPACT_HEIGHT - 140));
@@ -3695,6 +3814,8 @@ function CompactClipList({
       selectedClipIds,
       onToggleClipSelect,
       onRowMouseEnter: marquee.selecting ? undefined : onRowMouseEnter,
+      onRowFocus,
+      onRowBlur,
       onRowMouseLeave,
       isPeekVisible,
       peekClipId,
@@ -3731,6 +3852,8 @@ function CompactClipList({
       onToggleClipSelect,
       marquee.selecting,
       onRowMouseEnter,
+      onRowFocus,
+      onRowBlur,
       onRowMouseLeave,
       isPeekVisible,
       peekClipId,

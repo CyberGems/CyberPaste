@@ -54,7 +54,7 @@ interface ClipListProps {
   onRequestPreview?: (id: string) => void;
   bulkSelectedIds?: Set<string>;
   onBulkSelectChange?: (ids: Set<string>) => void;
-  onClipClick?: (id: string, e: React.MouseEvent) => void;
+  onClipClick?: (id: string, e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>) => void;
   onToggleBulkSelect?: (id: string) => void;
   onRequestOcr?: (id: string) => void;
   onColumnsChange?: (columns: number) => void;
@@ -79,7 +79,7 @@ type ClipGridCellProps = {
   selectedClipId: string | null;
   bulkSelectedIds?: Set<string>;
   onToggleBulkSelect?: (clipId: string) => void;
-  onClipClick?: (id: string, e: React.MouseEvent) => void;
+  onClipClick?: (id: string, e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>) => void;
   onPaste: (id: string, forcePaste?: boolean) => void;
   onCopy?: (id: string) => void;
   onDragStart: (clipId: string, startX: number, startY: number) => void;
@@ -100,6 +100,8 @@ type ClipGridCellProps = {
   onCardMouseEnter?: (e: React.MouseEvent, clip: ClipboardItem) => void;
   onCardMouseMove?: (e: React.MouseEvent, clip: ClipboardItem) => void;
   onCardMouseLeave?: () => void;
+  onCardFocus?: (clip: ClipboardItem, el: HTMLElement) => void;
+  onCardBlur?: () => void;
   onCancelPeek?: () => void;
   onFilterByApp?: (app: string) => void;
   onFilterByType?: (type: ClipFilterCategory) => void;
@@ -139,6 +141,8 @@ function ClipGridCell({
   onCardMouseEnter,
   onCardMouseMove,
   onCardMouseLeave,
+  onCardFocus,
+  onCardBlur,
   onCancelPeek,
   onFilterByApp,
   onFilterByType,
@@ -191,6 +195,8 @@ function ClipGridCell({
         onCardMouseEnter={onCardMouseEnter}
         onCardMouseMove={onCardMouseMove}
         onCardMouseLeave={onCardMouseLeave}
+        onCardFocus={onCardFocus}
+        onCardBlur={onCardBlur}
         onCancelPeek={onCancelPeek}
         onFilterByApp={onFilterByApp}
         onFilterByType={onFilterByType}
@@ -460,6 +466,78 @@ export const ClipList: React.FC<ClipListProps> = ({
     peekTimerRef.current = null;
   }, []);
 
+  // Keyboard peek: same eligibility and delay as the hover peek, armed by
+  // focus instead of the pointer. It closes on blur via onCardBlur.
+  const armPeekForCardFocus = useCallback(
+    (clip: ClipboardItem, anchorEl: HTMLElement) => {
+      if (!fullPeekEnabled || draggingClipId || searchHistoryOpenRef.current) return;
+      const isTextType = ['text', 'code', 'url', 'rtf'].includes(clip.clip_type);
+      if (clip.clip_type === 'file') {
+        const label = (clip.preview || clip.content || '').trim();
+        if (label.length <= 50 && !/[\r\n]/.test(label)) return;
+      }
+      const cardEl = (anchorEl.closest('[data-clip-id]') as HTMLElement | null) || anchorEl;
+      const contentEl = cardEl.querySelector<HTMLElement>('[data-el="clip-card-content"]');
+      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+      const request = ++peekRequestRef.current;
+      peekTimerRef.current = setTimeout(async () => {
+        if (!cardEl.isConnected || cardEl.getAttribute('data-clip-id') !== clip.id) return;
+        let fullClip = clip;
+        if (isTextType) {
+          try {
+            if (
+              !clip.content &&
+              (clip.content_length ?? 0) > Array.from(clip.preview || '').length
+            ) {
+              fullClip = await invoke<ClipboardItem>('get_clip', { clipId: clip.id });
+            }
+            if (request !== peekRequestRef.current) return;
+            if (
+              contentEl &&
+              !textOverflowsCard(contentEl, fullClip.content || fullClip.preview || '')
+            )
+              return;
+          } catch (error) {
+            console.warn('Full peek content unavailable:', error);
+            return;
+          }
+        }
+        if (request !== peekRequestRef.current) return;
+        peekTimerRef.current = null;
+        peekReentry.shown(clip.id, () =>
+          cardEl.isConnected && cardEl.getAttribute('data-clip-id') === clip.id
+            ? cardEl.getBoundingClientRect()
+            : null
+        );
+        const rect = cardEl.getBoundingClientRect();
+        setPeekClip(fullClip);
+        setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+      }, 750);
+    },
+    [fullPeekEnabled, draggingClipId, peekReentry]
+  );
+
+  const handleCardFocus = useCallback(
+    (clip: ClipboardItem, el: HTMLElement) => {
+      onClipClick?.(clip.id, { ctrlKey: false, metaKey: false, shiftKey: false });
+      armPeekForCardFocus(clip, el);
+    },
+    [onClipClick, armPeekForCardFocus]
+  );
+
+  // Arrow-key navigation moves the selection; when focus already lives on a
+  // card, move DOM focus with it so the ring follows the selection.
+  useEffect(() => {
+    if (!selectedClipId) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (!active?.closest?.('[data-el="clip-card-inner"]')) return;
+    containerRef.current
+      ?.querySelector<HTMLElement>(
+        `[data-clip-id="${CSS.escape(selectedClipId)}"] [data-el="clip-card-inner"]`
+      )
+      ?.focus({ preventScroll: true });
+  }, [selectedClipId]);
+
   // Al aparecer el peek en vista full, desaparece suavemente al mover el cursor o hacer scroll
   useEffect(() => {
     if (!peekClip) return;
@@ -658,6 +736,8 @@ export const ClipList: React.FC<ClipListProps> = ({
       onCardMouseEnter: handleCardMouseEnter,
       onCardMouseMove: handleCardMouseMove,
       onCardMouseLeave: handleCardMouseLeave,
+      onCardFocus: handleCardFocus,
+      onCardBlur: handleCancelPeek,
       onCancelPeek: handleCancelPeek,
       onFilterByApp,
       onFilterByType,
@@ -693,6 +773,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       handleCardMouseEnter,
       handleCardMouseMove,
       handleCardMouseLeave,
+      handleCardFocus,
       handleCancelPeek,
       onFilterByApp,
       onFilterByType,
