@@ -1159,6 +1159,7 @@
     "heroDesc": "Keep useful fragments close. Find them when you need them.",
     "localNote": "Your clipboard history stays on this device.",
     "progress": "First steps",
+    "stepOf": "Step {{step}} of {{total}}",
     "stepLabel": "Step {{step}}: {{title}}",
     "languageTitle": "Make yourself at home.",
     "languageDesc": "Choose your language. We will use it throughout the app and in your sample clips.",

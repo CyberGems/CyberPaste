@@ -1184,6 +1184,7 @@
     "heroDesc": "Tieni vicini i frammenti utili. Ritrovali quando ti servono.",
     "localNote": "La cronologia degli appunti resta su questo dispositivo.",
     "progress": "Primi passi",
+    "stepOf": "Passaggio {{step}} di {{total}}",
     "stepLabel": "Passo {{step}}: {{title}}",
     "languageTitle": "Sentiti a casa.",
     "languageDesc": "Scegli la tua lingua. La useremo in tutta l'app e nei clip di esempio.",

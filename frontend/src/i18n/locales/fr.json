@@ -1184,6 +1184,7 @@
     "heroDesc": "Gardez les fragments utiles à portée de main. Retrouvez-les au bon moment.",
     "localNote": "Votre historique du presse-papiers reste sur cet appareil.",
     "progress": "Premiers pas",
+    "stepOf": "Étape {{step}} sur {{total}}",
     "stepLabel": "Étape {{step}} : {{title}}",
     "languageTitle": "Faites comme chez vous.",
     "languageDesc": "Choisissez votre langue. Nous l'utiliserons dans toute l'application et pour vos clips d'exemple.",

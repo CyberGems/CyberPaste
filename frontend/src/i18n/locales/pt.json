@@ -1184,6 +1184,7 @@
     "heroDesc": "Mantenha fragmentos úteis por perto. Encontre-os quando precisar.",
     "localNote": "Seu histórico da área de transferência fica neste dispositivo.",
     "progress": "Primeiros passos",
+    "stepOf": "Etapa {{step}} de {{total}}",
     "stepLabel": "Passo {{step}}: {{title}}",
     "languageTitle": "Sinta-se em casa.",
     "languageDesc": "Escolha seu idioma. Vamos usá-lo em todo o aplicativo e nos seus clipes de exemplo.",

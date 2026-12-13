@@ -2180,7 +2180,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                     id="search-input"
                     data-clip-search
                     ref={searchInputRef}
-                    aria-haspopup="menu"
+                    aria-haspopup="listbox"
+                    aria-controls="search-history-listbox"
                     aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}
                     placeholder={isEmojiMode ? t('emoji.searchPlaceholder') : undefined}
                     autoComplete="off"
@@ -2473,7 +2474,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   id="search-input"
                   data-clip-search
                   ref={searchInputRef}
-                  aria-haspopup="menu"
+                  aria-haspopup="listbox"
+                  aria-controls="search-history-listbox"
                   aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}
                   placeholder={isEmojiMode ? t('emoji.searchPlaceholder') : undefined}
                   autoComplete="off"
