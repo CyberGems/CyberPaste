@@ -1486,54 +1486,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               </button>
               <button
                 role="tab"
-                id={'settings-tab-notifications'}
-                aria-selected={activeTab === 'notifications'}
-                data-settings-tab="notifications"
-                onClick={() => selectTab('notifications')}
-                className={clsx(
-                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'notifications'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <Bell size={14} className="shrink-0" />
-                {t('settings.toasts')}
-              </button>
-              <button
-                role="tab"
-                id={'settings-tab-compact'}
-                aria-selected={activeTab === 'compact'}
-                data-settings-tab="compact"
-                onClick={() => selectTab('compact')}
-                className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'compact'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <List size={14} className="shrink-0" />
-                {t('settings.compactTab')}
-              </button>
-              <button
-                role="tab"
-                id={'settings-tab-full'}
-                aria-selected={activeTab === 'full'}
-                data-settings-tab="full"
-                onClick={() => selectTab('full')}
-                className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'full'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <LayoutGrid size={14} className="shrink-0" />
-                {t('settings.fullTab')}
-              </button>
-              <button
-                role="tab"
                 id={'settings-tab-security'}
                 aria-selected={activeTab === 'security'}
                 data-settings-tab="security"
@@ -1566,35 +1518,19 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               </button>
               <button
                 role="tab"
-                id={'settings-tab-ai'}
-                aria-selected={activeTab === 'ai'}
-                data-settings-tab="ai"
-                onClick={() => selectTab('ai')}
-                className={clsx(
-                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'ai'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <BrainCircuit size={14} className="shrink-0" />
-                {t('settings.ai')}
-              </button>
-              <button
-                role="tab"
-                id={'settings-tab-maintenance'}
-                aria-selected={activeTab === 'maintenance'}
-                data-settings-tab="maintenance"
-                onClick={() => selectTab('maintenance')}
+                id={'settings-tab-full'}
+                aria-selected={activeTab === 'full'}
+                data-settings-tab="full"
+                onClick={() => selectTab('full')}
                 className={clsx(
                   'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'maintenance'
+                  activeTab === 'full'
                     ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
-                <RotateCcw size={14} className="shrink-0" />
-                {t('settings.maintenance')}
+                <LayoutGrid size={14} className="shrink-0" />
+                {t('settings.fullTab')}
               </button>
               <div className="my-2 border-t border-border/70" role="separator" />
               <button
@@ -1612,6 +1548,70 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               >
                 <Trophy size={14} className="shrink-0" />
                 {t('settings.achievements')}
+              </button>
+              <button
+                role="tab"
+                id={'settings-tab-compact'}
+                aria-selected={activeTab === 'compact'}
+                data-settings-tab="compact"
+                onClick={() => selectTab('compact')}
+                className={clsx(
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'compact'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <List size={14} className="shrink-0" />
+                {t('settings.compactTab')}
+              </button>
+              <button
+                role="tab"
+                id={'settings-tab-ai'}
+                aria-selected={activeTab === 'ai'}
+                data-settings-tab="ai"
+                onClick={() => selectTab('ai')}
+                className={clsx(
+                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'ai'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <BrainCircuit size={14} className="shrink-0" />
+                {t('settings.ai')}
+              </button>
+              <button
+                role="tab"
+                id={'settings-tab-notifications'}
+                aria-selected={activeTab === 'notifications'}
+                data-settings-tab="notifications"
+                onClick={() => selectTab('notifications')}
+                className={clsx(
+                  'flex items-center gap-2 rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'notifications'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <Bell size={14} className="shrink-0" />
+                {t('settings.toasts')}
+              </button>
+              <button
+                role="tab"
+                id={'settings-tab-maintenance'}
+                aria-selected={activeTab === 'maintenance'}
+                data-settings-tab="maintenance"
+                onClick={() => selectTab('maintenance')}
+                className={clsx(
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'maintenance'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <RotateCcw size={14} className="shrink-0" />
+                {t('settings.maintenance')}
               </button>
             </div>
 
@@ -1653,7 +1653,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
           </div>
 
           {/* Content Area */}
-          <div ref={settingsContentRef} className="custom-scrollbar flex-1 overflow-y-auto p-6">
+          <div
+            ref={settingsContentRef}
+            role={searchMode ? undefined : 'tabpanel'}
+            aria-labelledby={searchMode ? undefined : `settings-tab-${activeTab}`}
+            className="custom-scrollbar flex-1 overflow-y-auto p-6"
+          >
             {searchMode && searchVisibleCount === 0 && (
               <div
                 data-search-empty
