@@ -230,7 +230,7 @@ const FolderTabButton: React.FC<FolderTabButtonProps> = ({
         onMouseEnter={() => onMouseEnter(folder.id)}
         data-selected={isSelected}
         className={clsx(
-          'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+          'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           isFlashing && 'folder-double-flash',
           isSelected && dragTargetFolderId === undefined
             ? 'border-transparent bg-primary/15 font-semibold text-foreground'
@@ -982,7 +982,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     data-folder-id="clipboard"
                     data-selected={highlightedFolderId === null}
                     className={clsx(
-                      'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+                      'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                       isClipboardFlashing && 'folder-double-flash',
                       highlightedFolderId === null && dragTargetFolderId === undefined
                         ? 'border-transparent bg-primary/15 font-semibold text-foreground'

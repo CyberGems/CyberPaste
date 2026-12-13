@@ -1,6 +1,7 @@
+import { useRef } from 'react';
 import { X, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
+import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import Tooltip from './Tooltip';
 
 interface ConfirmDialogProps {
@@ -26,6 +27,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen });
   useModalKeys({
     enabled: isOpen,
     onEsc: onCancel,
@@ -36,7 +39,14 @@ export function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm duration-200 animate-in fade-in">
-      <div className="w-full max-w-md scale-100 select-none rounded-lg border border-border bg-background p-6 shadow-lg duration-200 animate-in zoom-in-95">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        tabIndex={-1}
+        className="w-full max-w-md scale-100 select-none rounded-lg border border-border bg-background p-6 shadow-lg duration-200 animate-in zoom-in-95"
+      >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div
@@ -48,7 +58,9 @@ export function ConfirmDialog({
             >
               <AlertTriangle size={18} />
             </div>
-            <h3 className="text-lg font-semibold">{title}</h3>
+            <h3 id="confirm-dialog-title" className="text-lg font-semibold">
+              {title}
+            </h3>
           </div>
           <Tooltip label={t('common.close')} placement="bottom">
             <button

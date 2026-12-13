@@ -49,6 +49,7 @@ import { clsx } from 'clsx';
 import { FolderItem } from '../types';
 import { useTranslation } from 'react-i18next';
 import Tooltip from './Tooltip';
+import { useDialogFocusTrap } from './ModalActions';
 
 const IconMap: Record<string, LucideIcon> = {
   Zap,
@@ -168,6 +169,10 @@ export const MoveToFolderModal: React.FC<MoveToFolderModalProps> = ({
     [filtered, onSelect, onClose]
   );
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  // initialFocus stays 'none': the effect below already focuses the filter.
+  useDialogFocusTrap(panelRef, { enabled: isOpen, initialFocus: 'none' });
+
   useEffect(() => {
     if (!isOpen) return;
     setQuery('');
@@ -237,6 +242,7 @@ export const MoveToFolderModal: React.FC<MoveToFolderModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="copy-folder-title"

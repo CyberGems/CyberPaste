@@ -552,7 +552,7 @@ const CompactSidebarFolderItem: React.FC<CompactSidebarFolderItemProps> = ({
         data-selected={isSelected}
         onContextMenu={(e) => onContextMenu?.(e, folder.id)}
         className={cn(
-          'mx-1.5 flex flex-row items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+          'mx-1.5 flex flex-row items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           isFlashing && 'folder-soft-flash',
           isSelected && dragTargetFolderId === undefined
             ? 'border-transparent bg-primary/15 font-semibold text-foreground'
@@ -1623,7 +1623,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
     suppressHover = false
   ) =>
     cn(
-      'flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+      'flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
       isFlashing && 'folder-soft-flash',
       isSelected && dragTargetFolderId === undefined
         ? 'border-transparent bg-primary/15 font-semibold text-foreground'
@@ -1985,7 +1985,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                             data-folder-id="clipboard"
                             data-selected={highlightedFolderId === null}
                             className={cn(
-                              'mx-1.5 flex flex-row items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+                              'mx-1.5 flex flex-row items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                               isClipboardFlashing && 'folder-soft-flash',
                               highlightedFolderId === null && dragTargetFolderId === undefined
                                 ? 'border-transparent bg-primary/15 font-semibold text-foreground'

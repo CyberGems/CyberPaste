@@ -993,13 +993,14 @@
   }
 }
 
-/* Suppress default browser outline flash on click/focus */
-button:focus,
-input:focus,
-select:focus,
-textarea:focus {
+/* Suppress default browser outline flash on click/mouse focus. Keyboard
+   focus (focus-visible) keeps its indicator: this rule must not kill the
+   box-shadow ring utilities, so it only removes the native outline. */
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
   outline: none !important;
-  box-shadow: none;
 }
 
 /* Suite-standard save flash: the sidebar hairline pulses green on each

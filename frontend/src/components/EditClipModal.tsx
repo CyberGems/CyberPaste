@@ -6,7 +6,7 @@ import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import { ModalIcon } from './ModalIcon';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
+import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import { toast } from '../utils/toast';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 
@@ -112,6 +112,8 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
     }
   }, [closeMenu, menuPos, onClose]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen });
   useModalKeys({
     enabled: isOpen,
     onEsc: handleModalEscape,
@@ -181,6 +183,11 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
   return (
     <div className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4">
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-clip-modal-title"
+        tabIndex={-1}
         className="flex h-[calc(100vh-12px)] max-h-[calc(100vh-12px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-primary/30 bg-card shadow-[0_0_50px_rgba(var(--primary-rgb),0.18),0_20px_50px_rgba(0,0,0,0.6)] duration-300 animate-in zoom-in-95 sm:h-[80vh] sm:max-h-[580px] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -191,7 +198,10 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
               {isCode ? <FileCode size={14} /> : <FileText size={14} />}
             </ModalIcon>
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <h3 className="truncate text-xs font-bold tracking-tight text-foreground sm:text-sm">
+              <h3
+                id="edit-clip-modal-title"
+                className="truncate text-xs font-bold tracking-tight text-foreground sm:text-sm"
+              >
                 {t('settings.editClip', { type: typeLabel })}
               </h3>
               <span className="xs:inline-block hidden shrink-0 rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary">
