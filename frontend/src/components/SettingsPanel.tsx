@@ -2570,7 +2570,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                       </div>
                       <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                        <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-500" />
+                        <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warning" />
                         <span>{t('settings.appLockWarning')}</span>
                       </div>
                       <p className="rounded-lg border border-border bg-background/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
@@ -2597,7 +2597,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             type="button"
                             disabled={lockBusy || !lockCurrent.trim()}
                             onClick={() => void handleDisableLock()}
-                            className="rounded-[4px] bg-destructive px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                            className="rounded-[4px] bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground disabled:opacity-50"
                           >
                             {t('settings.appLockDisable')}
                           </button>
@@ -3632,7 +3632,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     return (
                       <div className="flex items-center justify-between gap-4 rounded-[4px] border border-amber-500/20 bg-amber-500/5 p-3">
                         <div className="flex items-center gap-2.5">
-                          <BellOff size={15} className="shrink-0 text-amber-500" />
+                          <BellOff size={15} className="shrink-0 text-warning" />
                           <div>
                             <p className="text-xs font-medium text-foreground">
                               {t('settings.notificationsPausedBanner')}
@@ -3649,7 +3649,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               console.error
                             )
                           }
-                          className="btn flex-shrink-0 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-500 hover:bg-amber-500/20"
+                          className="btn flex-shrink-0 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-amber-500/20"
                         >
                           {t('settings.resumeNow')}
                         </button>
@@ -3821,7 +3821,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                       </div>
                       <div className="flex-shrink-0">
-                        <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 dark:bg-secondary/40">
+                        <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
                           <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1">
                             {[
                               {
@@ -3886,7 +3886,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                     className={`relative rounded-[4px] transition-colors hover:bg-accent focus:outline-none ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
                                   >
                                     <span
-                                      className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-neutral-400 dark:bg-white/20'}`}
+                                      className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-neutral-400 darkface:bg-white/20'}`}
                                     />
                                   </button>
                                 </Tooltip>
@@ -4023,7 +4023,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="h-px bg-border" />
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex gap-3">
-                            <HardDrive className="h-5 w-5 flex-shrink-0 text-amber-500/80" />
+                            <HardDrive className="h-5 w-5 flex-shrink-0 text-warning/80" />
                             <div>
                               <span className="block text-sm font-medium text-foreground">
                                 {t('common.databaseSize')}
@@ -4033,7 +4033,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               </span>
                             </div>
                           </div>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-amber-600/90 dark:text-amber-400/90 sm:text-right">
+                          <span className="font-mono text-sm font-semibold tabular-nums text-warning sm:text-right">
                             {dbSizeBytes == null ? '—' : formatDbSize(dbSizeBytes)}
                           </span>
                         </div>
@@ -4049,7 +4049,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               </span>
                             </div>
                           </div>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-cyan-600/90 dark:text-cyan-400/90 sm:text-right">
+                          <span className="font-mono text-sm font-semibold tabular-nums text-info sm:text-right">
                             {storageUsage == null ? '—' : formatDbSize(storageUsage.image_bytes)}
                           </span>
                         </div>
@@ -4262,9 +4262,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             role="status"
                             className={`rounded-md border px-3 py-2 text-xs ${
                               autoBackupStatus.state === 'success'
-                                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                                ? 'border-emerald-500/30 bg-emerald-500/10 text-success'
                                 : autoBackupStatus.state === 'error'
-                                  ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300'
+                                  ? 'border-red-500/30 bg-red-500/10 text-destructive'
                                   : 'border-primary/20 bg-primary/10 text-primary'
                             }`}
                           >

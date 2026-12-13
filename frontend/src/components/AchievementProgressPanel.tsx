@@ -104,19 +104,19 @@ export function AchievementProgressPanel({
           label: t('settings.progressPastes'),
           value: progress.totals.pastes,
           icon: Activity,
-          color: 'text-cyan-400',
+          color: 'text-info',
         },
         {
           label: t('settings.progressActiveDays'),
           value: progress.active_days,
           icon: CalendarDays,
-          color: 'text-amber-400',
+          color: 'text-warning',
         },
         {
           label: t('settings.progressUnlocked'),
           value: unlockedCount,
           icon: Award,
-          color: 'text-emerald-400',
+          color: 'text-success',
         },
       ]
     : [];
@@ -135,7 +135,7 @@ export function AchievementProgressPanel({
 
         <div className="rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-success" />
             <div>
               <p className="text-sm font-medium text-foreground">
                 {t('settings.achievementsLocalOnly')}
@@ -198,7 +198,7 @@ export function AchievementProgressPanel({
                 </div>
 
                 <div className="flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 sm:self-center">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-warning">
                     <Flame size={18} />
                   </div>
                   <div className="text-left">
@@ -227,7 +227,7 @@ export function AchievementProgressPanel({
               label: t('settings.progressCopies'),
               value: Number(progress.totals.copies || 0),
               icon: Copy,
-              color: 'text-cyan-400',
+              color: 'text-info',
               bg: 'bg-cyan-500/10 border-cyan-500/20',
             },
             {
@@ -235,7 +235,7 @@ export function AchievementProgressPanel({
               label: t('settings.progressSearches'),
               value: Number(progress.totals.searches || 0),
               icon: Search,
-              color: 'text-indigo-400',
+              color: 'text-info',
               bg: 'bg-indigo-500/10 border-indigo-500/20',
             },
             {
@@ -243,7 +243,7 @@ export function AchievementProgressPanel({
               label: t('settings.progressFolders'),
               value: Number(progress.totals.folders_created || 0),
               icon: FolderPlus,
-              color: 'text-amber-400',
+              color: 'text-warning',
               bg: 'bg-amber-500/10 border-amber-500/20',
             },
             {
@@ -251,7 +251,7 @@ export function AchievementProgressPanel({
               label: t('settings.progressPins'),
               value: Number(progress.totals.pins || 0),
               icon: Pin,
-              color: 'text-rose-400',
+              color: 'text-destructive',
               bg: 'bg-rose-500/10 border-rose-500/20',
             },
             {
@@ -259,7 +259,7 @@ export function AchievementProgressPanel({
               label: t('settings.progressAiActions'),
               value: Number(progress.totals.ai_actions || 0),
               icon: Sparkles,
-              color: 'text-emerald-400',
+              color: 'text-success',
               bg: 'bg-emerald-500/10 border-emerald-500/20',
             },
           ];
@@ -313,7 +313,7 @@ export function AchievementProgressPanel({
               label: t('clipType.code'),
               count: Number(progress.totals.captured_code || 0),
               icon: Code,
-              color: 'text-purple-400',
+              color: 'text-primary',
               bg: 'bg-purple-500/10 border-purple-500/20',
               bar: 'bg-purple-400',
             },
@@ -322,7 +322,7 @@ export function AchievementProgressPanel({
               label: t('clipType.image'),
               count: Number(progress.totals.captured_image || 0),
               icon: ImageIcon,
-              color: 'text-emerald-400',
+              color: 'text-success',
               bg: 'bg-emerald-500/10 border-emerald-500/20',
               bar: 'bg-emerald-400',
             },
@@ -331,7 +331,7 @@ export function AchievementProgressPanel({
               label: t('clipType.url'),
               count: Number(progress.totals.captured_url || 0),
               icon: Link,
-              color: 'text-cyan-400',
+              color: 'text-info',
               bg: 'bg-cyan-500/10 border-cyan-500/20',
               bar: 'bg-cyan-400',
             },
@@ -340,7 +340,7 @@ export function AchievementProgressPanel({
               label: t('clipType.file'),
               count: Number(progress.totals.captured_file || 0),
               icon: LucideFile,
-              color: 'text-amber-400',
+              color: 'text-warning',
               bg: 'bg-amber-500/10 border-amber-500/20',
               bar: 'bg-amber-400',
             },
@@ -456,7 +456,7 @@ export function AchievementProgressPanel({
                       </p>
                     </div>
                     {achievement.unlocked && (
-                      <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                      <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-success">
                         {t('settings.achievementUnlocked')}
                       </span>
                     )}
@@ -476,7 +476,7 @@ export function AchievementProgressPanel({
                     </span>
                   </div>
                   {achievement.unlocked && achievement.unlocked_at && (
-                    <p className="mt-2 text-[10px] text-emerald-400/80">
+                    <p className="mt-2 text-[10px] text-success/80">
                       {t('settings.achievementUnlockedOn', {
                         date: formatDate(achievement.unlocked_at, locale),
                       })}

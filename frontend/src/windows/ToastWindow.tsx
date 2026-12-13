@@ -151,12 +151,11 @@ function getClipTitle(
 function getHeaderClipIcon(
   clipType: string | null | undefined,
   toastType: string | undefined,
-  color: string,
-  isLight = false
+  color: string
 ): React.ReactNode {
   const cls = 'h-3.5 w-3.5';
   const alertColor = 'hsl(var(--destructive))';
-  const duplicateColor = isLight ? '#D97706' : '#F6C453';
+  const duplicateColor = 'hsl(var(--warning))';
 
   if (toastType === 'duplicate') {
     return <DuplicateIcon className={cls} style={{ color: duplicateColor }} />;
@@ -295,8 +294,7 @@ export function ToastWindow() {
   // Applying the shared theme hook puts the resolved face class and the
   // chosen tint variables on the document, so token classes below follow
   // the same theme/tint as every other window.
-  const effectiveTheme = useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
-  const isLightTheme = effectiveTheme === 'light';
+  useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
 
   const setIsPinned = (val: boolean) => {
     isPinnedRef.current = val;
@@ -662,7 +660,9 @@ export function ToastWindow() {
   const title = getClipTitle(toast.clip_type, toast.toast_type, t);
   // The progress bar follows the chosen tint; duplicates keep the amber
   // warning hue (there is no warning token yet).
-  const tv = toastThemeVars(toast.toast_type === 'duplicate' ? '#D97706' : 'hsl(var(--primary))');
+  const tv = toastThemeVars(
+    toast.toast_type === 'duplicate' ? 'hsl(var(--warning))' : 'hsl(var(--primary))'
+  );
 
   const containerClasses = tv.container;
 
@@ -996,12 +996,7 @@ export function ToastWindow() {
                   className={`mb-2 flex min-w-0 items-center gap-1.5 border-b pb-1.5 pr-12 text-xs font-semibold ${tv.headerBorder} ${tv.headerText}`}
                 >
                   <div className="flex shrink-0 items-center">
-                    {getHeaderClipIcon(
-                      toast.clip_type,
-                      toast.toast_type,
-                      tv.iconColor,
-                      isLightTheme
-                    )}
+                    {getHeaderClipIcon(toast.clip_type, toast.toast_type, tv.iconColor)}
                   </div>
                   <span className="truncate text-[11px] font-medium">{title}</span>
                   <span className="shrink-0 px-0.5 text-[10px] font-normal lowercase text-muted-foreground">
@@ -1026,12 +1021,7 @@ export function ToastWindow() {
               ) : (
                 <div className="mb-2 flex items-center gap-1.5 pr-12">
                   <div className="flex shrink-0 items-center">
-                    {getHeaderClipIcon(
-                      toast.clip_type,
-                      toast.toast_type,
-                      tv.iconColor,
-                      isLightTheme
-                    )}
+                    {getHeaderClipIcon(toast.clip_type, toast.toast_type, tv.iconColor)}
                   </div>
                   <h4 className={`truncate text-sm font-semibold ${tv.title}`}>{title}</h4>
                 </div>
@@ -1039,9 +1029,7 @@ export function ToastWindow() {
 
               {/* Content Row: Preview & Details */}
               {toast.toast_type === 'duplicate' && (
-                <p
-                  className={`mb-1.5 text-[11px] font-semibold ${isLightTheme ? 'text-amber-700' : 'text-amber-300'}`}
-                >
+                <p className="mb-1.5 text-[11px] font-semibold text-warning">
                   {toast.source_app || toast.clip_type
                     ? t('toasts.duplicateInHistory')
                     : t('toasts.duplicateInFolder')}

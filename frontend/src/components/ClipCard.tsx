@@ -211,7 +211,7 @@ export const ClipCard = memo(
       } else if (clip.clip_type === 'file') {
         return (
           <div className="flex h-full w-full select-none flex-col items-center justify-center gap-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-warning">
               {t('common.files')}
             </span>
             <span className="max-w-full truncate px-3 text-center text-xs text-muted-foreground/60">
@@ -728,7 +728,7 @@ export const ClipCard = memo(
                       onCopy?.(clip.id);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 dark:border-white/10 dark:bg-muted/40"
+                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.copy')}
                   >
                     <Copy size={12} className="opacity-80" />
@@ -758,7 +758,7 @@ export const ClipCard = memo(
                       onPaste(clip.id, true);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 dark:border-white/10 dark:bg-muted/40"
+                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.paste')}
                   >
                     <ClipboardPaste size={12} className="opacity-80" />
