@@ -1755,10 +1755,10 @@ export const CompactView: React.FC<CompactViewProps> = ({
               onClick={handleBrandingClick}
             >
               <img src="/logo.png" alt="" className="h-5 w-5 shrink-0 select-none object-contain" />
-              <span className="truncate text-sm font-bold leading-5 tracking-tight text-foreground">
+              <span className="titlebar-brand-label truncate text-sm font-bold leading-5 tracking-tight text-foreground">
                 CyberPaste
               </span>
-              <span className="inline-flex shrink-0 items-center justify-center rounded border border-primary/30 bg-primary/10 px-1 py-px text-[8px] font-semibold uppercase leading-none tracking-wide text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.15)]">
+              <span className="titlebar-brand-badge inline-flex shrink-0 items-center justify-center rounded border border-primary/30 bg-primary/10 px-1 py-px text-[8px] font-semibold uppercase leading-none tracking-wide text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.15)]">
                 {t('compact.badge')}
               </span>
             </button>
@@ -1783,7 +1783,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
               <button
                 type="button"
                 onClick={onLockNow}
-                className={cn(TITLEBAR_ICON_BUTTON, 'h-8 w-8 rounded-lg', TITLEBAR_BTN_IDLE)}
+                className={cn(
+                  TITLEBAR_ICON_BUTTON,
+                  'titlebar-secondary-action h-8 w-8 rounded-lg',
+                  TITLEBAR_BTN_IDLE
+                )}
               >
                 <Lock size={14} />
               </button>
@@ -1799,7 +1803,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
             >
               <button
                 onClick={onToggleLayout}
-                className={cn(TITLEBAR_ICON_BUTTON, 'h-8 w-8 rounded-lg', TITLEBAR_BTN_IDLE)}
+                className={cn(
+                  TITLEBAR_ICON_BUTTON,
+                  'titlebar-secondary-action h-8 w-8 rounded-lg',
+                  TITLEBAR_BTN_IDLE
+                )}
               >
                 {isVertical ? <PanelTop size={14} /> : <PanelLeftOpen size={14} />}
               </button>
@@ -1825,7 +1833,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
               aria-label={isPaused ? t('common.resumeMonitoring') : t('common.pauseMonitoring')}
               className={cn(
                 TITLEBAR_ICON_BUTTON,
-                'h-8 w-8 rounded-lg',
+                'titlebar-secondary-action h-8 w-8 rounded-lg',
                 isPaused ? TITLEBAR_BTN_ON_AMBER : TITLEBAR_BTN_IDLE
               )}
             >
@@ -1842,7 +1850,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
           >
             <button
               onClick={onOpenSettings}
-              className={cn(TITLEBAR_ICON_BUTTON, 'h-8 w-8 rounded-lg', TITLEBAR_BTN_IDLE)}
+              className={cn(
+                TITLEBAR_ICON_BUTTON,
+                'titlebar-secondary-action h-8 w-8 rounded-lg',
+                TITLEBAR_BTN_IDLE
+              )}
             >
               <Settings size={14} />
             </button>
@@ -2226,16 +2238,18 @@ export const CompactView: React.FC<CompactViewProps> = ({
                       className="ml-2 mr-8 flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
                     >
                       <span className="shrink-0">{t('common.searchIn')}</span>
-                      <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
-                        {currentFolderName}
-                      </span>
+                      <Tooltip label={currentFolderName} placement="bottom">
+                        <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
+                          {currentFolderName}
+                        </span>
+                      </Tooltip>
                     </label>
                   )}
                   {searchQuery && (
                     <Tooltip label={t('common.clearSearch') || 'Clear search'} placement="bottom">
                       <button
                         onClick={() => onSearchChange('')}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        className="absolute right-2 top-1/2 flex min-h-[32px] min-w-[32px] -translate-y-1/2 items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       >
                         <X size={14} />
                       </button>
@@ -2517,9 +2531,11 @@ export const CompactView: React.FC<CompactViewProps> = ({
                     className="ml-2 mr-8 flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] text-muted-foreground/70"
                   >
                     <span className="shrink-0">{t('common.searchIn')}</span>
-                    <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
-                      {currentFolderName}
-                    </span>
+                    <Tooltip label={currentFolderName} placement="bottom">
+                      <span className="min-w-0 truncate transition-colors group-focus-within:text-primary/80">
+                        {currentFolderName}
+                      </span>
+                    </Tooltip>
                   </label>
                 )}
                 {searchQuery && (
@@ -3279,9 +3295,11 @@ const ClipRow = memo(function ClipRow({
                 <span className="flex-shrink-0 text-[10px] font-bold uppercase text-warning">
                   {t('common.file')}
                 </span>
-                <span className="truncate py-0.5 text-xs leading-normal text-muted-foreground/80">
-                  {clip.preview}
-                </span>
+                <Tooltip label={clip.preview} placement="top">
+                  <span className="truncate py-0.5 text-xs leading-normal text-muted-foreground/80">
+                    {clip.preview}
+                  </span>
+                </Tooltip>
               </span>
             ) : (
               <span
