@@ -1162,7 +1162,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                       e.stopPropagation();
                       onSearchClick();
                     }}
-                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <X size={14} />
                   </button>

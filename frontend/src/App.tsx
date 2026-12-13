@@ -2813,7 +2813,7 @@ function App() {
   );
 
   const handleClipClick = useCallback(
-    (id: string, event: React.MouseEvent) => {
+    (id: string, event: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>) => {
       if (event.ctrlKey || event.metaKey) {
         handleClipToggleSelect(id);
       } else if (event.shiftKey) {
