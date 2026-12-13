@@ -41,10 +41,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
     if (!searchFilter.trim()) return apps;
     const q = searchFilter.trim().toLowerCase();
     return apps.filter((a) => {
-      const appName =
-        a.app === '__unknown__'
-          ? t('compact.unknownApp', { defaultValue: 'Sin aplicación detectada' })
-          : a.app;
+      const appName = a.app === '__unknown__' ? t('compact.unknownApp', {}) : a.app;
       return appName.toLowerCase().includes(q) || a.app.toLowerCase().includes(q);
     });
   }, [apps, searchFilter, t]);
@@ -120,14 +117,14 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
   const isActive = Boolean(value);
   const displayLabel = value
     ? value === '__unknown__'
-      ? t('compact.unknownApp', { defaultValue: 'Sin aplicación detectada' })
+      ? t('compact.unknownApp', {})
       : selectedAppItem?.app || value
-    : t('compact.filterAppTitle', { defaultValue: 'Filter by application' });
+    : t('compact.filterAppTitle', {});
 
   // Tooltip
   const tooltipLabel = isActive
-    ? `${t('compact.filterAppActive', { app: displayLabel, defaultValue: `Filtering by ${displayLabel}` })}`
-    : t('compact.filterAppTitle', { defaultValue: 'Filter by application' });
+    ? `${t('compact.filterAppActive', { app: displayLabel })}`
+    : t('compact.filterAppTitle', {});
 
   return (
     <>
@@ -167,10 +164,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
             </button>
           </Tooltip>
 
-          <Tooltip
-            label={t('compact.clearAppFilter', { defaultValue: 'Quitar filtro de app' })}
-            placement="bottom"
-          >
+          <Tooltip label={t('compact.clearAppFilter', {})} placement="bottom">
             <button
               type="button"
               onClick={(e) => {
@@ -179,7 +173,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
                 setIsOpen(false);
               }}
               className="mr-1 flex items-center justify-center rounded-full p-1 text-primary/70 transition-colors hover:bg-primary/20 hover:text-primary focus:outline-none"
-              aria-label={t('compact.clearAppFilter', { defaultValue: 'Quitar filtro de app' })}
+              aria-label={t('compact.clearAppFilter', {})}
             >
               <X size={10} />
             </button>
@@ -214,9 +208,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
           >
             <Filter size={12} className="shrink-0" />
             {variant === 'full' && (
-              <span className="whitespace-nowrap">
-                {t('compact.filterAppTitle', { defaultValue: 'Filter by application' })}
-              </span>
+              <span className="whitespace-nowrap">{t('compact.filterAppTitle', {})}</span>
             )}
             <ChevronDown
               size={11}
@@ -241,7 +233,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  placeholder={t('compact.searchApps', { defaultValue: 'Search apps...' })}
+                  placeholder={t('compact.searchApps', {})}
                   className="h-6 w-full rounded border border-border/60 bg-background/50 pl-6 pr-2 text-[10px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none"
                 />
               </div>
@@ -267,9 +259,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
                 size={12}
                 className={clsx(!value ? 'text-primary' : 'text-muted-foreground/80')}
               />
-              <span className="flex-1 truncate text-left">
-                {t('compact.allApps', { defaultValue: 'All applications' })}
-              </span>
+              <span className="flex-1 truncate text-left">{t('compact.allApps', {})}</span>
               {totalAppClips > 0 && (
                 <span
                   className={clsx(
@@ -320,9 +310,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
                     />
                   )}
                   <span className="flex-1 truncate text-left">
-                    {item.app === '__unknown__'
-                      ? t('compact.unknownApp', { defaultValue: 'Sin aplicación detectada' })
-                      : item.app}
+                    {item.app === '__unknown__' ? t('compact.unknownApp', {}) : item.app}
                   </span>
                   <span
                     className={clsx(
@@ -339,7 +327,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
 
             {filteredApps.length === 0 && (
               <div className="px-3 py-2 text-center text-[10px] text-muted-foreground">
-                {t('compact.noMatchFilter', { defaultValue: 'No apps found' })}
+                {t('compact.noMatchFilter', {})}
               </div>
             )}
           </div>

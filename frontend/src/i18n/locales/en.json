@@ -24,6 +24,8 @@
     "copied": "Copied to clipboard",
     "retry": "Retry",
     "ctrlEnter": "Ctrl+Enter",
+    "app": "App",
+    "emojis": "Emojis",
     "discardChangesTitle": "Discard changes?",
     "discardChangesDesc": "You have unsaved changes. If you close now, they will be lost.",
     "clearAllTitle": "Clear all text?",

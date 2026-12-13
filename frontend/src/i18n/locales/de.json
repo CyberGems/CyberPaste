@@ -24,6 +24,8 @@
     "copied": "In die Zwischenablage kopiert",
     "retry": "Erneut versuchen",
     "ctrlEnter": "Ctrl+Enter",
+    "app": "App",
+    "emojis": "Emojis",
     "discardChangesTitle": "Änderungen verwerfen?",
     "discardChangesDesc": "Du hast nicht gespeicherte Änderungen. Wenn du jetzt schließt, gehen sie verloren.",
     "clearAllTitle": "Gesamten Text löschen?",

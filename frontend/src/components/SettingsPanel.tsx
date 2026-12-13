@@ -1425,7 +1425,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       setSettingsQuery('');
                       searchInputRef.current?.focus();
                     }}
-                    aria-label={t('common.clearSearch', { defaultValue: 'Clear search' })}
+                    aria-label={t('common.clearSearch', {})}
                     className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <X size={11} />
@@ -1482,7 +1482,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 )}
               >
                 <Clipboard size={14} className="shrink-0" />
-                {t('settings.clipboardTab', { defaultValue: 'Portapapeles' })}
+                {t('settings.clipboardTab', {})}
               </button>
               <button
                 role="tab"
@@ -2256,8 +2256,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {/* Other Section */}
                   <section className="space-y-4">
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <MoreHorizontal size={14} />{' '}
-                      {t('settings.otherSection', { defaultValue: 'Otros' })}
+                      <MoreHorizontal size={14} /> {t('settings.otherSection', {})}
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
@@ -2338,10 +2337,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   {/* Limits & Storage */}
                   <section className="space-y-4">
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Database size={14} />{' '}
-                      {t('settings.clipboardLimitsSection', {
-                        defaultValue: 'Límites y Almacenamiento',
-                      })}
+                      <Database size={14} /> {t('settings.clipboardLimitsSection', {})}
                     </h3>
                     <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                       {/* History limit slider */}
@@ -2399,7 +2395,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   value: currentValStr,
                                   label: t('settings.autoDeleteCustomDays', {
                                     days: settings.auto_delete_days,
-                                    defaultValue: `${settings.auto_delete_days} days`,
                                   }),
                                 },
                               ];
@@ -2507,9 +2502,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <section className="space-y-4">
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                       <Clipboard size={14} className="shrink-0" />{' '}
-                      {t('settings.clipboardBehaviorSection', {
-                        defaultValue: 'Comportamiento y Pegado',
-                      })}
+                      {t('settings.clipboardBehaviorSection', {})}
                     </h3>
                     <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                       {/* Pause monitoring */}
@@ -4264,9 +4257,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           onClick={() => {
                             setConfirmDialog({
                               isOpen: true,
-                              title: t('settings.loadDemoClipsTitle', {
-                                defaultValue: t('settings.loadDemoClips'),
-                              }),
+                              title: t('settings.loadDemoClipsTitle', {}),
                               message: t('settings.loadDemoClipsMessage'),
                               action: async () => {
                                 await emit('load-demo-data');

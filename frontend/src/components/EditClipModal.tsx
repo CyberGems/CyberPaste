@@ -198,7 +198,7 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
   if (!isOpen) return null;
 
   const isCode = clipType === 'code';
-  const typeLabel = t(`clipType.${clipType}`, { defaultValue: t('clipType.text') });
+  const typeLabel = t(`clipType.${clipType}`, {});
 
   return (
     <div className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4">

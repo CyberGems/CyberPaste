@@ -558,9 +558,8 @@ export const ClipCard = memo(
                       clip.source_app
                         ? t('compact.filterByApp', {
                             app: clip.source_app,
-                            defaultValue: `Filter by app: ${clip.source_app}`,
                           })
-                        : 'App'
+                        : t('common.app')
                     }
                     placement="top"
                   >
@@ -873,10 +872,9 @@ export const ClipCard = memo(
                     const filterCategory = getFilterForClipType(clip.clip_type);
                     const isFilterActive = typeFilter === filterCategory;
                     const tooltipText = isFilterActive
-                      ? t('compact.clearTypeFilter', { defaultValue: 'Quitar filtro de tipo' })
+                      ? t('compact.clearTypeFilter', {})
                       : t('compact.filterByType', {
                           type: typeLabel,
-                          defaultValue: `Filtrar por ${typeLabel}`,
                         });
                     return (
                       <Tooltip label={tooltipText} placement="top">

@@ -1976,7 +1976,7 @@ export function ImageViewerWindow() {
               <span className="truncate">
                 {detectedLang
                   ? `${t('clipType.code', 'Código')} (${detectedLang})`
-                  : t(`clipType.${clip.clip_type}`, { defaultValue: t('clipType.text') })}
+                  : t(`clipType.${clip.clip_type}`, {})}
               </span>
             </div>
 

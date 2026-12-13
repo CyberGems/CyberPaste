@@ -872,7 +872,7 @@ export function ToastWindow() {
       contextMenuOptions.push({
         label: toast.clip_type
           ? t('contextMenu.editType', {
-              type: t(`clipType.${toast.clip_type}`, { defaultValue: t('clipType.text') }),
+              type: t(`clipType.${toast.clip_type}`, {}),
             })
           : t('contextMenu.edit'),
         icon: <Pencil className="h-3.5 w-3.5" />,
