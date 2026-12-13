@@ -264,6 +264,9 @@ export function OnboardingWindow() {
                 <i aria-hidden="true" />
               </button>
             ))}
+            <span className="onboarding-progress-text">
+              {t('onboarding.stepOf', { step: draft.step + 1, total: titles.length })}
+            </span>
           </nav>
           <fieldset
             className="onboarding-content"
@@ -346,7 +349,6 @@ export function OnboardingWindow() {
                       role="radio"
                       aria-checked={(draft.tint ?? 'cyan') === tint.id}
                       aria-label={t(`settings.tints.${tint.id}`)}
-                      title={t(`settings.tints.${tint.id}`)}
                       disabled={draft.theme === 'dark'}
                       tabIndex={(draft.tint ?? 'cyan') === tint.id ? 0 : -1}
                       className="onboarding-tint"
@@ -362,6 +364,7 @@ export function OnboardingWindow() {
                               : `hsl(${tint.cyberpaste.hsl})`,
                         }}
                       />
+                      <span className="onboarding-tint-name">{t(`settings.tints.${tint.id}`)}</span>
                       <Check
                         size={13}
                         className={

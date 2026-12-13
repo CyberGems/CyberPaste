@@ -1184,6 +1184,7 @@
     "heroDesc": "Ten a mano los fragmentos que importan. Encuéntralos cuando los necesites.",
     "localNote": "Tu historial del portapapeles permanece en este dispositivo.",
     "progress": "Primeros pasos",
+    "stepOf": "Paso {{step}} de {{total}}",
     "stepLabel": "Paso {{step}}: {{title}}",
     "languageTitle": "Este es tu espacio.",
     "languageDesc": "Elige tu idioma. Lo usaremos en la aplicación y en tus clips de ejemplo.",
