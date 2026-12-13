@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, Shield } from 'lucide-react';
 import { ModalIcon } from './ModalIcon';
+import { useDialogFocusTrap } from './ModalActions';
 
 export function AppLockRecoveryKeyDialog({
   recoveryKey,
@@ -12,6 +13,8 @@ export function AppLockRecoveryKeyDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { onEscape: onClose });
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -33,12 +36,21 @@ export function AppLockRecoveryKeyDialog({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-lock-recovery-title"
+        tabIndex={-1}
+        className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg"
+      >
         <div className="mb-3 flex items-center gap-2">
           <ModalIcon>
             <Shield size={16} />
           </ModalIcon>
-          <h3 className="text-lg font-semibold">{t('settings.appLockRecoveryKeyTitle')}</h3>
+          <h3 id="app-lock-recovery-title" className="text-lg font-semibold">
+            {t('settings.appLockRecoveryKeyTitle')}
+          </h3>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t('settings.appLockRecoveryKeyBody')}

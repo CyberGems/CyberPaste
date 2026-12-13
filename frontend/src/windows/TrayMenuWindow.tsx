@@ -8,6 +8,7 @@ import {
   Bell,
   BellOff,
   Book,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Heart,
@@ -559,6 +560,13 @@ export function TrayMenuWindow() {
                 e.stopPropagation();
                 runAction('about');
               }}
+              onClick={(e) => {
+                // Keyboard activation fires click with detail 0; mouse already ran on pointerdown.
+                if (e.detail !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+                runAction('about');
+              }}
               aria-label={t('tray.about', { defaultValue: 'About...' })}
               className="group flex w-full select-none items-center justify-center gap-1.5 px-3 pb-2.5 pt-3.5 text-[12px] font-medium tracking-wide text-muted-foreground"
             >
@@ -622,6 +630,7 @@ export function TrayMenuWindow() {
                 label={t('tray.pauseNotifications', { defaultValue: 'Pause notifications' })}
                 nav
                 flyoutTrigger="pauseNotifications"
+                navDirection={flyoutSide}
                 flyoutActive={activeFlyout === 'pauseNotifications'}
                 onMouseEnter={() => scheduleFlyoutOpen('pauseNotifications')}
                 onClick={() => {
@@ -665,6 +674,7 @@ export function TrayMenuWindow() {
               label={t('tray.help', { defaultValue: 'Help' })}
               nav
               flyoutTrigger="help"
+              navDirection={flyoutSide}
               flyoutActive={activeFlyout === 'help'}
               onMouseEnter={() => scheduleFlyoutOpen('help')}
               onClick={() => {
@@ -678,6 +688,7 @@ export function TrayMenuWindow() {
                 label={t('tray.suite', { defaultValue: 'More from CyberGems' })}
                 nav
                 flyoutTrigger="suite"
+                navDirection={flyoutSide}
                 flyoutActive={activeFlyout === 'suite'}
                 onMouseEnter={() => scheduleFlyoutOpen('suite')}
                 onClick={() => {
@@ -876,6 +887,12 @@ export function TrayMenuWindow() {
                     e.stopPropagation();
                     hideThenOpen(SUITE_URL);
                   }}
+                  onClick={(e) => {
+                    if (e.detail !== 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideThenOpen(SUITE_URL);
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/15 hover:text-foreground"
                 >
                   <ArrowRight size={13} strokeWidth={1.75} />
@@ -918,6 +935,12 @@ function SuiteBrandHeader({
           e.stopPropagation();
           brandAction();
         }}
+        onClick={(e) => {
+          if (e.detail !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          brandAction();
+        }}
         className="group flex shrink-0 items-center gap-1.5 rounded-md text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:text-foreground"
       >
         <picture className="inline-flex h-3.5 w-3.5">
@@ -945,6 +968,7 @@ function TrayItem({
   warning,
   flyoutTrigger,
   flyoutActive,
+  navDirection,
   onMouseEnter,
   onClick,
 }: {
@@ -958,9 +982,11 @@ function TrayItem({
   warning?: boolean;
   flyoutTrigger?: TrayFlyoutId;
   flyoutActive?: boolean;
+  navDirection?: 'left' | 'right';
   onMouseEnter?: () => void;
   onClick: () => void;
 }) {
+  const NavChevron = navDirection === 'left' ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
@@ -970,6 +996,13 @@ function TrayItem({
       aria-expanded={nav ? Boolean(flyoutActive) : undefined}
       onMouseEnter={onMouseEnter}
       onPointerDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClick();
+      }}
+      onClick={(e) => {
+        // Keyboard activation fires click with detail 0; mouse already ran on pointerdown.
+        if (e.detail !== 0) return;
         e.preventDefault();
         e.stopPropagation();
         onClick();
@@ -1018,14 +1051,18 @@ function TrayItem({
         ) : null}
       </span>
       {nav ? (
-        <ChevronRight
+        <NavChevron
           size={14}
           strokeWidth={2}
           className={clsx(
             'ml-auto transition-all duration-150',
             flyoutActive
-              ? '-translate-x-0.5 text-primary'
-              : 'text-muted-foreground/70 group-hover:-translate-x-0.5 group-hover:text-primary'
+              ? navDirection === 'left'
+                ? 'translate-x-0.5 text-primary'
+                : '-translate-x-0.5 text-primary'
+              : navDirection === 'left'
+                ? 'text-muted-foreground/70 group-hover:translate-x-0.5 group-hover:text-primary'
+                : 'text-muted-foreground/70 group-hover:-translate-x-0.5 group-hover:text-primary'
           )}
         />
       ) : shortcut ? (

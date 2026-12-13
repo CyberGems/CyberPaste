@@ -47,7 +47,7 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { ContextMenu } from './ContextMenu';
 import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
+import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import Tooltip from './Tooltip';
 
 const IconMap: Record<string, any> = {
@@ -134,6 +134,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     onSave(name, selectedIcon, selectedColor);
   }, [name, onSave, selectedColor, selectedIcon]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen });
   useModalKeys({
     enabled: isOpen,
     onEsc: onClose,
@@ -145,6 +147,11 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   return (
     <div className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4">
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="folder-modal-title"
+        tabIndex={-1}
         className="flex max-h-[calc(100vh-12px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-primary/20 bg-card shadow-[0_0_50px_rgba(var(--primary-rgb),0.15)] duration-300 animate-in zoom-in-95 sm:max-h-[90vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -152,7 +159,10 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         <div className="flex flex-shrink-0 items-center justify-between border-b border-border bg-muted/30 px-3 py-2 sm:px-5 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 text-primary">
             <Folder className="shrink-0" size={16} />
-            <h3 className="truncate text-xs font-bold leading-none tracking-tight sm:text-sm">
+            <h3
+              id="folder-modal-title"
+              className="truncate text-xs font-bold leading-none tracking-tight sm:text-sm"
+            >
               {mode === 'create' ? t('folders.createNew') : t('folders.rename')}
             </h3>
           </div>

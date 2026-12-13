@@ -175,7 +175,7 @@ export function ThemeCard({
       onClick={() => onSelect(mode)}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className="group flex cursor-pointer flex-col items-center outline-none"
+      className="group flex cursor-pointer flex-col items-center rounded-[9px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
       style={{ width: cardWidth }}
     >
       {/* metallic card frame */}

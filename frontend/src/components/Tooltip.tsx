@@ -1,5 +1,11 @@
 import { useState, useEffect, useLayoutEffect, useRef, cloneElement, isValidElement } from 'react';
-import type { ReactElement, ReactNode, MouseEvent as ReactMouseEvent, CSSProperties } from 'react';
+import type {
+  ReactElement,
+  ReactNode,
+  MouseEvent as ReactMouseEvent,
+  FocusEvent as ReactFocusEvent,
+  CSSProperties,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 
@@ -76,6 +82,28 @@ export function formatTooltipLabel(label: ReactNode): ReactNode {
     if (suffix) parts.push(<span key={`text-${cursor}`}>{suffix}</span>);
   }
   return <span className="tooltip-label-with-shortcuts">{parts}</span>;
+}
+
+/** Label without its trailing shortcut parenthetical, for `aria-label` use. */
+function stripShortcutSuffix(label: string): string {
+  return label
+    .replace(/\s*\(([^()]*)\)\s*$/, (whole, contents: string) =>
+      SHORTCUT_PATTERN.test(contents.trim()) ? '' : whole
+    )
+    .trim();
+}
+
+/** True when the subtree already exposes text (or sr-only text) as its name. */
+function hasTextContent(node: ReactNode): boolean {
+  if (typeof node === 'string' || typeof node === 'number') return String(node).trim().length > 0;
+  if (Array.isArray(node)) return node.some(hasTextContent);
+  if (isValidElement(node)) {
+    const props = node.props as { className?: unknown; children?: ReactNode };
+    if (typeof props.className === 'string' && props.className.split(/\s+/).includes('sr-only'))
+      return true;
+    return hasTextContent(props.children);
+  }
+  return false;
 }
 
 export function dismissAllTooltips() {
@@ -410,9 +438,8 @@ export default function Tooltip({
   if (!isValidElement(children)) return children;
   const child = children as ReactElement<any>;
 
-  const show = (e: ReactMouseEvent<HTMLElement>): void => {
-    child.props.onMouseEnter?.(e);
-    if (isElementBlockedByMenuOrModal(e.currentTarget)) {
+  const scheduleShow = (target: HTMLElement, currentTarget: HTMLElement): void => {
+    if (isElementBlockedByMenuOrModal(currentTarget)) {
       setAnchorEl(null);
       return;
     }
@@ -421,8 +448,6 @@ export default function Tooltip({
       delayTimer.current = null;
     }
 
-    const target = e.target as HTMLElement;
-    const currentTarget = e.currentTarget as HTMLElement;
     const closestTooltipEl = target.closest('[data-has-tooltip="true"]');
     const closestInteractive = target.closest('button, a, [role="button"]');
     // Solo se suprime si el ancestro interactivo tiene su propio tooltip
@@ -446,6 +471,25 @@ export default function Tooltip({
         setAnchorEl(currentTarget);
       }, delay);
     }
+  };
+
+  const show = (e: ReactMouseEvent<HTMLElement>): void => {
+    child.props.onMouseEnter?.(e);
+    scheduleShow(e.target as HTMLElement, e.currentTarget);
+  };
+
+  const showFocus = (e: ReactFocusEvent<HTMLElement>): void => {
+    child.props.onFocus?.(e);
+    scheduleShow(e.currentTarget, e.currentTarget);
+  };
+
+  const hideFocus = (e: ReactFocusEvent<HTMLElement>): void => {
+    child.props.onBlur?.(e);
+    if (delayTimer.current) {
+      clearTimeout(delayTimer.current);
+      delayTimer.current = null;
+    }
+    setAnchorEl(null);
   };
   const hide = (e: ReactMouseEvent<HTMLElement>): void => {
     child.props.onMouseLeave?.(e);
@@ -503,11 +547,31 @@ export default function Tooltip({
     }
   };
 
+  const childProps = child.props as Record<string, unknown>;
+  // Icon-only children have no accessible name of their own: borrow the
+  // (shortcut-stripped) tooltip label so keyboard and screen-reader users
+  // get the same name mouse users see on hover.
+  const autoLabel =
+    typeof label === 'string' &&
+    childProps['aria-label'] == null &&
+    !hasTextContent(childProps.children as ReactNode)
+      ? stripShortcutSuffix(label)
+      : undefined;
+  const describedBy = anchorEl
+    ? [childProps['aria-describedby'] as string | undefined, tooltipId.current]
+        .filter(Boolean)
+        .join(' ')
+    : (childProps['aria-describedby'] as string | undefined);
+
   const cloned = cloneElement(child, {
     onMouseEnter: show,
     onMouseLeave: hide,
     onClick: clickHide,
     onMouseMove: handleMouseMove,
+    onFocus: showFocus,
+    onBlur: hideFocus,
+    'aria-label': (childProps['aria-label'] as string | undefined) ?? autoLabel,
+    'aria-describedby': describedBy,
     'data-has-tooltip': 'true',
   });
 
@@ -529,6 +593,8 @@ export default function Tooltip({
           >
             <div
               ref={cardRef}
+              id={tooltipId.current}
+              role="tooltip"
               className="premium-tooltip glass-effect"
               style={{
                 position: 'relative',

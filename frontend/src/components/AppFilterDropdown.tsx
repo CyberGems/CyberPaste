@@ -147,7 +147,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
               type="button"
               onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
               className={clsx(
-                'flex items-center gap-1.5 focus:outline-none focus-visible:ring-0',
+                'flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                 variant === 'compact' ? 'h-full pl-2 pr-1' : 'h-full pl-2.5 pr-1'
               )}
             >
@@ -196,7 +196,7 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
             type="button"
             onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
             className={clsx(
-              'flex flex-shrink-0 items-center font-medium transition-all focus:outline-none focus-visible:ring-0',
+              'flex flex-shrink-0 items-center font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
               variant === 'compact'
                 ? clsx(
                     'h-8 gap-1 rounded-lg border px-2 text-[11px]',
