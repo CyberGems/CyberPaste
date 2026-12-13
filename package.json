@@ -18,6 +18,7 @@
     "test:checks": "npm run i18n:check && npm run tooltip:check && node scripts/smoke.mjs",
     "lint:hooks": "eslint frontend/src --max-warnings 0",
     "shots": "node scripts/capture-shots.mjs",
+    "test:titlebar": "node scripts/check-titlebar-overflow.mjs",
     "lint:compiler": "node scripts/lint-compiler.mjs frontend/src"
   },
   "dependencies": {
