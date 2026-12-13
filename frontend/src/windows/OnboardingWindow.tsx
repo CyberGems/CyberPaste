@@ -84,7 +84,9 @@ export function OnboardingWindow() {
         : 'cyberpaste') as ThemeMode,
       tint: settings.tint,
       view_mode: settings.view_mode === 'full' ? 'full' : 'compact',
-      step: settings.onboarding_completed ? 0 : Math.min(2, settings.onboarding_step ?? 0),
+      // Older drafts saved the ready step as 2; it now resumes on the view
+      // step and continues to ready from there.
+      step: settings.onboarding_completed ? 0 : Math.min(3, settings.onboarding_step ?? 0),
       include_samples: settings.onboarding_samples !== false,
     };
     draftRef.current = initial;
@@ -170,7 +172,7 @@ export function OnboardingWindow() {
     setError(false);
     try {
       // Persist even an unchanged/previously failed final choice before finishing.
-      update({ step: 2 });
+      update({ step: 3 });
       await saveQueue.current;
       await invoke('finish_onboarding');
     } catch {
@@ -202,11 +204,13 @@ export function OnboardingWindow() {
   const titles = [
     t('onboarding.languageTitle'),
     t('onboarding.appearanceTitle'),
+    t('onboarding.viewTitle'),
     t('onboarding.readyTitle'),
   ];
   const descriptions = [
     t('onboarding.languageDesc'),
     t('onboarding.appearanceDesc'),
+    t('onboarding.viewDesc'),
     t(replay ? 'onboarding.replayDesc' : 'onboarding.readyDesc'),
   ];
 
@@ -256,7 +260,7 @@ export function OnboardingWindow() {
         </aside>
         <main className="onboarding-main" aria-busy={busy}>
           <nav className="onboarding-progress" aria-label={t('onboarding.progress')}>
-            {[0, 1, 2].map((step) => (
+            {titles.map((_, step) => (
               <button
                 type="button"
                 key={step}
@@ -383,6 +387,10 @@ export function OnboardingWindow() {
                     </button>
                   ))}
                 </div>
+              </>
+            )}
+            {draft.step === 2 && (
+              <>
                 <div
                   className="onboarding-view-choices"
                   role="radiogroup"
@@ -436,7 +444,7 @@ export function OnboardingWindow() {
                 </div>
               </>
             )}
-            {draft.step === 2 && (
+            {draft.step === 3 && (
               <>
                 <div className="onboarding-shortcut">
                   <ClipboardCheck size={23} />
@@ -508,12 +516,12 @@ export function OnboardingWindow() {
               type="button"
               className="onboarding-next"
               disabled={busy}
-              onClick={() => (draft.step < 2 ? update({ step: draft.step + 1 }) : void finish())}
+              onClick={() => (draft.step < 3 ? update({ step: draft.step + 1 }) : void finish())}
             >
               {t(
                 busy
                   ? 'onboarding.saving'
-                  : draft.step < 2
+                  : draft.step < 3
                     ? 'onboarding.continue'
                     : replay
                       ? 'onboarding.done'
