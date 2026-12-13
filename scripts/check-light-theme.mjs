@@ -96,13 +96,18 @@ assert.deepEqual(
   `the theme card paints ${themeAccent[1]} instead of the light accent`,
 );
 
-const toastBlock = toast.slice(toast.indexOf("theme === 'light'"), toast.indexOf("theme === 'dark'"));
-const toastAccent = /iconColor:\s*'(#[0-9a-fA-F]{6})'/.exec(toastBlock);
-assert.ok(toastAccent, 'the toast has no light icon colour');
+// The toast window paints from theme tokens now: it resolves the face and
+// tint through the shared useTheme hook, so its icon colour is --primary —
+// already asserted at 4.5:1 on the light card above.
 assert.ok(
-  contrast(hexToRgb(toastAccent[1]), card) >= 4.5,
-  `the toast icon is ${contrast(hexToRgb(toastAccent[1]), card).toFixed(2)}:1 on the light card`,
+  /useTheme\(settings\?\.theme/.test(toast),
+  'the toast does not resolve its theme through useTheme',
 );
+assert.ok(
+  /iconColor:\s*'hsl\(var\(--primary\)\)'/.test(toast),
+  'the toast icon colour is not the --primary token',
+);
+assert.ok(/bg-card/.test(toast), 'the toast container is not on the card token');
 
 // The in-app toasts keep Sonner's own rich colours unless the theme replaces
 // them. On the light face those measured 3.08:1 for a warning and 4.26:1 for
