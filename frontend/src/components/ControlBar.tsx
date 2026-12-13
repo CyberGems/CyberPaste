@@ -71,6 +71,7 @@ import { useSmoothWheelScroll } from '../hooks/useSmoothWheelScroll';
 import { TITLEBAR_HOTKEYS } from '../hooks/useKeyboard';
 import { useClipboardMonitoring } from '../hooks/useClipboardMonitoring';
 import { useRotatingIndex } from '../hooks/useRotatingIndex';
+import { useTitlebarNarrow } from '../hooks/useTitlebarNarrow';
 import {
   TITLEBAR_BTN_DANGER,
   TITLEBAR_BTN_IDLE,
@@ -652,6 +653,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   const titleBarLeadingRef = useRef<HTMLDivElement>(null);
   const titleBarTrailingRef = useRef<HTMLDivElement>(null);
   const [hudMaxWidth, setHudMaxWidth] = useState<number | null>(null);
+  // Secondary actions only yield when the groups truly overflow the bar.
+  const titlebarNarrow = useTitlebarNarrow(titleBarRef, titleBarLeadingRef, titleBarTrailingRef);
 
   // The pill is anchored to the real centre of the titlebar. A flex-1 slot
   // would centre it between the logo and the (much wider) button group, which
@@ -705,7 +708,10 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       <div
         ref={titleBarRef}
         data-el="full-titlebar"
-        className="relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm"
+        className={clsx(
+          'relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm',
+          titlebarNarrow && 'titlebar-narrow'
+        )}
       >
         <HudKeyframes />
         {titleBarAnimationEnabled && (
