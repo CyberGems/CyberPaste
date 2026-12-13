@@ -159,15 +159,15 @@ export function AboutWindow() {
   const handleCopyDiagnosticInfo = async () => {
     if (!settings) return;
 
-    const diagnosticInfo = [
-      `CyberPaste ${appVersion || 'unknown'}`,
-      `Platform: ${navigator.platform || 'unknown'}`,
-      `User agent: ${navigator.userAgent}`,
-      `Language: ${settings.language || 'system'}`,
-      `Theme: ${settings.theme || 'unknown'}`,
-      `Portable build: ${IS_PORTABLE_BUILD ? 'yes' : 'no'}`,
-      `Device pixel ratio: ${window.devicePixelRatio}`,
-    ].join('\n');
+    const diagnosticInfo = t('settings.aboutDiagnosticInfo', {
+      version: appVersion || 'unknown',
+      platform: navigator.platform || 'unknown',
+      userAgent: navigator.userAgent,
+      language: settings.language || 'system',
+      theme: settings.theme || 'unknown',
+      portable: IS_PORTABLE_BUILD ? t('common.yes') : t('common.no'),
+      dpr: window.devicePixelRatio,
+    });
 
     try {
       await navigator.clipboard.writeText(diagnosticInfo);

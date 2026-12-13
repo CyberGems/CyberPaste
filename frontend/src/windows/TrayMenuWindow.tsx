@@ -1010,7 +1010,7 @@ function TrayItem({
         compact && description
           ? 'min-h-[42px] px-2.5 py-1.5'
           : compact
-            ? 'min-h-[26px] px-2.5 py-1'
+            ? 'min-h-[32px] px-2.5 py-1'
             : 'min-h-[30px] px-2.5 py-1.5',
         warning
           ? 'bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning'
@@ -1041,7 +1041,7 @@ function TrayItem({
           compact ? 'text-[11.5px]' : 'text-[12.5px]'
         )}
       >
-        <span className={description ? 'block truncate' : undefined}>{label}</span>
+        <span className="block truncate">{label}</span>
         {description ? (
           <span className="mt-0.5 block truncate text-[9.5px] font-medium leading-tight text-muted-foreground/75">
             {description}
