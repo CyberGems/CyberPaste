@@ -1065,21 +1065,16 @@ textarea:focus:not(:focus-visible) {
   --drop-target-color: var(--drop-target-invalid);
 }
 
-/* Narrow windows: secondary titlebar actions yield before the brand or
-   the close button gets clipped by the overflowing titlebar. */
-@media (max-width: 760px) {
-  .titlebar-secondary-action {
-    display: none !important;
-  }
-  .titlebar-brand-label {
-    display: none !important;
-  }
+/* Measured narrow titlebars (useTitlebarNarrow): secondary actions yield
+   only when the groups genuinely overflow the bar, never by width alone. */
+.titlebar-narrow .titlebar-secondary-action {
+  display: none !important;
 }
-
-@media (max-width: 560px) {
-  .titlebar-brand-badge {
-    display: none !important;
-  }
+.titlebar-narrow .titlebar-brand-label {
+  display: none !important;
+}
+.titlebar-narrow .titlebar-brand-badge {
+  display: none !important;
 }
 
 /* On narrow windows the detail panel overlays the grid instead of

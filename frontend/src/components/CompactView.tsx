@@ -143,6 +143,7 @@ import { useDeleteFlash } from '../hooks/useDeleteFlash';
 import { useClipboardMonitoring } from '../hooks/useClipboardMonitoring';
 import { usePeekPointerArm } from '../hooks/usePeekPointerArm';
 import { useRotatingIndex } from '../hooks/useRotatingIndex';
+import { useTitlebarNarrow } from '../hooks/useTitlebarNarrow';
 import {
   isListHoverLocked,
   subscribeListHoverLock,
@@ -932,6 +933,14 @@ export const CompactView: React.FC<CompactViewProps> = ({
   const isClipboardFlashing = useFolderFlash(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchBarRef = useRef<HTMLDivElement>(null);
+  const titlebarRef = useRef<HTMLDivElement>(null);
+  const brandButtonRef = useRef<HTMLButtonElement>(null);
+  const trailingActionsRef = useRef<HTMLDivElement>(null);
+  const titlebarNarrow = useTitlebarNarrow(
+    titlebarRef,
+    brandButtonRef as React.RefObject<HTMLElement | null>,
+    trailingActionsRef
+  );
   const didFocusRef = useRef(false);
   const clearSearchFocus = useCallback(() => {
     searchInputRef.current?.blur();
@@ -1715,8 +1724,12 @@ export const CompactView: React.FC<CompactViewProps> = ({
       `}</style>
       {/* Header */}
       <div
+        ref={titlebarRef}
         onMouseDownCapture={clearSearchFocus}
-        className="relative flex h-12 flex-shrink-0 items-stretch justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm"
+        className={cn(
+          'relative flex h-12 flex-shrink-0 items-stretch justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm',
+          titlebarNarrow && 'titlebar-narrow'
+        )}
       >
         {/* Scan-line sweep (CSS-only, GPU-composited) - 50% opacity of full view */}
         {titleBarAnimationEnabled && (
@@ -1745,6 +1758,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
             placement="bottom"
           >
             <button
+              ref={brandButtonRef}
               type="button"
               className="-ml-1.5 flex min-w-0 cursor-pointer select-none items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-accent/60 active:cursor-grabbing"
               aria-label={t('common.openAbout')}
@@ -1765,7 +1779,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
           </Tooltip>
           <div data-tauri-drag-region className="min-h-full min-w-0 flex-1 self-stretch" />
         </div>
-        <div className="flex cursor-default items-center gap-0.5">
+        <div ref={trailingActionsRef} className="flex cursor-default items-center gap-0.5">
           <TitleBarUpdateButton
             visible={updateAvailable}
             version={updateVersion}
