@@ -1717,6 +1717,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="w-full flex-shrink-0 sm:w-[200px]">
                           <Select
+                            aria-label={t('settings.languageTitle')}
                             value={settings.language || 'auto'}
                             onChange={handleLanguageChange}
                             options={[
@@ -1888,6 +1889,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     </div>
                     <div className="w-full shrink-0 sm:w-[240px]">
                       <Select
+                        aria-label={t('settings.windowPosition')}
                         value={settings.compact_view_position_mode || 'smart'}
                         onChange={(value) => updateSetting('compact_view_position_mode', value)}
                         options={[
@@ -2377,6 +2379,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="w-full flex-shrink-0 sm:w-[180px]">
                           <Select
+                            aria-label={t('settings.autoDeleteHistory')}
                             value={String(settings.auto_delete_days ?? 0)}
                             onChange={(value) =>
                               updateSetting('auto_delete_days', parseInt(value, 10))
@@ -2415,6 +2418,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.clipboardTextLimit')}
                           value={String(
                             Math.round(
                               (settings.max_clipboard_text_bytes ??
@@ -2446,6 +2450,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.clipboardImageLimit')}
                           value={String(
                             Math.round(
                               (settings.max_clipboard_image_bytes ??
@@ -2475,6 +2480,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.storageQuota')}
                           value={String(
                             Math.round(
                               (settings.storage_quota_bytes ?? DEFAULT_STORAGE_QUOTA_BYTES) /
@@ -2750,6 +2756,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             </span>
                             <div className="mt-1">
                               <Select
+                                aria-label={t('settings.appLockIdle')}
                                 value={String(settings.app_lock_idle_seconds ?? 0)}
                                 onChange={(val) =>
                                   updateSetting('app_lock_idle_seconds', parseInt(val, 10))
@@ -2825,6 +2832,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           {showChangeSecret && (
                             <div className="space-y-2 rounded-lg border border-border/70 p-3">
                               <Select
+                                aria-label={t('settings.appLockMode')}
                                 value={lockMode}
                                 onChange={(val) =>
                                   setLockMode(val === 'password' ? 'password' : 'pin')
@@ -2886,6 +2894,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="space-y-2">
                           <span className="text-xs font-medium">{t('settings.appLockMode')}</span>
                           <Select
+                            aria-label={t('settings.appLockMode')}
                             value={lockMode}
                             onChange={(val) => setLockMode(val === 'password' ? 'password' : 'pin')}
                             options={[
@@ -3164,6 +3173,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.fullGridScale')}
                           value={String(settings.full_grid_scale ?? 1)}
                           onChange={(value) => updateSetting('full_grid_scale', Number(value))}
                           options={[
@@ -3186,6 +3196,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.fullCardFormat')}
                           value={settings.full_card_format ?? 'square'}
                           onChange={(value) => updateSetting('full_card_format', value)}
                           options={[
@@ -3204,6 +3215,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.fullGridColumns')}
                           value={String(settings.full_grid_columns ?? 0)}
                           onChange={(value) => updateSetting('full_grid_columns', Number(value))}
                           options={[
@@ -3301,6 +3313,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.compactFolderLayout')}
                           value={settings.compact_folder_layout || 'horizontal'}
                           onChange={(val) => updateSetting('compact_folder_layout', val)}
                           options={[
@@ -3350,6 +3363,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </p>
                         </label>
                         <Select
+                          aria-label={t('settings.clipNumbering')}
                           value={settings.clip_numbering || 'positional'}
                           onChange={(val) => updateSetting('clip_numbering', val)}
                           options={[
@@ -3477,6 +3491,62 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   );
                   const selectedModelValue = isPredefinedModel ? settings.ai_model || '' : 'custom';
 
+                  const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; model: string }> = {
+                    openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-5.6-luna' },
+                    deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-flash' },
+                    kimi: { baseUrl: 'https://api.moonshot.ai/v1', model: 'kimi-k2.6' },
+                    gemini: {
+                      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+                      model: 'gemini-3.5-flash',
+                    },
+                    grok: { baseUrl: 'https://api.x.ai/v1', model: 'grok-4.6' },
+                    meta: { baseUrl: 'https://api.meta.ai/v1', model: 'muse-spark-1.3' },
+                  };
+
+                  const applyProviderChange = (newProvider: string) => {
+                    const updates: Partial<Settings> = { ai_provider: newProvider };
+                    const defaults = PROVIDER_DEFAULTS[newProvider];
+                    if (defaults) {
+                      updates.ai_base_url = defaults.baseUrl;
+                      updates.ai_model = defaults.model;
+                      setLocalBaseUrl(defaults.baseUrl);
+                      setLocalModel(defaults.model);
+                      setIsCustomModel(false);
+                    } else {
+                      setIsCustomModel(true);
+                    }
+                    updateSettings(updates);
+                  };
+
+                  const handleProviderChange = (newProvider: string) => {
+                    if (newProvider === currentProvider) return;
+                    const currentDefaults = PROVIDER_DEFAULTS[currentProvider];
+                    const hasCustomModel =
+                      isCustomModel ||
+                      Boolean(
+                        settings.ai_model &&
+                        !(PROVIDER_MODELS[currentProvider] || []).some(
+                          (m) => m.value === settings.ai_model
+                        )
+                      );
+                    const hasCustomBaseUrl =
+                      localBaseUrl.trim() !== '' &&
+                      Boolean(currentDefaults) &&
+                      localBaseUrl.trim() !== currentDefaults!.baseUrl;
+                    if (hasCustomModel || hasCustomBaseUrl) {
+                      setConfirmDialog({
+                        isOpen: true,
+                        title: t('settings.providerChangeTitle'),
+                        message: t('settings.providerChangeDesc'),
+                        action: async () => {
+                          applyProviderChange(newProvider);
+                        },
+                      });
+                    } else {
+                      applyProviderChange(newProvider);
+                    }
+                  };
+
                   return (
                     <>
                       <section className="space-y-4">
@@ -3493,58 +3563,14 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="space-y-3">
                           <label className="block">
                             <span className="text-sm font-medium">{t('settings.provider')}</span>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {t('settings.providerDesc')}
+                            </p>
                           </label>
                           <Select
+                            aria-label={t('settings.provider')}
                             value={settings.ai_provider || 'openai'}
-                            onChange={(newProvider) => {
-                              const updates: Partial<Settings> = { ai_provider: newProvider };
-
-                              // Auto-fill Base URL and Model based on provider
-                              if (newProvider === 'openai') {
-                                updates.ai_base_url = 'https://api.openai.com/v1';
-                                updates.ai_model = 'gpt-5.6-luna';
-                                setLocalBaseUrl('https://api.openai.com/v1');
-                                setLocalModel('gpt-5.6-luna');
-                                setIsCustomModel(false);
-                              } else if (newProvider === 'deepseek') {
-                                updates.ai_base_url = 'https://api.deepseek.com';
-                                updates.ai_model = 'deepseek-v4-flash';
-                                setLocalBaseUrl('https://api.deepseek.com');
-                                setLocalModel('deepseek-v4-flash');
-                                setIsCustomModel(false);
-                              } else if (newProvider === 'kimi') {
-                                updates.ai_base_url = 'https://api.moonshot.ai/v1';
-                                updates.ai_model = 'kimi-k2.6';
-                                setLocalBaseUrl('https://api.moonshot.ai/v1');
-                                setLocalModel('kimi-k2.6');
-                                setIsCustomModel(false);
-                              } else if (newProvider === 'gemini') {
-                                updates.ai_base_url =
-                                  'https://generativelanguage.googleapis.com/v1beta/openai';
-                                updates.ai_model = 'gemini-3.5-flash';
-                                setLocalBaseUrl(
-                                  'https://generativelanguage.googleapis.com/v1beta/openai'
-                                );
-                                setLocalModel('gemini-3.5-flash');
-                                setIsCustomModel(false);
-                              } else if (newProvider === 'grok') {
-                                updates.ai_base_url = 'https://api.x.ai/v1';
-                                updates.ai_model = 'grok-4.6';
-                                setLocalBaseUrl('https://api.x.ai/v1');
-                                setLocalModel('grok-4.6');
-                                setIsCustomModel(false);
-                              } else if (newProvider === 'meta') {
-                                updates.ai_base_url = 'https://api.meta.ai/v1';
-                                updates.ai_model = 'muse-spark-1.3';
-                                setLocalBaseUrl('https://api.meta.ai/v1');
-                                setLocalModel('muse-spark-1.3');
-                                setIsCustomModel(false);
-                              } else {
-                                setIsCustomModel(true);
-                              }
-
-                              updateSettings(updates);
-                            }}
+                            onChange={handleProviderChange}
                             options={[
                               { value: 'openai', label: t('settings.providerOpenAI') },
                               { value: 'deepseek', label: t('settings.providerDeepSeek') },
@@ -3560,6 +3586,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="space-y-3">
                           <label className="block">
                             <span className="text-sm font-medium">{t('settings.apiKey')}</span>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {t('settings.apiKeyDesc')}
+                            </p>
                           </label>
                           <div className="relative">
                             <input
@@ -3626,8 +3655,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="space-y-3">
                           <label className="block">
                             <span className="text-sm font-medium">{t('settings.model')}</span>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {t('settings.modelDesc')}
+                            </p>
                           </label>
                           <Select
+                            aria-label={t('settings.model')}
                             value={isCustomModel ? 'custom' : selectedModelValue}
                             onChange={(val) => {
                               if (val === 'custom') {
@@ -3658,6 +3691,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="space-y-3">
                           <label className="block">
                             <span className="text-sm font-medium">{t('settings.baseUrl')}</span>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {t('settings.baseUrlDesc')}
+                            </p>
                           </label>
                           <input
                             type="text"
@@ -3885,6 +3921,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </span>
                         <div className="w-[92px]">
                           <Select
+                            aria-label={t('settings.quietHoursFrom')}
                             value={settings.quiet_hours_start || '22:00'}
                             onChange={(value) => updateSetting('quiet_hours_start', value)}
                             options={QUIET_HOURS_TIME_OPTIONS}
@@ -3898,6 +3935,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </span>
                         <div className="w-[92px]">
                           <Select
+                            aria-label={t('settings.quietHoursTo')}
                             value={settings.quiet_hours_end || '07:00'}
                             onChange={(value) => updateSetting('quiet_hours_end', value)}
                             options={QUIET_HOURS_TIME_OPTIONS}
@@ -3919,6 +3957,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     </div>
                     <div className="w-[180px] flex-shrink-0">
                       <Select
+                        aria-label={t('settings.toastClickAction')}
                         value={settings.toast_click_action || 'close'}
                         onChange={(val) => updateSetting('toast_click_action', val)}
                         options={[
@@ -4045,6 +4084,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       </div>
                       <div className="w-[180px] flex-shrink-0">
                         <Select
+                          aria-label={t('settings.toastMonitorTitle')}
                           value={settings.toast_monitor || 'primary'}
                           onChange={(val) => updateSetting('toast_monitor', val)}
                           options={[
@@ -4073,6 +4113,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       </div>
                       <div className="w-[180px] flex-shrink-0">
                         <Select
+                          aria-label={t('settings.toastDurationTitle')}
                           value={(settings.toast_duration || 3000).toString()}
                           onChange={(val) => updateSetting('toast_duration', parseInt(val))}
                           options={[
@@ -4361,6 +4402,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </div>
                           <div className="w-full flex-shrink-0 sm:w-[170px]">
                             <Select
+                              aria-label={t('settings.autoBackupRetention')}
                               value={String(settings.auto_backup_retention ?? 3)}
                               onChange={(value) =>
                                 updateSetting(
