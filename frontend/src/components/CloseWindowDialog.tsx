@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EnterGlyph, SpaceGlyph, useModalKeys } from './ModalActions';
+import { EnterGlyph, SpaceGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import Tooltip from './Tooltip';
 
 interface CloseWindowDialogProps {
@@ -26,6 +26,8 @@ export function CloseWindowDialog({ isOpen, onCancel, onAction }: CloseWindowDia
     void onAction('quit', remember);
   }, [onAction, remember]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen });
   useModalKeys({
     enabled: isOpen,
     onEsc: onCancel,
@@ -38,6 +40,8 @@ export function CloseWindowDialog({ isOpen, onCancel, onAction }: CloseWindowDia
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm duration-200 animate-in fade-in">
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="close-window-dialog-title"

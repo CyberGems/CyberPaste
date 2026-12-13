@@ -2,6 +2,8 @@
  * Shared hover/state language for the icon buttons that live in the title
  * bars (Full control bar and Compact title bar): a background tint on hover
  * and on toggled states, never a border outline and never a glow shadow.
+ * Mouse focus stays invisible, but keyboard focus gets an inset ring so it
+ * is never clipped by the titlebar's overflow container.
  *
  * Compose with clsx: TITLEBAR_ICON_BUTTON + the button's size/radius classes
  * + one idle state, or an ON-state tint when the button is toggled.
@@ -9,7 +11,7 @@
 
 /** Shape/reset shared by every titlebar icon button (add size/radius per site). */
 export const TITLEBAR_ICON_BUTTON =
-  'flex items-center justify-center border transition-all focus:outline-none';
+  'flex items-center justify-center border transition-all focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring';
 
 /** Idle + hover: neutral background tint. */
 export const TITLEBAR_BTN_IDLE =
