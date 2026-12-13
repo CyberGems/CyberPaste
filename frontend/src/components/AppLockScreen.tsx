@@ -277,7 +277,7 @@ export function AppLockScreen({
             )}
 
             {lockedOut ? (
-              <p role="alert" className="mt-3 text-center text-xs text-amber-400">
+              <p role="alert" className="mt-3 text-center text-xs text-warning">
                 {t('appLock.tryAgainIn', { seconds: lockoutSecs })}
               </p>
             ) : error ? (
@@ -357,7 +357,7 @@ export function AppLockScreen({
             </div>
 
             {lockedOut ? (
-              <p role="alert" className="mt-3 text-center text-xs text-amber-400">
+              <p role="alert" className="mt-3 text-center text-xs text-warning">
                 {t('appLock.tryAgainIn', { seconds: lockoutSecs })}
               </p>
             ) : error ? (

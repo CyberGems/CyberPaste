@@ -2352,7 +2352,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
             {/* Footer */}
             <div
               className={cn(
-                'flex flex-shrink-0 items-center justify-between border-t border-border/60 bg-secondary/40 px-3 py-1.5 text-[10px] font-medium tracking-normal text-muted-foreground/80 backdrop-blur-md transition-opacity dark:bg-black/25',
+                'flex flex-shrink-0 items-center justify-between border-t border-border/60 bg-secondary/40 px-3 py-1.5 text-[10px] font-medium tracking-normal text-muted-foreground/80 backdrop-blur-md transition-opacity darkface:bg-black/25',
                 entranceAnim && !mounted ? 'opacity-0' : 'opacity-100',
                 isPeekVisible && 'blur-[3px]'
               )}
@@ -2787,7 +2787,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
           {/* Footer */}
           <div
             className={cn(
-              'flex flex-shrink-0 items-center justify-between border-t border-border/60 bg-secondary/40 px-3 py-1.5 text-[10px] font-medium tracking-normal text-muted-foreground/80 backdrop-blur-md transition-opacity dark:bg-black/25',
+              'flex flex-shrink-0 items-center justify-between border-t border-border/60 bg-secondary/40 px-3 py-1.5 text-[10px] font-medium tracking-normal text-muted-foreground/80 backdrop-blur-md transition-opacity darkface:bg-black/25',
               entranceAnim && !mounted ? 'opacity-0' : 'opacity-100',
               isPeekVisible && 'blur-[3px]'
             )}
@@ -3185,7 +3185,7 @@ const ClipRow = memo(function ClipRow({
               </>
             ) : clip.clip_type === 'file' ? (
               <span className="flex items-center gap-2 truncate">
-                <span className="flex-shrink-0 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
+                <span className="flex-shrink-0 text-[10px] font-bold uppercase text-warning">
                   {t('common.file')}
                 </span>
                 <span className="truncate py-0.5 text-xs leading-normal text-muted-foreground/80">

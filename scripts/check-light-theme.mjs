@@ -63,7 +63,7 @@ const primaryRgb = hslToRgb(primaryHue, primarySat, primaryLight);
 // Cyan, not blue: the green channel carries it and the red one is the lowest.
 assert.ok(
   primaryRgb[2] > primaryRgb[0] && primaryRgb[1] > primaryRgb[0],
-  `--primary (${primaryRgb.join(',')}) is not a cyan tone`,
+  `--primary (${primaryRgb.join(',')}) is not a cyan tone`
 );
 
 // The surfaces the theme defines, in the order the declaration lists them.
@@ -76,7 +76,11 @@ const card = surfaceToken('card');
 const background = surfaceToken('background');
 const secondary = surfaceToken('secondary');
 
-for (const [name, surface] of [['card', card], ['background', background], ['secondary', secondary]]) {
+for (const [name, surface] of [
+  ['card', card],
+  ['background', background],
+  ['secondary', secondary],
+]) {
   const ratio = contrast(primaryRgb, surface);
   assert.ok(ratio >= 4.5, `--primary is ${ratio.toFixed(2)}:1 on the ${name}, which misses 4.5:1`);
 }
@@ -87,13 +91,13 @@ assert.ok(contrast([255, 255, 255], primaryRgb) >= 4.5, 'white text on --primary
 // The literal copies have to paint the same accent, or the theme card and the
 // toast show the previous colour on a pale surface.
 const themeAccent = /accent:\s*'(#[0-9a-fA-F]{6})'/.exec(
-  themeCard.slice(themeCard.indexOf('light:'), themeCard.indexOf('system:')),
+  themeCard.slice(themeCard.indexOf('light:'), themeCard.indexOf('system:'))
 );
 assert.ok(themeAccent, 'the theme card has no light accent');
 assert.deepEqual(
   hexToRgb(themeAccent[1]),
   primaryRgb,
-  `the theme card paints ${themeAccent[1]} instead of the light accent`,
+  `the theme card paints ${themeAccent[1]} instead of the light accent`
 );
 
 // The toast window paints from theme tokens now: it resolves the face and
@@ -101,11 +105,11 @@ assert.deepEqual(
 // already asserted at 4.5:1 on the light card above.
 assert.ok(
   /useTheme\(settings\?\.theme/.test(toast),
-  'the toast does not resolve its theme through useTheme',
+  'the toast does not resolve its theme through useTheme'
 );
 assert.ok(
   /iconColor:\s*'hsl\(var\(--primary\)\)'/.test(toast),
-  'the toast icon colour is not the --primary token',
+  'the toast icon colour is not the --primary token'
 );
 assert.ok(/bg-card/.test(toast), 'the toast container is not on the card token');
 
@@ -135,7 +139,53 @@ for (const { kind, bg, ink } of toastPairs) {
 const toaster = /theme=\{[^}]*effectiveTheme[^}]*\}/.test(read('frontend/src/App.tsx'));
 assert.ok(toaster, 'the Toaster reads the stored theme instead of the resolved one');
 
-console.log(`Light theme palette checks passed (cyan ${primaryRgb.join(',')}, 4.5:1 on card, background, secondary and five toast types)`);
+console.log(
+  `Light theme palette checks passed (cyan ${primaryRgb.join(',')}, 4.5:1 on card, background, secondary and five toast types)`
+);
+
+// The dark faces get the same treatment: secondary text and the semantic
+// colours must clear 4.5:1 on every surface they are painted on, and a
+// filled destructive button must keep its label readable.
+const themeBlock = (selector) => {
+  const start = css.indexOf(selector);
+  assert.ok(start >= 0, `no ${selector} theme block`);
+  const end = css.indexOf('\n  }', start);
+  return css.slice(start, end);
+};
+const tokenRgb = (block, name) => {
+  const decl = new RegExp(
+    `--${name}:\\s*(\\d+)\\s+(\\d+(?:\\.\\d+)?)%\\s+(\\d+(?:\\.\\d+)?)%`
+  ).exec(block);
+  assert.ok(decl, `a theme block has no --${name}`);
+  return hslToRgb(decl[1], decl[2], decl[3]);
+};
+for (const [face, block] of [
+  ['light', lightBlock],
+  ['dark', themeBlock('  .dark {')],
+  ['cyberpaste', themeBlock('  .cyberpaste {')],
+]) {
+  const muted = tokenRgb(block, 'muted-foreground');
+  for (const surface of ['card', 'background', 'muted', 'secondary']) {
+    const ratio = contrast(muted, tokenRgb(block, surface));
+    assert.ok(ratio >= 4.5, `${face} muted-foreground is ${ratio.toFixed(2)}:1 on ${surface}`);
+  }
+  const destructive = tokenRgb(block, 'destructive');
+  const destructiveRatio = contrast(tokenRgb(block, 'destructive-foreground'), destructive);
+  assert.ok(
+    destructiveRatio >= 4.5,
+    `${face} destructive label is ${destructiveRatio.toFixed(2)}:1`
+  );
+  for (const kind of ['success', 'warning', 'info']) {
+    const ink = tokenRgb(block, kind);
+    const onCard = contrast(ink, tokenRgb(block, 'card'));
+    assert.ok(onCard >= 4.5, `${face} ${kind} text is ${onCard.toFixed(2)}:1 on the card`);
+    const onItself = contrast(tokenRgb(block, `${kind}-foreground`), ink);
+    assert.ok(onItself >= 4.5, `${face} ${kind} label is ${onItself.toFixed(2)}:1 on its own fill`);
+  }
+}
+console.log(
+  'Dark-face palette checks passed (muted, semantic and destructive pairs clear 4.5:1 on every face)'
+);
 
 // The destination name in "Copied to folder <name>" is read from the list the
 // load call returns. Looking it up in the `folders` state found the array of
@@ -147,7 +197,7 @@ const staleLookups = [...app.matchAll(/folderName\s*=\s*[^;]*?\bfolders\.find\(/
 assert.equal(
   staleLookups.length,
   0,
-  'a copy handler reads the folder name from the state snapshot instead of the list loadFolders returned',
+  'a copy handler reads the folder name from the state snapshot instead of the list loadFolders returned'
 );
 assert.match(app, /await loadFolders\(\)/, 'loadFolders is not awaited anywhere');
 
@@ -158,7 +208,7 @@ const pinTip = read('frontend/src/windows/TrayPinTipWindow.tsx');
 assert.match(
   pinTip,
   /useState\(true\);\s*\n\s*const dontShowAgainRef = useRef\(true\);/,
-  'the pin tip does not start with "do not show again" checked',
+  'the pin tip does not start with "do not show again" checked'
 );
 
 // ── Accent tints ──────────────────────────────────────────────────────────
@@ -167,22 +217,39 @@ assert.match(
 // directions are measured. A new tint cannot ship without clearing 4.5:1.
 const tintsSource = read('frontend/src/lib/tints.ts');
 const tints = [];
-const tintEntry = /id: '([a-z]+)',\s*cyberpaste: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \},\s*light: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \}/g;
+const tintEntry =
+  /id: '([a-z]+)',\s*cyberpaste: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \},\s*light: \{ hsl: '([\d.]+) ([\d.]+)% ([\d.]+)%', rgb: '([\d, ]+)', onAccent: '[^']+' \}/g;
 for (const match of tintsSource.matchAll(tintEntry)) {
-  tints.push({ id: match[1], dark: hslToRgb(match[2], match[3], match[4]), darkRgb: match[5], light: hslToRgb(match[6], match[7], match[8]), lightRgb: match[9] });
+  tints.push({
+    id: match[1],
+    dark: hslToRgb(match[2], match[3], match[4]),
+    darkRgb: match[5],
+    light: hslToRgb(match[6], match[7], match[8]),
+    lightRgb: match[9],
+  });
 }
-assert.ok(tints.length >= 6, `expected at least 6 tints in frontend/src/lib/tints.ts, found ${tints.length}`);
+assert.ok(
+  tints.length >= 6,
+  `expected at least 6 tints in frontend/src/lib/tints.ts, found ${tints.length}`
+);
 
 const PASTE_DARK_SURFACES = ['#0D0F17', '#171A28', '#21263A', '#15181C'].map(hexToRgb);
 const PASTE_LIGHT_SURFACES = ['#E0E9EB', '#EEF5F7', '#D7E2E5', '#DEE6E8', '#ffffff'].map(hexToRgb);
-const worstOn = (color, surfaces) => Math.min(...surfaces.map((surface) => contrast(color, surface)));
+const worstOn = (color, surfaces) =>
+  Math.min(...surfaces.map((surface) => contrast(color, surface)));
 
 for (const tint of tints) {
   const darkMin = worstOn(tint.dark, PASTE_DARK_SURFACES);
   assert.ok(darkMin >= 4.5, `tint ${tint.id} is ${darkMin.toFixed(2)}:1 as text on the dark face`);
   const lightMin = worstOn(tint.light, PASTE_LIGHT_SURFACES);
-  assert.ok(lightMin >= 4.5, `tint ${tint.id} is ${lightMin.toFixed(2)}:1 as text on the pale face`);
-  assert.ok(contrast([255, 255, 255], tint.light) >= 4.5, `white on the pale ${tint.id} fill misses 4.5:1`);
+  assert.ok(
+    lightMin >= 4.5,
+    `tint ${tint.id} is ${lightMin.toFixed(2)}:1 as text on the pale face`
+  );
+  assert.ok(
+    contrast([255, 255, 255], tint.light) >= 4.5,
+    `white on the pale ${tint.id} fill misses 4.5:1`
+  );
 }
 
 // The default has to be the one the CSS ships, or every window flashes the
@@ -193,4 +260,6 @@ const firstTint = tints[0];
 assert.equal(defaultTint[1], firstTint.id, 'the default tint is not the first entry');
 assert.deepEqual(firstTint.light, primaryRgb, 'the default light tint is not the light --primary');
 
-console.log(`Accent tint checks passed (${tints.length} tints, ${firstTint.id} by default, 4.5:1 on both faces)`);
+console.log(
+  `Accent tint checks passed (${tints.length} tints, ${firstTint.id} by default, 4.5:1 on both faces)`
+);

@@ -1330,7 +1330,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleOpenExternal}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-emerald-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-success`}
                     >
                       <Globe size={15} />
                     </button>
@@ -1342,7 +1342,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleOpenExternal}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-amber-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-warning`}
                     >
                       <ExternalLink size={15} />
                     </button>
@@ -1351,7 +1351,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleShowInFolder}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-amber-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-warning`}
                     >
                       <FolderOpen size={15} />
                     </button>
@@ -1374,7 +1374,7 @@ export function ImageViewerWindow() {
                   type="button"
                   onClick={handleCopy}
                   className={`rounded-md p-1.5 transition-colors ${btnHover} ${
-                    copied ? 'text-emerald-500' : `${textMuted} hover:text-emerald-500`
+                    copied ? 'text-success' : `${textMuted} hover:text-success`
                   }`}
                 >
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -1662,7 +1662,7 @@ export function ImageViewerWindow() {
                     onClick={handleCopy}
                     className="flex items-center gap-2 rounded-xl border border-border bg-muted/40 px-4 py-2 text-xs font-semibold text-foreground transition-all hover:bg-accent active:scale-95"
                   >
-                    {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                    {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                     <span>{copied ? t('common.copied') : t('contextMenu.copy')}</span>
                   </button>
                 </div>
@@ -1674,7 +1674,7 @@ export function ImageViewerWindow() {
           {clip && isFileClip && (
             <div className="flex h-full w-full flex-col items-center justify-center p-8">
               <div className="flex max-w-xl flex-col items-center gap-6 rounded-2xl border border-border bg-card p-8 shadow-lg backdrop-blur-md">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-500 transition-colors">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-warning/30 bg-warning/10 text-warning transition-colors">
                   <LucideFile size={32} />
                 </div>
 
@@ -1692,7 +1692,7 @@ export function ImageViewerWindow() {
                   <button
                     type="button"
                     onClick={handleOpenExternal}
-                    className="flex items-center gap-2 rounded-xl bg-amber-500/20 px-4 py-2 text-xs font-semibold text-amber-400 transition-all hover:bg-amber-500/30 active:scale-95"
+                    className="flex items-center gap-2 rounded-xl bg-warning/20 px-4 py-2 text-xs font-semibold text-warning transition-all hover:bg-warning/30 active:scale-95"
                   >
                     <ExternalLink size={14} />
                     <span>{t('viewer.openFile')}</span>
@@ -1814,10 +1814,10 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleCopyOcrText}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-emerald-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-success`}
                     >
                       {ocrTextCopied ? (
-                        <Check size={14} className="text-emerald-500" />
+                        <Check size={14} className="text-success" />
                       ) : (
                         <Copy size={14} />
                       )}
@@ -1962,9 +1962,9 @@ export function ImageViewerWindow() {
               ) : isCodeClip ? (
                 <Code size={13} className={`shrink-0 ${'text-primary'}`} />
               ) : isUrlClip ? (
-                <Globe size={13} className={`shrink-0 ${'text-emerald-500'}`} />
+                <Globe size={13} className={`shrink-0 ${'text-success'}`} />
               ) : isFileClip ? (
-                <LucideFile size={13} className={`shrink-0 ${'text-amber-500'}`} />
+                <LucideFile size={13} className={`shrink-0 ${'text-warning'}`} />
               ) : colorInfo ? (
                 <span
                   className="h-3 w-3 shrink-0 rounded-full border border-border"

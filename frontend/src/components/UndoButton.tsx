@@ -46,8 +46,8 @@ export function UndoButton({ canUndo, onUndo, className, size = 'compact' }: Und
 
   const buttonClass = clsx(
     size === 'compact'
-      ? 'flex h-8 shrink-0 items-center gap-1 rounded-lg border border-transparent bg-amber-500/15 px-2.5 text-xs font-semibold text-amber-500 transition-colors hover:bg-amber-500/25 active:scale-95'
-      : 'flex h-7 shrink-0 items-center gap-1 rounded-md border border-transparent bg-amber-500/15 px-2 text-[11px] font-semibold text-amber-500 transition-colors hover:bg-amber-500/25 active:scale-95',
+      ? 'flex h-8 shrink-0 items-center gap-1 rounded-lg border border-transparent bg-warning/15 px-2.5 text-xs font-semibold text-warning transition-colors hover:bg-warning/25 active:scale-95'
+      : 'flex h-7 shrink-0 items-center gap-1 rounded-md border border-transparent bg-warning/15 px-2 text-[11px] font-semibold text-warning transition-colors hover:bg-warning/25 active:scale-95',
     animationClass,
     className
   );

@@ -605,7 +605,7 @@ export function TrayMenuWindow() {
             <TrayItem
               icon={
                 state?.is_paused ? (
-                  <Play size={16} strokeWidth={1.75} className="fill-amber-500/20" />
+                  <Play size={16} strokeWidth={1.75} className="fill-warning/20" />
                 ) : (
                   <Pause size={16} strokeWidth={1.75} />
                 )
@@ -823,7 +823,7 @@ export function TrayMenuWindow() {
               />
               <TrayItem
                 compact
-                icon={<Heart size={14} strokeWidth={1.75} className="text-rose-400" />}
+                icon={<Heart size={14} strokeWidth={1.75} className="text-destructive" />}
                 label={t('tray.donate', { defaultValue: 'Donate' })}
                 onClick={() => hideThenOpen(DONATE_URL)}
               />
@@ -1015,7 +1015,7 @@ function TrayItem({
             ? 'min-h-[26px] px-2.5 py-1'
             : 'min-h-[30px] px-2.5 py-1.5',
         warning
-          ? 'bg-amber-500/10 text-amber-500 hover:bg-amber-500/15 hover:text-amber-400'
+          ? 'bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning'
           : flyoutActive
             ? 'bg-primary/15 text-foreground'
             : compact
@@ -1028,9 +1028,9 @@ function TrayItem({
         className={clsx(
           'flex h-4 w-4 flex-shrink-0 items-center justify-center transition-transform duration-150 group-hover:scale-110',
           danger
-            ? 'text-rose-400 drop-shadow-[0_0_5px_rgba(239,68,68,0.5)] group-hover:text-rose-300'
+            ? 'text-destructive drop-shadow-[0_0_5px_rgba(239,68,68,0.5)] group-hover:text-destructive/80'
             : warning
-              ? 'text-amber-500 drop-shadow-[0_0_5px_rgba(245,158,11,0.5)] group-hover:text-amber-400'
+              ? 'text-warning drop-shadow-[0_0_5px_rgba(245,158,11,0.5)] group-hover:text-warning'
               : 'text-primary drop-shadow-[0_0_4px_rgba(var(--primary-rgb),0.32)]'
         )}
       >
@@ -1039,7 +1039,7 @@ function TrayItem({
       <span
         className={clsx(
           'min-w-0 flex-1 font-medium',
-          warning && 'font-semibold text-amber-500',
+          warning && 'font-semibold text-warning',
           compact ? 'text-[11.5px]' : 'text-[12.5px]'
         )}
       >
