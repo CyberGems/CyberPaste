@@ -19,7 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
-import { ClipboardItem, FolderItem, CLIP_TYPE_LABELS, type ClipType } from '../types';
+import { ClipboardItem, FolderItem } from '../types';
 import { resolveImageSrc } from '../utils/image';
 import { dateFnsLocale } from '../i18n/languages';
 import Tooltip from './Tooltip';
@@ -221,11 +221,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
     }
     return previewClip.preview.split('\n').filter(Boolean);
   })();
-  const clipTypeLabel = clip
-    ? t(`clipType.${clip.clip_type}`, {
-        defaultValue: CLIP_TYPE_LABELS[clip.clip_type as ClipType] || clip.clip_type.toUpperCase(),
-      })
-    : '';
+  const clipTypeLabel = clip ? t(`clipType.${clip.clip_type}`, {}) : '';
   const pinLabel = clip
     ? pinDisabled
       ? t('toasts.cannotPinLatestClip')

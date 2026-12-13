@@ -3368,7 +3368,6 @@ function App() {
             label: isBulk
               ? t('contextMenu.deleteCount', {
                   count: bulkCount,
-                  defaultValue: `Delete (${bulkCount})`,
                 })
               : t('contextMenu.delete'),
             icon: <Trash2 size={15} />,
@@ -3392,7 +3391,7 @@ function App() {
           opts.push({
             label: clip
               ? t('contextMenu.editType', {
-                  type: t(`clipType.${clip.clip_type}`, { defaultValue: t('clipType.text') }),
+                  type: t(`clipType.${clip.clip_type}`, {}),
                 })
               : t('contextMenu.edit'),
             icon: <Pencil size={14} />,
@@ -3540,7 +3539,6 @@ function App() {
           opts.push({
             label: t('contextMenu.filterByApp', {
               app: clip.source_app,
-              defaultValue: `Filter by ${clip.source_app}`,
             }),
             icon: <Filter size={14} />,
             onClick: () => {

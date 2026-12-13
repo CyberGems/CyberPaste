@@ -25,6 +25,6 @@ export function useGitHubStar(request: () => Promise<string>) {
   return {
     giveStar,
     starState: state,
-    starLabel: t(`githubStar.${state}`, { defaultValue: t('githubStar.idle') }),
+    starLabel: t(`githubStar.${state}`, {}),
   };
 }

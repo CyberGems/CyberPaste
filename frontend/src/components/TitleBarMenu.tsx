@@ -525,9 +525,7 @@ export function TitleBarMenu({
                       size={14}
                       className="shrink-0 text-amber-400 group-hover:drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
                     />
-                    <span>
-                      {t('titleBar.moreMenu.achievements', { defaultValue: 'Logros...' })}
-                    </span>
+                    <span>{t('titleBar.moreMenu.achievements', {})}</span>
                   </button>
                 </>
               )}

@@ -1160,7 +1160,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     <span className="shrink-0">{t('common.searchIn')}</span>
                     <Tooltip label={currentFolderName} placement="bottom" disabled={isEmojiMode}>
                       <span className="min-w-0 truncate text-primary/80">
-                        {isEmojiMode ? 'Emojis' : currentFolderName}
+                        {isEmojiMode ? t('common.emojis') : currentFolderName}
                       </span>
                     </Tooltip>
                   </label>

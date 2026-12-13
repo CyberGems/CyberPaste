@@ -24,6 +24,8 @@
     "copied": "Copiado al portapapeles",
     "retry": "Reintentar",
     "ctrlEnter": "Ctrl+Enter",
+    "app": "App",
+    "emojis": "Emojis",
     "discardChangesTitle": "¿Descartar cambios?",
     "discardChangesDesc": "Tienes cambios sin guardar. Si cierras ahora, se perderán.",
     "clearAllTitle": "¿Borrar todo el texto?",

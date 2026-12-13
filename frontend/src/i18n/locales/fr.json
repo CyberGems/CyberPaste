@@ -24,6 +24,8 @@
     "copied": "Copié dans le presse-papiers",
     "retry": "Réessayer",
     "ctrlEnter": "Ctrl+Enter",
+    "app": "Application",
+    "emojis": "Emojis",
     "discardChangesTitle": "Ignorer les modifications ?",
     "discardChangesDesc": "Vous avez des modifications non enregistrées. Si vous fermez maintenant, elles seront perdues.",
     "clearAllTitle": "Tout effacer ?",

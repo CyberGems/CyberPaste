@@ -60,7 +60,6 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
             <Tooltip
               label={t('compact.bulkCount', {
                 count,
-                defaultValue: `${count} clips seleccionados`,
               })}
               placement="top"
             >
@@ -129,7 +128,7 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
                   })}
                   {!showMainClipboard && availableFolders.length === 0 && (
                     <div className="px-2 py-2 text-center text-[10px] text-muted-foreground/60">
-                      {t('folders.noOtherFolders', { defaultValue: 'No other folders' })}
+                      {t('folders.noOtherFolders', {})}
                     </div>
                   )}
                 </div>

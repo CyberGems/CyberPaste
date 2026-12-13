@@ -1084,7 +1084,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
     const typeText = t(typeKey) === typeKey ? typeFilter : t(typeKey);
     const appText = appFilter
       ? appFilter === '__unknown__' || appFilter.toLowerCase() === 'unknown'
-        ? t('compact.unknownApp', { defaultValue: 'Sin aplicación detectada' })
+        ? t('compact.unknownApp', {})
         : appFilter
       : null;
 
@@ -2133,9 +2133,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                           <div className="mx-1.5 mt-6 flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/40 bg-muted/20 px-3 py-5 text-center">
                             <FolderIcon size={18} className="opacity-20" />
                             <p className="text-[10px] leading-snug text-muted-foreground/60">
-                              {t('folders.noFoldersCreated', {
-                                defaultValue: 'No folders yet — drag clips to organize',
-                              })}
+                              {t('folders.noFoldersCreated', {})}
                             </p>
                           </div>
                         )}
@@ -3374,10 +3372,9 @@ const ClipRow = memo(function ClipRow({
                 const filterCategory = getFilterForClipType(clip.clip_type);
                 const isFilterActive = typeFilter === filterCategory;
                 const tooltipText = isFilterActive
-                  ? t('compact.clearTypeFilter', { defaultValue: 'Quitar filtro de tipo' })
+                  ? t('compact.clearTypeFilter', {})
                   : t('compact.filterByType', {
                       type: typeLabel,
-                      defaultValue: `Filtrar por ${typeLabel}`,
                     });
                 return (
                   <Tooltip
@@ -3414,9 +3411,8 @@ const ClipRow = memo(function ClipRow({
                   clip.source_app
                     ? t('compact.filterByApp', {
                         app: clip.source_app,
-                        defaultValue: `Filter by app: ${clip.source_app}`,
                       })
-                    : 'App'
+                    : t('common.app')
                 }
                 placement="top"
                 disabled={isPeekVisible || isDeleting}
