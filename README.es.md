@@ -69,7 +69,7 @@
 
 Copia algo, copia tres cosas más y la primera ya no está. CyberPaste guarda un historial buscable de todo lo que copias —texto, código, imágenes, enlaces y archivos, con contenido enriquecido HTML y RTF preservado de forma nativa— en una base de datos SQLite local con carpetas, favoritos, anclaje y edición. Encuentra un clip con la búsqueda instantánea o el atajo global, pégalo directamente en la app que estabas usando, extrae texto de una imagen con OCR y deja que un proveedor de IA opcional resuma o transforme un clip cuando conectes uno. Las copias automáticas, la retención configurable y un bloqueo con PIN o contraseña lo mantienen práctico. Construido con **Tauri 2** y **React**.
 
-*Gratuito y de código abierto (GPLv3): sin anuncios, sin analíticas de red, sin telemetría y sin recogida en la nube. Los logros y el progreso opcionales se quedan en tu equipo.*
+*Gratuito y de código abierto (GPL-3.0-only): sin anuncios, sin analíticas de red, sin telemetría y sin recogida en la nube. Los logros y el progreso opcionales se quedan en tu equipo.*
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberPaste mantiene local el contenido del portapapeles, las imágenes y los ajustes. Las comprobaciones opcionales contactan con GitHub y las acciones de IA contactan con tu proveedor solo cuando se ejecutan. Los servidores de internet pueden ver tu dirección IP.
 
