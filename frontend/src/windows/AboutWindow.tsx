@@ -399,7 +399,7 @@ export function AboutWindow() {
 
         <footer className="flex items-center justify-between border-t border-border bg-black/5 px-[18px] py-2.5">
           <span className="text-[10px] font-semibold text-muted-foreground">
-            © 2026{' '}
+            © {new Date().getFullYear()}{' '}
             <button
               type="button"
               onClick={() => openUrl(WEBSITE_URL).catch(console.error)}

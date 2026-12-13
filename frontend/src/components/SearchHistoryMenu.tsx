@@ -34,6 +34,8 @@ export function SearchHistoryMenu({
   enabled = true,
 }: SearchHistoryMenuProps) {
   const { t } = useTranslation();
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const clearButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,6 +82,9 @@ export function SearchHistoryMenu({
 
     const handleFocus = () => {
       if (suppressFocusOpenRef.current || input.value.length > 0) return;
+      // Plain focus only opens the menu when there is history to show; the
+      // explicit toggle still opens it (with its empty state) on demand.
+      if (historyRef.current.length === 0) return;
       focusMenuOnOpenRef.current = false;
       setOpen(true);
     };
