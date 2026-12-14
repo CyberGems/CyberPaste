@@ -101,13 +101,20 @@ async function connect(url) {
   return new Session(socket);
 }
 
-async function waitForPort(timeoutMs = 120000) {
+async function waitForPort(launch, timeoutMs = 120000) {
   const started = Date.now();
   for (;;) {
     try {
       return await endpoint('/json/version');
     } catch {
-      if (Date.now() - started > timeoutMs) throw new Error('CDP port never came up');
+      // A dead process never opens the port, so waiting the full timeout would
+      // only hide the reason. The app's own output says why it exited.
+      if (launch?.exit) {
+        throw new Error(`The app exited before exposing the CDP port\n${launch.output()}`);
+      }
+      if (Date.now() - started > timeoutMs) {
+        throw new Error(`CDP port never came up after ${timeoutMs} ms\n${launch?.output() ?? ''}`);
+      }
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
   }
@@ -248,15 +255,37 @@ function startApp(profile) {
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
   };
   delete env.ELECTRON_RUN_AS_NODE;
+  // Keep the pipes: if the app dies before exposing the debugging port, its
+  // message is the only way to tell a startup crash from a slow launch.
+  const launch = {
+    pid: null,
+    exit: null,
+    log: [],
+    output() {
+      const text = launch.log.join('').trim();
+      return text ? `App output:\n${text}` : 'App output: (nothing)';
+    },
+  };
   const child = spawn(EXE, [], {
     cwd: root,
     env,
-    detached: true,
-    stdio: 'ignore',
+    detached: false,
+    stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   });
+  launch.pid = child.pid;
+  child.stdout?.on('data', (chunk) => launch.log.push(String(chunk)));
+  child.stderr?.on('data', (chunk) => launch.log.push(String(chunk)));
+  child.on('exit', (code, signal) => {
+    launch.exit = { code, signal };
+    launch.log.push(`[exit code=${code} signal=${signal}]`);
+  });
+  child.on('error', (error) => {
+    launch.exit = { code: null, signal: null, error: error.message };
+    launch.log.push(`[spawn error: ${error.message}]`);
+  });
   child.unref();
-  return child.pid;
+  return launch;
 }
 
 // ── database ────────────────────────────────────────────────────────────────
@@ -366,8 +395,9 @@ async function main() {
     killApp();
     const settings = seedSettings(profile);
 
-    pid = startApp(profile);
-    await waitForPort();
+    const firstLaunch = startApp(profile);
+    pid = firstLaunch.pid;
+    await waitForPort(firstLaunch);
     session = await attachMain();
     session.socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
@@ -454,8 +484,9 @@ async function main() {
     pid = null;
 
     // Relaunch over the same profile: the row can only come back from SQLite.
-    pid = startApp(profile);
-    await waitForPort();
+    const relaunch = startApp(profile);
+    pid = relaunch.pid;
+    await waitForPort(relaunch);
     session = await attachMain();
     const restored = await waitFor(
       () => session.evaluate(`document.body.textContent.includes(${JSON.stringify(TEXT)})`),
