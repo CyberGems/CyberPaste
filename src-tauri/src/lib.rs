@@ -896,6 +896,10 @@ pub fn run_app() {
             {
                 main_builder = main_builder.no_redirection_bitmap(true);
             }
+            #[cfg(debug_assertions)]
+            if let Some(args) = webview2_browser_args_override() {
+                main_builder = main_builder.additional_browser_args(&args);
+            }
             main_builder.build()?;
 
             log::info!(
@@ -2060,7 +2064,16 @@ fn quote_windows_run_command() {
 /// Profile directory for this build. Portable builds keep the whole profile in
 /// a `data` folder beside the executable so the ZIP can travel on a USB stick;
 /// installed builds keep the roaming application-data folder they always used.
+///
+/// A test-only override wins over both, so the desktop end-to-end test can run
+/// against a throwaway profile instead of the user's real clipboard history.
+/// It is inert unless `CYBERPASTE_USER_DATA_DIR` names an absolute path, which
+/// a shipped build never sets.
 pub fn get_data_dir() -> std::path::PathBuf {
+    if let Some(profile) = user_data_dir_override() {
+        return profile;
+    }
+
     #[cfg(feature = "portable")]
     {
         let fallback = std::env::current_dir().unwrap_or(std::path::PathBuf::from("."));
@@ -2078,6 +2091,47 @@ pub fn get_data_dir() -> std::path::PathBuf {
             None => current_dir.join("CyberPaste"),
         }
     }
+}
+
+/// The test profile named by `CYBERPASTE_USER_DATA_DIR`, or `None` when it is
+/// unset, blank or not absolute.
+pub fn user_data_dir_override() -> Option<std::path::PathBuf> {
+    let value = std::env::var_os("CYBERPASTE_USER_DATA_DIR")?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    // Rootedness is checked on the raw value: joining it to the current
+    // directory would turn a relative path into an absolute one.
+    let path = std::path::Path::new(trimmed);
+    if !path.is_absolute() {
+        return None;
+    }
+    Some(path.to_path_buf())
+}
+
+/// Extra WebView2 arguments for a test run, from `CYBERPASTE_TEST_WEBVIEW2_ARGS`.
+///
+/// The environment variable that WebView2 reads on its own
+/// (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) is not applied on every host: a
+/// GitHub Windows runner starts the browser without the debugging port even
+/// though the variable is set. Passing the arguments through the builder is the
+/// same core API, so the debug build accepts them here as an explicit opt-in.
+/// Release builds ignore this variable entirely.
+#[cfg(debug_assertions)]
+fn webview2_browser_args_override() -> Option<String> {
+    let value = std::env::var_os("CYBERPASTE_TEST_WEBVIEW2_ARGS")?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    // The builder replaces wry's own defaults, which suppress the mini menu and
+    // SmartScreen; they are restored here so the test runs the shipped features.
+    Some(format!(
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {trimmed}"
+    ))
 }
 
 pub fn get_monitor_at_point(
@@ -2538,14 +2592,118 @@ mod tray_tooltip_tests {
 
 #[cfg(test)]
 mod data_dir_tests {
-    use super::get_data_dir;
+    use super::{get_data_dir, user_data_dir_override};
+    use std::ffi::OsString;
+
+    /// The override is process-global, so all the cases run inside ONE test:
+    /// the harness may run tests in parallel, and two of them touching the
+    /// same variable would race. Each case restores the previous value.
+    struct EnvGuard {
+        previous: Option<OsString>,
+    }
+
+    impl EnvGuard {
+        fn set(value: Option<&str>) -> Self {
+            let previous = std::env::var_os("CYBERPASTE_USER_DATA_DIR");
+            match value {
+                Some(text) => std::env::set_var("CYBERPASTE_USER_DATA_DIR", text),
+                None => std::env::remove_var("CYBERPASTE_USER_DATA_DIR"),
+            }
+            Self { previous }
+        }
+    }
+
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var("CYBERPASTE_USER_DATA_DIR", value),
+                None => std::env::remove_var("CYBERPASTE_USER_DATA_DIR"),
+            }
+        }
+    }
+
+    /// Same idea as [`EnvGuard`] for the WebView2 argument variable, which
+    /// belongs to a different test and must not be touched by the profile one.
+    struct WebView2ArgsGuard {
+        previous: Option<OsString>,
+    }
+
+    impl WebView2ArgsGuard {
+        fn set(value: Option<&str>) -> Self {
+            let previous = std::env::var_os("CYBERPASTE_TEST_WEBVIEW2_ARGS");
+            match value {
+                Some(text) => std::env::set_var("CYBERPASTE_TEST_WEBVIEW2_ARGS", text),
+                None => std::env::remove_var("CYBERPASTE_TEST_WEBVIEW2_ARGS"),
+            }
+            Self { previous }
+        }
+    }
+
+    impl Drop for WebView2ArgsGuard {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var("CYBERPASTE_TEST_WEBVIEW2_ARGS", value),
+                None => std::env::remove_var("CYBERPASTE_TEST_WEBVIEW2_ARGS"),
+            }
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn webview2_arguments_are_opt_in_and_keep_the_shipped_defaults() {
+        use super::webview2_browser_args_override;
+
+        let _guard = WebView2ArgsGuard::set(None);
+        assert_eq!(webview2_browser_args_override(), None);
+
+        {
+            let _blank = WebView2ArgsGuard::set(Some("  \t "));
+            assert_eq!(webview2_browser_args_override(), None);
+        }
+
+        let _args = WebView2ArgsGuard::set(Some("--remote-debugging-port=9337"));
+        let value = webview2_browser_args_override().expect("an explicit value is forwarded");
+        // The wry defaults are restored, then the test flag is appended.
+        assert!(value.starts_with("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"));
+        assert!(value.ends_with("--remote-debugging-port=9337"));
+    }
 
     #[test]
-    fn profile_directory_matches_the_build() {
+    fn profile_directory_matches_the_build_without_an_override() {
+        let _guard = EnvGuard::set(None);
         let dir = get_data_dir();
         #[cfg(feature = "portable")]
         assert_eq!(dir.file_name().and_then(|name| name.to_str()), Some("data"));
         #[cfg(not(feature = "portable"))]
         assert_eq!(dir.file_name().and_then(|name| name.to_str()), Some("CyberPaste"));
+    }
+
+    #[test]
+    fn the_test_override_only_accepts_absolute_paths() {
+        let _guard = EnvGuard::set(None);
+        let default = get_data_dir();
+
+        // Unset.
+        assert_eq!(user_data_dir_override(), None);
+
+        // Blank.
+        {
+            let _blank = EnvGuard::set(Some("   "));
+            assert_eq!(user_data_dir_override(), None);
+            assert_eq!(get_data_dir(), default);
+        }
+
+        // Relative: rejected before normalization would make it absolute.
+        {
+            let _relative = EnvGuard::set(Some("relative-profile"));
+            assert_eq!(user_data_dir_override(), None);
+            assert_eq!(get_data_dir(), default);
+        }
+
+        // Absolute: wins over the build profile and is returned verbatim.
+        let profile = std::env::temp_dir().join("cyberpaste-unit-profile");
+        let _absolute = EnvGuard::set(Some(profile.to_string_lossy().as_ref()));
+        assert_eq!(user_data_dir_override(), Some(profile.clone()));
+        assert_eq!(get_data_dir(), profile);
     }
 }
