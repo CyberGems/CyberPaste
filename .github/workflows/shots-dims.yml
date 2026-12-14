@@ -4,7 +4,16 @@ on:
   pull_request:
   schedule:
     - cron: '0 6 * * 1'
+  # The input exists so a single language can be captured on demand: the job
+  # otherwise only runs on schedule, and a broken capture is found a week later.
+  # Leave it empty to capture every published language.
   workflow_dispatch:
+    inputs:
+      langs:
+        description: 'Comma-separated language codes (empty = all published)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   dims:
@@ -38,12 +47,22 @@ jobs:
       - run: npm ci
       - name: Build the frontend
         run: npm run build
-      # generate_context! reads frontendDist, so the app has to compile before
-      # `tauri dev` can launch it.
+      # Warmed deliberately: the capture script runs `tauri dev`, which compiles
+      # the dev profile itself. Skipping this step only moves that compile into
+      # the capture step, where a failure is harder to attribute.
       - name: Build the desktop app
         run: cargo build --manifest-path src-tauri/Cargo.toml
       - name: Capture the published shots
-        run: npm run shots -- --webp test-results/shots-webp
+        env:
+          # Empty on a schedule, where every published language is captured.
+          SHOT_LANGS: ${{ inputs.langs }}
+        run: |
+          if [ -n "$SHOT_LANGS" ]; then
+            npm run shots -- --webp test-results/shots-webp --langs "$SHOT_LANGS"
+          else
+            npm run shots -- --webp test-results/shots-webp
+          fi
+        shell: bash
       - name: Check the generated dimensions
         run: node scripts/check-publish-dims.mjs --generated test-results/shots-webp
       - name: Upload the generated shots
