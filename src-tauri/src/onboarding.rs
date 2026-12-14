@@ -176,11 +176,11 @@ async fn open(app: &tauri::AppHandle) -> Result<(), String> {
         return Ok(());
     }
     WINDOW_READY.store(false, Ordering::SeqCst);
-    let window = tauri::WebviewWindowBuilder::new(
+    let window = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         "onboarding",
         tauri::WebviewUrl::App("index.html?window=onboarding".into()),
-    )
+    ))
     .title("CyberPaste")
     .inner_size(920.0, 640.0)
     .min_inner_size(640.0, 560.0)

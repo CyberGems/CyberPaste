@@ -896,10 +896,7 @@ pub fn run_app() {
             {
                 main_builder = main_builder.no_redirection_bitmap(true);
             }
-            #[cfg(debug_assertions)]
-            if let Some(args) = webview2_browser_args_override() {
-                main_builder = main_builder.additional_browser_args(&args);
-            }
+            main_builder = apply_test_webview2_args(main_builder);
             main_builder.build()?;
 
             log::info!(
@@ -2143,6 +2140,27 @@ fn webview2_browser_args_override() -> Option<String> {
     Some(format!("{WRY_WEBVIEW2_DEFAULT_ARGS} {trimmed}"))
 }
 
+/// Applies the test WebView2 arguments to any webview builder.
+///
+/// WebView2 requires every webview of one browser profile to use the same
+/// browser arguments: a window created with a different set fails with
+/// `ERROR_INVALID_STATE` (0x8007139F). Applying the override only to the main
+/// window made onboarding, the tray menu and the other auxiliary windows
+/// unopenable, so every creation site routes through this helper.
+/// A webview window builder for any manager.
+pub type TestWebviewBuilder<'a, M> = tauri::WebviewWindowBuilder<'a, tauri::Wry, M>;
+
+pub fn apply_test_webview2_args<M>(builder: TestWebviewBuilder<'_, M>) -> TestWebviewBuilder<'_, M>
+where
+    M: tauri::Manager<tauri::Wry>,
+{
+    #[cfg(debug_assertions)]
+    if let Some(args) = webview2_browser_args_override() {
+        return builder.additional_browser_args(&args);
+    }
+    builder
+}
+
 pub fn get_monitor_at_point(
     window: &tauri::WebviewWindow,
     point: windows::Win32::Foundation::POINT,
@@ -2733,6 +2751,51 @@ mod data_dir_tests {
             text.contains(&expected),
             "wry-{version} no longer uses {WRY_WEBVIEW2_DEFAULT_ARGS} as its default WebView2 arguments; update WRY_WEBVIEW2_DEFAULT_ARGS"
         );
+    }
+
+    /// WebView2 refuses a second window with different browser arguments
+    /// (`ERROR_INVALID_STATE`, 0x8007139F), so every creation site must route
+    /// through `apply_test_webview2_args`. Missing one is what made onboarding
+    /// unopenable under the test hook.
+    #[test]
+    fn every_webview_creation_site_applies_the_test_arguments() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut sites = 0;
+        for entry in std::fs::read_dir(&src).expect("the source tree is readable") {
+            let path = entry.expect("a source entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file is readable");
+            // This test names the constructors itself; scanning its own body
+            // would flag it. Only production code is checked.
+            let production = text.split("#[cfg(test)]").next().unwrap_or(&text);
+            for (index, line) in production.lines().enumerate() {
+                if !line.contains("WebviewWindowBuilder::new(")
+                    && !line.contains("WebviewWindowBuilder::from_config(")
+                {
+                    continue;
+                }
+                sites += 1;
+                // The helper either wraps the call or is applied to the builder
+                // variable a few lines later, so the window covers the creation
+                // expression plus the next few lines.
+                let window: Vec<&str> = production
+                    .lines()
+                    .skip(index.saturating_sub(1))
+                    .take(8)
+                    .collect();
+                assert!(
+                    window
+                        .iter()
+                        .any(|line| line.contains("apply_test_webview2_args")),
+                    "{}:{} creates a webview without apply_test_webview2_args, so the test hook would open it with different browser arguments",
+                    path.file_name().unwrap_or_default().to_string_lossy(),
+                    index + 1
+                );
+            }
+        }
+        assert!(sites >= 8, "expected every webview creation site to be scanned, found {sites}");
     }
 
     #[test]
