@@ -30,12 +30,25 @@ const LANG_LABELS = { en: 'English', es: 'Español' };
  * Published gallery dimensions. Full mode fills the capture machine's work
  * area and Tauri capabilities forbid resizing from the frontend, so the main
  * pairs publish at their captured size; compact is seeded and publishes at
- * the logged 640x460.
+ * the logged 640x460, and the tray-menu pair composites the real popup over
+ * the gallery backdrop at 1060x680.
  */
 export const PUBLISH = {
   main: { width: 1520, height: 876 },
   'main-light': { width: 1520, height: 876 },
   compact: { width: 640, height: 460 },
+  'tray-menu': { width: 1060, height: 680 },
+};
+/** Title block of the tray-menu gallery composite, per capture language. */
+const TRAY_TEXTS = {
+  en: {
+    title: 'CyberPaste System Tray Menu',
+    subtitle: 'Pause capture, quick lock, scheduled notification silencing, and global shortcut (Alt+Shift+V)',
+  },
+  es: {
+    title: 'Menú en la bandeja del sistema de CyberPaste',
+    subtitle: 'Pausa de captura, bloqueo rápido, silenciado programado de avisos y acceso directo (Alt+Shift+V)',
+  },
 };
 /** Transparent windows flatten over the app's own backdrop tokens. */
 const CANVAS_DARK = '#0d0f17';
@@ -398,6 +411,138 @@ async function captureCompactView(lang, outDir, manifest, webpOut) {
   if (webpOut) await exportWebsiteWebp(file, webpOut, 'compact', lang);
 }
 
+async function captureTrayView(lang, outDir, manifest, webpOut) {
+  const sharp = (await import('sharp')).default;
+  const host = await attach(isMainUrl);
+  // The gallery shot shows the marketed Alt+Shift+V badge; the seeded
+  // profile defaults to Ctrl+Shift+V, so set it before opening the tray.
+  await host.evaluate(`(async () => {
+    const settings = await window.__TAURI__.core.invoke('get_settings');
+    settings.hotkey = 'Alt+Shift+V';
+    try { await window.__TAURI__.core.invoke('save_settings', { settings }); }
+    catch { await window.__TAURI__.core.invoke('save_settings', settings); }
+    return true;
+  })()`);
+  await new Promise((r) => setTimeout(r, 800));
+  await host.evaluate(`(async () => {
+    try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
+    return true;
+  })()`);
+  await new Promise((r) => setTimeout(r, 300));
+  // Anchor left of center so the placement puts the flyout right of the card.
+  const anchor = await host.evaluate(`(() => {
+    const dpr = window.devicePixelRatio || 1;
+    return {
+      x: Math.round(window.screen.availWidth * 0.25 * dpr),
+      y: Math.round(window.screen.availHeight * 0.45 * dpr),
+    };
+  })()`);
+  const opened = await host.evaluate(`(async () => {
+    try {
+      await window.__TAURI__.core.invoke('debug_show_tray_menu', { anchorX: ${anchor.x}, anchorY: ${anchor.y} });
+      return 'ok';
+    } catch (error) {
+      return String(error && error.message ? error.message : error);
+    }
+  })()`);
+  if (opened !== 'ok') throw new Error(`Capture assertion failed: debug_show_tray_menu refused (${opened}).`);
+  const tray = await attach((url) => url.includes('window=tray_menu'));
+  await waitForDocument(tray, 'document.readyState === "complete"', 'the tray menu load');
+  await waitForDocument(tray, `!!document.querySelector('[data-flyout-trigger="pauseNotifications"]')`, 'the tray menu rows');
+  // The stage stays invisible until the ready handshake reveals it; hover
+  // only lands once the rows are actually hit-testable.
+  await waitForDocument(tray, `(() => {
+    const t = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
+    if (!t) return false;
+    const r = t.getBoundingClientRect();
+    return r.width > 0 && getComputedStyle(t).visibility !== 'hidden';
+  })()`, 'the tray stage reveal');
+  const point = await tray.evaluate(`(() => {
+    const r = document.querySelector('[data-flyout-trigger="pauseNotifications"]').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  await tray.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+  // React synthesizes mouseenter from mouseover at the root; dispatch too in
+  // case the synthetic input path does not reach the mounted tree.
+  await tray.evaluate(`document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+  // The first hover can race the tray ready handshake, so re-dispatch until
+  // the flyout actually opens instead of trusting a single mouseover.
+  let flyoutOpen = false;
+  for (let attempt = 0; attempt < 20 && !flyoutOpen; attempt++) {
+    await tray.evaluate(`document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+    await new Promise((r) => setTimeout(r, 500));
+    flyoutOpen = await tray
+      .evaluate(`document.querySelector('[role="menu"][aria-hidden="false"]') !== null`)
+      .catch(() => false);
+  }
+  if (!flyoutOpen) {
+    const dump = await tray.evaluate(`(() => {
+      const trigger = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
+      const r = trigger.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const panels = [...document.querySelectorAll('[role="menu"]')].map((p) => p.getAttribute('aria-hidden') + ':' + String(p.className).slice(0, 40));
+      return {
+        href: location.href,
+        visibility: document.visibilityState,
+        hovered: trigger?.matches(':hover') ?? null,
+        hit: hit ? (hit.getAttribute('data-flyout-trigger') || hit.tagName) : null,
+        expanded: trigger?.getAttribute('aria-expanded') ?? null,
+        panels,
+      };
+    })()`).catch(() => null);
+    throw new Error(`Capture assertion failed: the Pause Notifications tray flyout never appeared (diagnostics: ${JSON.stringify(dump)}).`);
+  }
+  await new Promise((r) => setTimeout(r, 450));
+  // SUITE-CAPTURES: the flyout must sit aligned with the row that opened it
+  // (clamped inside its slot), never floating at the card edge. Measured on
+  // the same basis the app positions with: its inline top and offsetHeight.
+  await assertScene(tray, () => {
+    const trigger = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
+    const panel = document.querySelector('[role="menu"][aria-hidden="false"]');
+    if (!trigger || !panel || !panel.parentElement) return { ok: false, why: 'the Pause Notifications flyout or its trigger is missing' };
+    const slotRect = panel.parentElement.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const maxTop = Math.max(0, slotRect.height - panel.offsetHeight);
+    const expected = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+    const actual = panel.style.top ? parseFloat(panel.style.top) : null;
+    if (actual === null) return { ok: false, why: 'the flyout was not positioned at its trigger row' };
+    if (Math.abs(actual - expected) > 2) return { ok: false, why: `the Pause Notifications flyout top is ${actual}px, expected ${expected}px` };
+    return { ok: true };
+  }, 'tray flyout alignment');
+  const { data } = await tray.send('Page.captureScreenshot', { format: 'png', omitBackground: true });
+  const shot = Buffer.from(data, 'base64');
+  const target = PUBLISH['tray-menu'];
+  const trimmed = await sharp(shot).trim().png().toBuffer({ resolveWithObject: true });
+  const scale = Math.min(900 / trimmed.info.width, 545 / trimmed.info.height, 1);
+  let layer = sharp(trimmed.data);
+  if (scale < 1) {
+    layer = layer.resize(Math.round(trimmed.info.width * scale), Math.round(trimmed.info.height * scale), { kernel: 'lanczos3' });
+  }
+  const layerBuffer = await layer.png().toBuffer({ resolveWithObject: true });
+  const { title, subtitle } = TRAY_TEXTS[lang];
+  const backdrop = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${target.width}" height="${target.height}" viewBox="0 0 ${target.width} ${target.height}">`
+    + `<defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="rgba(126,166,255,0.05)" stroke-width="1"/></pattern>`
+    + `<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(38,140,165,0.20)"/><stop offset="100%" stop-color="rgba(38,140,165,0)"/></radialGradient></defs>`
+    + `<rect width="${target.width}" height="${target.height}" fill="#070b13"/>`
+    + `<rect width="${target.width}" height="${target.height}" fill="url(#grid)"/>`
+    + `<ellipse cx="${target.width * 0.68}" cy="${target.height * 0.44}" rx="340" ry="240" fill="url(#glow)"/>`
+    + `<text x="${target.width / 2}" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#eef3fa">${title}</text>`
+    + `<text x="${target.width / 2}" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8fa0b3">${subtitle}</text>`
+    + `</svg>`,
+    'utf-8',
+  );
+  const png = path.join(outDir, `tray-menu-${lang}.png`);
+  await sharp(backdrop)
+    .composite([{ input: layerBuffer.data, left: Math.round((target.width - layerBuffer.info.width) / 2), top: 108 }])
+    .png()
+    .toFile(png);
+  const stat = fs.statSync(png);
+  manifest.push({ file: `tray-menu-${lang}.png`, lang, view: 'tray-menu', bytes: stat.size });
+  console.log(`Captured tray-menu-${lang}.png (${Math.round(stat.size / 1024)} KB)`);
+  if (webpOut) await exportWebsiteWebp(png, webpOut, 'tray-menu', lang);
+}
+
 async function captureLang(lang, outDir, manifest, webpOut) {
   // One launch per language: onboarding seeds the sample clips and the app
   // lands in full mode; the Light twin and the compact bar then happen
@@ -434,6 +579,7 @@ async function captureLang(lang, outDir, manifest, webpOut) {
   await session.evaluate(`window.__TAURI__.core.invoke('toggle_view_mode')`);
   await new Promise((r) => setTimeout(r, 1600));
   await captureCompactView(lang, outDir, manifest, webpOut);
+  await captureTrayView(lang, outDir, manifest, webpOut);
   killApp();
 }
 

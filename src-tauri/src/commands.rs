@@ -6389,6 +6389,13 @@ pub async fn show_tray_menu_at(app: AppHandle, anchor_x: i32, anchor_y: i32) -> 
     show_tray_menu_fast(&app, anchor_x, anchor_y)
 }
 
+/// Debug-only: position + show the tray popup at the given physical anchor,
+/// for capture tooling (mirrors Clock's debug_show_tray_menu).
+#[tauri::command]
+pub async fn debug_show_tray_menu(app: AppHandle, anchor_x: i32, anchor_y: i32) -> Result<(), String> {
+    show_tray_menu_at(app, anchor_x, anchor_y).await
+}
+
 /// Pre-create the tray menu window (hidden) shortly after app start so the first right-click
 /// doesn't pay the WebView2 creation cost. Safe after suspend/resume: recreates if destroyed.
 pub async fn warm_tray_menu(app: AppHandle) -> Result<(), String> {
