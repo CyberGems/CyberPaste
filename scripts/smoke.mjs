@@ -279,6 +279,33 @@ if (APP === 'CyberPaste') {
   if (!/reset_view_on_paste:\s*true/.test(modelsSource)) {
     problems.push('search/view reset must be enabled by default');
   }
+  const titlebarHook = fs.readFileSync('frontend/src/hooks/useTitlebarNarrow.ts', 'utf8');
+  const controlBarSource = fs.readFileSync('frontend/src/components/ControlBar.tsx', 'utf8');
+  const compactViewSource = fs.readFileSync('frontend/src/components/CompactView.tsx', 'utf8');
+  const titlebarCss = fs.readFileSync('frontend/src/index.css', 'utf8');
+  if (!titlebarHook.includes('needed > bar.clientWidth') ||
+      !titlebarHook.includes('hysteresis')) {
+    problems.push('titlebar collapse must stay measured against the bar width, with hysteresis');
+  }
+  if (!controlBarSource.includes('useTitlebarNarrow(') ||
+      !compactViewSource.includes('useTitlebarNarrow(')) {
+    problems.push('both titlebars must use the measured overflow hook');
+  }
+  if (!/\.titlebar-narrow \.titlebar-secondary-action/.test(titlebarCss)) {
+    problems.push('narrow titlebars must keep hiding only the secondary actions');
+  }
+  const settingsPanelSource = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
+  for (const tab of ['general', 'clipboard', 'security', 'folders', 'full', 'achievements', 'compact', 'ai', 'notifications', 'maintenance']) {
+    if (!settingsPanelSource.includes(`aria-controls="settings-panel-${tab}"`) ||
+        !settingsPanelSource.includes(`tab="${tab}"`)) {
+      problems.push(`settings tab ${tab} must control its own tabpanel`);
+    }
+  }
+  if (!settingsPanelSource.includes('role="tabpanel"') ||
+      !settingsPanelSource.includes('id={`settings-panel-${tab}`}') ||
+      !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')) {
+    problems.push('settings tabs must render one tabpanel per tab (APG pattern)');
+  }
 }
 
 const skip = new Set(['node_modules', 'dist', 'target', 'bin', 'obj', '.git', 'artifacts']);
@@ -364,3 +391,14 @@ execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inherit' });
+
+if (APP === 'CyberPaste') {
+  // Runtime GUI regression (scripts/check-titlebar-overflow.mjs) launches a
+  // window over CDP, so it never runs in headless CI. Opt in locally with
+  // CYBERPASTE_GUI_CHECKS=1; the static guards above always run.
+  if (process.env.CYBERPASTE_GUI_CHECKS) {
+    execFileSync(process.execPath, ['scripts/check-titlebar-overflow.mjs'], { stdio: 'inherit' });
+  } else {
+    console.log('Skipping GUI titlebar-overflow check (set CYBERPASTE_GUI_CHECKS=1 to run it).');
+  }
+}

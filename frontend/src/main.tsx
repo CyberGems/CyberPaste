@@ -1,4 +1,5 @@
 import ReactDOM from 'react-dom/client';
+import { MotionConfig } from 'framer-motion';
 import App from './App';
 import { SettingsWindow } from './windows/SettingsWindow';
 import { OnboardingWindow } from './windows/OnboardingWindow';
@@ -30,21 +31,23 @@ if (windowLabel === 'image_viewer') {
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  windowLabel === 'onboarding' ? (
-    <OnboardingWindow />
-  ) : windowLabel === 'settings' ? (
-    <SettingsWindow />
-  ) : windowLabel === 'about' ? (
-    <AboutWindow />
-  ) : windowLabel === 'toast' ? (
-    <ToastWindow />
-  ) : windowLabel === 'image_viewer' ? (
-    <ImageViewerWindow />
-  ) : windowLabel === 'tray_menu' ? (
-    <TrayMenuWindow />
-  ) : windowLabel === 'tray_pin_tip' ? (
-    <TrayPinTipWindow />
-  ) : (
-    <App />
-  )
+  <MotionConfig reducedMotion="user">
+    {windowLabel === 'onboarding' ? (
+      <OnboardingWindow />
+    ) : windowLabel === 'settings' ? (
+      <SettingsWindow />
+    ) : windowLabel === 'about' ? (
+      <AboutWindow />
+    ) : windowLabel === 'toast' ? (
+      <ToastWindow />
+    ) : windowLabel === 'image_viewer' ? (
+      <ImageViewerWindow />
+    ) : windowLabel === 'tray_menu' ? (
+      <TrayMenuWindow />
+    ) : windowLabel === 'tray_pin_tip' ? (
+      <TrayPinTipWindow />
+    ) : (
+      <App />
+    )}
+  </MotionConfig>
 );

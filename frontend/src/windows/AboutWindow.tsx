@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Copy,
   Github,
-  Gem,
   Heart,
   Star,
   Info,
@@ -42,12 +41,8 @@ const SUITE_URL = 'https://cybergems.org/#apps';
 const HEART_COLOR = '#F43F5E';
 
 function pickRecommendedSuiteApps() {
-  const apps = [...RECOMMENDED_SUITE_APPS];
-  for (let index = apps.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [apps[index], apps[randomIndex]] = [apps[randomIndex], apps[index]];
-  }
-  return apps.slice(0, 5);
+  // Stable order: positions stay learnable between visits.
+  return RECOMMENDED_SUITE_APPS.slice(0, 5);
 }
 
 function BugIcon({ size = 15 }: { size?: number }) {
@@ -164,15 +159,15 @@ export function AboutWindow() {
   const handleCopyDiagnosticInfo = async () => {
     if (!settings) return;
 
-    const diagnosticInfo = [
-      `CyberPaste ${appVersion || 'unknown'}`,
-      `Platform: ${navigator.platform || 'unknown'}`,
-      `User agent: ${navigator.userAgent}`,
-      `Language: ${settings.language || 'system'}`,
-      `Theme: ${settings.theme || 'unknown'}`,
-      `Portable build: ${IS_PORTABLE_BUILD ? 'yes' : 'no'}`,
-      `Device pixel ratio: ${window.devicePixelRatio}`,
-    ].join('\n');
+    const diagnosticInfo = t('settings.aboutDiagnosticInfo', {
+      version: appVersion || 'unknown',
+      platform: navigator.platform || 'unknown',
+      userAgent: navigator.userAgent,
+      language: settings.language || 'system',
+      theme: settings.theme || 'unknown',
+      portable: IS_PORTABLE_BUILD ? t('common.yes') : t('common.no'),
+      dpr: window.devicePixelRatio,
+    });
 
     try {
       await navigator.clipboard.writeText(diagnosticInfo);
@@ -376,7 +371,7 @@ export function AboutWindow() {
                         type="button"
                         onClick={() => openUrl(app.site).catch(console.error)}
                         aria-label={`${app.name}: ${t(suiteTaglineKey(app.slug))}`}
-                        className="group flex h-11 w-11 items-center justify-center rounded-lg border border-border/80 bg-card p-1 opacity-50 transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:opacity-100"
+                        className="group flex h-11 w-11 items-center justify-center rounded-lg border border-border/80 bg-card p-1 opacity-50 transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <img
                           src={app.icon}
@@ -404,7 +399,7 @@ export function AboutWindow() {
 
         <footer className="flex items-center justify-between border-t border-border bg-black/5 px-[18px] py-2.5">
           <span className="text-[10px] font-semibold text-muted-foreground">
-            © 2026{' '}
+            © {new Date().getFullYear()}{' '}
             <button
               type="button"
               onClick={() => openUrl(WEBSITE_URL).catch(console.error)}
@@ -416,16 +411,6 @@ export function AboutWindow() {
             </button>
           </span>
           <div className="flex items-center gap-1">
-            <Tooltip label={t('settings.aboutWebsiteTooltip')} placement="top">
-              <button
-                type="button"
-                aria-label={t('settings.aboutWebsiteTooltip')}
-                onClick={() => openUrl(WEBSITE_URL).catch(console.error)}
-                className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <Gem size={15} strokeWidth={1.5} />
-              </button>
-            </Tooltip>
             <Tooltip label={t('settings.aboutDocsTooltip')} placement="top">
               <button
                 type="button"

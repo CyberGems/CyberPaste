@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
+import { EnterGlyph, EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import { dismissAllTooltips } from './Tooltip';
 
 interface UndoWarningDialogProps {
@@ -46,6 +46,8 @@ export function UndoWarningDialog({
     }
   }, [attentionTrigger, triggerShake]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen });
   useModalKeys({
     enabled: isOpen,
     onEsc: onKeepOpen,
@@ -64,6 +66,8 @@ export function UndoWarningDialog({
       className="fixed inset-0 z-[115] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm duration-200 animate-in fade-in"
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="undo-warning-dialog-title"

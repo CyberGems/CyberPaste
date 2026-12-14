@@ -19,7 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
-import { ClipboardItem, FolderItem, CLIP_TYPE_LABELS, type ClipType } from '../types';
+import { ClipboardItem, FolderItem } from '../types';
 import { resolveImageSrc } from '../utils/image';
 import { dateFnsLocale } from '../i18n/languages';
 import Tooltip from './Tooltip';
@@ -59,7 +59,7 @@ interface ClipDetailPanelProps {
 
 const DetailRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <div className="flex flex-col gap-0.5">
-    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 dark:text-white/40">
+    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 darkface:text-white/40">
       {label}
     </span>
     {value}
@@ -88,6 +88,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
   const { t, i18n } = useTranslation();
   const [loadedClip, setLoadedClip] = useState<ClipboardItem | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [imageZoom, setImageZoom] = useState(1);
   const [isImagePanning, setIsImagePanning] = useState(false);
   const imageViewportRef = useRef<HTMLDivElement>(null);
@@ -165,6 +166,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
   const clipContent = clip?.content;
   useEffect(() => {
     setLoadedClip(null);
+    setPreviewFailed(false);
     if (clipId == null || clipContent) {
       setIsPreviewLoading(false);
       return;
@@ -177,7 +179,10 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
         if (!cancelled) setLoadedClip(fullClip);
       })
       .catch((error) => {
-        if (!cancelled) console.warn('Clip detail preview unavailable:', error);
+        if (!cancelled) {
+          console.warn('Clip detail preview unavailable:', error);
+          setPreviewFailed(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setIsPreviewLoading(false);
@@ -216,11 +221,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
     }
     return previewClip.preview.split('\n').filter(Boolean);
   })();
-  const clipTypeLabel = clip
-    ? t(`clipType.${clip.clip_type}`, {
-        defaultValue: CLIP_TYPE_LABELS[clip.clip_type as ClipType] || clip.clip_type.toUpperCase(),
-      })
-    : '';
+  const clipTypeLabel = clip ? t(`clipType.${clip.clip_type}`, {}) : '';
   const pinLabel = clip
     ? pinDisabled
       ? t('toasts.cannotPinLatestClip')
@@ -239,11 +240,11 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       onDragStartCapture={(event) => event.preventDefault()}
-      className="my-2 mr-2 flex min-h-0 w-72 shrink-0 select-none flex-col overflow-hidden rounded-xl border border-border/80 bg-card/95 text-foreground shadow-2xl backdrop-blur-md dark:border-white/10"
+      className="clip-detail-panel my-2 mr-2 flex min-h-0 w-72 shrink-0 select-none flex-col overflow-hidden rounded-xl border border-border/80 bg-card/95 text-foreground shadow-2xl backdrop-blur-md darkface:border-white/10"
     >
       {/* Header */}
-      <div className="flex items-center gap-1 border-b border-border/60 bg-muted/40 px-2 py-2 dark:border-white/5 dark:bg-black/25">
-        <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-[0.12em] text-primary dark:text-cyan-300">
+      <div className="flex items-center gap-1 border-b border-border/60 bg-muted/40 px-2 py-2 darkface:border-white/5 darkface:bg-black/25">
+        <span className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-[0.12em] text-primary darkface:text-cyan-300">
           {isMultiSelect && clip
             ? t('compact.bulkCount', { count: selectedCount })
             : clip && slotNumber
@@ -263,8 +264,8 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
             aria-label={t('detailPanel.previousClip')}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
               clip && canNavigatePrevious
-                ? 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white'
-                : 'cursor-not-allowed text-muted-foreground/25 dark:text-white/15'
+                ? 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
+                : 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
             }`}
           >
             <ChevronLeft size={14} />
@@ -283,8 +284,8 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
             aria-label={t('detailPanel.nextClip')}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
               clip && canNavigateNext
-                ? 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white'
-                : 'cursor-not-allowed text-muted-foreground/25 dark:text-white/15'
+                ? 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
+                : 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
             }`}
           >
             <ChevronRight size={14} />
@@ -293,7 +294,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white"
           aria-label={t('common.close')}
         >
           <X size={14} />
@@ -307,17 +308,17 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
             <div
               data-el="clip-detail-preview"
               data-preview-zoom={previewZoom}
-              className="overflow-hidden rounded-lg border border-border/60 bg-muted/20 dark:border-white/5 dark:bg-black/20"
+              className="overflow-hidden rounded-lg border border-border/60 bg-muted/20 darkface:border-white/5 darkface:bg-black/20"
             >
-              <div className="flex items-center justify-between border-b border-border/50 px-2 py-1 dark:border-white/5">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 dark:text-white/40">
+              <div className="flex items-center justify-between border-b border-border/50 px-2 py-1 darkface:border-white/5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 darkface:text-white/40">
                   {t('detailPanel.preview')}
                 </span>
                 <div className="flex items-center gap-1">
                   {!isMultiSelect && canZoom && (
                     <div
                       data-el="clip-detail-zoom-controls"
-                      className="flex items-center rounded-md border border-border/50 bg-card/60 dark:border-white/5 dark:bg-black/20"
+                      className="flex items-center rounded-md border border-border/50 bg-card/60 darkface:border-white/5 darkface:bg-black/20"
                     >
                       <Tooltip label={t('common.zoomOut')} placement="left">
                         <button
@@ -326,10 +327,10 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                           onClick={() => changePreviewZoom(-1)}
                           disabled={previewZoom <= previewZoomMin}
                           aria-label={t('common.zoomOut')}
-                          className={`flex h-5 w-5 items-center justify-center rounded-l-md transition-colors ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-l-md transition-colors ${
                             previewZoom <= previewZoomMin
-                              ? 'cursor-not-allowed text-muted-foreground/25 dark:text-white/15'
-                              : 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white'
+                              ? 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
+                              : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
                           }`}
                         >
                           <Minus size={11} />
@@ -344,8 +345,8 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                           aria-label={t('detailPanel.resetZoom')}
                           className={`h-5 min-w-10 px-1 font-mono text-[9px] tabular-nums transition-colors ${
                             previewZoom === 1
-                              ? 'cursor-not-allowed text-muted-foreground/40 dark:text-white/25'
-                              : 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white'
+                              ? 'cursor-not-allowed text-muted-foreground/40 darkface:text-white/25'
+                              : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
                           }`}
                         >
                           {Math.round(previewZoom * 100)}%
@@ -358,10 +359,10 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                           onClick={() => changePreviewZoom(1)}
                           disabled={previewZoom >= PREVIEW_ZOOM_MAX}
                           aria-label={t('common.zoomIn')}
-                          className={`flex h-5 w-5 items-center justify-center rounded-r-md transition-colors ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-r-md transition-colors ${
                             previewZoom >= PREVIEW_ZOOM_MAX
-                              ? 'cursor-not-allowed text-muted-foreground/25 dark:text-white/15'
-                              : 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white'
+                              ? 'cursor-not-allowed text-muted-foreground/25 darkface:text-white/15'
+                              : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white'
                           }`}
                         >
                           <Plus size={11} />
@@ -374,7 +375,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onPreview(clip.id)}
-                        className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
+                        className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground darkface:text-white/40 darkface:hover:bg-white/10 darkface:hover:text-white"
                         aria-label={t('contextMenu.view')}
                       >
                         <Maximize2 size={12} />
@@ -390,13 +391,13 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                     className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center"
                   >
                     <div className="relative h-12 w-14" aria-hidden="true">
-                      <div className="absolute left-0 top-2 h-9 w-12 -rotate-6 rounded-lg border border-border/70 bg-muted/40 dark:border-white/10 dark:bg-white/5" />
-                      <div className="absolute right-0 top-2 h-9 w-12 rotate-6 rounded-lg border border-border/70 bg-muted/40 dark:border-white/10 dark:bg-white/5" />
-                      <div className="absolute left-1 top-0 flex h-10 w-12 items-center justify-center rounded-lg border border-primary/30 bg-card text-primary shadow-sm dark:border-cyan-300/30 dark:text-cyan-300">
+                      <div className="absolute left-0 top-2 h-9 w-12 -rotate-6 rounded-lg border border-border/70 bg-muted/40 darkface:border-white/10 darkface:bg-white/5" />
+                      <div className="absolute right-0 top-2 h-9 w-12 rotate-6 rounded-lg border border-border/70 bg-muted/40 darkface:border-white/10 darkface:bg-white/5" />
+                      <div className="absolute left-1 top-0 flex h-10 w-12 items-center justify-center rounded-lg border border-primary/30 bg-card text-primary shadow-sm darkface:border-cyan-300/30 darkface:text-cyan-300">
                         <Layers size={20} />
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-muted-foreground dark:text-white/55">
+                    <span className="text-xs font-medium text-muted-foreground darkface:text-white/55">
                       {t('compact.bulkCount', { count: selectedCount })}
                     </span>
                   </div>
@@ -430,7 +431,9 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       ) : (
                         <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground/60">
                           <ImageIcon size={22} />
-                          {t('detailPanel.noPreview')}
+                          {previewFailed
+                            ? t('detailPanel.previewFailed')
+                            : t('detailPanel.noPreview')}
                         </span>
                       )}
                     </div>
@@ -441,14 +444,16 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       filePaths.map((path, index) => (
                         <div key={`${path}-${index}`} className="flex items-start gap-1.5">
                           <FileIcon size={12} className="mt-0.5 shrink-0 text-amber-500/80" />
-                          <span className="break-all font-mono text-[10px] leading-snug text-foreground/80 dark:text-white/75">
+                          <span className="break-all font-mono text-[10px] leading-snug text-foreground/80 darkface:text-white/75">
                             {path}
                           </span>
                         </div>
                       ))
                     ) : (
                       <span className="text-xs text-muted-foreground/60">
-                        {t('detailPanel.noPreview')}
+                        {previewFailed
+                          ? t('detailPanel.previewFailed')
+                          : t('detailPanel.noPreview')}
                       </span>
                     )}
                   </div>
@@ -457,14 +462,16 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                     {previewText ? (
                       <pre
                         data-el="clip-detail-text-preview"
-                        className="whitespace-pre-wrap break-words font-mono leading-relaxed text-foreground/85 dark:text-white/80"
+                        className="whitespace-pre-wrap break-words font-mono leading-relaxed text-foreground/85 darkface:text-white/80"
                         style={{ fontSize: `${PREVIEW_TEXT_BASE_SIZE * normalizedTextZoom}px` }}
                       >
                         {previewText}
                       </pre>
                     ) : (
                       <span className="text-xs text-muted-foreground/60">
-                        {t('detailPanel.noPreview')}
+                        {previewFailed
+                          ? t('detailPanel.previewFailed')
+                          : t('detailPanel.noPreview')}
                       </span>
                     )}
                   </div>
@@ -483,7 +490,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                 <DetailRow
                   label={t('detailPanel.type')}
                   value={
-                    <span className="inline-flex items-center gap-1.5 rounded bg-muted/80 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90 dark:bg-white/10 dark:text-white/80">
+                    <span className="inline-flex items-center gap-1.5 rounded bg-muted/80 px-1.5 py-0.5 text-[10px] font-semibold text-foreground/90 darkface:bg-white/10 darkface:text-white/80">
                       {clipTypeLabel}
                     </span>
                   }
@@ -501,7 +508,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                             className="h-3.5 w-3.5 rounded-sm object-contain"
                           />
                         )}
-                        <span className="text-xs font-medium text-foreground dark:text-white/90">
+                        <span className="text-xs font-medium text-foreground darkface:text-white/90">
                           {clip.source_app}
                         </span>
                       </span>
@@ -512,7 +519,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                 <DetailRow
                   label={t('detailPanel.created')}
                   value={
-                    <span className="text-xs text-foreground/90 dark:text-white/90">
+                    <span className="text-xs text-foreground/90 darkface:text-white/90">
                       {format(new Date(clip.created_at), 'PPpp', { locale })}
                     </span>
                   }
@@ -521,7 +528,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                 <DetailRow
                   label={t('detailPanel.folder')}
                   value={
-                    <span className="text-xs text-foreground/90 dark:text-white/90">
+                    <span className="text-xs text-foreground/90 darkface:text-white/90">
                       {clip.folder_id
                         ? folders.find((f) => f.id === clip.folder_id)?.name || clip.folder_id
                         : t('folders.mainClipboard')}
@@ -532,7 +539,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                 <DetailRow
                   label={t('detailPanel.size')}
                   value={
-                    <span className="font-mono text-xs text-foreground/90 dark:text-white/90">
+                    <span className="font-mono text-xs text-foreground/90 darkface:text-white/90">
                       {formatBytes(clip.content_length)}
                     </span>
                   }
@@ -542,7 +549,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                   <DetailRow
                     label={t('detailPanel.pinned')}
                     value={
-                      <span className="text-xs font-semibold text-primary dark:text-cyan-300">
+                      <span className="text-xs font-semibold text-primary darkface:text-cyan-300">
                         {t('common.yes')}
                       </span>
                     }
@@ -557,10 +564,10 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                       if (!p?.ocr_text) return null;
                       return (
                         <div>
-                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 dark:text-white/40">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 darkface:text-white/40">
                             {t('detailPanel.extractedText')}
                           </div>
-                          <div className="max-h-24 overflow-y-auto whitespace-pre-wrap rounded border border-border/60 bg-muted/40 p-2 text-[10px] leading-snug text-foreground/80 dark:border-white/5 dark:bg-black/30 dark:text-white/70">
+                          <div className="max-h-24 overflow-y-auto whitespace-pre-wrap rounded border border-border/60 bg-muted/40 p-2 text-[10px] leading-snug text-foreground/80 darkface:border-white/5 darkface:bg-black/30 darkface:text-white/70">
                             {p.ocr_text.substring(0, 250)}
                             {p.ocr_text.length > 250 && '…'}
                           </div>
@@ -583,7 +590,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
 
       {/* Footer actions */}
       {clip && (
-        <div className="flex items-center justify-around border-t border-border/60 bg-muted/40 px-2 py-2 dark:border-white/5 dark:bg-black/25">
+        <div className="flex items-center justify-around border-t border-border/60 bg-muted/40 px-2 py-2 darkface:border-white/5 darkface:bg-black/25">
           <Tooltip
             label={isMultiSelect ? t('detailPanel.copySingleOnly') : t('contextMenu.copy')}
             placement="top"
@@ -596,8 +603,8 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
               aria-label={t('contextMenu.copy')}
               className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                 isMultiSelect
-                  ? 'cursor-not-allowed text-muted-foreground/30 dark:text-white/25'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white'
+                  ? 'cursor-not-allowed text-muted-foreground/30 darkface:text-white/25'
+                  : 'text-muted-foreground hover:bg-accent hover:text-foreground darkface:text-white/50 darkface:hover:bg-white/10 darkface:hover:text-white'
               }`}
             >
               <Copy size={14} />
@@ -609,12 +616,12 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
               onClick={() => onPin(clip.id)}
               disabled={pinDisabled}
               aria-label={pinLabel}
-              className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-accent dark:hover:bg-white/10 ${
+              className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-accent darkface:hover:bg-white/10 ${
                 pinDisabled
-                  ? 'cursor-not-allowed text-muted-foreground/30 dark:text-white/25'
+                  ? 'cursor-not-allowed text-muted-foreground/30 darkface:text-white/25'
                   : clip.is_pinned
-                    ? 'text-primary dark:text-cyan-400'
-                    : 'text-muted-foreground hover:text-foreground dark:text-white/50 dark:hover:text-white'
+                    ? 'text-primary darkface:text-cyan-400'
+                    : 'text-muted-foreground hover:text-foreground darkface:text-white/50 darkface:hover:text-white'
               }`}
             >
               {clip.is_pinned ? <PinOff size={14} /> : <Pin size={14} />}
@@ -625,7 +632,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
               type="button"
               onClick={() => onDelete(clip.id)}
               aria-label={t('contextMenu.delete')}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-rose-500/80 transition-colors hover:bg-rose-500/15 hover:text-rose-600 dark:text-rose-400/70 dark:hover:text-rose-300"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-rose-500/80 transition-colors hover:bg-rose-500/15 hover:text-rose-600 darkface:text-rose-400/70 darkface:hover:text-rose-300"
             >
               <Trash2 size={14} />
             </button>

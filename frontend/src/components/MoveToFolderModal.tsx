@@ -49,6 +49,9 @@ import { clsx } from 'clsx';
 import { FolderItem } from '../types';
 import { useTranslation } from 'react-i18next';
 import Tooltip from './Tooltip';
+import { useDialogFocusTrap } from './ModalActions';
+import { ContextMenu } from './ContextMenu';
+import { useDelegatedTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 
 const IconMap: Record<string, LucideIcon> = {
   Zap,
@@ -168,6 +171,11 @@ export const MoveToFolderModal: React.FC<MoveToFolderModalProps> = ({
     [filtered, onSelect, onClose]
   );
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  // initialFocus stays 'none': the effect below already focuses the filter.
+  useDialogFocusTrap(panelRef, { enabled: isOpen, initialFocus: 'none' });
+  const textFieldMenu = useDelegatedTextFieldContextMenu();
+
   useEffect(() => {
     if (!isOpen) return;
     setQuery('');
@@ -235,8 +243,10 @@ export const MoveToFolderModal: React.FC<MoveToFolderModalProps> = ({
     <div
       className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4"
       onClick={onClose}
+      onContextMenu={textFieldMenu.onContextMenu}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="copy-folder-title"
@@ -354,6 +364,14 @@ export const MoveToFolderModal: React.FC<MoveToFolderModalProps> = ({
           {t('folders.copyToFolderHint')}
         </div>
       </div>
+      {textFieldMenu.menuPos && (
+        <ContextMenu
+          x={textFieldMenu.menuPos.x}
+          y={textFieldMenu.menuPos.y}
+          options={textFieldMenu.options}
+          onClose={textFieldMenu.closeMenu}
+        />
+      )}
     </div>
   );
 };

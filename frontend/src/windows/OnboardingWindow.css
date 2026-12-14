@@ -122,9 +122,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 146px;
+  min-width: 146px;
   margin-bottom: 26px;
   flex-shrink: 0;
+}
+.onboarding-progress-text {
+  margin-left: 2px;
+  white-space: nowrap;
+  font-size: 11px;
+  color: hsl(var(--foreground) / 0.65);
 }
 .onboarding-progress button {
   display: flex;
@@ -258,14 +264,22 @@
 .onboarding-tint {
   position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
+  gap: 4px;
+  width: 58px;
+  min-height: 58px;
+  padding: 6px 2px;
   border: 1px solid hsl(var(--border));
-  border-radius: 50%;
+  border-radius: 12px;
   background: hsl(var(--card));
+}
+.onboarding-tint-name {
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: center;
+  color: hsl(var(--foreground) / 0.75);
 }
 .onboarding-tint[aria-checked='true'] {
   border-color: hsl(var(--primary) / 0.7);
@@ -283,7 +297,9 @@
 }
 .onboarding-tint .choice-check {
   position: absolute;
-  inset: 0;
+  top: 7px;
+  left: 0;
+  right: 0;
   margin: auto;
   color: #0b0d12;
 }
@@ -559,6 +575,8 @@
   display: grid;
   height: 100dvh;
   place-items: center;
+  align-content: center;
+  gap: 10px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }

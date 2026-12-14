@@ -30,7 +30,7 @@ impl OnboardingDraft {
         if !crate::i18n_languages::is_shipped(&self.language)
             || !["cyberpaste", "dark", "light", "system"].contains(&self.theme.as_str())
             || !["compact", "full"].contains(&self.view_mode.as_str())
-            || self.step > 2
+            || self.step > 3
             || !self.tint.chars().all(|c| c.is_ascii_lowercase())
             || self.tint.len() > 16
         {
@@ -252,7 +252,7 @@ pub async fn finish_onboarding(
     let settings = manager.get();
     let first_run = !settings.onboarding_completed;
     if first_run {
-        if settings.onboarding_step != 2 {
+        if settings.onboarding_step != 3 {
             return Err("Onboarding is not ready to finish".into());
         }
         let draft = OnboardingDraft {
@@ -260,7 +260,7 @@ pub async fn finish_onboarding(
             theme: settings.theme.clone(),
             tint: settings.tint.clone(),
             view_mode: settings.view_mode.clone(),
-            step: 2,
+            step: 3,
             include_samples: settings.onboarding_samples,
         };
         let saved = commit_profile(
@@ -320,7 +320,7 @@ mod tests {
             theme: "light".into(),
             tint: "cyan".into(),
             view_mode: "compact".into(),
-            step: 2,
+            step: 3,
             include_samples: samples,
         }
     }

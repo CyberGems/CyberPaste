@@ -1,5 +1,6 @@
 import { X, Copy, Download, Check } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
+import { useDialogFocusTrap } from './ModalActions';
 import { toast } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
@@ -15,18 +16,8 @@ export function AiResultDialog({ isOpen, title, content, onClose }: AiResultDial
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown, true);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [isOpen, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen, onEscape: onClose });
 
   const handleCopy = async () => {
     try {
@@ -67,12 +58,21 @@ export function AiResultDialog({ isOpen, title, content, onClose }: AiResultDial
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="flex h-[80vh] w-[90vw] max-w-2xl flex-col overflow-hidden rounded-2xl border border-primary/30 bg-background/95 shadow-[0_0_30px_rgba(109,40,217,0.15)] backdrop-blur-md">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-result-dialog-title"
+        tabIndex={-1}
+        className="flex h-[80vh] w-[90vw] max-w-2xl flex-col overflow-hidden rounded-2xl border border-primary/30 bg-background/95 shadow-[0_0_30px_rgba(109,40,217,0.15)] backdrop-blur-md"
+      >
         {/* Top Cyber Accent Line */}
         <div className="h-[2px] w-full bg-gradient-to-r from-cyan-500 via-primary to-purple-600" />
 
         <div className="flex items-center justify-between border-b border-primary/10 p-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 id="ai-result-dialog-title" className="text-lg font-semibold">
+            {title}
+          </h2>
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopy}
@@ -98,7 +98,7 @@ export function AiResultDialog({ isOpen, title, content, onClose }: AiResultDial
           </div>
         </div>
         <div className="custom-scrollbar flex-1 overflow-y-auto p-6">
-          <div className="prose dark:prose-invert cyberpaste:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
+          <div className="prose darkface:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
             {content}
           </div>
         </div>

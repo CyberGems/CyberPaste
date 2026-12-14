@@ -71,6 +71,7 @@ import { useSmoothWheelScroll } from '../hooks/useSmoothWheelScroll';
 import { TITLEBAR_HOTKEYS } from '../hooks/useKeyboard';
 import { useClipboardMonitoring } from '../hooks/useClipboardMonitoring';
 import { useRotatingIndex } from '../hooks/useRotatingIndex';
+import { useTitlebarNarrow } from '../hooks/useTitlebarNarrow';
 import {
   TITLEBAR_BTN_DANGER,
   TITLEBAR_BTN_IDLE,
@@ -230,7 +231,7 @@ const FolderTabButton: React.FC<FolderTabButtonProps> = ({
         onMouseEnter={() => onMouseEnter(folder.id)}
         data-selected={isSelected}
         className={clsx(
-          'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+          'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           isFlashing && 'folder-double-flash',
           isSelected && dragTargetFolderId === undefined
             ? 'border-transparent bg-primary/15 font-semibold text-foreground'
@@ -652,6 +653,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   const titleBarLeadingRef = useRef<HTMLDivElement>(null);
   const titleBarTrailingRef = useRef<HTMLDivElement>(null);
   const [hudMaxWidth, setHudMaxWidth] = useState<number | null>(null);
+  // Secondary actions only yield when the groups truly overflow the bar.
+  const titlebarNarrow = useTitlebarNarrow(titleBarRef, titleBarLeadingRef, titleBarTrailingRef);
 
   // The pill is anchored to the real centre of the titlebar. A flex-1 slot
   // would centre it between the logo and the (much wider) button group, which
@@ -705,7 +708,10 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       <div
         ref={titleBarRef}
         data-el="full-titlebar"
-        className="relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm"
+        className={clsx(
+          'relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm',
+          titlebarNarrow && 'titlebar-narrow'
+        )}
       >
         <HudKeyframes />
         {titleBarAnimationEnabled && (
@@ -737,7 +743,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               onClick={() => invoke('open_about').catch(console.error)}
             >
               <img src="/logo.png" alt="" className="h-5 w-5 object-contain" />
-              <span className="text-sm font-bold leading-5 tracking-tight text-foreground">
+              <span className="titlebar-brand-label text-sm font-bold leading-5 tracking-tight text-foreground">
                 CyberPaste
               </span>
             </button>
@@ -792,7 +798,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               <button
                 type="button"
                 onClick={onLockNow}
-                className={clsx(headerBtnClass, 'focus:outline-none')}
+                className={clsx(headerBtnClass, 'titlebar-secondary-action focus:outline-none')}
               >
                 <Lock size={15} />
               </button>
@@ -809,7 +815,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               aria-label={isPaused ? t('common.resumeMonitoring') : t('common.pauseMonitoring')}
               className={clsx(
                 TITLEBAR_ICON_BUTTON,
-                'h-8 w-8 rounded-lg',
+                'titlebar-secondary-action h-8 w-8 rounded-lg',
                 isPaused ? TITLEBAR_BTN_ON_AMBER : TITLEBAR_BTN_IDLE
               )}
             >
@@ -818,7 +824,10 @@ export const ControlBar: React.FC<ControlBarProps> = ({
           </Tooltip>
 
           <Tooltip label={hintWithHotkey(t, hints.settings)} placement="bottom">
-            <button onClick={onMoreClick} className={headerBtnClass}>
+            <button
+              onClick={onMoreClick}
+              className={clsx(headerBtnClass, 'titlebar-secondary-action')}
+            >
               <Settings size={15} />
             </button>
           </Tooltip>
@@ -982,7 +991,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     data-folder-id="clipboard"
                     data-selected={highlightedFolderId === null}
                     className={clsx(
-                      'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-0',
+                      'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 text-[12px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                       isClipboardFlashing && 'folder-double-flash',
                       highlightedFolderId === null && dragTargetFolderId === undefined
                         ? 'border-transparent bg-primary/15 font-semibold text-foreground'
@@ -1106,7 +1115,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     name="cyberpaste-search"
                     id="search-input"
                     data-clip-search
-                    aria-haspopup="menu"
+                    aria-haspopup="listbox"
+                    aria-controls="search-history-listbox"
                     aria-label={isEmojiMode ? t('emoji.searchPlaceholder') : t('common.search')}
                     placeholder={isEmojiMode ? t('emoji.searchPlaceholder') : undefined}
                     autoComplete="off"
@@ -1148,9 +1158,11 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     className="flex min-w-0 max-w-[45%] shrink-0 cursor-text items-center gap-1 whitespace-nowrap text-[10px] font-medium text-muted-foreground/70"
                   >
                     <span className="shrink-0">{t('common.searchIn')}</span>
-                    <span className="min-w-0 truncate text-primary/80">
-                      {isEmojiMode ? 'Emojis' : currentFolderName}
-                    </span>
+                    <Tooltip label={currentFolderName} placement="bottom" disabled={isEmojiMode}>
+                      <span className="min-w-0 truncate text-primary/80">
+                        {isEmojiMode ? t('common.emojis') : currentFolderName}
+                      </span>
+                    </Tooltip>
                   </label>
                 </div>
                 <Tooltip
@@ -1162,7 +1174,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                       e.stopPropagation();
                       onSearchClick();
                     }}
-                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <X size={14} />
                   </button>

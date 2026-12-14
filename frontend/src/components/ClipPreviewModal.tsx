@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { X, Code, Copy, Check, Download, Loader2, File as LucideFile } from 'lucide-react';
@@ -8,6 +8,7 @@ import Tooltip from './Tooltip';
 import type { ClipboardItem } from '../types';
 import { toast } from '../utils/toast';
 import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
+import { useDialogFocusTrap } from './ModalActions';
 
 interface ClipPreviewModalProps {
   isOpen: boolean;
@@ -61,14 +62,8 @@ export const ClipPreviewModal: React.FC<ClipPreviewModalProps> = ({
       .finally(() => setIsHighlighting(false));
   }, [isOpen, clip, isTextual, content]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen, onEscape: onClose });
 
   if (!isOpen || !clip) return null;
 
@@ -104,6 +99,11 @@ export const ClipPreviewModal: React.FC<ClipPreviewModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={clip.source_app || clip.clip_type}
+        tabIndex={-1}
         className="flex h-full max-h-[calc(100vh-12px)] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[0_0_50px_rgba(0,0,0,0.25)] animate-in zoom-in-95 sm:max-h-[85vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >

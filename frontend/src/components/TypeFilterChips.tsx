@@ -119,7 +119,7 @@ export const TypeFilterChipRow: React.FC<TypeFilterChipRowProps> = ({
                 type="button"
                 onClick={() => onChange(opt.value)}
                 className={clsx(
-                  'flex h-7 flex-shrink-0 items-center gap-1.5 px-2.5 text-[11px] font-medium leading-normal transition-colors focus:outline-none focus-visible:ring-0',
+                  'flex h-8 flex-shrink-0 items-center gap-1.5 px-2.5 text-[11px] font-medium leading-normal transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   selected
                     ? 'rounded-full bg-primary/15 text-primary'
                     : 'rounded-full text-muted-foreground/75 hover:text-foreground'

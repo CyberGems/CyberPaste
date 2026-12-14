@@ -15,6 +15,7 @@ import {
   EMOJI_CATEGORIES,
   EMOJI_LIST,
   emojiBaseOf,
+  emojiDisplayName,
   emojiTones,
   getRecentEmojis,
   saveRecentEmoji,
@@ -49,7 +50,13 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   onPasteEmoji,
   showCategoryTabs = true,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Display names follow the UI language (see emojiDisplayName): Spanish
+  // from the catalog, de/fr/it/pt from the CLDR names file, English otherwise.
+  const emojiName = useCallback(
+    (item: EmojiItem) => emojiDisplayName(item, i18n.language),
+    [i18n.language]
+  );
 
   const [internalCategory, setInternalCategory] = useState<string>('recent');
   const activeCategory = propCategory !== undefined ? propCategory : internalCategory;
@@ -121,6 +128,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
   useEffect(() => {
     setSelectedIndex(0);
     setHoveredEmoji(displayedEmojis[0] || null);
+    setSelectedChar(null);
   }, [displayedEmojis]);
 
   // Handle keyboard navigation inside emoji grid
@@ -136,7 +144,18 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
     (e: React.KeyboardEvent) => {
       if (displayedEmojis.length === 0) return;
 
-      const cols = mode === 'full' ? 10 : 6;
+      // Measure the real first row: the full grid switches columns at
+      // breakpoints, so a hardcoded count sends arrows to the wrong row.
+      let cols = mode === 'full' ? 10 : 6;
+      const grid = gridContainerRef.current;
+      const first = grid?.querySelector<HTMLElement>('[data-emoji-index="0"]');
+      if (grid && first) {
+        const top = first.offsetTop;
+        const measured = Array.from(
+          grid.querySelectorAll<HTMLElement>('[data-emoji-index]')
+        ).filter((el) => el.offsetTop === top).length;
+        if (measured > 0) cols = measured;
+      }
       let nextIndex = selectedIndex;
 
       if (e.key === 'ArrowRight') {
@@ -187,7 +206,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
       tabIndex={0}
       data-emoji-grid="true"
       onKeyDown={handleKeyDown}
-      className="flex h-full w-full flex-col overflow-hidden bg-background/50 focus:outline-none"
+      className="flex h-full w-full flex-col overflow-hidden bg-background/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {/* Category Pills Bar (Horizontal) */}
       {showCategoryTabs && !searchQuery.trim() && (
@@ -233,7 +252,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
         ) : (
           displayedEmojis.map((item, index) => {
             const isSelected = index === selectedIndex;
-            const title = item.name;
+            const title = emojiName(item);
 
             return (
               <Tooltip key={`${item.char}-${index}`} label={title} placement="top">
@@ -246,6 +265,10 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
                   }}
                   onClick={() => handleSelectEmoji(item.char)}
                   onMouseEnter={() => {
+                    setSelectedIndex(index);
+                    setHoveredEmoji(item);
+                  }}
+                  onFocus={() => {
                     setSelectedIndex(index);
                     setHoveredEmoji(item);
                   }}
@@ -272,7 +295,7 @@ export const EmojiPickerView: React.FC<EmojiPickerViewProps> = ({
             <>
               <span className="text-base leading-none">{selectedChar ?? hoveredEmoji.char}</span>
               <span className="truncate font-medium text-foreground">
-                {selectedChar ? t('emoji.tonesTitle') : hoveredEmoji.name}
+                {selectedChar ? t('emoji.tonesTitle') : emojiName(hoveredEmoji)}
               </span>
             </>
           ) : (

@@ -410,6 +410,12 @@
     --drop-target-invalid: 5 75% 44%;
     --destructive: 5 75% 44%; /* #C42B1C */
     --destructive-foreground: 0 0% 98%;
+    --success: 160 60% 27%;
+    --success-foreground: 0 0% 98%;
+    --warning: 32 85% 32%;
+    --warning-foreground: 0 0% 98%;
+    --info: 199 80% 32%;
+    --info-foreground: 0 0% 98%;
     --border: 193 11% 82%; /* ~black 9% over #E0E9EB */
     --input: 193 11% 82%;
     --ring: 193 85% 28%;
@@ -433,12 +439,18 @@
     --secondary: 216 10% 14%; /* #1F2226 */
     --secondary-foreground: 215 9% 67%; /* #A6ABB2 */
     --muted: 216 10% 14%;
-    --muted-foreground: 214 6% 50%; /* #767B83 */
+    --muted-foreground: 214 6% 57%; /* #8B939B - clears 4.5:1 on card, background and muted surfaces */
     --accent: 216 10% 15%; /* #212529 */
     --accent-foreground: 210 9% 92%;
     --drop-target-invalid: 0 84% 67%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
+    --success: 160 65% 55%;
+    --success-foreground: 216 11% 9%;
+    --warning: 38 90% 58%;
+    --warning-foreground: 216 11% 9%;
+    --info: 199 85% 60%;
+    --info-foreground: 216 11% 9%;
     --border: 216 8% 18%; /* #282B30 - subtle hairline border */
     --input: 216 10% 11%; /* #17191D */
     --ring: 214 11% 75%;
@@ -464,12 +476,19 @@
     --secondary: 228 27% 18%; /* #21263A */
     --secondary-foreground: 216 36% 72%; /* #A0B4D2 */
     --muted: 228 27% 18%;
-    --muted-foreground: 216 21% 53%; /* #6E82A0 */
+    --muted-foreground: 216 21% 60%; /* #8296B0 - clears 4.5:1 on card, background and muted surfaces */
     --accent: 228 27% 18%;
     --accent-foreground: 216 100% 95%;
     --drop-target-invalid: 0 90% 68%;
-    --destructive: 340 100% 50%; /* #FF0055 */
-    --destructive-foreground: 216 100% 95%;
+    --destructive: 340 100% 54%; /* #FF1463 */
+    /* Near-black ink on the pink: the pale ink only reached ~3.4:1. */
+    --destructive-foreground: 228 28% 7%;
+    --success: 160 65% 55%;
+    --success-foreground: 228 28% 7%;
+    --warning: 38 90% 58%;
+    --warning-foreground: 228 28% 7%;
+    --info: 199 85% 60%;
+    --info-foreground: 228 28% 7%;
     --border: 225 25% 20%; /* ~cyan 24% over #0D0F17 */
     --input: 225 20% 16%;
     --ring: 180 100% 50%;
@@ -993,13 +1012,14 @@
   }
 }
 
-/* Suppress default browser outline flash on click/focus */
-button:focus,
-input:focus,
-select:focus,
-textarea:focus {
+/* Suppress default browser outline flash on click/mouse focus. Keyboard
+   focus (focus-visible) keeps its indicator: this rule must not kill the
+   box-shadow ring utilities, so it only removes the native outline. */
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
   outline: none !important;
-  box-shadow: none;
 }
 
 /* Suite-standard save flash: the sidebar hairline pulses green on each
@@ -1043,4 +1063,44 @@ textarea:focus {
 
 .clip-drop-indicator[data-blocked='true'] {
   --drop-target-color: var(--drop-target-invalid);
+}
+
+/* Measured narrow titlebars (useTitlebarNarrow): secondary actions yield
+   only when the groups genuinely overflow the bar, never by width alone. */
+.titlebar-narrow .titlebar-secondary-action {
+  display: none !important;
+}
+.titlebar-narrow .titlebar-brand-label {
+  display: none !important;
+}
+.titlebar-narrow .titlebar-brand-badge {
+  display: none !important;
+}
+
+/* On narrow windows the detail panel overlays the grid instead of
+   squeezing it (its parent <main> is relative). */
+@media (max-width: 1024px) {
+  .clip-detail-panel {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 40;
+    margin: 0;
+  }
+}
+
+/* Reduced motion: settle every CSS animation/transition immediately
+   (marquees, pulses, shakes, entrance effects). Framer Motion layout and
+   transform animations are covered by MotionConfig reducedMotion="user"
+   in main.tsx. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

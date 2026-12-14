@@ -8,6 +8,7 @@ import {
   Bell,
   BellOff,
   Book,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Heart,
@@ -482,17 +483,15 @@ export function TrayMenuWindow() {
     schedulePaintedReport,
   ]);
 
-  const showLabel = state?.is_visible
-    ? t('tray.hide', { defaultValue: 'Hide' })
-    : t('tray.show', { defaultValue: 'Show' });
+  const showLabel = state?.is_visible ? t('tray.hide', {}) : t('tray.show', {});
 
   const pauseLabel = state?.is_paused
-    ? t('tray.resumeMonitoring', { defaultValue: 'Resume Monitoring' })
-    : t('tray.pauseMonitoring', { defaultValue: 'Pause Monitoring' });
+    ? t('tray.resumeMonitoring', {})
+    : t('tray.pauseMonitoring', {});
 
   const notificationsPausedLabel = (() => {
     if (state?.notifications_pause_permanent) {
-      return t('tray.pausedPermanently', { defaultValue: 'Paused permanently' });
+      return t('tray.pausedPermanently', {});
     }
     if (state?.notifications_pause_until) {
       const until = new Date(state.notifications_pause_until);
@@ -550,7 +549,7 @@ export function TrayMenuWindow() {
           role="menu"
           onMouseLeave={() => scheduleFlyoutClose()}
         >
-          <Tooltip label={t('tray.about', { defaultValue: 'About...' })} placement="bottom">
+          <Tooltip label={t('tray.about', {})} placement="bottom">
             <button
               type="button"
               onMouseEnter={() => scheduleFlyoutClose()}
@@ -559,7 +558,14 @@ export function TrayMenuWindow() {
                 e.stopPropagation();
                 runAction('about');
               }}
-              aria-label={t('tray.about', { defaultValue: 'About...' })}
+              onClick={(e) => {
+                // Keyboard activation fires click with detail 0; mouse already ran on pointerdown.
+                if (e.detail !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+                runAction('about');
+              }}
+              aria-label={t('tray.about', {})}
               className="group flex w-full select-none items-center justify-center gap-1.5 px-3 pb-2.5 pt-3.5 text-[12px] font-medium tracking-wide text-muted-foreground"
             >
               <span className="flex items-center gap-1.5 opacity-60 transition-opacity duration-150 group-hover:opacity-100">
@@ -578,7 +584,7 @@ export function TrayMenuWindow() {
               {state?.update_available ? (
                 <span
                   className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"
-                  aria-label={t('tray.updateAvailable', { defaultValue: 'Update available' })}
+                  aria-label={t('tray.updateAvailable', {})}
                 />
               ) : null}
             </button>
@@ -597,7 +603,7 @@ export function TrayMenuWindow() {
             <TrayItem
               icon={
                 state?.is_paused ? (
-                  <Play size={16} strokeWidth={1.75} className="fill-amber-500/20" />
+                  <Play size={16} strokeWidth={1.75} className="fill-warning/20" />
                 ) : (
                   <Pause size={16} strokeWidth={1.75} />
                 )
@@ -610,7 +616,7 @@ export function TrayMenuWindow() {
             {state?.notifications_paused ? (
               <TrayItem
                 icon={<BellOff size={16} strokeWidth={1.75} />}
-                label={t('tray.resumeNotifications', { defaultValue: 'Resume notifications' })}
+                label={t('tray.resumeNotifications', {})}
                 description={notificationsPausedLabel}
                 warning
                 onMouseEnter={() => scheduleFlyoutClose()}
@@ -619,9 +625,10 @@ export function TrayMenuWindow() {
             ) : (
               <TrayItem
                 icon={<Bell size={16} strokeWidth={1.75} />}
-                label={t('tray.pauseNotifications', { defaultValue: 'Pause notifications' })}
+                label={t('tray.pauseNotifications', {})}
                 nav
                 flyoutTrigger="pauseNotifications"
+                navDirection={flyoutSide}
                 flyoutActive={activeFlyout === 'pauseNotifications'}
                 onMouseEnter={() => scheduleFlyoutOpen('pauseNotifications')}
                 onClick={() => {
@@ -636,14 +643,14 @@ export function TrayMenuWindow() {
               state?.locked ? (
                 <TrayItem
                   icon={<Unlock size={16} strokeWidth={1.75} />}
-                  label={t('tray.unlock', { defaultValue: 'Unlock...' })}
+                  label={t('tray.unlock', {})}
                   onMouseEnter={() => scheduleFlyoutClose()}
                   onClick={() => runAction('unlock')}
                 />
               ) : (
                 <TrayItem
                   icon={<Lock size={16} strokeWidth={1.75} />}
-                  label={t('tray.lock', { defaultValue: 'Lock now' })}
+                  label={t('tray.lock', {})}
                   onMouseEnter={() => scheduleFlyoutClose()}
                   onClick={() => runAction('lock')}
                 />
@@ -651,7 +658,7 @@ export function TrayMenuWindow() {
             ) : null}
             <TrayItem
               icon={<Settings size={16} strokeWidth={1.75} />}
-              label={t('tray.settings', { defaultValue: 'Settings...' })}
+              label={t('tray.settings', {})}
               onMouseEnter={() => scheduleFlyoutClose()}
               onClick={() => runAction('settings')}
             />
@@ -662,9 +669,10 @@ export function TrayMenuWindow() {
           <div className="flex flex-col gap-0.5 px-1.5 py-1">
             <TrayItem
               icon={<HelpCircle size={16} strokeWidth={1.75} />}
-              label={t('tray.help', { defaultValue: 'Help' })}
+              label={t('tray.help', {})}
               nav
               flyoutTrigger="help"
+              navDirection={flyoutSide}
               flyoutActive={activeFlyout === 'help'}
               onMouseEnter={() => scheduleFlyoutOpen('help')}
               onClick={() => {
@@ -675,9 +683,10 @@ export function TrayMenuWindow() {
             {suiteEnabled ? (
               <TrayItem
                 icon={<Gem size={16} strokeWidth={1.75} />}
-                label={t('tray.suite', { defaultValue: 'More from CyberGems' })}
+                label={t('tray.suite', {})}
                 nav
                 flyoutTrigger="suite"
+                navDirection={flyoutSide}
                 flyoutActive={activeFlyout === 'suite'}
                 onMouseEnter={() => scheduleFlyoutOpen('suite')}
                 onClick={() => {
@@ -693,7 +702,7 @@ export function TrayMenuWindow() {
           <div className="px-1.5 pb-1.5 pt-1">
             <TrayItem
               icon={<Power size={16} strokeWidth={1.75} />}
-              label={t('tray.quit', { defaultValue: 'Exit' })}
+              label={t('tray.quit', {})}
               danger
               onMouseEnter={() => scheduleFlyoutClose()}
               onClick={() => runAction('quit')}
@@ -721,33 +730,33 @@ export function TrayMenuWindow() {
               <TrayItem
                 compact
                 icon={<Clock size={14} strokeWidth={1.75} />}
-                label={t('tray.pause1h', { defaultValue: 'For 1 hour' })}
+                label={t('tray.pause1h', {})}
                 onClick={() => runAction('pause_notifications', 60)}
               />
               <TrayItem
                 compact
                 icon={<Clock size={14} strokeWidth={1.75} />}
-                label={t('tray.pause6h', { defaultValue: 'For 6 hours' })}
+                label={t('tray.pause6h', {})}
                 onClick={() => runAction('pause_notifications', 360)}
               />
               <TrayItem
                 compact
                 icon={<Clock size={14} strokeWidth={1.75} />}
-                label={t('tray.pause12h', { defaultValue: 'For 12 hours' })}
+                label={t('tray.pause12h', {})}
                 onClick={() => runAction('pause_notifications', 720)}
               />
               <TrayItem
                 compact
                 icon={<Clock size={14} strokeWidth={1.75} />}
-                label={t('tray.pause24h', { defaultValue: 'For 24 hours' })}
-                description={t('tray.pause24hSuggested', { defaultValue: 'Suggested' })}
+                label={t('tray.pause24h', {})}
+                description={t('tray.pause24hSuggested', {})}
                 onClick={() => runAction('pause_notifications', 1440)}
               />
               <div className="mx-2 my-1 h-px bg-border/70" />
               <TrayItem
                 compact
                 icon={<InfinityIcon size={14} strokeWidth={1.75} />}
-                label={t('tray.pausePermanent', { defaultValue: 'Until I turn them back on' })}
+                label={t('tray.pausePermanent', {})}
                 onClick={() => runAction('pause_notifications')}
               />
             </div>
@@ -782,51 +791,51 @@ export function TrayMenuWindow() {
               <TrayItem
                 compact
                 icon={<Pin size={14} strokeWidth={1.75} />}
-                label={t('tray.pinTrayIcon', { defaultValue: 'Pin icon to taskbar...' })}
+                label={t('tray.pinTrayIcon', {})}
                 onClick={() => hideThenInvoke('show_tray_pin_tip')}
               />
               <div className="mx-2 my-1 h-px bg-border/70" />
               <TrayItem
                 compact
                 icon={<Book size={14} strokeWidth={1.75} />}
-                label={t('tray.docs', { defaultValue: 'Online Documentation' })}
+                label={t('tray.docs', {})}
                 onClick={() => hideThenOpen(WIKI_URL)}
               />
               <TrayItem
                 compact
                 icon={<HelpCircle size={14} strokeWidth={1.75} />}
-                label={t('tray.faq', { defaultValue: 'FAQ' })}
+                label={t('tray.faq', {})}
                 onClick={() => hideThenOpen(FAQ_URL)}
               />
               <TrayItem
                 compact
                 icon={<Tag size={14} strokeWidth={1.75} />}
-                label={t('tray.changelog', { defaultValue: 'Changelog' })}
+                label={t('tray.changelog', {})}
                 onClick={() => hideThenOpen(CHANGELOG_URL)}
               />
               <TrayItem
                 compact
                 icon={<Gem size={14} strokeWidth={1.75} />}
-                label={t('tray.website', { defaultValue: 'Website' })}
+                label={t('tray.website', {})}
                 onClick={() => hideThenOpen(WEBSITE_URL)}
               />
               <TrayItem
                 compact
-                icon={<Heart size={14} strokeWidth={1.75} className="text-rose-400" />}
-                label={t('tray.donate', { defaultValue: 'Donate' })}
+                icon={<Heart size={14} strokeWidth={1.75} className="text-destructive" />}
+                label={t('tray.donate', {})}
                 onClick={() => hideThenOpen(DONATE_URL)}
               />
               <div className="mx-2 my-1 h-px bg-border/70" />
               <TrayItem
                 compact
                 icon={<Info size={14} strokeWidth={1.75} />}
-                label={t('tray.about', { defaultValue: 'About...' })}
+                label={t('tray.about', {})}
                 onClick={() => runAction('about')}
               />
               <TrayItem
                 compact
                 icon={<RefreshCw size={14} strokeWidth={1.75} />}
-                label={t('tray.checkUpdates', { defaultValue: 'Check for Update...' })}
+                label={t('tray.checkUpdates', {})}
                 onClick={() => runAction('check_updates')}
               />
             </div>
@@ -849,7 +858,7 @@ export function TrayMenuWindow() {
             >
               <SuiteBrandHeader
                 brandAction={() => hideThenOpen(WEBSITE_URL)}
-                brandLabel={t('tray.website', { defaultValue: 'Website' })}
+                brandLabel={t('tray.website', {})}
               />
               <TrayDivider />
               <div className="tray-scrollbar flex max-h-[310px] flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
@@ -876,10 +885,16 @@ export function TrayMenuWindow() {
                     e.stopPropagation();
                     hideThenOpen(SUITE_URL);
                   }}
+                  onClick={(e) => {
+                    if (e.detail !== 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideThenOpen(SUITE_URL);
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/15 hover:text-foreground"
                 >
                   <ArrowRight size={13} strokeWidth={1.75} />
-                  {t('tray.suiteMore', { defaultValue: 'More details online...' })}
+                  {t('tray.suiteMore', {})}
                 </button>
               </div>
             </div>
@@ -918,6 +933,12 @@ function SuiteBrandHeader({
           e.stopPropagation();
           brandAction();
         }}
+        onClick={(e) => {
+          if (e.detail !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          brandAction();
+        }}
         className="group flex shrink-0 items-center gap-1.5 rounded-md text-[11px] font-semibold tracking-wide text-muted-foreground transition-colors hover:text-foreground"
       >
         <picture className="inline-flex h-3.5 w-3.5">
@@ -945,6 +966,7 @@ function TrayItem({
   warning,
   flyoutTrigger,
   flyoutActive,
+  navDirection,
   onMouseEnter,
   onClick,
 }: {
@@ -958,9 +980,11 @@ function TrayItem({
   warning?: boolean;
   flyoutTrigger?: TrayFlyoutId;
   flyoutActive?: boolean;
+  navDirection?: 'left' | 'right';
   onMouseEnter?: () => void;
   onClick: () => void;
 }) {
+  const NavChevron = navDirection === 'left' ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
@@ -974,15 +998,22 @@ function TrayItem({
         e.stopPropagation();
         onClick();
       }}
+      onClick={(e) => {
+        // Keyboard activation fires click with detail 0; mouse already ran on pointerdown.
+        if (e.detail !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onClick();
+      }}
       className={clsx(
         'group flex w-full items-center gap-2.5 rounded-[10px] text-left transition-all duration-150',
         compact && description
           ? 'min-h-[42px] px-2.5 py-1.5'
           : compact
-            ? 'min-h-[26px] px-2.5 py-1'
+            ? 'min-h-[32px] px-2.5 py-1'
             : 'min-h-[30px] px-2.5 py-1.5',
         warning
-          ? 'bg-amber-500/10 text-amber-500 hover:bg-amber-500/15 hover:text-amber-400'
+          ? 'bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning'
           : flyoutActive
             ? 'bg-primary/15 text-foreground'
             : compact
@@ -995,9 +1026,9 @@ function TrayItem({
         className={clsx(
           'flex h-4 w-4 flex-shrink-0 items-center justify-center transition-transform duration-150 group-hover:scale-110',
           danger
-            ? 'text-rose-400 drop-shadow-[0_0_5px_rgba(239,68,68,0.5)] group-hover:text-rose-300'
+            ? 'text-destructive drop-shadow-[0_0_5px_rgba(239,68,68,0.5)] group-hover:text-destructive/80'
             : warning
-              ? 'text-amber-500 drop-shadow-[0_0_5px_rgba(245,158,11,0.5)] group-hover:text-amber-400'
+              ? 'text-warning drop-shadow-[0_0_5px_rgba(245,158,11,0.5)] group-hover:text-warning'
               : 'text-primary drop-shadow-[0_0_4px_rgba(var(--primary-rgb),0.32)]'
         )}
       >
@@ -1006,11 +1037,11 @@ function TrayItem({
       <span
         className={clsx(
           'min-w-0 flex-1 font-medium',
-          warning && 'font-semibold text-amber-500',
+          warning && 'font-semibold text-warning',
           compact ? 'text-[11.5px]' : 'text-[12.5px]'
         )}
       >
-        <span className={description ? 'block truncate' : undefined}>{label}</span>
+        <span className="block truncate">{label}</span>
         {description ? (
           <span className="mt-0.5 block truncate text-[9.5px] font-medium leading-tight text-muted-foreground/75">
             {description}
@@ -1018,14 +1049,18 @@ function TrayItem({
         ) : null}
       </span>
       {nav ? (
-        <ChevronRight
+        <NavChevron
           size={14}
           strokeWidth={2}
           className={clsx(
             'ml-auto transition-all duration-150',
             flyoutActive
-              ? '-translate-x-0.5 text-primary'
-              : 'text-muted-foreground/70 group-hover:-translate-x-0.5 group-hover:text-primary'
+              ? navDirection === 'left'
+                ? 'translate-x-0.5 text-primary'
+                : '-translate-x-0.5 text-primary'
+              : navDirection === 'left'
+                ? 'text-muted-foreground/70 group-hover:translate-x-0.5 group-hover:text-primary'
+                : 'text-muted-foreground/70 group-hover:-translate-x-0.5 group-hover:text-primary'
           )}
         />
       ) : shortcut ? (

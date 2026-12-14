@@ -42,6 +42,7 @@ import { ContextMenu } from '../components/ContextMenu';
 import Tooltip from '../components/Tooltip';
 import { TitleBarMenu } from '../components/TitleBarMenu';
 import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
+import { tintVars } from '../lib/tints';
 
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 8;
@@ -242,23 +243,30 @@ export function ImageViewerWindow() {
     }, ms);
   }, []);
 
-  const applyTheme = useCallback((theme: string) => {
-    let dark = true;
-    if (theme === 'dark' || theme === 'cyberpaste') {
-      document.documentElement.classList.add('dark');
-      dark = true;
-    } else if (theme === 'light') {
-      document.documentElement.classList.remove('dark');
-      dark = false;
-    } else {
-      dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (dark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+  const applyTheme = useCallback((theme: string, tint?: string) => {
+    const root = document.documentElement;
+    const systemIsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Same resolution as useTheme: system follows the OS but keeps the
+    // app's own cyberpaste face instead of collapsing into the grey theme.
+    const resolved =
+      theme === 'dark' || theme === 'light'
+        ? theme
+        : theme === 'system'
+          ? systemIsDark
+            ? 'cyberpaste'
+            : 'light'
+          : 'cyberpaste';
+    root.classList.remove('cyberpaste', 'dark', 'light');
+    root.classList.add(resolved);
+    for (const name of ['--primary', '--primary-rgb', '--ring', '--primary-foreground']) {
+      root.style.removeProperty(name);
     }
-    document.documentElement.classList.toggle('viewer-light', !dark);
+    const vars = tintVars(tint, resolved);
+    if (vars) {
+      for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+    }
+    const dark = resolved !== 'light';
+    root.classList.toggle('viewer-light', !dark);
     setIsDark(dark);
   }, []);
 
@@ -425,7 +433,7 @@ export function ImageViewerWindow() {
     invoke<Settings>('get_settings')
       .then((s) => {
         settingsRef.current = s;
-        applyTheme(s.theme);
+        applyTheme(s.theme, s.tint);
         // Reveal the window now that the theme has been applied, so the user
         // never sees a blank surface before the themed background. Mirror the
         // settings window: give the DOM one frame to render the themed classes
@@ -463,7 +471,7 @@ export function ImageViewerWindow() {
 
     const unlistenSettings = listen<Settings>('settings-changed', (event) => {
       settingsRef.current = event.payload;
-      applyTheme(event.payload.theme);
+      applyTheme(event.payload.theme, event.payload.tint);
     });
 
     const unlistenLock = listen<{ locked: boolean }>('app-lock-changed', (event) => {
@@ -986,18 +994,17 @@ export function ImageViewerWindow() {
     setContextMenu({ x: e.clientX, y: e.clientY });
   };
 
-  // Styling tokens
-  const shellBg = isDark ? 'bg-zinc-950/95' : 'bg-zinc-100/95';
-  const shellBorder = isDark ? 'border-[#7A00FF]/30' : 'border-indigo-300/50';
-  const headerBg = isDark ? 'bg-zinc-900/90 border-white/5' : 'bg-white/90 border-zinc-200';
-  const textPrimary = isDark ? 'text-white/90' : 'text-zinc-900';
-  const textMuted = isDark ? 'text-zinc-400' : 'text-zinc-500';
-  const canvasBg = isDark
-    ? 'bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-zinc-900 to-zinc-950'
-    : 'bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-zinc-50 to-zinc-200';
-  const btnHover = isDark ? 'hover:bg-white/10' : 'hover:bg-zinc-900/5';
-  const groupBg = isDark ? 'border-white/5 bg-white/5' : 'border-zinc-200 bg-zinc-200/40';
-  const drawerBg = isDark ? 'border-white/10 bg-zinc-900/95' : 'border-zinc-200 bg-white/95';
+  // Styling tokens: the resolved theme class and tint variables (applied in
+  // applyTheme) drive every surface here, as in the main window.
+  const shellBg = 'bg-background/95';
+  const shellBorder = 'border-primary/30';
+  const headerBg = 'border-border bg-card/90';
+  const textPrimary = 'text-foreground';
+  const textMuted = 'text-muted-foreground';
+  const canvasBg = 'bg-muted/40';
+  const btnHover = 'hover:bg-accent hover:text-accent-foreground';
+  const groupBg = 'border-border bg-muted/40';
+  const drawerBg = 'border-border bg-card/95';
 
   const friendlyDate = clip ? getRelativeTime(clip.created_at, i18n.language) : '';
   const imageSrc = clip && clip.clip_type === 'image' ? getImageSrc(clip) : '';
@@ -1147,7 +1154,7 @@ export function ImageViewerWindow() {
             </button>
           </Tooltip>
 
-          <div className={`h-4 w-px ${isDark ? 'bg-white/10' : 'bg-zinc-300'}`} />
+          <div className={`h-4 w-px ${'bg-border'}`} />
 
           {/* Fixed-Position Navigation Buttons — stable anchor prevents any shifting on clip switch */}
           <div className={`flex items-center gap-0.5 rounded-lg border p-0.5 ${groupBg}`}>
@@ -1156,7 +1163,7 @@ export function ImageViewerWindow() {
                 type="button"
                 onClick={() => navigateClip(-1)}
                 disabled={!hasPrev}
-                className={`rounded-md p-1.5 transition-colors ${btnHover} ${hasPrev ? textMuted + ' hover:text-cyan-500' : 'cursor-not-allowed opacity-30'}`}
+                className={`rounded-md p-1.5 transition-colors ${btnHover} ${hasPrev ? textMuted + ' hover:text-primary' : 'cursor-not-allowed opacity-30'}`}
               >
                 <ChevronLeft size={15} />
               </button>
@@ -1166,7 +1173,7 @@ export function ImageViewerWindow() {
                 type="button"
                 onClick={() => navigateClip(1)}
                 disabled={!hasNext}
-                className={`rounded-md p-1.5 transition-colors ${btnHover} ${hasNext ? textMuted + ' hover:text-cyan-500' : 'cursor-not-allowed opacity-30'}`}
+                className={`rounded-md p-1.5 transition-colors ${btnHover} ${hasNext ? textMuted + ' hover:text-primary' : 'cursor-not-allowed opacity-30'}`}
               >
                 <ChevronRight size={15} />
               </button>
@@ -1188,7 +1195,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => zoomBy(1 / ZOOM_STEP)}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <ZoomOut size={15} />
                     </button>
@@ -1200,7 +1207,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => (isFitMode ? setOriginalSize() : resetViewToFit())}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       {isFitMode ? <Expand size={15} /> : <Scan size={15} />}
                     </button>
@@ -1209,7 +1216,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => zoomBy(ZOOM_STEP)}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <ZoomIn size={15} />
                     </button>
@@ -1218,7 +1225,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleOpenExternal}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-indigo-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <ExternalLink size={15} />
                     </button>
@@ -1231,7 +1238,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setWrapLines((prev) => !prev)}
-                      className={`rounded-md p-1.5 transition-colors ${btnHover} ${wrapLines ? (isDark ? 'bg-white/10 text-cyan-400' : 'bg-cyan-50 text-cyan-700') : textMuted + ' hover:text-cyan-500'}`}
+                      className={`rounded-md p-1.5 transition-colors ${btnHover} ${wrapLines ? 'bg-primary/15 text-primary' : textMuted + ' hover:text-primary'}`}
                     >
                       <WrapText size={15} />
                     </button>
@@ -1240,7 +1247,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setFontSize((prev) => Math.max(10, prev - 1))}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <Minus size={15} />
                     </button>
@@ -1252,7 +1259,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setFontSize(13)}
-                      className={`rounded-md px-1.5 py-1 font-mono text-[11px] ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md px-1.5 py-1 font-mono text-[11px] ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       {fontSize}px
                     </button>
@@ -1261,7 +1268,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setFontSize((prev) => Math.min(24, prev + 1))}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <Plus size={15} />
                     </button>
@@ -1271,7 +1278,7 @@ export function ImageViewerWindow() {
                       <button
                         type="button"
                         onClick={() => setShowRawText((prev) => !prev)}
-                        className={`rounded-md p-1.5 transition-colors ${btnHover} ${!showRawText ? (isDark ? 'bg-white/10 text-cyan-400' : 'bg-cyan-50 text-cyan-700') : textMuted + ' hover:text-cyan-500'}`}
+                        className={`rounded-md p-1.5 transition-colors ${btnHover} ${!showRawText ? 'bg-primary/15 text-primary' : textMuted + ' hover:text-primary'}`}
                       >
                         {showRawText ? <FileText size={15} /> : <Code size={15} />}
                       </button>
@@ -1293,7 +1300,7 @@ export function ImageViewerWindow() {
                       onClick={() =>
                         setViewModeHtml((prev) => (prev === 'rendered' ? 'source' : 'rendered'))
                       }
-                      className={`rounded-md p-1.5 transition-colors ${btnHover} ${isDark ? 'text-[#00F2FF]' : 'text-cyan-700'}`}
+                      className={`rounded-md p-1.5 transition-colors ${btnHover} ${'text-primary'}`}
                     >
                       {viewModeHtml === 'rendered' ? <Code size={15} /> : <Eye size={15} />}
                     </button>
@@ -1302,7 +1309,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setFontSize((prev) => Math.max(10, prev - 1))}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <Minus size={15} />
                     </button>
@@ -1311,7 +1318,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={() => setFontSize((prev) => Math.min(24, prev + 1))}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <Plus size={15} />
                     </button>
@@ -1323,7 +1330,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleOpenExternal}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-emerald-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-success`}
                     >
                       <Globe size={15} />
                     </button>
@@ -1335,7 +1342,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleOpenExternal}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-amber-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-warning`}
                     >
                       <ExternalLink size={15} />
                     </button>
@@ -1344,7 +1351,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleShowInFolder}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-amber-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-warning`}
                     >
                       <FolderOpen size={15} />
                     </button>
@@ -1353,7 +1360,7 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleCopyPath}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                     >
                       <Copy size={15} />
                     </button>
@@ -1367,7 +1374,7 @@ export function ImageViewerWindow() {
                   type="button"
                   onClick={handleCopy}
                   className={`rounded-md p-1.5 transition-colors ${btnHover} ${
-                    copied ? 'text-emerald-500' : `${textMuted} hover:text-emerald-500`
+                    copied ? 'text-success' : `${textMuted} hover:text-success`
                   }`}
                 >
                   {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -1378,7 +1385,7 @@ export function ImageViewerWindow() {
                 <button
                   type="button"
                   onClick={handleExport}
-                  className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                  className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
                 >
                   <Download size={15} />
                 </button>
@@ -1393,11 +1400,7 @@ export function ImageViewerWindow() {
                   type="button"
                   onClick={isImageClip ? handleRunOcr : () => setShowDrawer((v) => !v)}
                   className={`rounded-md p-1.5 transition-colors ${btnHover} ${
-                    showDrawer
-                      ? isDark
-                        ? 'bg-white/10 text-cyan-400'
-                        : 'bg-cyan-50 text-cyan-700'
-                      : `${textMuted} hover:text-cyan-500`
+                    showDrawer ? 'bg-primary/15 text-primary' : `${textMuted} hover:text-primary`
                   }`}
                 >
                   {isImageClip ? <ScanText size={15} /> : <Info size={15} />}
@@ -1413,11 +1416,7 @@ export function ImageViewerWindow() {
                   type="button"
                   onClick={handleToggleAlwaysOnTop}
                   className={`rounded-md p-1.5 transition-colors ${btnHover} ${
-                    alwaysOnTop
-                      ? isDark
-                        ? 'text-[#00F2FF]'
-                        : 'text-cyan-700'
-                      : `${textMuted} hover:text-cyan-500`
+                    alwaysOnTop ? 'text-primary' : `${textMuted} hover:text-primary`
                   }`}
                 >
                   {alwaysOnTop ? <Pin size={15} /> : <PinOff size={15} />}
@@ -1447,7 +1446,7 @@ export function ImageViewerWindow() {
               <button
                 type="button"
                 onClick={handleMaximize}
-                className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-cyan-500`}
+                className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-primary`}
               >
                 {isMaximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
               </button>
@@ -1457,7 +1456,7 @@ export function ImageViewerWindow() {
               <button
                 type="button"
                 onClick={handleClose}
-                className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-rose-500`}
+                className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-destructive`}
               >
                 <X size={18} />
               </button>
@@ -1478,9 +1477,7 @@ export function ImageViewerWindow() {
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.03]"
             style={{
-              backgroundImage: isDark
-                ? 'radial-gradient(#fff 1px, transparent 0)'
-                : 'radial-gradient(#000 1px, transparent 0)',
+              backgroundImage: 'radial-gradient(hsl(var(--foreground) / 0.5) 1px, transparent 0)',
               backgroundSize: '24px 24px',
             }}
           />
@@ -1488,10 +1485,7 @@ export function ImageViewerWindow() {
           {/* Canvas loading state */}
           {loading && !clip && (
             <div className="flex h-full w-full flex-col items-center justify-center gap-3">
-              <Loader2
-                size={32}
-                className={`animate-spin ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-              />
+              <Loader2 size={32} className={`animate-spin ${'text-primary'}`} />
               <span className="font-mono text-xs text-muted-foreground/80">
                 {t('viewer.loadingImage')}
               </span>
@@ -1501,7 +1495,7 @@ export function ImageViewerWindow() {
           {/* Canvas clip not found state */}
           {!loading && !clip && (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-              <span className="font-mono text-xs text-rose-500">{t('viewer.clipNotFound')}</span>
+              <span className="font-mono text-xs text-destructive">{t('viewer.clipNotFound')}</span>
             </div>
           )}
 
@@ -1567,7 +1561,7 @@ export function ImageViewerWindow() {
           {clip && isCodeClip && (
             <div className="scrollbar-thin relative flex h-full w-full overflow-auto p-6">
               {isHighlighting && (
-                <div className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded border border-cyan-500/30 bg-zinc-950/80 px-2.5 py-1 font-mono text-[11px] text-cyan-400 backdrop-blur-md">
+                <div className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded border border-primary/30 bg-card/80 px-2.5 py-1 font-mono text-[11px] text-primary backdrop-blur-md">
                   <Loader2 size={13} className="animate-spin" />
                   <span>{t('common.loading')}</span>
                 </div>
@@ -1586,7 +1580,7 @@ export function ImageViewerWindow() {
                 <pre
                   className={clsx(
                     'w-full select-text font-mono leading-relaxed',
-                    isDark ? 'text-zinc-200' : 'text-zinc-800',
+                    'text-foreground',
                     wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
                   )}
                   style={{ fontSize: `${fontSize}px` }}
@@ -1611,7 +1605,7 @@ export function ImageViewerWindow() {
                 <pre
                   className={clsx(
                     'scrollbar-thin h-full w-full select-text overflow-auto p-6 font-mono leading-relaxed',
-                    isDark ? 'text-zinc-200' : 'text-zinc-800',
+                    'text-foreground',
                     wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
                   )}
                   style={{ fontSize: `${fontSize}px` }}
@@ -1625,32 +1619,14 @@ export function ImageViewerWindow() {
           {/* RENDERER: URL Card */}
           {clip && isUrlClip && (
             <div className="flex h-full w-full flex-col items-center justify-center p-8">
-              <div
-                className={`flex max-w-xl flex-col items-center gap-6 rounded-2xl border p-8 backdrop-blur-md ${
-                  isDark
-                    ? 'border-white/10 bg-zinc-900/70 shadow-2xl'
-                    : 'border-zinc-200/90 bg-white shadow-lg ring-1 ring-black/[0.04]'
-                }`}
-              >
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-colors ${
-                    isDark
-                      ? 'border-cyan-500/25 bg-cyan-500/10 text-cyan-400'
-                      : 'border-blue-100 bg-blue-50/80 text-blue-600'
-                  }`}
-                >
+              <div className="flex max-w-xl flex-col items-center gap-6 rounded-2xl border border-border bg-card p-8 shadow-lg backdrop-blur-md">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary transition-colors">
                   <Globe size={32} />
                 </div>
 
                 <div className="flex flex-col items-center gap-2 text-center">
                   <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                        isDark
-                          ? 'border border-cyan-500/25 bg-cyan-500/10 text-cyan-400'
-                          : 'border border-blue-200/80 bg-blue-50/70 text-blue-700'
-                      }`}
-                    >
+                    <span className="rounded border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
                       {urlObj?.protocol?.replace(':', '') || 'HTTP'}
                     </span>
                     <span className="text-lg font-bold tracking-tight text-foreground">
@@ -1666,11 +1642,7 @@ export function ImageViewerWindow() {
                       e.preventDefault();
                       handleOpenExternal();
                     }}
-                    className={`max-w-md break-all text-sm font-medium underline underline-offset-4 transition-colors ${
-                      isDark
-                        ? 'text-cyan-400 decoration-cyan-400/40 hover:text-cyan-300 hover:decoration-cyan-400'
-                        : 'text-blue-600 decoration-blue-300 hover:text-blue-700 hover:decoration-blue-500'
-                    }`}
+                    className="max-w-md break-all text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80 hover:decoration-primary"
                   >
                     {clip.content?.trim()}
                   </a>
@@ -1680,11 +1652,7 @@ export function ImageViewerWindow() {
                   <button
                     type="button"
                     onClick={handleOpenExternal}
-                    className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
-                      isDark
-                        ? 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25'
-                        : 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
-                    }`}
+                    className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
                   >
                     <ExternalLink size={14} />
                     <span>{t('viewer.openInBrowser')}</span>
@@ -1692,13 +1660,9 @@ export function ImageViewerWindow() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
-                      isDark
-                        ? 'border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10'
-                        : 'border-zinc-200 bg-zinc-100/90 text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-                    }`}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-muted/40 px-4 py-2 text-xs font-semibold text-foreground transition-all hover:bg-accent active:scale-95"
                   >
-                    {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                    {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                     <span>{copied ? t('common.copied') : t('contextMenu.copy')}</span>
                   </button>
                 </div>
@@ -1709,20 +1673,8 @@ export function ImageViewerWindow() {
           {/* RENDERER: File / Files Card */}
           {clip && isFileClip && (
             <div className="flex h-full w-full flex-col items-center justify-center p-8">
-              <div
-                className={`flex max-w-xl flex-col items-center gap-6 rounded-2xl border p-8 backdrop-blur-md ${
-                  isDark
-                    ? 'border-white/10 bg-zinc-900/70 shadow-2xl'
-                    : 'border-zinc-200/90 bg-white shadow-lg ring-1 ring-black/[0.04]'
-                }`}
-              >
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-colors ${
-                    isDark
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
-                      : 'border-amber-200 bg-amber-50/80 text-amber-600'
-                  }`}
-                >
+              <div className="flex max-w-xl flex-col items-center gap-6 rounded-2xl border border-border bg-card p-8 shadow-lg backdrop-blur-md">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-warning/30 bg-warning/10 text-warning transition-colors">
                   <LucideFile size={32} />
                 </div>
 
@@ -1740,7 +1692,7 @@ export function ImageViewerWindow() {
                   <button
                     type="button"
                     onClick={handleOpenExternal}
-                    className="flex items-center gap-2 rounded-xl bg-amber-500/20 px-4 py-2 text-xs font-semibold text-amber-400 transition-all hover:bg-amber-500/30 active:scale-95"
+                    className="flex items-center gap-2 rounded-xl bg-warning/20 px-4 py-2 text-xs font-semibold text-warning transition-all hover:bg-warning/30 active:scale-95"
                   >
                     <ExternalLink size={14} />
                     <span>{t('viewer.openFile')}</span>
@@ -1773,7 +1725,7 @@ export function ImageViewerWindow() {
                 <div className="flex items-center justify-between border-b px-6 py-3 backdrop-blur-md">
                   <div className="flex items-center gap-3">
                     <span
-                      className="h-7 w-7 rounded-lg border border-white/20 shadow-md"
+                      className="h-7 w-7 rounded-lg border border-border shadow-md"
                       style={{ backgroundColor: colorInfo.hex }}
                     />
                     <div className="flex items-center gap-2 font-mono text-xs font-semibold text-foreground">
@@ -1798,7 +1750,7 @@ export function ImageViewerWindow() {
               <pre
                 className={clsx(
                   'scrollbar-thin h-full w-full select-text overflow-auto p-6 font-mono leading-relaxed',
-                  isDark ? 'text-zinc-200' : 'text-zinc-800',
+                  'text-foreground',
                   wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
                 )}
                 style={{ fontSize: `${fontSize}px` }}
@@ -1811,22 +1763,13 @@ export function ImageViewerWindow() {
           {/* Switching spinner overlay */}
           {switching && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10 backdrop-blur-[1px]">
-              <Loader2
-                size={28}
-                className={`animate-spin ${isDark ? 'text-cyan-400' : 'text-cyan-600'}`}
-              />
+              <Loader2 size={28} className={`animate-spin ${'text-primary'}`} />
             </div>
           )}
 
           {/* Status notification toast */}
           {statusMessage && (
-            <div
-              className={`absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-md px-3 py-1.5 font-mono text-[11px] shadow-lg backdrop-blur-md ${
-                isDark
-                  ? 'border border-white/10 bg-zinc-900/95 text-cyan-300'
-                  : 'border border-zinc-200 bg-white/95 text-zinc-700'
-              }`}
-            >
+            <div className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-md border border-border bg-card/95 px-3 py-1.5 font-mono text-[11px] text-foreground shadow-lg backdrop-blur-md">
               {statusMessage}
             </div>
           )}
@@ -1840,7 +1783,7 @@ export function ImageViewerWindow() {
           >
             {/* Drag resize handle */}
             <div
-              className={`absolute left-0 top-0 z-30 h-full w-1 cursor-col-resize ${isDark ? 'hover:bg-cyan-400/40' : 'hover:bg-cyan-500/30'}`}
+              className={`absolute left-0 top-0 z-30 h-full w-1 cursor-col-resize ${'hover:bg-primary/30'}`}
               onPointerDown={handleDrawerResizeStart}
               onPointerMove={handleDrawerResizeMove}
               onPointerUp={handleDrawerResizeEnd}
@@ -1850,16 +1793,16 @@ export function ImageViewerWindow() {
 
             {/* Drawer Header */}
             <div
-              className={`flex items-center justify-between border-b px-4 py-3 ${isDark ? 'border-white/5 bg-zinc-950/40' : 'border-zinc-200 bg-zinc-50/80'}`}
+              className={`flex items-center justify-between border-b px-4 py-3 ${'border-border bg-muted/40'}`}
             >
               <div className="flex items-center gap-2">
                 {isImageClip ? (
-                  <ScanText size={15} className="text-cyan-400" />
+                  <ScanText size={15} className="text-primary" />
                 ) : (
-                  <Info size={15} className="text-cyan-400" />
+                  <Info size={15} className="text-primary" />
                 )}
                 <span
-                  className={`font-mono text-xs font-bold uppercase tracking-wider ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`}
+                  className={`font-mono text-xs font-bold uppercase tracking-wider ${'text-primary'}`}
                 >
                   {isImageClip ? t('viewer.ocrText') : t('viewer.clipInfo')}
                 </span>
@@ -1871,10 +1814,10 @@ export function ImageViewerWindow() {
                     <button
                       type="button"
                       onClick={handleCopyOcrText}
-                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-emerald-500`}
+                      className={`rounded-md p-1.5 ${textMuted} transition-colors ${btnHover} hover:text-success`}
                     >
                       {ocrTextCopied ? (
-                        <Check size={14} className="text-emerald-500" />
+                        <Check size={14} className="text-success" />
                       ) : (
                         <Copy size={14} />
                       )}
@@ -1895,12 +1838,12 @@ export function ImageViewerWindow() {
 
             {/* Drawer Content */}
             <div
-              className={`scrollbar-thin flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}
+              className={`scrollbar-thin flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed ${'text-foreground/80'}`}
             >
               {isImageClip ? (
                 ocrLoading ? (
                   <div
-                    className={`flex h-full flex-col items-center justify-center gap-2 ${isDark ? 'text-cyan-400/80' : 'text-cyan-700'}`}
+                    className={`flex h-full flex-col items-center justify-center gap-2 ${'text-primary'}`}
                   >
                     <Loader2 size={24} className="animate-spin" />
                     <span className="text-[10px] uppercase tracking-wider">
@@ -1909,13 +1852,13 @@ export function ImageViewerWindow() {
                   </div>
                 ) : ocrError ? (
                   <div
-                    className={`rounded border p-2 ${isDark ? 'border-[#FF00D0]/20 bg-[#FF00D0]/5 text-[#FF00D0]/80' : 'border-rose-200 bg-rose-50 text-rose-600'}`}
+                    className={`rounded border p-2 ${'border-destructive/30 bg-destructive/10 text-destructive'}`}
                   >
                     {t('toasts.ocrError', { error: ocrError })}
                   </div>
                 ) : ocrText ? (
                   <pre
-                    className={`select-text whitespace-pre-wrap break-all font-mono ${isDark ? 'selection:bg-[#7A00FF]/30 selection:text-white' : 'selection:bg-indigo-200'}`}
+                    className={`select-text whitespace-pre-wrap break-all font-mono ${'selection:bg-primary/30'}`}
                   >
                     {ocrText}
                   </pre>
@@ -2007,11 +1950,7 @@ export function ImageViewerWindow() {
 
       {/* Footer Info & Metrics — styled with Compact mode typography */}
       <div
-        className={`flex select-none items-center justify-between gap-3 border-t px-3 py-1.5 text-[10px] font-medium tracking-normal backdrop-blur-md ${
-          isDark
-            ? 'border-white/5 bg-black/25 text-muted-foreground/80'
-            : 'border-border/70 bg-zinc-100/90 text-zinc-700'
-        }`}
+        className="flex select-none items-center justify-between gap-3 border-t border-border bg-muted/40 px-3 py-1.5 text-[10px] font-medium tracking-normal text-muted-foreground backdrop-blur-md"
         onMouseDown={(e) => e.preventDefault()}
       >
         {clip ? (
@@ -2019,46 +1958,29 @@ export function ImageViewerWindow() {
             {/* Tipo de captura */}
             <div className="flex shrink-0 items-center gap-1.5 font-medium text-foreground">
               {isImageClip ? (
-                <ImageIcon
-                  size={13}
-                  className={`shrink-0 ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                />
+                <ImageIcon size={13} className={`shrink-0 ${'text-primary'}`} />
               ) : isCodeClip ? (
-                <Code
-                  size={13}
-                  className={`shrink-0 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}
-                />
+                <Code size={13} className={`shrink-0 ${'text-primary'}`} />
               ) : isUrlClip ? (
-                <Globe
-                  size={13}
-                  className={`shrink-0 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}
-                />
+                <Globe size={13} className={`shrink-0 ${'text-success'}`} />
               ) : isFileClip ? (
-                <LucideFile
-                  size={13}
-                  className={`shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-600'}`}
-                />
+                <LucideFile size={13} className={`shrink-0 ${'text-warning'}`} />
               ) : colorInfo ? (
                 <span
-                  className="h-3 w-3 shrink-0 rounded-full border border-black/15 dark:border-white/20"
+                  className="h-3 w-3 shrink-0 rounded-full border border-border"
                   style={{ backgroundColor: colorInfo.hex }}
                 />
               ) : (
-                <FileText
-                  size={13}
-                  className={`shrink-0 ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                />
+                <FileText size={13} className={`shrink-0 ${'text-primary'}`} />
               )}
               <span className="truncate">
                 {detectedLang
                   ? `${t('clipType.code', 'Código')} (${detectedLang})`
-                  : t(`clipType.${clip.clip_type}`, { defaultValue: t('clipType.text') })}
+                  : t(`clipType.${clip.clip_type}`, {})}
               </span>
             </div>
 
-            <span className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}>
-              ·
-            </span>
+            <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
 
             {/* Origen de la captura (source_app + source_icon) */}
             {clip.source_app && (
@@ -2077,48 +1999,28 @@ export function ImageViewerWindow() {
                   )}
                   <span className="max-w-[160px] truncate">{clip.source_app}</span>
                 </div>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
               </>
             )}
 
             {/* Fecha relativa */}
             {friendlyDate && (
-              <span className={`shrink-0 ${isDark ? 'text-muted-foreground/90' : 'text-zinc-600'}`}>
-                {friendlyDate}
-              </span>
+              <span className={`shrink-0 ${'text-muted-foreground'}`}>{friendlyDate}</span>
             )}
 
             {/* Métricas contextuales */}
             {isImageClip ? (
               <>
                 {(dimsLabel || sizeLabel) && (
-                  <span
-                    className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                  >
-                    ·
-                  </span>
+                  <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 )}
                 {dimsLabel && <span className="shrink-0 tabular-nums">{dimsLabel}</span>}
                 {dimsLabel && sizeLabel && (
-                  <span
-                    className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                  >
-                    ·
-                  </span>
+                  <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 )}
                 {sizeLabel && <span className="shrink-0 tabular-nums">{sizeLabel}</span>}
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
-                <span
-                  className={`shrink-0 font-medium tabular-nums ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                >
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
+                <span className={`shrink-0 font-medium tabular-nums ${'text-primary'}`}>
                   {zoomPercent}%
                   {isFitMode
                     ? ` · ${t('viewer.fitShort')}`
@@ -2129,36 +2031,18 @@ export function ImageViewerWindow() {
               </>
             ) : isCodeClip || (!isImageClip && !isFileClip && !isUrlClip && !isHtmlClip) ? (
               <>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className="shrink-0 tabular-nums">
                   {t('viewer.linesCount', { count: textStats.lines })}
                 </span>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className="shrink-0 tabular-nums">
                   {t('viewer.wordsCount', { count: textStats.words })}
                 </span>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className="shrink-0 tabular-nums">{sizeLabel || `${textStats.chars} B`}</span>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
-                <span
-                  className={`shrink-0 font-medium tabular-nums ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                >
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
+                <span className={`shrink-0 font-medium tabular-nums ${'text-primary'}`}>
                   {fontSize}px{wrapLines ? ` · ${t('viewer.toggleWrap')}` : ''}
                 </span>
               </>
@@ -2166,44 +2050,26 @@ export function ImageViewerWindow() {
               <>
                 {urlObj && (
                   <>
-                    <span
-                      className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                    >
-                      ·
-                    </span>
-                    <span
-                      className={`max-w-[180px] truncate font-semibold ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                    >
+                    <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
+                    <span className={`max-w-[180px] truncate font-semibold ${'text-primary'}`}>
                       {urlObj.hostname}
                     </span>
                   </>
                 )}
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className="shrink-0 tabular-nums">
                   {t('viewer.charsCount', { count: (clip.content || '').length })}
                 </span>
               </>
             ) : isFileClip ? (
               <>
-                <span
-                  className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                >
-                  ·
-                </span>
+                <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className="max-w-[200px] truncate font-medium text-foreground">
                   {(clip.preview || clip.content || '').split(/[\\/]/).pop()}
                 </span>
                 {sizeLabel && (
                   <>
-                    <span
-                      className={`shrink-0 ${isDark ? 'text-muted-foreground/40' : 'text-zinc-400'}`}
-                    >
-                      ·
-                    </span>
+                    <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                     <span className="shrink-0 tabular-nums">{sizeLabel}</span>
                   </>
                 )}
@@ -2214,10 +2080,7 @@ export function ImageViewerWindow() {
           <div className="flex min-w-0 flex-1 items-center gap-2 text-[10px] text-muted-foreground/70">
             {loading ? (
               <>
-                <Loader2
-                  size={12}
-                  className={`animate-spin ${isDark ? 'text-cyan-400' : 'text-blue-600'}`}
-                />
+                <Loader2 size={12} className={`animate-spin ${'text-primary'}`} />
                 <span>{t('viewer.loadingImage')}</span>
               </>
             ) : (
@@ -2234,16 +2097,14 @@ export function ImageViewerWindow() {
             </span>
           )}
           {editHint && (
-            <span className="max-w-[200px] truncate font-medium text-rose-500 dark:text-rose-400">
-              {editHint}
-            </span>
+            <span className="max-w-[200px] truncate font-medium text-destructive">{editHint}</span>
           )}
         </div>
       </div>
 
       {/* Decorative gradient stripe */}
       <div
-        className={`h-0.5 w-full bg-gradient-to-r from-transparent to-transparent ${isDark ? 'via-[#7A00FF]/50' : 'via-indigo-400/50'}`}
+        className={`h-0.5 w-full bg-gradient-to-r from-transparent to-transparent ${'via-primary/50'}`}
       />
     </div>
   );

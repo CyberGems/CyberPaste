@@ -8,9 +8,10 @@
  *   node scripts/build-emoji-catalog.mjs [path-to-CyberNotes]
  *
  * The source is CyberNotes' catalog, which ships the same Unicode 18.0 data in
- * the same license (Unicode-3.0) the suite already credits. Names are kept in
- * English and Spanish, matching the rest of this picker; the other four
- * languages search through the keyword map in `emojiKeywords.ts`.
+ * the same license (Unicode-3.0) the suite already credits. This catalog keeps
+ * the English and Spanish names; the de/fr/it/pt display names live in
+ * `emoji-names.json`, keyed by character (`scripts/build-emoji-names.mjs`), so
+ * regenerating this file never drops them.
  */
 import fs from 'node:fs';
 import path from 'node:path';

@@ -5,8 +5,9 @@ import { toast } from '../utils/toast';
 import { ContextMenu } from './ContextMenu';
 import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
-import Tooltip from './Tooltip';
+import { EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { ConfirmDialog } from './ConfirmDialog';
+import Tooltip, { TooltipShortcut } from './Tooltip';
 import { Switch } from './ui/Switch';
 
 interface OcrResultModalProps {
@@ -60,14 +61,25 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
     }
   }, [isOpen, content, t, resetHistory]);
 
+  const [showDiscard, setShowDiscard] = useState(false);
+  const requestClose = useCallback(() => {
+    if (editedText !== content) {
+      setShowDiscard(true);
+    } else {
+      onClose();
+    }
+  }, [editedText, content, onClose]);
+
   const handleModalEscape = useCallback(() => {
     if (menuPos) {
       closeMenu();
     } else {
-      onClose();
+      requestClose();
     }
-  }, [closeMenu, menuPos, onClose]);
+  }, [closeMenu, menuPos, requestClose]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen && !showDiscard });
   useModalKeys({
     enabled: isOpen,
     onEsc: handleModalEscape,
@@ -108,6 +120,11 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
   return (
     <div className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4">
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ocr-result-modal-title"
+        tabIndex={-1}
         className="flex max-h-[calc(100vh-12px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-primary/20 bg-card shadow-[0_0_50px_rgba(var(--primary-rgb),0.15)] duration-300 animate-in zoom-in-95 sm:max-h-[90vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -116,14 +133,18 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
         <div className="flex flex-shrink-0 items-center justify-between border-b border-border bg-muted/30 px-3 py-2 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2 text-primary">
             <FileText size={16} className="sm:size-[18px]" />
-            <h3 className="truncate text-xs font-bold tracking-tight sm:text-sm">
+            <h3
+              id="ocr-result-modal-title"
+              className="truncate text-xs font-bold tracking-tight sm:text-sm"
+            >
               {t('viewer.extractText') || 'Extract Text (OCR)'}
             </h3>
           </div>
           <Tooltip label={t('common.close')} placement="bottom">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              aria-label={t('common.close')}
               className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-white/10 sm:p-1.5"
             >
               <X size={16} className="sm:size-[18px]" />
@@ -137,6 +158,12 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
             value={editedText}
             onChange={handleChange}
             onContextMenu={onContextMenu}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === 's')) {
+                e.preventDefault();
+                onSave(editedText);
+              }
+            }}
             className="scrollbar-thin h-40 w-full resize-none rounded-lg border border-border bg-background/50 p-2.5 font-mono text-xs leading-relaxed transition-all focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20 sm:h-64 sm:rounded-xl sm:p-3"
             spellCheck={false}
             autoFocus
@@ -172,7 +199,7 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-white/5 sm:gap-2 sm:px-3 sm:py-1.5"
             >
               {t('common.cancel') || 'Cancel'}
@@ -184,11 +211,23 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98] sm:gap-2 sm:px-4 sm:py-1.5"
             >
               {t('common.save') || 'Save'}
-              <EnterGlyph />
+              <TooltipShortcut>{t('common.ctrlEnter')}</TooltipShortcut>
             </button>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscard}
+        variant="warning"
+        title={t('common.discardChangesTitle')}
+        message={t('common.discardChangesDesc')}
+        onConfirm={() => {
+          setShowDiscard(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
 
       {menuPos && <ContextMenu x={menuPos.x} y={menuPos.y} options={options} onClose={closeMenu} />}
     </div>

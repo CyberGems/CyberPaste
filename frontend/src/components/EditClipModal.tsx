@@ -6,7 +6,8 @@ import { useTextFieldContextMenu } from '../hooks/useTextFieldContextMenu';
 import { clsx } from 'clsx';
 import Tooltip from './Tooltip';
 import { ModalIcon } from './ModalIcon';
-import { EnterGlyph, EscGlyph, useModalKeys } from './ModalActions';
+import { EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
+import { ConfirmDialog } from './ConfirmDialog';
 import { toast } from '../utils/toast';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
 
@@ -104,14 +105,27 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
     [editedContent, onSave, updateCursorPosition]
   );
 
+  const [showDiscard, setShowDiscard] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const isDirty = editedContent !== content;
+  const requestClose = useCallback(() => {
+    if (isDirty) {
+      setShowDiscard(true);
+    } else {
+      onClose();
+    }
+  }, [isDirty, onClose]);
+
   const handleModalEscape = useCallback(() => {
     if (menuPos) {
       closeMenu();
     } else {
-      onClose();
+      requestClose();
     }
-  }, [closeMenu, menuPos, onClose]);
+  }, [closeMenu, menuPos, requestClose]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, { enabled: isOpen && !showDiscard && !showClearConfirm });
   useModalKeys({
     enabled: isOpen,
     onEsc: handleModalEscape,
@@ -156,11 +170,19 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
     }
   };
 
-  const handleClear = () => {
+  const clearNow = () => {
     setEditedContent('');
     setCursorPos({ line: 1, col: 1 });
     if (textareaRef.current) {
       textareaRef.current.focus();
+    }
+  };
+
+  const handleClear = () => {
+    if (editedContent.length > 0) {
+      setShowClearConfirm(true);
+    } else {
+      clearNow();
     }
   };
 
@@ -176,11 +198,16 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
   if (!isOpen) return null;
 
   const isCode = clipType === 'code';
-  const typeLabel = t(`clipType.${clipType}`, { defaultValue: t('clipType.text') });
+  const typeLabel = t(`clipType.${clipType}`, {});
 
   return (
     <div className="xs:p-2 fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-1.5 backdrop-blur-sm duration-200 animate-in fade-in sm:p-4">
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-clip-modal-title"
+        tabIndex={-1}
         className="flex h-[calc(100vh-12px)] max-h-[calc(100vh-12px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-primary/30 bg-card shadow-[0_0_50px_rgba(var(--primary-rgb),0.18),0_20px_50px_rgba(0,0,0,0.6)] duration-300 animate-in zoom-in-95 sm:h-[80vh] sm:max-h-[580px] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -191,7 +218,10 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
               {isCode ? <FileCode size={14} /> : <FileText size={14} />}
             </ModalIcon>
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <h3 className="truncate text-xs font-bold tracking-tight text-foreground sm:text-sm">
+              <h3
+                id="edit-clip-modal-title"
+                className="truncate text-xs font-bold tracking-tight text-foreground sm:text-sm"
+              >
                 {t('settings.editClip', { type: typeLabel })}
               </h3>
               <span className="xs:inline-block hidden shrink-0 rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary">
@@ -260,7 +290,8 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
+              aria-label={t('common.close')}
               className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X size={15} />
@@ -345,7 +376,7 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-transparent px-3 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-accent hover:text-foreground sm:gap-2 sm:px-3.5 sm:py-1.5"
             >
               {t('common.cancel')}
@@ -357,11 +388,33 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] hover:shadow-primary/35 active:scale-[0.98] sm:gap-2 sm:px-4 sm:py-1.5"
             >
               {t('common.save')}
-              <EnterGlyph />
             </button>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDiscard}
+        variant="warning"
+        title={t('common.discardChangesTitle')}
+        message={t('common.discardChangesDesc')}
+        onConfirm={() => {
+          setShowDiscard(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        variant="danger"
+        title={t('common.clearAllTitle')}
+        message={t('common.clearAllDesc')}
+        onConfirm={() => {
+          setShowClearConfirm(false);
+          clearNow();
+        }}
+        onCancel={() => setShowClearConfirm(false)}
+      />
 
       {menuPos && <ContextMenu x={menuPos.x} y={menuPos.y} options={options} onClose={closeMenu} />}
     </div>

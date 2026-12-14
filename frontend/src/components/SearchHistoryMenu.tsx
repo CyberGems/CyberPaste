@@ -34,6 +34,8 @@ export function SearchHistoryMenu({
   enabled = true,
 }: SearchHistoryMenuProps) {
   const { t } = useTranslation();
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const clearButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,6 +82,9 @@ export function SearchHistoryMenu({
 
     const handleFocus = () => {
       if (suppressFocusOpenRef.current || input.value.length > 0) return;
+      // Plain focus only opens the menu when there is history to show; the
+      // explicit toggle still opens it (with its empty state) on demand.
+      if (historyRef.current.length === 0) return;
       focusMenuOnOpenRef.current = false;
       setOpen(true);
     };
@@ -267,10 +272,8 @@ export function SearchHistoryMenu({
     <div
       ref={menuRef}
       style={menuPosition}
-      role="menu"
       data-search-history-menu
       tabIndex={-1}
-      aria-label={t('common.searchHistory')}
       onKeyDown={handleMenuKeyDown}
       onPointerMove={() => {
         if (!pointerMovedSinceOpen) setPointerMovedSinceOpen(true);
@@ -312,7 +315,12 @@ export function SearchHistoryMenu({
         </div>
       </div>
 
-      <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-1">
+      <div
+        role="listbox"
+        id="search-history-listbox"
+        aria-label={t('common.searchHistory')}
+        className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-1"
+      >
         {history.length > 0 ? (
           history.map((query, index) => (
             <button
@@ -321,7 +329,7 @@ export function SearchHistoryMenu({
                 itemRefs.current[index] = element;
               }}
               type="button"
-              role="menuitem"
+              role="option"
               aria-selected={activeIndex === index}
               onFocus={() => setActiveIndex(index)}
               onClick={() => {

@@ -1,10 +1,10 @@
 /**
  * Localized emoji search vocabulary.
  *
- * Emoji names stay in English on purpose: it is the conventional spelling
- * people recognise, and inventing translated names for 200 glyphs without a
- * native reviewer would be worse than keeping one shared name. What a user
- * types to find an emoji should still work in their language, so every English
+ * Display names are localized separately: English and Spanish ship in the
+ * catalog, and the de/fr/it/pt names come from CLDR in `emoji-names.json`
+ * (see `scripts/build-emoji-names.mjs`). This map adds the extra spellings
+ * and synonyms search should understand beyond those names, so every English
  * keyword that ships in `emojis.ts` has a translation here.
  *
  * Spanish needs no entry: its keywords already live next to the emoji in

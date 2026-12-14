@@ -60,7 +60,6 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
             <Tooltip
               label={t('compact.bulkCount', {
                 count,
-                defaultValue: `${count} clips seleccionados`,
               })}
               placement="top"
             >
@@ -69,7 +68,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
                   {count}
                 </span>
                 <span className="text-xs font-medium text-foreground/70">
-                  {t('bulk.selected', { count, defaultValue: 'seleccionados' })}
+                  {t('bulk.selected', { count })}
                 </span>
               </div>
             </Tooltip>
@@ -138,7 +137,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
                   })}
                   {!showMainClipboard && availableFolders.length === 0 && (
                     <div className="px-3 py-2 text-center text-xs text-muted-foreground/60">
-                      {t('folders.noOtherFolders', { defaultValue: 'No other folders' })}
+                      {t('folders.noOtherFolders', {})}
                     </div>
                   )}
                 </div>

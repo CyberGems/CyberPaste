@@ -61,7 +61,12 @@ interface ClipCardProps {
   onPreview?: (clipId: string) => void;
   isBulkSelected?: boolean;
   onToggleBulkSelect?: (clipId: string) => void;
-  onCardClick?: (clipId: string, e: React.MouseEvent) => void;
+  onCardClick?: (
+    clipId: string,
+    e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
+  ) => void;
+  onCardFocus?: (clip: ClipboardItem, el: HTMLElement) => void;
+  onCardBlur?: () => void;
   onRunOcr?: (clipId: string) => void;
   showSourceIcon?: boolean;
   showTime?: boolean;
@@ -96,6 +101,8 @@ export const ClipCard = memo(
       isBulkSelected = false,
       onToggleBulkSelect,
       onCardClick,
+      onCardFocus,
+      onCardBlur,
       onRunOcr,
       showSourceIcon = true,
       showTime = true,
@@ -126,6 +133,7 @@ export const ClipCard = memo(
       return t('clipType.text') === 'clipType.text' ? 'Text' : t('clipType.text');
     }, [clip.clip_type, t]);
     const [hovered, setHovered] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
     const [isOverContent, setIsOverContent] = useState(false);
     const hoverLocked = useListHoverLocked();
     const title = clip.source_app || clip.clip_type.toUpperCase();
@@ -211,12 +219,14 @@ export const ClipCard = memo(
       } else if (clip.clip_type === 'file') {
         return (
           <div className="flex h-full w-full select-none flex-col items-center justify-center gap-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-warning">
               {t('common.files')}
             </span>
-            <span className="max-w-full truncate px-3 text-center text-xs text-muted-foreground/60">
-              {clip.preview || filePaths[0] || ''}
-            </span>
+            <Tooltip label={clip.preview || filePaths[0] || ''} placement="top">
+              <span className="max-w-full truncate px-3 text-center text-xs text-muted-foreground/60">
+                {clip.preview || filePaths[0] || ''}
+              </span>
+            </Tooltip>
             {filePaths.length > 1 && (
               <span className="text-[10px] text-muted-foreground/40">
                 {t('common.more', { count: filePaths.length - 1 })}
@@ -260,7 +270,7 @@ export const ClipCard = memo(
     const [isOverActions, setIsOverActions] = useState(false);
     const showHover = menuHighlight || (hovered && !hoverLocked && !foreignMenuOpenRef.current);
     const showQuickActions =
-      hovered &&
+      (hovered || isFocused) &&
       !hoverLocked &&
       !foreignMenuOpenRef.current &&
       !menuHighlight &&
@@ -355,6 +365,31 @@ export const ClipCard = memo(
           )}
           <div
             data-el="clip-card-inner"
+            tabIndex={isSelected ? 0 : -1}
+            role="option"
+            aria-selected={isSelected}
+            onFocus={(e) => {
+              setIsFocused(true);
+              setHovered(true);
+              onCardFocus?.(clip, e.currentTarget);
+            }}
+            onBlur={(e) => {
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+              setIsFocused(false);
+              setHovered(false);
+              onCardBlur?.();
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (singleClickPaste) onPaste(clip.id);
+              else
+                onCardClick?.(clip.id, {
+                  ctrlKey: e.ctrlKey,
+                  metaKey: e.metaKey,
+                  shiftKey: e.shiftKey,
+                });
+            }}
             onMouseDown={(e) => {
               // Left button only — right-click and shift-drag must not arm card reorder
               if (e.button === 0 && !e.shiftKey) {
@@ -420,7 +455,7 @@ export const ClipCard = memo(
             }
             onContextMenu={handleContextMenu}
             className={clsx(
-              'relative isolate flex h-full w-full cursor-pointer select-none flex-col overflow-hidden rounded-2xl border bg-card/85 transition-[border-color,box-shadow,opacity,transform] duration-150',
+              'relative isolate flex h-full w-full cursor-pointer select-none flex-col overflow-hidden rounded-2xl border bg-card/85 transition-[border-color,box-shadow,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
               isDeleting &&
                 'clip-deleting-card pointer-events-none border-destructive/70 bg-destructive/10 shadow-[0_0_20px_rgba(239,68,68,0.25)]',
               isSelected || isBulkSelected
@@ -462,7 +497,7 @@ export const ClipCard = memo(
                     onToggleBulkSelect(clip.id);
                   }}
                   className="absolute left-0 top-0 z-20 flex h-8 w-8 items-center justify-center transition-all"
-                  aria-label={isBulkSelected ? 'Deselect clip' : 'Select clip'}
+                  aria-label={isBulkSelected ? t('common.deselect') : t('common.select')}
                 >
                   <div
                     className={clsx(
@@ -471,7 +506,7 @@ export const ClipCard = memo(
                         ? 'border-primary bg-primary text-primary-foreground opacity-100'
                         : showHover
                           ? 'border-border bg-popover/85 text-muted-foreground opacity-75 hover:border-primary'
-                          : 'opacity-0'
+                          : 'opacity-0 group-focus-within:opacity-100'
                     )}
                   >
                     {isBulkSelected && <Check size={10} strokeWidth={3} />}
@@ -523,9 +558,8 @@ export const ClipCard = memo(
                       clip.source_app
                         ? t('compact.filterByApp', {
                             app: clip.source_app,
-                            defaultValue: `Filter by app: ${clip.source_app}`,
                           })
-                        : 'App'
+                        : t('common.app')
                     }
                     placement="top"
                   >
@@ -538,7 +572,7 @@ export const ClipCard = memo(
                         }
                       }}
                       className={clsx(
-                        'flex items-center justify-center rounded-sm border border-border bg-muted/40 p-0.5 transition-colors focus:outline-none',
+                        'flex min-h-[32px] min-w-[32px] items-center justify-center rounded-sm border border-border bg-muted/40 p-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         clip.source_app &&
                           onFilterByApp &&
                           'cursor-pointer hover:border-primary/50 hover:bg-primary/10'
@@ -695,7 +729,7 @@ export const ClipCard = memo(
                             e.stopPropagation();
                             onRunOcr(clip.id);
                           }}
-                          className="flex h-[24px] w-[24px] items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25 active:scale-95"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25 active:scale-95"
                           aria-label={t('a11y.openOcrText')}
                         >
                           <ScanText size={11} />
@@ -728,7 +762,7 @@ export const ClipCard = memo(
                       onCopy?.(clip.id);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 dark:border-white/10 dark:bg-muted/40"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.copy')}
                   >
                     <Copy size={12} className="opacity-80" />
@@ -758,7 +792,7 @@ export const ClipCard = memo(
                       onPaste(clip.id, true);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-[26px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 dark:border-white/10 dark:bg-muted/40"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.paste')}
                   >
                     <ClipboardPaste size={12} className="opacity-80" />
@@ -799,7 +833,7 @@ export const ClipCard = memo(
                               e.stopPropagation();
                               onRunOcr(clip.id);
                             }}
-                            className="flex h-5 w-5 items-center justify-center rounded-md border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25"
+                            className="-my-1.5 flex h-8 w-8 items-center justify-center rounded-md border border-primary/25 bg-primary/10 text-primary transition-colors hover:bg-primary/25"
                             aria-label={t('a11y.openOcrText')}
                           >
                             <ScanText size={10} />
@@ -838,10 +872,9 @@ export const ClipCard = memo(
                     const filterCategory = getFilterForClipType(clip.clip_type);
                     const isFilterActive = typeFilter === filterCategory;
                     const tooltipText = isFilterActive
-                      ? t('compact.clearTypeFilter', { defaultValue: 'Quitar filtro de tipo' })
+                      ? t('compact.clearTypeFilter', {})
                       : t('compact.filterByType', {
                           type: typeLabel,
-                          defaultValue: `Filtrar por ${typeLabel}`,
                         });
                     return (
                       <Tooltip label={tooltipText} placement="top">
@@ -867,7 +900,7 @@ export const ClipCard = memo(
                             }
                           }}
                           className={clsx(
-                            'flex items-center justify-center rounded p-0.5 transition-all focus:outline-none',
+                            'flex min-h-[32px] min-w-[32px] items-center justify-center rounded p-0.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             onFilterByType &&
                               'cursor-pointer hover:scale-110 hover:text-foreground active:scale-95',
                             isFilterActive
