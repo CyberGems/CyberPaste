@@ -2798,6 +2798,84 @@ mod data_dir_tests {
         assert!(sites >= 8, "expected every webview creation site to be scanned, found {sites}");
     }
 
+    /// The mirror of the guard above: no window may set browser arguments by
+    /// itself.
+    ///
+    /// `apply_test_webview2_args` is the single place that decides them. A
+    /// direct `additional_browser_args` call would reopen the same
+    /// `ERROR_INVALID_STATE` failure from the other side, and it also replaces
+    /// the wry defaults, so the window would run a different feature set.
+    #[test]
+    fn no_webview_sets_browser_arguments_outside_the_helper() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+
+        /// Line range of `fn <name>`, from its `fn` keyword to its closing brace.
+        fn function_range<'a>(lines: &[&'a str], name: &str) -> Option<(usize, usize)> {
+            let start = lines
+                .iter()
+                .position(|line| line.contains(&format!("fn {name}")))?;
+            let mut depth = 0isize;
+            let mut opened = false;
+            for (offset, line) in lines.iter().enumerate().skip(start) {
+                for ch in line.chars() {
+                    match ch {
+                        '{' => {
+                            depth += 1;
+                            opened = true;
+                        }
+                        '}' => depth -= 1,
+                        _ => {}
+                    }
+                }
+                if opened && depth == 0 {
+                    return Some((start, offset));
+                }
+            }
+            None
+        }
+
+        // The helper is defined in this file; its range is resolved once, so a
+        // rename or a move fails loudly instead of silently allowing nothing.
+        let own_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src")
+            .join("lib.rs");
+        let own = std::fs::read_to_string(&own_path).expect("lib.rs is readable");
+        let own_production = own.split("#[cfg(test)]").next().unwrap_or(&own);
+        let own_lines: Vec<&str> = own_production.lines().collect();
+        let helper = function_range(&own_lines, "apply_test_webview2_args")
+            .expect("apply_test_webview2_args must exist; update this guard if it was renamed");
+
+        let mut callers = 0;
+        for entry in std::fs::read_dir(&src).expect("the source tree is readable") {
+            let path = entry.expect("a source entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file is readable");
+            let production = text.split("#[cfg(test)]").next().unwrap_or(&text);
+            let is_own_file = path == own_path;
+            for (index, line) in production.lines().enumerate() {
+                // Doc comments describe the API; they do not call it.
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("///") || trimmed.starts_with("//") {
+                    continue;
+                }
+                if !line.contains(".additional_browser_args(") {
+                    continue;
+                }
+                callers += 1;
+                let inside_helper = is_own_file && index >= helper.0 && index <= helper.1;
+                assert!(
+                    inside_helper,
+                    "{}:{} sets WebView2 browser arguments outside apply_test_webview2_args; route it through the helper",
+                    path.file_name().unwrap_or_default().to_string_lossy(),
+                    index + 1
+                );
+            }
+        }
+        assert_eq!(callers, 1, "expected exactly one allowed call site, found {callers}");
+    }
+
     #[test]
     fn profile_directory_matches_the_build_without_an_override() {
         let _guard = EnvGuard::set(None);
