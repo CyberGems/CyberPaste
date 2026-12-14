@@ -298,6 +298,10 @@ function startApp(profile) {
   const env = {
     ...process.env,
     CYBERPASTE_USER_DATA_DIR: profile,
+    // The builder hook is the one that works on every host; the WebView2
+    // variable is kept for hosts that honour it, and the debug build accepts
+    // the same flag through both paths.
+    CYBERPASTE_TEST_WEBVIEW2_ARGS: `--remote-debugging-port=${port}`,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
   };
   delete env.ELECTRON_RUN_AS_NODE;

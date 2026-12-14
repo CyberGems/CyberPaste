@@ -896,6 +896,10 @@ pub fn run_app() {
             {
                 main_builder = main_builder.no_redirection_bitmap(true);
             }
+            #[cfg(debug_assertions)]
+            if let Some(args) = webview2_browser_args_override() {
+                main_builder = main_builder.additional_browser_args(&args);
+            }
             main_builder.build()?;
 
             log::info!(
@@ -2107,6 +2111,29 @@ pub fn user_data_dir_override() -> Option<std::path::PathBuf> {
     Some(path.to_path_buf())
 }
 
+/// Extra WebView2 arguments for a test run, from `CYBERPASTE_TEST_WEBVIEW2_ARGS`.
+///
+/// The environment variable that WebView2 reads on its own
+/// (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) is not applied on every host: a
+/// GitHub Windows runner starts the browser without the debugging port even
+/// though the variable is set. Passing the arguments through the builder is the
+/// same core API, so the debug build accepts them here as an explicit opt-in.
+/// Release builds ignore this variable entirely.
+#[cfg(debug_assertions)]
+fn webview2_browser_args_override() -> Option<String> {
+    let value = std::env::var_os("CYBERPASTE_TEST_WEBVIEW2_ARGS")?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    // The builder replaces wry's own defaults, which suppress the mini menu and
+    // SmartScreen; they are restored here so the test runs the shipped features.
+    Some(format!(
+        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {trimmed}"
+    ))
+}
+
 pub fn get_monitor_at_point(
     window: &tauri::WebviewWindow,
     point: windows::Win32::Foundation::POINT,
@@ -2593,6 +2620,52 @@ mod data_dir_tests {
                 None => std::env::remove_var("CYBERPASTE_USER_DATA_DIR"),
             }
         }
+    }
+
+    /// Same idea as [`EnvGuard`] for the WebView2 argument variable, which
+    /// belongs to a different test and must not be touched by the profile one.
+    struct WebView2ArgsGuard {
+        previous: Option<OsString>,
+    }
+
+    impl WebView2ArgsGuard {
+        fn set(value: Option<&str>) -> Self {
+            let previous = std::env::var_os("CYBERPASTE_TEST_WEBVIEW2_ARGS");
+            match value {
+                Some(text) => std::env::set_var("CYBERPASTE_TEST_WEBVIEW2_ARGS", text),
+                None => std::env::remove_var("CYBERPASTE_TEST_WEBVIEW2_ARGS"),
+            }
+            Self { previous }
+        }
+    }
+
+    impl Drop for WebView2ArgsGuard {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var("CYBERPASTE_TEST_WEBVIEW2_ARGS", value),
+                None => std::env::remove_var("CYBERPASTE_TEST_WEBVIEW2_ARGS"),
+            }
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn webview2_arguments_are_opt_in_and_keep_the_shipped_defaults() {
+        use super::webview2_browser_args_override;
+
+        let _guard = WebView2ArgsGuard::set(None);
+        assert_eq!(webview2_browser_args_override(), None);
+
+        {
+            let _blank = WebView2ArgsGuard::set(Some("  \t "));
+            assert_eq!(webview2_browser_args_override(), None);
+        }
+
+        let _args = WebView2ArgsGuard::set(Some("--remote-debugging-port=9337"));
+        let value = webview2_browser_args_override().expect("an explicit value is forwarded");
+        // The wry defaults are restored, then the test flag is appended.
+        assert!(value.starts_with("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"));
+        assert!(value.ends_with("--remote-debugging-port=9337"));
     }
 
     #[test]
