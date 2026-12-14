@@ -169,7 +169,7 @@ export function TrayMenuWindow() {
           ? helpFlyoutRef.current
           : suiteFlyoutRef.current;
     const trigger = mainCardRef.current?.querySelector<HTMLElement>(
-      `[data-flyout-trigger="${activeFlyout}"]`,
+      `[data-flyout-trigger="${activeFlyout}"]`
     );
     if (!panel || !trigger || !panel.parentElement) return;
     const slotRect = panel.parentElement.getBoundingClientRect();
