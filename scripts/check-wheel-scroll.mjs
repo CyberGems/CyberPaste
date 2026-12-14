@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { Session, connect as connectSession } from './lib/cdp.mjs';
 
 const args = process.argv.slice(2);
 let dataDir;
@@ -41,52 +42,22 @@ function samePath(a, b) {
 
 class Cdp {
   constructor(socket) {
-    this.socket = socket;
-    this.nextId = 0;
-    this.pending = new Map();
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      const request = this.pending.get(message.id);
-      if (!request) return;
-      this.pending.delete(message.id);
-      clearTimeout(request.timer);
-      if (message.error) request.reject(new Error(message.error.message));
-      else request.resolve(message.result);
-    };
-    socket.onclose = () => {
-      for (const request of this.pending.values()) {
-        clearTimeout(request.timer);
-        request.reject(new Error('CDP connection closed'));
-      }
-      this.pending.clear();
-    };
+    this.session = new Session(socket);
   }
 
   static async connect(url) {
-    const socket = new WebSocket(url);
-    await new Promise((resolve, reject) => {
-      socket.onopen = resolve;
-      socket.onerror = () => reject(new Error(`Cannot connect to ${url}`));
-    });
-    return new Cdp(socket);
+    return new Cdp(await connectSession(url));
   }
 
   send(method, params = {}) {
-    const id = ++this.nextId;
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        reject(new Error(`CDP timeout: ${method}`));
-      }, 15000);
-      this.pending.set(id, { resolve, reject, timer });
-      this.socket.send(JSON.stringify({ id, method, params }));
-    });
+    return this.session.send(method, params);
   }
 
   async evaluate(expression, awaitPromise = false) {
-    const response = await this.send('Runtime.evaluate', {
+    if (!awaitPromise) return this.session.evaluate(expression);
+    const response = await this.session.send('Runtime.evaluate', {
       expression,
-      awaitPromise,
+      awaitPromise: true,
       returnByValue: true,
     });
     if (response.exceptionDetails) {
@@ -96,7 +67,7 @@ class Cdp {
   }
 
   close() {
-    this.socket.close();
+    this.session.close();
   }
 }
 

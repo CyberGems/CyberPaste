@@ -2112,6 +2112,16 @@ pub fn user_data_dir_override() -> Option<std::path::PathBuf> {
     Some(path.to_path_buf())
 }
 
+/// WebView2 arguments wry applies when no extra arguments are configured.
+///
+/// `WebviewWindowBuilder::additional_browser_args` *replaces* this value, so any
+/// override has to carry it forward. It is kept in one constant so the test can
+/// compare it with the wry source that actually compiled, instead of asserting
+/// this file against itself.
+#[cfg(debug_assertions)]
+const WRY_WEBVIEW2_DEFAULT_ARGS: &str =
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+
 /// Extra WebView2 arguments for a test run, from `CYBERPASTE_TEST_WEBVIEW2_ARGS`.
 ///
 /// The environment variable that WebView2 reads on its own
@@ -2130,9 +2140,7 @@ fn webview2_browser_args_override() -> Option<String> {
     }
     // The builder replaces wry's own defaults, which suppress the mini menu and
     // SmartScreen; they are restored here so the test runs the shipped features.
-    Some(format!(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {trimmed}"
-    ))
+    Some(format!("{WRY_WEBVIEW2_DEFAULT_ARGS} {trimmed}"))
 }
 
 pub fn get_monitor_at_point(
@@ -2652,7 +2660,7 @@ mod data_dir_tests {
     #[cfg(debug_assertions)]
     #[test]
     fn webview2_arguments_are_opt_in_and_keep_the_shipped_defaults() {
-        use super::webview2_browser_args_override;
+        use super::{webview2_browser_args_override, WRY_WEBVIEW2_DEFAULT_ARGS};
 
         let _guard = WebView2ArgsGuard::set(None);
         assert_eq!(webview2_browser_args_override(), None);
@@ -2665,8 +2673,66 @@ mod data_dir_tests {
         let _args = WebView2ArgsGuard::set(Some("--remote-debugging-port=9337"));
         let value = webview2_browser_args_override().expect("an explicit value is forwarded");
         // The wry defaults are restored, then the test flag is appended.
-        assert!(value.starts_with("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"));
+        assert!(value.starts_with(WRY_WEBVIEW2_DEFAULT_ARGS));
         assert!(value.ends_with("--remote-debugging-port=9337"));
+    }
+
+    /// The constant above must match the wry source that compiled, otherwise the
+    /// desktop E2E would silently disable features the shipped build keeps.
+    ///
+    /// Reading the dependency source is the guard: a wry upgrade that changes
+    /// its default arguments fails here until the constant is updated.
+    #[cfg(debug_assertions)]
+    #[test]
+    fn the_webview2_default_arguments_match_the_wry_source() {
+        use super::WRY_WEBVIEW2_DEFAULT_ARGS;
+
+        /// `name = "wry"` followed by its version in Cargo.lock.
+        fn locked_wry_version(lockfile: &str) -> Option<String> {
+            let mut in_wry = false;
+            for line in lockfile.lines() {
+                let line = line.trim();
+                if line.starts_with("name = ") {
+                    in_wry = line == r#"name = "wry""#;
+                } else if in_wry && line.starts_with("version = ") {
+                    return Some(line.trim_start_matches("version = ").trim_matches('"').to_string());
+                }
+            }
+            None
+        }
+
+        let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let lockfile = std::fs::read_to_string(manifest_dir.join("Cargo.lock"))
+            .expect("Cargo.lock sits next to the crate manifest");
+        let version = locked_wry_version(&lockfile).expect("wry is a locked dependency");
+
+        // The registry checkout of exactly that version, wherever CARGO_HOME is.
+        let cargo_home = std::env::var_os("CARGO_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| dirs::home_dir().map(|home| home.join(".cargo")))
+            .expect("a cargo home is resolvable");
+        let registry = cargo_home.join("registry").join("src");
+        let mut source = None;
+        for index in std::fs::read_dir(&registry).into_iter().flatten().flatten() {
+            let candidate = index.path().join(format!("wry-{version}")).join("src").join("webview2").join("mod.rs");
+            if candidate.is_file() {
+                source = Some(candidate);
+                break;
+            }
+        }
+        let Some(source) = source else {
+            // A vendored or offline build has no registry checkout to compare
+            // against; skipping is honest, asserting on a guess is not.
+            eprintln!("skipping: wry-{version} source not found under {}", registry.display());
+            return;
+        };
+
+        let text = std::fs::read_to_string(&source).expect("the wry source is readable");
+        let expected = format!("let default_args = \"{WRY_WEBVIEW2_DEFAULT_ARGS}\";");
+        assert!(
+            text.contains(&expected),
+            "wry-{version} no longer uses {WRY_WEBVIEW2_DEFAULT_ARGS} as its default WebView2 arguments; update WRY_WEBVIEW2_DEFAULT_ARGS"
+        );
     }
 
     #[test]
