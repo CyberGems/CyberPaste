@@ -2060,7 +2060,16 @@ fn quote_windows_run_command() {
 /// Profile directory for this build. Portable builds keep the whole profile in
 /// a `data` folder beside the executable so the ZIP can travel on a USB stick;
 /// installed builds keep the roaming application-data folder they always used.
+///
+/// A test-only override wins over both, so the desktop end-to-end test can run
+/// against a throwaway profile instead of the user's real clipboard history.
+/// It is inert unless `CYBERPASTE_USER_DATA_DIR` names an absolute path, which
+/// a shipped build never sets.
 pub fn get_data_dir() -> std::path::PathBuf {
+    if let Some(profile) = user_data_dir_override() {
+        return profile;
+    }
+
     #[cfg(feature = "portable")]
     {
         let fallback = std::env::current_dir().unwrap_or(std::path::PathBuf::from("."));
@@ -2078,6 +2087,24 @@ pub fn get_data_dir() -> std::path::PathBuf {
             None => current_dir.join("CyberPaste"),
         }
     }
+}
+
+/// The test profile named by `CYBERPASTE_USER_DATA_DIR`, or `None` when it is
+/// unset, blank or not absolute.
+pub fn user_data_dir_override() -> Option<std::path::PathBuf> {
+    let value = std::env::var_os("CYBERPASTE_USER_DATA_DIR")?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    // Rootedness is checked on the raw value: joining it to the current
+    // directory would turn a relative path into an absolute one.
+    let path = std::path::Path::new(trimmed);
+    if !path.is_absolute() {
+        return None;
+    }
+    Some(path.to_path_buf())
 }
 
 pub fn get_monitor_at_point(
@@ -2538,14 +2565,72 @@ mod tray_tooltip_tests {
 
 #[cfg(test)]
 mod data_dir_tests {
-    use super::get_data_dir;
+    use super::{get_data_dir, user_data_dir_override};
+    use std::ffi::OsString;
+
+    /// The override is process-global, so all the cases run inside ONE test:
+    /// the harness may run tests in parallel, and two of them touching the
+    /// same variable would race. Each case restores the previous value.
+    struct EnvGuard {
+        previous: Option<OsString>,
+    }
+
+    impl EnvGuard {
+        fn set(value: Option<&str>) -> Self {
+            let previous = std::env::var_os("CYBERPASTE_USER_DATA_DIR");
+            match value {
+                Some(text) => std::env::set_var("CYBERPASTE_USER_DATA_DIR", text),
+                None => std::env::remove_var("CYBERPASTE_USER_DATA_DIR"),
+            }
+            Self { previous }
+        }
+    }
+
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var("CYBERPASTE_USER_DATA_DIR", value),
+                None => std::env::remove_var("CYBERPASTE_USER_DATA_DIR"),
+            }
+        }
+    }
 
     #[test]
-    fn profile_directory_matches_the_build() {
+    fn profile_directory_matches_the_build_without_an_override() {
+        let _guard = EnvGuard::set(None);
         let dir = get_data_dir();
         #[cfg(feature = "portable")]
         assert_eq!(dir.file_name().and_then(|name| name.to_str()), Some("data"));
         #[cfg(not(feature = "portable"))]
         assert_eq!(dir.file_name().and_then(|name| name.to_str()), Some("CyberPaste"));
+    }
+
+    #[test]
+    fn the_test_override_only_accepts_absolute_paths() {
+        let _guard = EnvGuard::set(None);
+        let default = get_data_dir();
+
+        // Unset.
+        assert_eq!(user_data_dir_override(), None);
+
+        // Blank.
+        {
+            let _blank = EnvGuard::set(Some("   "));
+            assert_eq!(user_data_dir_override(), None);
+            assert_eq!(get_data_dir(), default);
+        }
+
+        // Relative: rejected before normalization would make it absolute.
+        {
+            let _relative = EnvGuard::set(Some("relative-profile"));
+            assert_eq!(user_data_dir_override(), None);
+            assert_eq!(get_data_dir(), default);
+        }
+
+        // Absolute: wins over the build profile and is returned verbatim.
+        let profile = std::env::temp_dir().join("cyberpaste-unit-profile");
+        let _absolute = EnvGuard::set(Some(profile.to_string_lossy().as_ref()));
+        assert_eq!(user_data_dir_override(), Some(profile.clone()));
+        assert_eq!(get_data_dir(), profile);
     }
 }
