@@ -32,6 +32,10 @@ const dataDir = path.join(exeDir, 'data');
 const settingsPath = path.join(dataDir, 'settings.json');
 const dbPath = path.join(dataDir, 'cyber_paste.db');
 const PORT = 9231;
+/** Languages the gallery publishes, taken from the shipped locale registry. */
+const SHIPPED_LANGS = JSON.parse(
+  fs.readFileSync(new URL('../frontend/src/i18n/languages.json', import.meta.url), 'utf8')
+).languages.map((language) => language.code);
 const LANGS = ['en', 'es'];
 const LANG_LABELS = { en: 'English', es: 'Español' };
 /**
@@ -64,16 +68,38 @@ const TRAY_TEXTS = {
 const CANVAS_DARK = '#0d0f17';
 const CANVAS_LIGHT = '#dfe2ea';
 
-function parseArgs(argv) {
+/**
+ * Parses the capture arguments.
+ *
+ * `--langs` is validated against the shipped locale registry and against the
+ * languages the gallery actually labels: a typo would otherwise capture a
+ * window whose onboarding label never matches, and the run would only fail much
+ * later with a confusing "language grid never appeared".
+ */
+export function parseArgs(argv, available = SHIPPED_LANGS, labelled = Object.keys(LANG_LABELS)) {
   const opts = { out: 'test-results/shots', langs: LANGS, webp: null };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (arg === '--langs' && argv[i + 1]) {
-      opts.langs = argv[++i]
+      const requested = argv[++i]
         .split(',')
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
+      if (!requested.length) throw new Error('--langs needs at least one language code');
+      const unknown = requested.filter((code) => !available.includes(code));
+      if (unknown.length) {
+        throw new Error(
+          `--langs has unknown language(s): ${unknown.join(', ')}. Shipped: ${available.join(', ')}`
+        );
+      }
+      const unlabelled = requested.filter((code) => !labelled.includes(code));
+      if (unlabelled.length) {
+        throw new Error(
+          `--langs has no gallery label for: ${unlabelled.join(', ')}. Available: ${labelled.join(', ')}`
+        );
+      }
+      opts.langs = requested;
     } else if (arg === '--webp' && argv[i + 1]) opts.webp = argv[++i];
   }
   return opts;

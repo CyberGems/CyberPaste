@@ -21,6 +21,8 @@ jobs:
         run: node --test scripts/check-i18n.checks.mjs
       - name: CDP helper tests
         run: node --test scripts/cdp.checks.mjs
+      - name: Capture argument tests
+        run: node --test scripts/capture-shots.checks.mjs
       - run: npm run i18n:check
       - run: npm run tooltip:check
       - run: npm run lint:hooks
