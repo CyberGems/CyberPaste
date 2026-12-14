@@ -9,7 +9,6 @@
 // single, tested implementation.
 import { execFileSync } from 'node:child_process';
 import net from 'node:net';
-import path from 'node:path';
 
 /** Base URL of the debugging endpoint for a port. */
 export const baseUrl = (port) => `http://127.0.0.1:${port}`;
@@ -298,13 +297,19 @@ export function killAppUnder(root, exeName = 'CyberPaste') {
  *
  * Kept as a predicate so the rule can be tested without a live process: a
  * sibling worktree of the same repository must not match.
+ *
+ * The comparison is textual on purpose. `path.resolve` and `path.sep` are
+ * platform-specific, and this module's tests also run on the Linux CI runner,
+ * where Windows paths must still compare the way Windows compares them. Both
+ * separators are accepted and the check runs on a segment boundary, so
+ * `...\CyberPaste-old` never matches `...\CyberPaste`.
  */
 export function isPathUnder(processPath, root) {
   if (!processPath || !root) return false;
-  const normalize = (value) => path.resolve(value).toLowerCase();
-  const target = normalize(root);
+  const normalize = (value) => value.trim().replace(/\//g, '\\').toLowerCase();
+  const target = normalize(root).replace(/\\+$/, '');
   const candidate = normalize(processPath);
-  return candidate.startsWith(`${target}${path.sep.toLowerCase()}`);
+  return candidate.startsWith(`${target}\\`);
 }
 
 /** Stops one process and its children. */

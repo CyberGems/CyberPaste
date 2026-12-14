@@ -195,6 +195,15 @@ test('isPathUnder accepts this checkout and rejects a sibling worktree', () => {
   const root = 'C:\\CyberGems\\wt\\CyberPaste';
   const exe = '\\src-tauri\\target\\debug\\CyberPaste.exe';
   assert.equal(isPathUnder(`${root}${exe}`, root), true);
+  // PowerShell reports the same path with forward slashes.
+  assert.equal(
+    isPathUnder('C:/CyberGems/wt/CyberPaste/src-tauri/target/debug/CyberPaste.exe', root),
+    true
+  );
+  // A trailing separator on the root is equivalent.
+  assert.equal(isPathUnder(`${root}${exe}`, `${root}\\`), true);
+  // The comparison is case-insensitive, as Windows paths are.
+  assert.equal(isPathUnder('c:\\cybergems\\wt\\cyberpaste\\CyberPaste.exe', root), true);
   // A sibling worktree of the same repository is NOT this checkout.
   assert.equal(isPathUnder(`C:\\CyberGems\\CyberPaste${exe}`, root), false);
   // A prefix that is not a path boundary must not match either.
