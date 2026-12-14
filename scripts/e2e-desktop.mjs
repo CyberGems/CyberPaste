@@ -20,16 +20,35 @@
 import { execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = Number(process.env.CYBERPASTE_E2E_PORT || 9337);
+// A fixed port can already be taken on a shared runner, and WebView2 then stays
+// silent instead of failing, so the port is reserved for the test on each run.
+const requestedPort = process.env.CYBERPASTE_E2E_PORT
+  ? Number(process.env.CYBERPASTE_E2E_PORT)
+  : null;
+let port = requestedPort;
 const EXE = path.join(root, 'src-tauri', 'target', 'debug', 'CyberPaste.exe');
 const PROFILE_PREFIX = 'cyberpaste-desktop-e2e-';
 const keepProfile = process.argv.includes('--keep-profile');
+
+/** Reserves a free loopback port and releases it for the app to bind. */
+async function pickPort() {
+  if (port) return port;
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  port = server.address().port;
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
 
 // ── CDP session (mirrors scripts/capture-shots.mjs) ───────────────────────────
 
@@ -87,7 +106,7 @@ class Session {
 }
 
 async function endpoint(route) {
-  const response = await fetch(`http://127.0.0.1:${PORT}${route}`);
+  const response = await fetch(`http://127.0.0.1:${port}${route}`);
   if (!response.ok) throw new Error(`CDP ${route} -> ${response.status}`);
   return response.json();
 }
@@ -113,10 +132,37 @@ async function waitForPort(launch, timeoutMs = 120000) {
         throw new Error(`The app exited before exposing the CDP port\n${launch.output()}`);
       }
       if (Date.now() - started > timeoutMs) {
-        throw new Error(`CDP port never came up after ${timeoutMs} ms\n${launch?.output() ?? ''}`);
+        throw new Error(
+          `CDP port ${port} never came up after ${timeoutMs} ms\n${launch?.output() ?? ''}\n${webviewArgs()}`
+        );
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
+  }
+}
+
+/**
+ * WebView2 command lines of the app's own processes, for the failure report.
+ * A missing `--remote-debugging-port` here means the environment variable was
+ * not honoured; a present flag with a closed port points at a bind failure.
+ */
+function webviewArgs() {
+  try {
+    const output = execFileSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object { $_.CommandLine -like '*CyberPaste*' } | Select-Object -First 1 -ExpandProperty CommandLine)",
+      ],
+      { encoding: 'utf8', windowsHide: true }
+    ).trim();
+    if (!output) return 'WebView2 browser process: not found';
+    const flag = /--remote-debugging-port=\S+/.exec(output);
+    return `WebView2 browser process: ${flag ? flag[0] : 'no --remote-debugging-port argument'}`;
+  } catch (error) {
+    return `WebView2 browser process: could not be inspected (${error.message})`;
   }
 }
 
@@ -252,7 +298,7 @@ function startApp(profile) {
   const env = {
     ...process.env,
     CYBERPASTE_USER_DATA_DIR: profile,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
   };
   delete env.ELECTRON_RUN_AS_NODE;
   // Keep the pipes: if the app dies before exposing the debugging port, its
@@ -393,6 +439,7 @@ async function main() {
     // so it is stopped before this run starts; its PID is still waited for.
     stalePid = findRunningPid();
     killApp();
+    await pickPort();
     const settings = seedSettings(profile);
 
     const firstLaunch = startApp(profile);
@@ -489,7 +536,12 @@ async function main() {
     await waitForPort(relaunch);
     session = await attachMain();
     const restored = await waitFor(
-      () => session.evaluate(`document.body.textContent.includes(${JSON.stringify(TEXT)})`),
+      // The target can be attached before its document is parsed, so body may
+      // still be null on the first pass; that is a "not yet", not a failure.
+      () =>
+        session.evaluate(
+          `!!document.body && document.body.textContent.includes(${JSON.stringify(TEXT)})`
+        ),
       'the stored clip to render again after a restart'
     );
     assert(restored, 'The clip should be restored from the database after a restart');
