@@ -1348,6 +1348,7 @@ pub fn run_app() {
             updater::cancel_update_download,
             updater::install_update,
             commands::hide_tray_menu,
+            commands::debug_show_tray_menu,
             commands::tray_menu_ready,
             commands::tray_menu_action,
             tray_pin_tip::open_tray_icon_settings,

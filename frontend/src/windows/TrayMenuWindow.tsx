@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
@@ -157,6 +157,28 @@ export function TrayMenuWindow() {
     if (target === 'suite') return suiteFlyoutRef.current;
     return null;
   };
+
+  // Align the flyout with the row that opened it, clamped inside its slot so
+  // a long flyout on a low row never spills past the stage's bottom edge.
+  useLayoutEffect(() => {
+    if (!activeFlyout) return;
+    const panel =
+      activeFlyout === 'pauseNotifications'
+        ? pauseFlyoutRef.current
+        : activeFlyout === 'help'
+          ? helpFlyoutRef.current
+          : suiteFlyoutRef.current;
+    const trigger = mainCardRef.current?.querySelector<HTMLElement>(
+      `[data-flyout-trigger="${activeFlyout}"]`
+    );
+    if (!panel || !trigger || !panel.parentElement) return;
+    const slotRect = panel.parentElement.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const maxTop = Math.max(0, slotRect.height - panel.offsetHeight);
+    const top = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+    panel.style.top = `${top}px`;
+    panel.style.bottom = 'auto';
+  }, [activeFlyout]);
 
   const openFlyoutAndFocusFirst = useCallback(
     (target: TrayFlyoutId) => {
