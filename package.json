@@ -20,6 +20,7 @@
     "shots": "node scripts/capture-shots.mjs",
     "test:titlebar": "node scripts/check-titlebar-overflow.mjs",
     "test:e2e:desktop": "node scripts/e2e-desktop.mjs",
+    "test:cdp": "node --test scripts/cdp.checks.mjs",
     "lint:compiler": "node scripts/lint-compiler.mjs frontend/src"
   },
   "dependencies": {

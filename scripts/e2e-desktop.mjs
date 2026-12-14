@@ -20,11 +20,20 @@
 import { execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import {
+  attach,
+  baseUrl,
+  isMainTarget,
+  killByImageName,
+  pickFreePort,
+  waitForExit,
+  waitForPort,
+  webview2BrowserArgs,
+} from './lib/cdp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // A fixed port can already be taken on a shared runner, and WebView2 then stays
@@ -40,100 +49,29 @@ const keepProfile = process.argv.includes('--keep-profile');
 /** Reserves a free loopback port and releases it for the app to bind. */
 async function pickPort() {
   if (port) return port;
-  const server = net.createServer();
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  port = server.address().port;
-  await new Promise((resolve) => server.close(resolve));
+  port = await pickFreePort();
   return port;
 }
 
-// ── CDP session (mirrors scripts/capture-shots.mjs) ───────────────────────────
-
-class Session {
-  constructor(socket) {
-    this.socket = socket;
-    this.nextId = 1;
-    this.pending = new Map();
-    socket.addEventListener('message', (event) => {
-      const message = JSON.parse(event.data);
-      const pending = this.pending.get(message.id);
-      if (!pending) return;
-      this.pending.delete(message.id);
-      clearTimeout(pending.timer);
-      if (message.error) pending.reject(new Error(message.error.message));
-      else pending.resolve(message.result);
-    });
-  }
-  send(method, params = {}) {
-    const id = this.nextId++;
-    if (this.socket.readyState !== 1) {
-      return Promise.reject(new Error(`${method}: websocket is not open`));
-    }
-    this.socket.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => {
-      // The timer is intentionally NOT unref'd: while a CDP call is in flight
-      // this timer is what keeps the process alive, so a lost response fails
-      // with a timeout instead of letting Node exit 0 mid-run.
-      const timer = setTimeout(() => {
-        if (!this.pending.has(id)) return;
-        this.pending.delete(id);
-        reject(new Error(`${method} timed out`));
-      }, 15000);
-      this.pending.set(id, { resolve, reject, timer });
-    });
-  }
-  async evaluate(expression) {
-    const result = await this.send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (result.exceptionDetails) {
-      throw new Error(result.exceptionDetails.exception?.description ?? 'evaluation failed');
-    }
-    return result.result.value;
-  }
-  close() {
-    try {
-      this.socket.close();
-    } catch {
-      /* already closed */
-    }
-  }
-}
-
-async function endpoint(route) {
-  const response = await fetch(`http://127.0.0.1:${port}${route}`);
-  if (!response.ok) throw new Error(`CDP ${route} -> ${response.status}`);
-  return response.json();
-}
-
-async function connect(url) {
-  const socket = new WebSocket(url);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', () => reject(new Error(`cannot open ${url}`)), { once: true });
-  });
-  return new Session(socket);
-}
-
-async function waitForPort(launch, timeoutMs = 120000) {
+/**
+ * Waits for the debugging endpoint of the current launch.
+ *
+ * A dead process never opens the port, so waiting the whole timeout would only
+ * hide the reason: the app's own output, and the WebView2 command line, say why
+ * it never came up.
+ */
+async function waitForLaunchPort(launch, timeoutMs = 120000) {
   const started = Date.now();
   for (;;) {
     try {
-      return await endpoint('/json/version');
+      return await waitForPort(baseUrl(port), { timeoutMs: 0 });
     } catch {
-      // A dead process never opens the port, so waiting the full timeout would
-      // only hide the reason. The app's own output says why it exited.
       if (launch?.exit) {
         throw new Error(`The app exited before exposing the CDP port\n${launch.output()}`);
       }
       if (Date.now() - started > timeoutMs) {
         throw new Error(
-          `CDP port ${port} never came up after ${timeoutMs} ms\n${launch?.output() ?? ''}\n${webviewArgs()}`
+          `CDP port ${port} never came up after ${timeoutMs} ms\n${launch?.output() ?? ''}\n${webview2BrowserArgs()}`
         );
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
@@ -141,71 +79,18 @@ async function waitForPort(launch, timeoutMs = 120000) {
   }
 }
 
-/**
- * WebView2 command lines of the app's own processes, for the failure report.
- * A missing `--remote-debugging-port` here means the environment variable was
- * not honoured; a present flag with a closed port points at a bind failure.
- */
-function webviewArgs() {
-  try {
-    const output = execFileSync(
-      'powershell',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        "(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object { $_.CommandLine -like '*CyberPaste*' } | Select-Object -First 1 -ExpandProperty CommandLine)",
-      ],
-      { encoding: 'utf8', windowsHide: true }
-    ).trim();
-    if (!output) return 'WebView2 browser process: not found';
-    const flag = /--remote-debugging-port=\S+/.exec(output);
-    return `WebView2 browser process: ${flag ? flag[0] : 'no --remote-debugging-port argument'}`;
-  } catch (error) {
-    return `WebView2 browser process: could not be inspected (${error.message})`;
-  }
-}
-
-const isMainUrl = (url) => {
-  // Auxiliary windows carry ?window=toast, ?window=tray_menu, and so on. The
-  // main window is the one without that parameter; checking `search` directly
-  // is what keeps the toast window from being picked first.
-  const parsed = new URL(url);
-  const isDocument = parsed.pathname === '/' || parsed.pathname.endsWith('index.html');
-  return isDocument && !parsed.searchParams.has('window');
-};
-
-async function attachMain(timeoutMs = 60000) {
-  const started = Date.now();
-  for (;;) {
-    const targets = await endpoint('/json/list').catch(() => []);
-    const target = targets.find((item) => item.type === 'page' && isMainUrl(item.url));
-    if (target) {
-      try {
-        const session = await connect(target.webSocketDebuggerUrl);
-        await session.send('Page.enable');
-        await session.send('Runtime.enable');
-        return session;
-      } catch {
-        // The target navigated mid-handshake (about:blank first); re-list.
-      }
-    }
-    if (Date.now() - started > timeoutMs) throw new Error('No main WebView target appeared');
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+/** Attaches to the app's main window. */
+function attachMain(timeoutMs = 60000) {
+  return attach(baseUrl(port), isMainTarget, {
+    timeoutMs,
+    message: 'No main WebView target appeared',
+  });
 }
 
 // ── process control ───────────────────────────────────────────────────────────
 
 function killApp() {
-  try {
-    execFileSync('taskkill', ['/IM', 'CyberPaste.exe', '/F'], {
-      stdio: 'ignore',
-      windowsHide: true,
-    });
-  } catch {
-    /* nothing was running */
-  }
+  killByImageName('CyberPaste.exe');
 }
 
 /** PID of a CyberPaste instance that is already running, if any. */
@@ -225,19 +110,6 @@ function findRunningPid() {
     return Number.isInteger(pid) && pid > 0 ? pid : null;
   } catch {
     return null;
-  }
-}
-
-async function waitForExit(pid, timeoutMs = 20000) {
-  const started = Date.now();
-  for (;;) {
-    try {
-      process.kill(pid, 0);
-    } catch {
-      return true;
-    }
-    if (Date.now() - started > timeoutMs) return false;
-    await new Promise((resolve) => setTimeout(resolve, 200));
   }
 }
 
@@ -448,7 +320,7 @@ async function main() {
 
     const firstLaunch = startApp(profile);
     pid = firstLaunch.pid;
-    await waitForPort(firstLaunch);
+    await waitForLaunchPort(firstLaunch);
     session = await attachMain();
     session.socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
@@ -537,7 +409,7 @@ async function main() {
     // Relaunch over the same profile: the row can only come back from SQLite.
     const relaunch = startApp(profile);
     pid = relaunch.pid;
-    await waitForPort(relaunch);
+    await waitForLaunchPort(relaunch);
     session = await attachMain();
     const restored = await waitFor(
       // The target can be attached before its document is parsed, so body may

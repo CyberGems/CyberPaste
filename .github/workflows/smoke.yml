@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - name: Guard helper tests
         run: node --test scripts/check-i18n.checks.mjs
+      - name: CDP helper tests
+        run: node --test scripts/cdp.checks.mjs
       - run: npm run i18n:check
       - run: npm run tooltip:check
       - run: npm run lint:hooks

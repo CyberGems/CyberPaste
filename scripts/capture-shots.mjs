@@ -2,8 +2,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  attach,
+  baseUrl,
+  isMainTarget,
+  killByImageName,
+  killProcessTree,
+  waitForPort,
+} from './lib/cdp.mjs';
 
 /**
  * CyberPaste capture script (SUITE-CAPTURES "Per-app capture tooling").
@@ -69,137 +77,28 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** One CDP session over the page websocket (mirrors check-wheel-scroll.mjs). */
-class Session {
-  constructor(socket) {
-    this.socket = socket;
-    this.nextId = 1;
-    this.pending = new Map();
-    socket.addEventListener('message', (event) => {
-      const message = JSON.parse(event.data);
-      const pending = this.pending.get(message.id);
-      if (!pending) return;
-      this.pending.delete(message.id);
-      clearTimeout(pending.timer);
-      if (message.error) pending.reject(new Error(message.error.message));
-      else pending.resolve(message.result);
-    });
-  }
-
-  send(method, params = {}) {
-    const id = this.nextId++;
-    this.socket.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        if (!this.pending.has(id)) return;
-        this.pending.delete(id);
-        reject(new Error(`${method} timed out`));
-      }, 15000);
-      timer.unref?.();
-      this.pending.set(id, { resolve, reject, timer });
-    });
-  }
-
-  async evaluate(expression) {
-    const result = await this.send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (result.exceptionDetails) {
-      throw new Error(result.exceptionDetails.exception?.description ?? 'evaluation failed');
-    }
-    return result.result.value;
-  }
-}
-
-async function endpoint(route, method = 'GET') {
-  const response = await fetch(`http://127.0.0.1:${PORT}${route}`, { method });
-  if (!response.ok) throw new Error(`CDP ${route} -> ${response.status}`);
-  return response.json();
-}
-
-async function connect(url) {
-  const socket = new WebSocket(url);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', () => reject(new Error(`cannot open ${url}`)), { once: true });
-  });
-  return new Session(socket);
-}
-
 // The portable feature forces a one-time Rust compile under tauri dev; the
 // wait covers it without failing fast on the first launch.
-async function waitVersion(timeoutMs = 300000) {
-  const started = Date.now();
-  for (;;) {
-    try {
-      return await endpoint('/json/version');
-    } catch {
-      if (Date.now() - started > timeoutMs) throw new Error('CDP port never came up');
-      await new Promise((r) => setTimeout(r, 300));
-    }
-  }
+function waitVersion(timeoutMs = 300000) {
+  return waitForPort(baseUrl(PORT), { timeoutMs, pollMs: 300 });
 }
 
-/** Attaches to the target whose URL matches; aux windows carry ?window=... */
-async function attach(match, timeoutMs = 30000) {
-  const started = Date.now();
-  for (;;) {
-    const targets = await endpoint('/json/list').catch(() => []);
-    const target = targets.find((item) => item.type === 'page' && match(item.url));
-    if (target) {
-      try {
-        const session = await connect(target.webSocketDebuggerUrl);
-        await session.send('Page.enable');
-        await session.send('Runtime.enable');
-        return session;
-      } catch {
-        // The target navigated mid-handshake (about:blank first); re-list.
-      }
-    }
-    if (Date.now() - started > timeoutMs) throw new Error('No CDP target matching the predicate');
-    await new Promise((r) => setTimeout(r, 250));
-  }
+/** Attaches to the first page target the predicate accepts. */
+function attachTarget(match, timeoutMs = 30000) {
+  return attach(baseUrl(PORT), match, { timeoutMs });
 }
-
-const isMainUrl = (url) => {
-  const parsed = new URL(url);
-  return (
-    (parsed.pathname === '/' || parsed.pathname.endsWith('index.html')) &&
-    !parsed.search.includes('window=')
-  );
-};
 
 let devChild = null;
 
 function killApp() {
-  try {
-    execFileSync('taskkill', ['/IM', 'CyberPaste.exe', '/F'], {
-      stdio: 'ignore',
-      windowsHide: true,
-    });
-  } catch {
-    /* nothing was running */
-  }
+  killByImageName('CyberPaste.exe');
   // The dev tree (cmd -> npm -> tauri -> cargo) does not always die with the
   // wrapper PID; a surviving cargo holds the target lock and a surviving app
   // holds the single-instance mutex, so clear both by image name. On this
   // machine cargo only serves the CyberPaste dev build.
-  try {
-    execFileSync('taskkill', ['/IM', 'cargo.exe', '/F'], { stdio: 'ignore', windowsHide: true });
-  } catch {
-    /* nothing was running */
-  }
+  killByImageName('cargo.exe');
   if (devChild) {
-    try {
-      execFileSync('taskkill', ['/PID', String(devChild.pid), '/T', '/F'], {
-        stdio: 'ignore',
-        windowsHide: true,
-      });
-    } catch {
-      /* already gone */
-    }
+    killProcessTree(devChild.pid);
     devChild = null;
   }
 }
@@ -291,7 +190,7 @@ async function exportWebsiteWebp(pngPath, webpOut, view, lang) {
 
 /** Drives the onboarding wizard so the app seeds its own sample clips. */
 async function driveOnboarding(lang) {
-  const session = await attach((url) => url.includes('window=onboarding'));
+  const session = await attachTarget((target) => target.url.includes('window=onboarding'));
   // The dev server compiles the lazy locale chunk on first request; the grid
   // can appear well after the window attaches, especially outside English.
   await waitForDocument(
@@ -326,7 +225,7 @@ async function driveOnboarding(lang) {
 }
 
 async function captureFullView(lang, outDir, manifest, webpOut, theme, view, canvasColor) {
-  const session = await attach(isMainUrl);
+  const session = await attachTarget(isMainTarget);
   await waitForDocument(
     session,
     '!!document.querySelector(\'[data-el="app-window"]\')',
@@ -384,7 +283,7 @@ async function captureFullView(lang, outDir, manifest, webpOut, theme, view, can
 }
 
 async function captureCompactView(lang, outDir, manifest, webpOut) {
-  const session = await attach(isMainUrl);
+  const session = await attachTarget(isMainTarget);
   await waitForDocument(
     session,
     '!!document.querySelector(\'[data-el="compact-clip-list"]\')',
@@ -556,7 +455,7 @@ async function captureLang(lang, outDir, manifest, webpOut) {
   await driveOnboarding(lang);
   await captureFullView(lang, outDir, manifest, webpOut, 'cyberpaste', 'main', CANVAS_DARK);
 
-  const session = await attach(isMainUrl);
+  const session = await attachTarget(isMainTarget);
   await session.evaluate(`(async () => {
     const settings = await window.__TAURI__.core.invoke('get_settings');
     settings.theme = 'light';
