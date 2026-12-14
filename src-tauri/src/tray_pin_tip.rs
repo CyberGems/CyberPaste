@@ -84,11 +84,11 @@ async fn show_pin_tip(app: &AppHandle, request_focus: bool) -> Result<(), String
     let webview_create_guard = crate::WEBVIEW_CREATE_LOCK
         .lock()
         .map_err(|_| "WebView creation lock poisoned".to_string())?;
-    let result = tauri::WebviewWindowBuilder::new(
+    let result = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         WINDOW_LABEL,
         tauri::WebviewUrl::App("index.html?window=tray_pin_tip".into()),
-    )
+    ))
     .title("CyberPaste")
     .inner_size(est_w, est_h)
     .decorations(false)

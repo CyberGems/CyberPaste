@@ -5192,11 +5192,11 @@ async fn dispatch_toast(app: AppHandle, payload: ToastPayload) -> Result<(), Str
         let webview_create_guard = crate::WEBVIEW_CREATE_LOCK
             .lock()
             .map_err(|_| "WebView creation lock poisoned".to_string())?;
-        let result = tauri::WebviewWindowBuilder::new(
+        let result = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
             &app,
             window_label,
             tauri::WebviewUrl::App("index.html?window=toast".into()),
-        )
+        ))
         .title("CyberPaste Toast")
         .inner_size(300.0, 120.0)
         .decorations(false)
@@ -5691,11 +5691,11 @@ pub async fn open_image_viewer(app: AppHandle, clip_id: String) -> Result<(), St
         tauri::webview::Color(13, 15, 23, 255)
     };
 
-    let mut builder = tauri::WebviewWindowBuilder::new(
+    let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         &app,
         window_label,
         tauri::WebviewUrl::App(format!("index.html?clip_id={}", clip_id).into()),
-    )
+    ))
     .title("CyberPaste Viewer")
     .inner_size(initial_width, initial_height)
     .min_inner_size(300.0, 200.0)
@@ -6271,11 +6271,11 @@ fn create_tray_menu_window(app: &AppHandle) -> Result<tauri::WebviewWindow, Stri
     let webview_create_guard = crate::WEBVIEW_CREATE_LOCK
         .lock()
         .map_err(|_| "WebView creation lock poisoned".to_string())?;
-    let result = tauri::WebviewWindowBuilder::new(
+    let result = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         "tray_menu",
         tauri::WebviewUrl::App("index.html?window=tray_menu".into()),
-    )
+    ))
     .title("CyberPaste Tray Menu")
     .inner_size(
         TRAY_MENU_WIDTH + 2.0 * TRAY_MENU_SHADOW_PAD + TRAY_MENU_FLYOUT_EXTRA_W,
@@ -6584,11 +6584,11 @@ fn open_about_window(app: &AppHandle) {
     let width = settings.about_window_width.unwrap_or(740.0);
     let height = settings.about_window_height.unwrap_or(500.0);
 
-    let mut builder = tauri::WebviewWindowBuilder::new(
+    let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         "about",
         tauri::WebviewUrl::App("index.html?window=about".into()),
-    )
+    ))
     .title("About CyberPaste")
     .inner_size(width, height)
     .min_inner_size(600.0, 420.0)
@@ -6652,11 +6652,11 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
         None => "index.html?window=settings".to_string(),
     };
 
-    let mut builder = tauri::WebviewWindowBuilder::new(
+    let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         "settings",
         tauri::WebviewUrl::App(url.into()),
-    )
+    ))
     .title("CyberPaste Settings")
     .inner_size(
         settings.settings_window_width.unwrap_or(800.0),

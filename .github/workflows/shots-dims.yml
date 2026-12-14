@@ -17,15 +17,41 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/check-publish-dims.mjs
+
+  # The capture script launches the real Tauri app through WebView2, so the
+  # runner needs Rust and the web build. It only runs outside pull requests
+  # because it rewrites every published screenshot.
   capture:
     if: github.event_name != 'pull_request'
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
       - run: npm ci
-      - run: npm run shots -- --webp test-results/shots-webp
-      - run: node scripts/check-publish-dims.mjs --generated test-results/shots-webp
+      - name: Build the frontend
+        run: npm run build
+      # generate_context! reads frontendDist, so the app has to compile before
+      # `tauri dev` can launch it.
+      - name: Build the desktop app
+        run: cargo build --manifest-path src-tauri/Cargo.toml
+      - name: Capture the published shots
+        run: npm run shots -- --webp test-results/shots-webp
+      - name: Check the generated dimensions
+        run: node scripts/check-publish-dims.mjs --generated test-results/shots-webp
+      - name: Upload the generated shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-webp
+          path: |
+            test-results/shots-webp
+            test-results/shots
+          if-no-files-found: warn
