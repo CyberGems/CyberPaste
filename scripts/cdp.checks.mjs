@@ -3,7 +3,14 @@
 // attaching needs a running WebView2 and belongs to the desktop E2E.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Session, isMainWindowUrl, isMainTarget, pickFreePort } from './lib/cdp.mjs';
+import {
+  Session,
+  isMainWindowUrl,
+  isMainTarget,
+  isPathUnder,
+  pickFreePort,
+  waitFor,
+} from './lib/cdp.mjs';
 
 test('isMainWindowUrl accepts the document target and rejects auxiliaries', () => {
   assert.equal(isMainWindowUrl('http://localhost:1420/'), true);
@@ -106,4 +113,92 @@ test('pickFreePort returns a usable, distinct port', async () => {
   const second = await pickFreePort();
   assert.ok(Number.isInteger(first) && first > 0);
   assert.notEqual(first, second);
+});
+
+test('evaluate awaits a promise by default', async () => {
+  const socket = fakeSocket();
+  const session = new Session(socket);
+  const value = session.evaluate('invoke()');
+  const sent = socket.sent.at(-1);
+  // The request must carry awaitPromise, or a Tauri invoke comes back as a
+  // promise object instead of its value.
+  assert.equal(sent.params.awaitPromise, true);
+  socket.emit({ id: sent.id, result: { result: { value: 'done' } } });
+  assert.equal(await value, 'done');
+});
+
+test('evaluate can opt out of awaitPromise', async () => {
+  const socket = fakeSocket();
+  const session = new Session(socket);
+  const value = session.evaluate('1 + 1', false);
+  const sent = socket.sent.at(-1);
+  assert.equal(sent.params.awaitPromise, false);
+  socket.emit({ id: sent.id, result: { result: { value: 2 } } });
+  assert.equal(await value, 2);
+});
+
+test('evaluate surfaces a page exception', async () => {
+  const socket = fakeSocket();
+  const session = new Session(socket);
+  const value = session.evaluate('boom()');
+  const sent = socket.sent.at(-1);
+  socket.emit({
+    id: sent.id,
+    result: { exceptionDetails: { exception: { description: 'ReferenceError: boom' } } },
+  });
+  await assert.rejects(value, /ReferenceError: boom/);
+});
+
+test('waitFor returns the first truthy value', async () => {
+  const seen = [];
+  const value = await waitFor(
+    () => {
+      seen.push(seen.length);
+      return seen.length >= 3 ? { hit: true } : null;
+    },
+    'three passes',
+    { pollMs: 1 }
+  );
+  assert.deepEqual(value, { hit: true });
+  assert.equal(seen.length, 3);
+});
+
+test('waitFor reports the last error when it times out', async () => {
+  await assert.rejects(
+    waitFor(
+      () => {
+        throw new Error('element is not laid out');
+      },
+      'the card',
+      { timeoutMs: 30, pollMs: 5 }
+    ),
+    /Timed out waiting for the card: element is not laid out/
+  );
+});
+
+test('waitFor treats a rejection as "not yet" and keeps polling', async () => {
+  let calls = 0;
+  const value = await waitFor(
+    () => {
+      calls += 1;
+      if (calls === 1) throw new Error('detached node');
+      return 'ok';
+    },
+    'recovery',
+    { pollMs: 1 }
+  );
+  assert.equal(value, 'ok');
+  assert.equal(calls, 2);
+});
+
+test('isPathUnder accepts this checkout and rejects a sibling worktree', () => {
+  const root = 'C:\\CyberGems\\wt\\CyberPaste';
+  const exe = '\\src-tauri\\target\\debug\\CyberPaste.exe';
+  assert.equal(isPathUnder(`${root}${exe}`, root), true);
+  // A sibling worktree of the same repository is NOT this checkout.
+  assert.equal(isPathUnder(`C:\\CyberGems\\CyberPaste${exe}`, root), false);
+  // A prefix that is not a path boundary must not match either.
+  assert.equal(isPathUnder('C:\\CyberGems\\wt\\CyberPaste-old\\CyberPaste.exe', root), false);
+  assert.equal(isPathUnder(null, root), false);
+  assert.equal(isPathUnder('C:\\anything.exe', ''), false);
 });

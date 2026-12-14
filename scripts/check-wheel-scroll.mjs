@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Session, connect as connectSession } from './lib/cdp.mjs';
+import { connect, waitFor } from './lib/cdp.mjs';
 
 const args = process.argv.slice(2);
 let dataDir;
@@ -40,56 +40,10 @@ function samePath(a, b) {
   return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
-class Cdp {
-  constructor(socket) {
-    this.session = new Session(socket);
-  }
-
-  static async connect(url) {
-    return new Cdp(await connectSession(url));
-  }
-
-  send(method, params = {}) {
-    return this.session.send(method, params);
-  }
-
-  async evaluate(expression, awaitPromise = false) {
-    if (!awaitPromise) return this.session.evaluate(expression);
-    const response = await this.session.send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (response.exceptionDetails) {
-      throw new Error(response.exceptionDetails.exception?.description || 'Page evaluation failed');
-    }
-    return response.result.value;
-  }
-
-  close() {
-    this.session.close();
-  }
-}
-
-async function waitFor(read, description, timeout = 8000) {
-  const deadline = Date.now() + timeout;
-  let lastError;
-  while (Date.now() < deadline) {
-    try {
-      const value = await read();
-      if (value) return value;
-    } catch (error) {
-      lastError = error;
-    }
-    await delay(50);
-  }
-  throw new Error(
-    `Timed out waiting for ${description}${lastError ? `: ${lastError.message}` : ''}`
-  );
-}
-
-const endpoint = new URL('/json/list', cdpUrl);
-const targets = await (await fetch(endpoint)).json();
+// The script attaches to a build the caller already launched. It also matches
+// on the window title, which the shared main-window predicate does not check,
+// because this check talks to a long-running manual QA instance.
+const targets = await (await fetch(new URL('/json/list', cdpUrl))).json();
 const mainTarget = targets.find((target) => {
   if (target.type !== 'page') return false;
   const url = new URL(target.url);
@@ -101,7 +55,7 @@ const mainTarget = targets.find((target) => {
 });
 assert(mainTarget, 'CyberPaste main window was not found in the CDP target list.');
 
-const cdp = await Cdp.connect(mainTarget.webSocketDebuggerUrl);
+const cdp = await connect(mainTarget.webSocketDebuggerUrl);
 const createdPrefix = `Wheel QA ${Date.now().toString(36)}`;
 let originalSettings;
 let cleanupError;
@@ -109,8 +63,7 @@ let cleanupError;
 async function invoke(command, argsValue = {}) {
   const result = await cdp.evaluate(
     `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(argsValue)})
-      .then(value => ({ ok: true, value }), error => ({ ok: false, error: String(error) }))`,
-    true
+      .then(value => ({ ok: true, value }), error => ({ ok: false, error: String(error) }))`
   );
   assert(result?.ok, `${command} failed: ${result?.error || 'missing Tauri bridge'}`);
   return result.value;
@@ -364,7 +317,7 @@ async function runCase(
   await waitFor(
     async () => Math.abs((await scrollMetrics(selector, axis)).current - expected) <= 1,
     `${label} scroll settlement`,
-    4000
+    { timeoutMs: 4000 }
   );
   await delay(420);
   const result = await cdp.evaluate(`(() => {

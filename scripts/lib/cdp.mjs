@@ -9,6 +9,7 @@
 // single, tested implementation.
 import { execFileSync } from 'node:child_process';
 import net from 'node:net';
+import path from 'node:path';
 
 /** Base URL of the debugging endpoint for a port. */
 export const baseUrl = (port) => `http://127.0.0.1:${port}`;
@@ -61,11 +62,18 @@ export class Session {
     });
   }
 
-  /** Evaluates an expression in the page and returns its value by value. */
-  async evaluate(expression) {
+  /**
+   * Evaluates an expression in the page and returns its value by value.
+   *
+   * `awaitPromise` defaults to true, which is what a caller wants when the
+   * expression returns a promise (a Tauri `invoke`, for instance). Passing
+   * false makes the protocol answer with the promise object itself instead of
+   * its result, which is only useful to inspect the pending state.
+   */
+  async evaluate(expression, awaitPromise = true) {
     const result = await this.send('Runtime.evaluate', {
       expression,
-      awaitPromise: true,
+      awaitPromise,
       returnByValue: true,
     });
     if (result.exceptionDetails) {
@@ -171,6 +179,31 @@ export async function attach(
   }
 }
 
+/**
+ * Polls `read` until it returns a truthy value.
+ *
+ * A rejected read is treated as "not yet" and remembered, so the timeout can
+ * report why the last attempt failed instead of a bare message. That is what a
+ * DOM check against a page that is still rendering needs.
+ */
+export async function waitFor(read, description, { timeoutMs = 8000, pollMs = 50 } = {}) {
+  const started = Date.now();
+  let lastError = null;
+  for (;;) {
+    try {
+      const value = await read();
+      if (value) return value;
+    } catch (error) {
+      lastError = error;
+    }
+    if (Date.now() - started > timeoutMs) {
+      const detail = lastError ? `: ${lastError.message}` : '';
+      throw new Error(`Timed out waiting for ${description}${detail}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
 /** Reserves a free loopback port and releases it for the app to bind. */
 export async function pickFreePort() {
   const server = net.createServer();
@@ -222,13 +255,56 @@ export async function waitForExit(pid, timeoutMs = 20000) {
   }
 }
 
-/** Stops every process of an image, ignoring the case where none ran. */
-export function killByImageName(imageName) {
+/**
+ * Stops the app instances whose executable lives inside `root`.
+ *
+ * `taskkill /IM CyberPaste.exe` would also kill a build running from another
+ * worktree of this repository, which the suite forbids. The executable path is
+ * the identity the workflow rules name, so it is the one used here.
+ *
+ * The path comes from `Win32_Process.ExecutablePath`, not from `Get-Process`:
+ * on Windows the latter returned an empty `Path` for this app, so a filter on it
+ * silently matched nothing. Returns the stopped PIDs.
+ */
+export function killAppUnder(root, exeName = 'CyberPaste') {
+  let pids = [];
   try {
-    execFileSync('taskkill', ['/IM', imageName, '/F'], { stdio: 'ignore', windowsHide: true });
+    const output = execFileSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `Get-CimInstance Win32_Process -Filter "Name='${exeName}.exe'" | Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress`,
+      ],
+      { encoding: 'utf8', windowsHide: true }
+    ).trim();
+    if (!output) return [];
+    const parsed = JSON.parse(output);
+    const rows = Array.isArray(parsed) ? parsed : [parsed];
+    pids = rows
+      .filter((row) => isPathUnder(row.ExecutablePath, root))
+      .map((row) => Number(row.ProcessId))
+      .filter((value) => Number.isInteger(value) && value > 0);
   } catch {
-    /* nothing was running */
+    return [];
   }
+  for (const pid of pids) killProcessTree(pid);
+  return pids;
+}
+
+/**
+ * True when `processPath` is the app's executable inside `root`.
+ *
+ * Kept as a predicate so the rule can be tested without a live process: a
+ * sibling worktree of the same repository must not match.
+ */
+export function isPathUnder(processPath, root) {
+  if (!processPath || !root) return false;
+  const normalize = (value) => path.resolve(value).toLowerCase();
+  const target = normalize(root);
+  const candidate = normalize(processPath);
+  return candidate.startsWith(`${target}${path.sep.toLowerCase()}`);
 }
 
 /** Stops one process and its children. */

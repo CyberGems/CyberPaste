@@ -7,7 +7,7 @@ import {
   attach,
   baseUrl,
   isMainTarget,
-  killByImageName,
+  killAppUnder,
   killProcessTree,
   waitForPort,
 } from './lib/cdp.mjs';
@@ -64,12 +64,10 @@ function attachTarget(match, timeoutMs = 30000) {
 let devChild = null;
 
 function killApp() {
-  killByImageName('CyberPaste.exe');
-  // The dev tree (cmd -> npm -> tauri -> cargo) does not always die with the
-  // wrapper PID; a surviving cargo holds the target lock and a surviving app
-  // holds the single-instance mutex, so clear both by image name. On this
-  // machine cargo only serves the CyberPaste dev build.
-  killByImageName('cargo.exe');
+  // Only the app whose executable lives in this checkout is stopped: another
+  // worktree of this repository may be running its own build. The dev tree it
+  // left behind is cleared through the wrapper PID instead of every cargo.exe.
+  killAppUnder(root);
   if (devChild) {
     killProcessTree(devChild.pid);
     devChild = null;
@@ -79,6 +77,9 @@ function killApp() {
 function launch() {
   const env = {
     ...process.env,
+    // The builder hook is the one that works on every host; the debug build
+    // accepts the same flag through it and through the WebView2 variable.
+    CYBERPASTE_TEST_WEBVIEW2_ARGS: `--remote-debugging-port=${PORT}`,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
   };
   devChild = spawn('cmd.exe', ['/c', 'npm run tauri -- dev --features portable'], {

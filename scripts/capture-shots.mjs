@@ -8,7 +8,7 @@ import {
   attach,
   baseUrl,
   isMainTarget,
-  killByImageName,
+  killAppUnder,
   killProcessTree,
   waitForPort,
 } from './lib/cdp.mjs';
@@ -51,11 +51,13 @@ export const PUBLISH = {
 const TRAY_TEXTS = {
   en: {
     title: 'CyberPaste System Tray Menu',
-    subtitle: 'Pause capture, quick lock, scheduled notification silencing, and global shortcut (Alt+Shift+V)',
+    subtitle:
+      'Pause capture, quick lock, scheduled notification silencing, and global shortcut (Alt+Shift+V)',
   },
   es: {
     title: 'Menú en la bandeja del sistema de CyberPaste',
-    subtitle: 'Pausa de captura, bloqueo rápido, silenciado programado de avisos y acceso directo (Alt+Shift+V)',
+    subtitle:
+      'Pausa de captura, bloqueo rápido, silenciado programado de avisos y acceso directo (Alt+Shift+V)',
   },
 };
 /** Transparent windows flatten over the app's own backdrop tokens. */
@@ -91,12 +93,10 @@ function attachTarget(match, timeoutMs = 30000) {
 let devChild = null;
 
 function killApp() {
-  killByImageName('CyberPaste.exe');
-  // The dev tree (cmd -> npm -> tauri -> cargo) does not always die with the
-  // wrapper PID; a surviving cargo holds the target lock and a surviving app
-  // holds the single-instance mutex, so clear both by image name. On this
-  // machine cargo only serves the CyberPaste dev build.
-  killByImageName('cargo.exe');
+  // Only the app whose executable lives in this checkout is stopped: another
+  // worktree of this repository may be running its own build. The dev tree it
+  // left behind is cleared through the wrapper PID instead of every cargo.exe.
+  killAppUnder(root);
   if (devChild) {
     killProcessTree(devChild.pid);
     devChild = null;
@@ -106,6 +106,9 @@ function killApp() {
 function launch() {
   const env = {
     ...process.env,
+    // The builder hook is the one that works on every host (a GitHub runner
+    // ignores the WebView2 variable); the debug build accepts both.
+    CYBERPASTE_TEST_WEBVIEW2_ARGS: `--remote-debugging-port=${PORT}`,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
   };
   devChild = spawn('cmd.exe', ['/c', 'npm run tauri -- dev --features portable'], {
@@ -312,7 +315,7 @@ async function captureCompactView(lang, outDir, manifest, webpOut) {
 
 async function captureTrayView(lang, outDir, manifest, webpOut) {
   const sharp = (await import('sharp')).default;
-  const host = await attach(isMainUrl);
+  const host = await attachTarget(isMainTarget);
   // The gallery shot shows the marketed Alt+Shift+V badge; the seeded
   // profile defaults to Ctrl+Shift+V, so set it before opening the tray.
   await host.evaluate(`(async () => {
@@ -344,18 +347,27 @@ async function captureTrayView(lang, outDir, manifest, webpOut) {
       return String(error && error.message ? error.message : error);
     }
   })()`);
-  if (opened !== 'ok') throw new Error(`Capture assertion failed: debug_show_tray_menu refused (${opened}).`);
-  const tray = await attach((url) => url.includes('window=tray_menu'));
+  if (opened !== 'ok')
+    throw new Error(`Capture assertion failed: debug_show_tray_menu refused (${opened}).`);
+  const tray = await attachTarget((target) => target.url.includes('window=tray_menu'));
   await waitForDocument(tray, 'document.readyState === "complete"', 'the tray menu load');
-  await waitForDocument(tray, `!!document.querySelector('[data-flyout-trigger="pauseNotifications"]')`, 'the tray menu rows');
+  await waitForDocument(
+    tray,
+    `!!document.querySelector('[data-flyout-trigger="pauseNotifications"]')`,
+    'the tray menu rows'
+  );
   // The stage stays invisible until the ready handshake reveals it; hover
   // only lands once the rows are actually hit-testable.
-  await waitForDocument(tray, `(() => {
+  await waitForDocument(
+    tray,
+    `(() => {
     const t = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
     if (!t) return false;
     const r = t.getBoundingClientRect();
     return r.width > 0 && getComputedStyle(t).visibility !== 'hidden';
-  })()`, 'the tray stage reveal');
+  })()`,
+    'the tray stage reveal'
+  );
   const point = await tray.evaluate(`(() => {
     const r = document.querySelector('[data-flyout-trigger="pauseNotifications"]').getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -363,19 +375,25 @@ async function captureTrayView(lang, outDir, manifest, webpOut) {
   await tray.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
   // React synthesizes mouseenter from mouseover at the root; dispatch too in
   // case the synthetic input path does not reach the mounted tree.
-  await tray.evaluate(`document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+  await tray.evaluate(
+    `document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`
+  );
   // The first hover can race the tray ready handshake, so re-dispatch until
   // the flyout actually opens instead of trusting a single mouseover.
   let flyoutOpen = false;
   for (let attempt = 0; attempt < 20 && !flyoutOpen; attempt++) {
-    await tray.evaluate(`document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+    await tray.evaluate(
+      `document.querySelector('[data-flyout-trigger="pauseNotifications"]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`
+    );
     await new Promise((r) => setTimeout(r, 500));
     flyoutOpen = await tray
       .evaluate(`document.querySelector('[role="menu"][aria-hidden="false"]') !== null`)
       .catch(() => false);
   }
   if (!flyoutOpen) {
-    const dump = await tray.evaluate(`(() => {
+    const dump = await tray
+      .evaluate(
+        `(() => {
       const trigger = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
       const r = trigger.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -388,52 +406,79 @@ async function captureTrayView(lang, outDir, manifest, webpOut) {
         expanded: trigger?.getAttribute('aria-expanded') ?? null,
         panels,
       };
-    })()`).catch(() => null);
-    throw new Error(`Capture assertion failed: the Pause Notifications tray flyout never appeared (diagnostics: ${JSON.stringify(dump)}).`);
+    })()`
+      )
+      .catch(() => null);
+    throw new Error(
+      `Capture assertion failed: the Pause Notifications tray flyout never appeared (diagnostics: ${JSON.stringify(dump)}).`
+    );
   }
   await new Promise((r) => setTimeout(r, 450));
   // SUITE-CAPTURES: the flyout must sit aligned with the row that opened it
   // (clamped inside its slot), never floating at the card edge. Measured on
   // the same basis the app positions with: its inline top and offsetHeight.
-  await assertScene(tray, () => {
-    const trigger = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
-    const panel = document.querySelector('[role="menu"][aria-hidden="false"]');
-    if (!trigger || !panel || !panel.parentElement) return { ok: false, why: 'the Pause Notifications flyout or its trigger is missing' };
-    const slotRect = panel.parentElement.getBoundingClientRect();
-    const triggerRect = trigger.getBoundingClientRect();
-    const maxTop = Math.max(0, slotRect.height - panel.offsetHeight);
-    const expected = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
-    const actual = panel.style.top ? parseFloat(panel.style.top) : null;
-    if (actual === null) return { ok: false, why: 'the flyout was not positioned at its trigger row' };
-    if (Math.abs(actual - expected) > 2) return { ok: false, why: `the Pause Notifications flyout top is ${actual}px, expected ${expected}px` };
-    return { ok: true };
-  }, 'tray flyout alignment');
-  const { data } = await tray.send('Page.captureScreenshot', { format: 'png', omitBackground: true });
+  await assertScene(
+    tray,
+    () => {
+      const trigger = document.querySelector('[data-flyout-trigger="pauseNotifications"]');
+      const panel = document.querySelector('[role="menu"][aria-hidden="false"]');
+      if (!trigger || !panel || !panel.parentElement)
+        return { ok: false, why: 'the Pause Notifications flyout or its trigger is missing' };
+      const slotRect = panel.parentElement.getBoundingClientRect();
+      const triggerRect = trigger.getBoundingClientRect();
+      const maxTop = Math.max(0, slotRect.height - panel.offsetHeight);
+      const expected = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+      const actual = panel.style.top ? parseFloat(panel.style.top) : null;
+      if (actual === null)
+        return { ok: false, why: 'the flyout was not positioned at its trigger row' };
+      if (Math.abs(actual - expected) > 2)
+        return {
+          ok: false,
+          why: `the Pause Notifications flyout top is ${actual}px, expected ${expected}px`,
+        };
+      return { ok: true };
+    },
+    'tray flyout alignment'
+  );
+  const { data } = await tray.send('Page.captureScreenshot', {
+    format: 'png',
+    omitBackground: true,
+  });
   const shot = Buffer.from(data, 'base64');
   const target = PUBLISH['tray-menu'];
   const trimmed = await sharp(shot).trim().png().toBuffer({ resolveWithObject: true });
   const scale = Math.min(900 / trimmed.info.width, 545 / trimmed.info.height, 1);
   let layer = sharp(trimmed.data);
   if (scale < 1) {
-    layer = layer.resize(Math.round(trimmed.info.width * scale), Math.round(trimmed.info.height * scale), { kernel: 'lanczos3' });
+    layer = layer.resize(
+      Math.round(trimmed.info.width * scale),
+      Math.round(trimmed.info.height * scale),
+      { kernel: 'lanczos3' }
+    );
   }
   const layerBuffer = await layer.png().toBuffer({ resolveWithObject: true });
   const { title, subtitle } = TRAY_TEXTS[lang];
   const backdrop = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${target.width}" height="${target.height}" viewBox="0 0 ${target.width} ${target.height}">`
-    + `<defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="rgba(126,166,255,0.05)" stroke-width="1"/></pattern>`
-    + `<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(38,140,165,0.20)"/><stop offset="100%" stop-color="rgba(38,140,165,0)"/></radialGradient></defs>`
-    + `<rect width="${target.width}" height="${target.height}" fill="#070b13"/>`
-    + `<rect width="${target.width}" height="${target.height}" fill="url(#grid)"/>`
-    + `<ellipse cx="${target.width * 0.68}" cy="${target.height * 0.44}" rx="340" ry="240" fill="url(#glow)"/>`
-    + `<text x="${target.width / 2}" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#eef3fa">${title}</text>`
-    + `<text x="${target.width / 2}" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8fa0b3">${subtitle}</text>`
-    + `</svg>`,
-    'utf-8',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${target.width}" height="${target.height}" viewBox="0 0 ${target.width} ${target.height}">` +
+      `<defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="rgba(126,166,255,0.05)" stroke-width="1"/></pattern>` +
+      `<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(38,140,165,0.20)"/><stop offset="100%" stop-color="rgba(38,140,165,0)"/></radialGradient></defs>` +
+      `<rect width="${target.width}" height="${target.height}" fill="#070b13"/>` +
+      `<rect width="${target.width}" height="${target.height}" fill="url(#grid)"/>` +
+      `<ellipse cx="${target.width * 0.68}" cy="${target.height * 0.44}" rx="340" ry="240" fill="url(#glow)"/>` +
+      `<text x="${target.width / 2}" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#eef3fa">${title}</text>` +
+      `<text x="${target.width / 2}" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8fa0b3">${subtitle}</text>` +
+      `</svg>`,
+    'utf-8'
   );
   const png = path.join(outDir, `tray-menu-${lang}.png`);
   await sharp(backdrop)
-    .composite([{ input: layerBuffer.data, left: Math.round((target.width - layerBuffer.info.width) / 2), top: 108 }])
+    .composite([
+      {
+        input: layerBuffer.data,
+        left: Math.round((target.width - layerBuffer.info.width) / 2),
+        top: 108,
+      },
+    ])
     .png()
     .toFile(png);
   const stat = fs.statSync(png);

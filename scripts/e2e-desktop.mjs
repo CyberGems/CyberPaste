@@ -28,7 +28,7 @@ import {
   attach,
   baseUrl,
   isMainTarget,
-  killByImageName,
+  killAppUnder,
   pickFreePort,
   waitForExit,
   waitForPort,
@@ -90,7 +90,9 @@ function attachMain(timeoutMs = 60000) {
 // ── process control ───────────────────────────────────────────────────────────
 
 function killApp() {
-  killByImageName('CyberPaste.exe');
+  // Scoped to this checkout: another worktree of the same repository may be
+  // running its own CyberPaste build.
+  killAppUnder(root);
 }
 
 /** PID of a CyberPaste instance that is already running, if any. */
