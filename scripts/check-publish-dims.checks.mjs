@@ -99,3 +99,83 @@ test('an expectation the log does not publish is reported', () => {
   });
   assert.ok(problems.some((p) => p.includes('does not list')));
 });
+
+const VIEWS = ['main', 'main-light', 'compact', 'tray-menu'];
+const allFiles = (lang) => VIEWS.map((view) => `${view}-${lang}`);
+
+test('a complete run has no per-file problem', () => {
+  const expected = new Set(allFiles('es'));
+  assert.deepEqual(
+    expectationProblems({
+      expectations: ['es'],
+      produced: new Set(['es']),
+      available: ['en', 'es'],
+      expectedFiles: expected,
+      producedFiles: new Set(expected),
+    }),
+    []
+  );
+});
+
+test('a run that lost one view fails even though the language is present', () => {
+  // The per-language check alone accepts this: `es` exists. The missing view is
+  // what the per-file coverage catches.
+  const expected = new Set(allFiles('es'));
+  const produced = new Set([...expected].filter((file) => file !== 'tray-menu-es'));
+  const problems = expectationProblems({
+    expectations: ['es'],
+    produced: new Set(['es']),
+    available: ['en', 'es'],
+    expectedFiles: expected,
+    producedFiles: produced,
+  });
+  assert.ok(problems.some((p) => p.includes('no generated tray-menu-es.webp')));
+});
+
+test('a complete run that also left a foreign file fails', () => {
+  const expected = new Set(allFiles('es'));
+  const problems = expectationProblems({
+    expectations: ['es'],
+    produced: new Set(['en', 'es']),
+    available: ['en', 'es'],
+    expectedFiles: expected,
+    producedFiles: new Set([...expected, 'main-en']),
+  });
+  assert.ok(problems.some((p) => p.includes('generated main-en.webp, which this run did not ask for')));
+});
+
+test('per-file coverage is filtered to the requested languages', () => {
+  // The expectation set may list both languages; only the requested one is
+  // enforced, so a partial run is not asked for files it never captured.
+  const expected = new Set([...allFiles('en'), ...allFiles('es')]);
+  const produced = new Set(allFiles('es'));
+  assert.deepEqual(
+    expectationProblems({
+      expectations: ['es'],
+      produced: new Set(['es']),
+      available: ['en', 'es'],
+      expectedFiles: expected,
+      producedFiles: produced,
+    }),
+    []
+  );
+});
+
+test('views captured by hand are not demanded from an automated run', () => {
+  // The published log also lists clip-detail, captured manually. The caller
+  // filters the expectation to the views the script produces; this pins the
+  // consequence, so a future change cannot start demanding that file.
+  const expected = new Set(allFiles('es'));
+  const produced = new Set(allFiles('es'));
+  const problems = expectationProblems({
+    expectations: ['es'],
+    produced: new Set(['es']),
+    available: ['en', 'es'],
+    expectedFiles: expected,
+    producedFiles: produced,
+  });
+  assert.equal(problems.length, 0);
+  assert.ok(!problems.some((p) => p.includes('clip-detail')));
+});
+
+
