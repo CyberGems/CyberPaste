@@ -63,8 +63,19 @@ export function logLanguages(rows) {
  * was not asked for is not a failure by itself, but a file for a language
  * nobody asked for means the run and the report disagree, so it is reported
  * too: that catches a stale `test-results` folder reused across runs.
+ *
+ * `expectedFiles` (optional) is the exact `view-lang` set the run should have
+ * produced. A language with only some of its views is the failure mode this
+ * catches: the per-language check alone would accept a run that lost
+ * `tray-menu` but kept `main`.
  */
-export function expectationProblems({ expectations, produced, available }) {
+export function expectationProblems({
+  expectations,
+  produced,
+  available,
+  expectedFiles = null,
+  producedFiles = null,
+}) {
   const problems = []
   const known = new Set(available)
   for (const lang of expectations) {
@@ -82,6 +93,21 @@ export function expectationProblems({ expectations, produced, available }) {
   for (const lang of produced) {
     if (!wanted.has(lang)) {
       problems.push(`generated shots for ${lang}, which this run did not ask for (stale output folder?)`)
+    }
+  }
+  if (expectedFiles) {
+    const wantedFiles = new Set(
+      [...expectedFiles].filter((file) => wanted.has(file.slice(file.lastIndexOf('-') + 1)))
+    )
+    for (const file of wantedFiles) {
+      if (!producedFiles?.has(file)) {
+        problems.push(`no generated ${file}.webp, which this run asked for`)
+      }
+    }
+    for (const file of producedFiles ?? []) {
+      if (!wantedFiles.has(file)) {
+        problems.push(`generated ${file}.webp, which this run did not ask for`)
+      }
     }
   }
   return problems
@@ -141,14 +167,27 @@ async function main() {
     }
   }
 
-  // Language coverage is only meaningful when files were generated: without
+  // Coverage is only meaningful when files were generated: without
   // `--generated` there is nothing to compare against the expectation.
   if (opts.generated && opts.expectLangs.length) {
+    const entries = logEntries(rows)
+    // Only the views the capture script produces. The published log also lists
+    // views captured by hand (clip-detail), and demanding those would fail
+    // every automated run for a file it was never supposed to make.
+    const scriptFiles = entries.filter(({ view }) => Boolean(DIMS[view]))
     errors.push(
       ...expectationProblems({
         expectations: opts.expectLangs,
         produced: producedLangs,
         available: logLanguages(rows),
+        // Every view the script produces for those languages is what a run must
+        // deliver; losing one view while keeping the others was invisible.
+        expectedFiles: new Set(scriptFiles.map(({ view, lang }) => `${view}-${lang}`)),
+        producedFiles: new Set(
+          scriptFiles
+            .filter(({ view, lang }) => fs.existsSync(path.join(opts.generated, `${view}-${lang}.webp`)))
+            .map(({ view, lang }) => `${view}-${lang}`)
+        ),
       })
     )
   }
