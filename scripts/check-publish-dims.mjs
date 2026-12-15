@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
+import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { PUBLISH as P } from './capture-shots.mjs'
 
@@ -14,18 +15,89 @@ import { PUBLISH as P } from './capture-shots.mjs'
  * Views the capture script does not produce (clip-detail, tray-menu today)
  * are published from manual captures and carry no constant here, so they are
  * skipped instead of flagged.
+ *
+ * `--expect-langs` names the languages a run was asked to produce. A partial
+ * capture (the workflow_dispatch input, or a local single-language run) then
+ * fails when one of those files is missing, instead of passing because the
+ * files it skipped were never expected.
  */
 
 const SLUG = 'cyberpaste'
 const DIMS = P
 const LOG_URL = 'https://raw.githubusercontent.com/CyberGems/CyberGems.github.io/main/docs/screenshots-log.md'
 
-function parseArgs(argv) {
-  const opts = { generated: null }
+/**
+ * Parses the gate arguments.
+ *
+ * `--expect-langs` is a comma-separated list; blank entries are dropped so an
+ * empty workflow input means "no expectation" rather than an error.
+ */
+export function parseArgs(argv) {
+  const opts = { generated: null, expectLangs: [] }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--generated' && argv[i + 1]) opts.generated = argv[++i]
+    else if (argv[i] === '--expect-langs' && argv[i + 1]) {
+      opts.expectLangs = argv[++i]
+        .split(',')
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean)
+    }
   }
   return opts
+}
+
+/** The published language codes found in the log rows. */
+export function logLanguages(rows) {
+  const codes = new Set()
+  for (const line of rows) {
+    const match = line.match(new RegExp(`public/screenshots/${SLUG}/[a-z-]+-([a-z]{2})\\.webp`))
+    if (match) codes.add(match[1])
+  }
+  return [...codes].sort()
+}
+
+/**
+ * Checks the expectations against the files actually produced.
+ *
+ * Returns one message per missing or unexpected file. A language that the run
+ * was not asked for is not a failure by itself, but a file for a language
+ * nobody asked for means the run and the report disagree, so it is reported
+ * too: that catches a stale `test-results` folder reused across runs.
+ */
+export function expectationProblems({ expectations, produced, available }) {
+  const problems = []
+  const known = new Set(available)
+  for (const lang of expectations) {
+    if (!known.has(lang)) {
+      problems.push(`--expect-langs names ${lang}, which the published log does not list`)
+    }
+  }
+  const wanted = new Set(expectations.filter((lang) => known.has(lang)))
+  if (!wanted.size) return problems
+  for (const lang of wanted) {
+    if (!produced.has(lang)) {
+      problems.push(`no generated shots for ${lang}, which this run asked for`)
+    }
+  }
+  for (const lang of produced) {
+    if (!wanted.has(lang)) {
+      problems.push(`generated shots for ${lang}, which this run did not ask for (stale output folder?)`)
+    }
+  }
+  return problems
+}
+
+/** Reads the (view, lang) pairs the published log lists. */
+export function logEntries(rows) {
+  const entries = []
+  for (const line of rows) {
+    const match = line.match(new RegExp(`public/screenshots/${SLUG}/([a-z-]+)-([a-z]{2})\\.webp`))
+    if (!match) continue
+    const [, view, lang] = match
+    const dims = line.match(/\((\d+)x(\d+)\)/)
+    entries.push({ view, lang, dims: dims ? { width: Number(dims[1]), height: Number(dims[2]) } : null })
+  }
+  return entries
 }
 
 async function logRows() {
@@ -40,36 +112,47 @@ async function logRows() {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
+  const rows = await logRows()
   const errors = []
   let checked = 0
-  for (const line of await logRows()) {
-    const match = line.match(new RegExp(`public/screenshots/${SLUG}/([a-z-]+)-(en|es)\\.webp`))
-    if (!match) continue
-    const [, view, lang] = match
-    const dims = line.match(/\((\d+)x(\d+)\)/)
+  const producedLangs = new Set()
+
+  for (const { view, lang, dims } of logEntries(rows)) {
     if (!dims) {
       errors.push(`${SLUG} ${view} (${lang}): the log row has no (WxH) size`)
       continue
     }
-    const logWidth = Number(dims[1])
-    const logHeight = Number(dims[2])
     const constant = DIMS[view]
-    if (constant && (constant.width !== logWidth || constant.height !== logHeight)) {
-      errors.push(`${SLUG} ${view} (${lang}): the capture script publishes ${constant.width}x${constant.height} but the log records ${logWidth}x${logHeight}`)
+    if (constant && (constant.width !== dims.width || constant.height !== dims.height)) {
+      errors.push(`${SLUG} ${view} (${lang}): the capture script publishes ${constant.width}x${constant.height} but the log records ${dims.width}x${dims.height}`)
     }
     if (opts.generated) {
       const file = path.join(opts.generated, `${view}-${lang}.webp`)
       if (fs.existsSync(file)) {
         const meta = await sharp(file).metadata()
-        if (meta.width !== logWidth || meta.height !== logHeight) {
-          errors.push(`${SLUG} ${view} (${lang}): the generated WebP is ${meta.width}x${meta.height} but the log records ${logWidth}x${logHeight}`)
+        if (meta.width !== dims.width || meta.height !== dims.height) {
+          errors.push(`${SLUG} ${view} (${lang}): the generated WebP is ${meta.width}x${meta.height} but the log records ${dims.width}x${dims.height}`)
         }
+        producedLangs.add(lang)
         checked += 1
       }
     } else if (constant) {
       checked += 1
     }
   }
+
+  // Language coverage is only meaningful when files were generated: without
+  // `--generated` there is nothing to compare against the expectation.
+  if (opts.generated && opts.expectLangs.length) {
+    errors.push(
+      ...expectationProblems({
+        expectations: opts.expectLangs,
+        produced: producedLangs,
+        available: logLanguages(rows),
+      })
+    )
+  }
+
   if (errors.length) {
     for (const error of errors) console.error(error)
     process.exitCode = 1
@@ -78,7 +161,10 @@ async function main() {
   console.log(`Shots publish dims gate ok for ${SLUG} (${checked} checks)`)
 }
 
-main().catch((error) => {
-  console.error(error.message)
-  process.exitCode = 1
-})
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(error.message)
+    process.exitCode = 1
+  })
+}

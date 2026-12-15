@@ -64,7 +64,17 @@ jobs:
           fi
         shell: bash
       - name: Check the generated dimensions
-        run: node scripts/check-publish-dims.mjs --generated test-results/shots-webp
+        env:
+          # Passed through so a partial run fails when it missed a language it
+          # was asked for, instead of passing because the rest was never asked.
+          SHOT_LANGS: ${{ inputs.langs }}
+        run: |
+          if [ -n "$SHOT_LANGS" ]; then
+            node scripts/check-publish-dims.mjs --generated test-results/shots-webp --expect-langs "$SHOT_LANGS"
+          else
+            node scripts/check-publish-dims.mjs --generated test-results/shots-webp
+          fi
+        shell: bash
       - name: Upload the generated shots
         if: always()
         uses: actions/upload-artifact@v4
