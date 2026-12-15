@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Tests for the publish-dims gate helpers. The gate fetches the published log,
+// so only the pure parts are exercised here; the end-to-end behaviour is
+// covered by running the script against a real capture folder.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseArgs,
+  logEntries,
+  logLanguages,
+  expectationProblems,
+} from './check-publish-dims.mjs';
+
+const ROWS = [
+  '| [main-en](https://x/public/screenshots/cyberpaste/main-en.webp) | (1520x876) | 76 KB |',
+  '| [main-es](https://x/public/screenshots/cyberpaste/main-es.webp) | (1520x876) | 76 KB |',
+  '| [compact-en](https://x/public/screenshots/cyberpaste/compact-en.webp) | (640x460) | 21 KB |',
+  '| [compact-es](https://x/public/screenshots/cyberpaste/compact-es.webp) | (640x460) | 21 KB |',
+];
+
+test('parseArgs defaults to no language expectation', () => {
+  const opts = parseArgs([]);
+  assert.equal(opts.generated, null);
+  assert.deepEqual(opts.expectLangs, []);
+});
+
+test('parseArgs reads --generated and --expect-langs', () => {
+  const opts = parseArgs(['--generated', 'out', '--expect-langs', ' ES , en ']);
+  assert.equal(opts.generated, 'out');
+  assert.deepEqual(opts.expectLangs, ['es', 'en']);
+});
+
+test('parseArgs treats a blank expectation as none', () => {
+  assert.deepEqual(parseArgs(['--expect-langs', ' , ']).expectLangs, []);
+});
+
+test('logEntries reads the view, language and dimensions', () => {
+  const entries = logEntries(ROWS);
+  assert.equal(entries.length, 4);
+  assert.deepEqual(entries[0], { view: 'main', lang: 'en', dims: { width: 1520, height: 876 } });
+  assert.deepEqual(entries[2], { view: 'compact', lang: 'en', dims: { width: 640, height: 460 } });
+});
+
+test('logEntries keeps a row whose dimensions are missing', () => {
+  const entries = logEntries(['| [main-en](https://x/public/screenshots/cyberpaste/main-en.webp) |  |']);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].dims, null);
+});
+
+test('logLanguages lists the published codes once, sorted', () => {
+  assert.deepEqual(logLanguages([...ROWS, ...ROWS]), ['en', 'es']);
+});
+
+test('a full run with every language has no problem', () => {
+  assert.deepEqual(
+    expectationProblems({
+      expectations: ['en', 'es'],
+      produced: new Set(['en', 'es']),
+      available: ['en', 'es'],
+    }),
+    []
+  );
+});
+
+test('a partial run that produced its language passes', () => {
+  assert.deepEqual(
+    expectationProblems({
+      expectations: ['es'],
+      produced: new Set(['es']),
+      available: ['en', 'es'],
+    }),
+    []
+  );
+});
+
+test('a partial run that missed its language fails', () => {
+  const problems = expectationProblems({
+    expectations: ['es'],
+    produced: new Set(['en']),
+    available: ['en', 'es'],
+  });
+  assert.ok(problems.some((p) => p.includes('no generated shots for es')));
+});
+
+test('a stale folder with a language nobody asked for is reported', () => {
+  const problems = expectationProblems({
+    expectations: ['es'],
+    produced: new Set(['en', 'es']),
+    available: ['en', 'es'],
+  });
+  assert.ok(problems.some((p) => p.includes('generated shots for en, which this run did not ask for')));
+});
+
+test('an expectation the log does not publish is reported', () => {
+  const problems = expectationProblems({
+    expectations: ['fr'],
+    produced: new Set(['fr']),
+    available: ['en', 'es'],
+  });
+  assert.ok(problems.some((p) => p.includes('does not list')));
+});
