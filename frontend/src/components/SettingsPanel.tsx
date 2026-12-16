@@ -4382,7 +4382,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             onClick={async () => {
                               const id = toast.loading(t('settings.generatingBackup'));
                               try {
-                                await invoke('export_backup_to_file');
+                                await invoke('export_backup_to_file', {
+                                  dialogTitle: t('settings.exportBackup'),
+                                });
                                 toast.success(t('settings.backupSaved'), { id });
                               } catch (error) {
                                 if (isExportCancelled(error)) {
@@ -4407,7 +4409,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 action: async () => {
                                   const id = toast.loading(t('settings.generatingBackup'));
                                   try {
-                                    await invoke('import_backup_from_file');
+                                    await invoke('import_backup_from_file', {
+                                      dialogTitle: t('settings.importBackup'),
+                                    });
                                     toast.success(t('settings.restoreComplete'), {
                                       id,
                                     });
