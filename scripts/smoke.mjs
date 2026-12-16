@@ -391,6 +391,7 @@ execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
 
 if (APP === 'CyberPaste') {
   // A window that follows settings must follow the interface language too. The
