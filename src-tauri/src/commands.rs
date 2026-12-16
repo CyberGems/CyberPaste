@@ -4587,6 +4587,7 @@ pub async fn export_backup_to_file(
     db: tauri::State<'_, Arc<Database>>,
     app: AppHandle,
     window: tauri::WebviewWindow,
+    dialog_title: String,
 ) -> Result<(), String> {
     crate::app_lock::require_unlocked()?;
     use tauri_plugin_dialog::DialogExt;
@@ -4600,8 +4601,8 @@ pub async fn export_backup_to_file(
         app.dialog()
             .file()
             .set_parent(&window)
-            .set_title("Save CyberPaste Backup")
-            .add_filter("CyberPaste Backup", &["json"])
+            .set_title(&dialog_title)
+            .add_filter("JSON", &["json"])
             .set_file_name("cyberpaste_backup.json")
             .blocking_save_file()
     };
@@ -4620,6 +4621,7 @@ pub async fn import_backup_from_file(
     db: tauri::State<'_, Arc<Database>>,
     app: AppHandle,
     window: tauri::WebviewWindow,
+    dialog_title: String,
 ) -> Result<(), String> {
     crate::app_lock::require_unlocked()?;
     use tauri_plugin_dialog::DialogExt;
@@ -4630,8 +4632,8 @@ pub async fn import_backup_from_file(
         app.dialog()
             .file()
             .set_parent(&window)
-            .set_title("Select CyberPaste Backup")
-            .add_filter("CyberPaste Backup", &["json"])
+            .set_title(&dialog_title)
+            .add_filter("JSON", &["json"])
             .blocking_pick_file()
     };
 
