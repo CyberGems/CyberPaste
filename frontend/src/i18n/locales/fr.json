@@ -660,14 +660,15 @@
     "aboutLicenseTooltip": "Voir la licence GPL-3.0",
     "themeTitle": "Thème de l'application",
     "tintTitle": "Teinte d'accent",
-    "tintDesc": "Change la couleur d'accent dans les thèmes CyberPaste et Clair. Le gris conserve son ton neutre.",
+    "tintDesc": "Change la couleur d'accent dans CyberPaste, Gris et Clair. Choisissez Argent pour un gris monochrome pur.",
     "tints": {
       "cyan": "Cyan",
       "blue": "Bleu",
       "violet": "Violet",
       "green": "Vert",
       "amber": "Ambre",
-      "rose": "Rose"
+      "rose": "Rose",
+      "silver": "Argent"
     },
     "themeDesc": "Choisissez l'apparence caractéristique de CyberPaste, gris, clair, ou suivez le thème de Windows.",
     "clipboardCapture": "Presse-papiers et capture",

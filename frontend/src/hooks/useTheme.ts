@@ -5,8 +5,7 @@ export type ThemeId = 'cyberpaste' | 'dark' | 'light' | 'system';
 
 const THEME_CLASSES = ['cyberpaste', 'dark', 'light'] as const;
 
-/** Inline variables a tint may write; cleared before each apply so switching
- * to the neutral `dark` face never keeps the previous tint's accent. */
+/** Inline variables a tint writes on the active theme face. */
 const TINT_VARS = ['--primary', '--primary-rgb', '--ring', '--primary-foreground'] as const;
 
 const getSystemIsDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -32,14 +31,11 @@ export function useTheme(theme: string, tint?: string) {
       const resolved = resolveTheme(t);
       root.classList.remove(...THEME_CLASSES);
       root.classList.add(resolved);
-      // The tint writes the accent family on top of the class, so every window
-      // that calls this hook follows the choice without its own copy. The
-      // neutral face keeps the silver from the stylesheet and gets nothing.
+      // Apply the active accent tint across every resolved face (`cyberpaste`,
+      // `dark` Gray, and `light`) so secondary windows stay in sync.
       for (const name of TINT_VARS) root.style.removeProperty(name);
       const vars = tintVars(tint, resolved);
-      if (vars) {
-        for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
-      }
+      for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
       setEffectiveTheme(resolved);
     };
 

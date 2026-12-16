@@ -279,7 +279,7 @@ export function AboutWindow() {
                   <img
                     src="/logo.png"
                     alt="CyberPaste"
-                    className="h-14 w-14 select-none object-contain drop-shadow-[0_0_10px_rgba(var(--primary-rgb),0.4)]"
+                    className="h-14 w-14 select-none object-contain drop-shadow-[0_0_10px_rgba(var(--brand-accent-rgb),0.4)]"
                   />
                 </div>
                 <div className="min-w-0 cursor-default select-none">

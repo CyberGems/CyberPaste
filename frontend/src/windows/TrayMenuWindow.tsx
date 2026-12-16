@@ -31,6 +31,7 @@ import { clsx } from 'clsx';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import Tooltip from '../components/Tooltip';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
+import { tintVars } from '../lib/tints';
 import type { Settings as AppSettings } from '../types';
 import { RECOMMENDED_SUITE_APPS, suiteShortKey } from '../data/suiteApps';
 
@@ -44,11 +45,16 @@ function trayThemeClass(theme: string | undefined): 'cyberpaste' | 'dark' | 'lig
   return 'cyberpaste';
 }
 
-function applyTrayTheme(theme: string | undefined) {
+function applyTrayTheme(theme: string | undefined, tint?: string) {
   const cls = trayThemeClass(theme);
   const root = window.document.documentElement;
   root.classList.remove('cyberpaste', 'dark', 'light', 'toast-window');
   root.classList.add(cls);
+  for (const name of ['--primary', '--primary-rgb', '--ring', '--primary-foreground']) {
+    root.style.removeProperty(name);
+  }
+  const vars = tintVars(tint, cls);
+  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
 }
 
 export interface TrayMenuState {
@@ -216,12 +222,12 @@ export function TrayMenuWindow() {
     }
 
     invoke<AppSettings>('get_settings')
-      .then((s) => applyTrayTheme(s.theme))
+      .then((s) => applyTrayTheme(s.theme, s.tint))
       .catch(console.error);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const onOsTheme = () =>
       invoke<AppSettings>('get_settings')
-        .then((s) => applyTrayTheme(s.theme))
+        .then((s) => applyTrayTheme(s.theme, s.tint))
         .catch(console.error);
     media.addEventListener('change', onOsTheme);
 
@@ -389,7 +395,7 @@ export function TrayMenuWindow() {
     });
 
     const unlistenSettings = listen<AppSettings>('settings-changed', (event) => {
-      applyTrayTheme(event.payload.theme);
+      applyTrayTheme(event.payload.theme, event.payload.tint);
       const target = resolveLanguage(event.payload.language);
       if (target && target !== i18n.language) i18n.changeLanguage(target);
       setState((prev) =>
@@ -597,7 +603,7 @@ export function TrayMenuWindow() {
                   className="h-3.5 w-3.5 shrink-0 object-contain transition-transform duration-150 ease-out group-hover:scale-105"
                 />
                 <span>
-                  Cyber<span className="text-primary">Paste</span>{' '}
+                  Cyber<span style={{ color: 'hsl(var(--brand-accent))' }}>Paste</span>{' '}
                   <span className="text-[11px] tracking-wide text-muted-foreground">
                     v{state?.version ?? '…'}
                   </span>

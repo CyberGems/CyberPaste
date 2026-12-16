@@ -660,14 +660,15 @@
     "aboutLicenseTooltip": "Ver la licencia GPL-3.0",
     "themeTitle": "Tema de la aplicación",
     "tintTitle": "Tinte de acento",
-    "tintDesc": "Cambia el color de acento en los temas CyberPaste y Claro. El gris conserva su tono neutro.",
+    "tintDesc": "Cambia el color de acento en CyberPaste, Gris y Claro. Elige Plata para un gris monocromo puro.",
     "tints": {
       "cyan": "Cian",
       "blue": "Azul",
       "violet": "Violeta",
       "green": "Verde",
       "amber": "Ámbar",
-      "rose": "Rosa"
+      "rose": "Rosa",
+      "silver": "Plata"
     },
     "themeDesc": "Elige el aspecto característico de CyberPaste, gris, claro, o seguir tu tema de Windows.",
     "clipboardCapture": "Portapapeles y Captura",

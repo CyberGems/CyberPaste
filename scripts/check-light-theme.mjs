@@ -229,11 +229,15 @@ for (const match of tintsSource.matchAll(tintEntry)) {
   });
 }
 assert.ok(
-  tints.length >= 6,
-  `expected at least 6 tints in frontend/src/lib/tints.ts, found ${tints.length}`
+  tints.length >= 7,
+  `expected at least 7 tints in frontend/src/lib/tints.ts, found ${tints.length}`
 );
+assert.equal(tints.at(-1)?.id, 'silver', 'silver must be the last tint preset');
 
-const PASTE_DARK_SURFACES = ['#0D0F17', '#171A28', '#21263A', '#15181C'].map(hexToRgb);
+const PASTE_DARK_SURFACES = [
+  '#0D0F17', '#171A28', '#21263A', '#15181C',
+  '#141619', '#1D2024', '#1F2226', '#212529',
+].map(hexToRgb);
 const PASTE_LIGHT_SURFACES = ['#E0E9EB', '#EEF5F7', '#D7E2E5', '#DEE6E8', '#ffffff'].map(hexToRgb);
 const worstOn = (color, surfaces) =>
   Math.min(...surfaces.map((surface) => contrast(color, surface)));

@@ -650,14 +650,15 @@
     "aboutLicenseTooltip": "View the GPL-3.0 license",
     "themeTitle": "Application theme",
     "tintTitle": "Accent tint",
-    "tintDesc": "Changes the accent colour in the CyberPaste and Light themes. Gray keeps its neutral tone.",
+    "tintDesc": "Changes the accent colour across CyberPaste, Gray, and Light. Choose Silver for pure monochrome Gray.",
     "tints": {
       "cyan": "Cyan",
       "blue": "Blue",
       "violet": "Violet",
       "green": "Green",
       "amber": "Amber",
-      "rose": "Rose"
+      "rose": "Rose",
+      "silver": "Silver"
     },
     "themeDesc": "Choose the signature appearance of CyberPaste, gray, light, or follow your Windows theme.",
     "clipboardCapture": "Clipboard & Capture",
