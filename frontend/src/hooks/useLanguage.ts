@@ -25,6 +25,11 @@ export function useLanguage(language?: string) {
   const { i18n } = useTranslation();
 
   useEffect(() => {
+    // Undefined means the window has not received its settings yet. Resolving
+    // it would follow the system language and persist it over the user's
+    // choice before the real setting arrives; 'auto' is the explicit way to
+    // ask for the system language.
+    if (language === undefined) return;
     const target = resolveLanguage(language);
     document.documentElement.lang = target;
     if (i18n.language !== target) {
