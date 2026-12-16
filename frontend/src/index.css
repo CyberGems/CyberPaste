@@ -420,6 +420,8 @@
     --input: 193 11% 82%;
     --ring: 193 85% 28%;
     --primary-rgb: 11, 106, 132;
+    --brand-accent: 193 85% 28%;
+    --brand-accent-rgb: 11, 106, 132;
 
     --sidebar-background: 193 23% 88%; /* #DEE6E8 */
     --sidebar-foreground: 0 0% 10%;
@@ -455,6 +457,8 @@
     --input: 216 10% 11%; /* #17191D */
     --ring: 214 11% 75%;
     --primary-rgb: 184, 190, 198;
+    --brand-accent: 180 100% 50%;
+    --brand-accent-rgb: 0, 255, 255;
     /* Selection accent: a whisper-dimmer, cooler silver than the primary. */
     --selection-accent-rgb: 168, 176, 186;
 
@@ -493,6 +497,8 @@
     --input: 225 20% 16%;
     --ring: 180 100% 50%;
     --primary-rgb: 0, 255, 255;
+    --brand-accent: 180 100% 50%;
+    --brand-accent-rgb: 0, 255, 255;
     /* Window border (compact mode). A desaturated steel-teal instead of the
        neon primary, so the floating panel edge reads quiet, not glarey. */
     --window-border-color: rgba(58, 148, 158, 0.38);

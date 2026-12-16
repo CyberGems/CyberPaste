@@ -660,14 +660,15 @@
     "aboutLicenseTooltip": "Vedi la licenza GPL-3.0",
     "themeTitle": "Tema dell'applicazione",
     "tintTitle": "Tinta di accento",
-    "tintDesc": "Cambia il colore di accento nei temi CyberPaste e Chiaro. Il grigio mantiene il suo tono neutro.",
+    "tintDesc": "Cambia il colore di accento in CyberPaste, Grigio e Chiaro. Scegli Argento per un grigio monocromatico puro.",
     "tints": {
       "cyan": "Ciano",
       "blue": "Blu",
       "violet": "Viola",
       "green": "Verde",
       "amber": "Ambra",
-      "rose": "Rosa"
+      "rose": "Rosa",
+      "silver": "Argento"
     },
     "themeDesc": "Scegli l'aspetto caratteristico di CyberPaste, grigio, chiaro oppure segui il tema di Windows.",
     "clipboardCapture": "Appunti e cattura",

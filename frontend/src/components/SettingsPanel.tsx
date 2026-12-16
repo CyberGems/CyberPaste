@@ -548,7 +548,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   }, []);
 
   // Apply theme immediately when settings.theme changes
-  useTheme(settings.theme, settings.tint);
+  const effectiveTheme = useTheme(settings.theme, settings.tint);
 
   // i18n hook
   const { i18n, t } = useTranslation();
@@ -1835,8 +1835,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               aria-label={t('settings.tintTitle')}
                               className="flex flex-wrap gap-2 sm:pl-8"
                               onKeyDown={(event) => {
-                                // Arrow keys move between the swatches, skipping the
-                                // ones the gray theme disables.
+                                // Arrow keys move cleanly across the tint swatches.
                                 if (
                                   !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
                                     event.key
@@ -1869,9 +1868,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   aria-checked={(settings.tint ?? 'cyan') === tint.id}
                                   aria-label={t(`settings.tints.${tint.id}`)}
                                   title={t(`settings.tints.${tint.id}`)}
-                                  disabled={settings.theme === 'dark'}
                                   onClick={() => updateSetting('tint', tint.id)}
-                                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                                     (settings.tint ?? 'cyan') === tint.id
                                       ? 'border-primary bg-primary/10 text-foreground'
                                       : 'border-border bg-card text-muted-foreground hover:text-foreground'
@@ -1882,7 +1880,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                     className="h-3 w-3 rounded-full ring-1 ring-black/30"
                                     style={{
                                       background:
-                                        settings.theme === 'light'
+                                        effectiveTheme === 'light'
                                           ? `hsl(${tint.light.hsl})`
                                           : `hsl(${tint.cyberpaste.hsl})`,
                                     }}

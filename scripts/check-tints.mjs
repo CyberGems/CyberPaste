@@ -34,15 +34,26 @@ const results = {
 };
 
 assert.equal(results.defaultTint, 'cyan', 'the default tint is not cyan');
+assert.equal(results.ids.length, 7, 'expected 7 tint presets');
+assert.equal(results.ids[0], 'cyan', 'cyan must be the first tint preset');
+assert.equal(results.ids.at(-1), 'silver', 'silver must be the last tint preset');
 assert.deepEqual(results.fallbacks, Array(5).fill('cyan'), 'an unknown tint does not fall back to cyan');
 assert.equal(results.systemLight, 'light', 'system on a light desktop does not resolve to the light face');
 assert.equal(results.systemDark, 'cyberpaste', 'system on a dark desktop does not resolve to the app face');
 assert.equal(results.unknown, 'cyberpaste', 'an unknown theme does not resolve to the app face');
 
-// The neutral face is silver by design: a tint must leave it alone.
-assert.equal(results.darkTint, null, 'the gray face received a tint');
+// Gray (`dark`) honors the active tint just like `cyberpaste`; Silver restores monochrome gray.
+assert.ok(results.darkTint, 'the gray face received no tint');
 assert.ok(results.pasteVars, 'the app face received no tint');
 assert.ok(results.lightVars, 'the light face received no tint');
+assert.deepEqual(results.darkTint, results.pasteVars, 'gray face tint differs from dark face tint');
+
+const silverDark = tintVars('silver', 'dark');
+const silverLight = tintVars('silver', 'light');
+assert.equal(silverDark['--primary'], '214 11% 75%');
+assert.equal(silverDark['--primary-rgb'], '184, 190, 198');
+assert.equal(silverLight['--primary'], '214 10% 34%');
+assert.equal(silverLight['--primary-rgb'], '78, 86, 95');
 
 // The two faces must not paint the same value, or one of them is unreadable.
 assert.notEqual(
@@ -69,6 +80,12 @@ for (const file of [
   const source = read(file);
   assert.match(source, /useTheme\([^)]*tint/, `${file} calls useTheme without the tint`);
 }
+
+const trayMenuSource = read('frontend/src/windows/TrayMenuWindow.tsx');
+assert.match(trayMenuSource, /tintVars\(/, 'TrayMenuWindow does not apply tintVars');
+assert.match(trayMenuSource, /--brand-accent/, 'TrayMenuWindow wordmark does not lock --brand-accent');
+const aboutSource = read('frontend/src/windows/AboutWindow.tsx');
+assert.match(aboutSource, /--brand-accent-rgb/, 'AboutWindow logo glow does not lock --brand-accent-rgb');
 
 // The onboarding is a separate window with its own Rust draft, so it has to
 // carry the tint through that struct: a choice made there must survive the

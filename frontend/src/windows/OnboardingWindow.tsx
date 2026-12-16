@@ -40,9 +40,7 @@ const THEMES: ThemeMode[] = ['cyberpaste', 'dark', 'light', 'system'];
 // Radio options keep the app's button styling and support standard arrow keys.
 function radioKeys(event: KeyboardEvent<HTMLDivElement>) {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  // Disabled options are skipped: on the gray theme the tint row cannot be
-  // chosen, and a click on a disabled button does nothing, so stepping on one
-  // would swallow the arrow key.
+  // Arrow navigation skips any disabled radio option.
   const options = [
     ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)'),
   ];
@@ -360,7 +358,6 @@ export function OnboardingWindow() {
                       role="radio"
                       aria-checked={(draft.tint ?? 'cyan') === tint.id}
                       aria-label={t(`settings.tints.${tint.id}`)}
-                      disabled={draft.theme === 'dark'}
                       tabIndex={(draft.tint ?? 'cyan') === tint.id ? 0 : -1}
                       className="onboarding-tint"
                       onClick={() => update({ tint: tint.id })}
@@ -370,7 +367,7 @@ export function OnboardingWindow() {
                         className="onboarding-tint-dot"
                         style={{
                           background:
-                            draft.theme === 'light'
+                            effectiveTheme === 'light'
                               ? `hsl(${tint.light.hsl})`
                               : `hsl(${tint.cyberpaste.hsl})`,
                         }}

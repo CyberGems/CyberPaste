@@ -7,10 +7,10 @@
  * darkened cyan disappears on a dark card. Each tint therefore carries one
  * triplet per face, plus the RGB triplet the translucent borders and glows read.
  *
- * CyberPaste ships four theme modes; three of them paint a tint:
+ * CyberPaste ships four theme modes; all of them honor the active accent tint:
  *
  * - `cyberpaste` is the app's own dark face.
- * - `dark` is the neutral silver face; it is not tinted, by design.
+ * - `dark` is the neutral gray face (monochrome when Silver is chosen).
  * - `light` is the pale face.
  * - `system` resolves to `cyberpaste` or `light`, so it follows whichever one
  *   the OS chose.
@@ -18,12 +18,12 @@
  * The values are measured in `scripts/check-light-theme.mjs`.
  */
 
-export const TINT_IDS = ['cyan', 'blue', 'violet', 'green', 'amber', 'rose'] as const;
+export const TINT_IDS = ['cyan', 'blue', 'violet', 'green', 'amber', 'rose', 'silver'] as const;
 
 export type TintId = (typeof TINT_IDS)[number];
 
-/** A face a tint can paint. `dark` is the neutral one and never tinted. */
-export type TintFace = 'cyberpaste' | 'light';
+/** A resolved face a tint can paint (`cyberpaste`, `dark` Gray, or `light`). */
+export type TintFace = 'cyberpaste' | 'dark' | 'light';
 
 export interface TintColors {
   /** `H S% L%`, the form the Tailwind tokens are written in. */
@@ -71,6 +71,11 @@ export const TINTS: readonly Tint[] = [
     cyberpaste: { hsl: '340 100% 65%', rgb: '255, 77, 136', onAccent: '228 28% 7%' },
     light: { hsl: '340 75% 38%', rgb: '170, 24, 74', onAccent: '0 0% 98%' },
   },
+  {
+    id: 'silver',
+    cyberpaste: { hsl: '214 11% 75%', rgb: '184, 190, 198', onAccent: '216 11% 9%' },
+    light: { hsl: '214 10% 34%', rgb: '78, 86, 95', onAccent: '0 0% 98%' },
+  },
 ];
 
 export const DEFAULT_TINT: TintId = 'cyan';
@@ -103,18 +108,17 @@ export function tintFaceOf(theme: string, systemIsDark: boolean): 'cyberpaste' |
 }
 
 /**
- * The colour variables a tint writes, or `null` for the neutral face.
+ * The colour variables a tint writes for the active face.
  *
- * The neutral `dark` theme is silver by design, so a tint has nothing to say
- * there and the caller leaves the CSS as it is.
+ * All three faces (`cyberpaste`, `dark` Gray, and `light`) honor the chosen tint;
+ * choosing `silver` on `dark` restores the monochrome silver accent.
  */
 export function tintVars(
   id: unknown,
   face: 'cyberpaste' | 'dark' | 'light'
-): Record<string, string> | null {
-  if (face === 'dark') return null;
+): Record<string, string> {
   const tint = getTint(id);
-  const colors = tint[face];
+  const colors = face === 'light' ? tint.light : tint.cyberpaste;
   return {
     '--primary': colors.hsl,
     '--primary-rgb': colors.rgb,
