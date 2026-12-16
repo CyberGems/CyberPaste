@@ -393,6 +393,18 @@ execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inheri
 execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inherit' });
 
 if (APP === 'CyberPaste') {
+  // A window that follows settings must follow the interface language too. The
+  // image viewer used to listen for theme changes only and kept its old text.
+  const windowsDir = path.resolve('frontend/src/windows');
+  for (const name of fs.readdirSync(windowsDir).filter((entry) => entry.endsWith('.tsx'))) {
+    const source = fs.readFileSync(path.join(windowsDir, name), 'utf8');
+    if (source.includes("'settings-changed'") && !source.includes('useLanguage(')) {
+      console.error(`SMOKE FAIL CyberPaste - ${name} follows settings but not language changes`);
+      process.exit(1);
+    }
+  }
+  console.log('SMOKE PASS CyberPaste windows follow runtime language changes');
+
   // Runtime GUI regression (scripts/check-titlebar-overflow.mjs) launches a
   // window over CDP, so it never runs in headless CI. Opt in locally with
   // CYBERPASTE_GUI_CHECKS=1; the static guards above always run.

@@ -36,6 +36,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { dateFnsLocale } from '../i18n/languages';
+import { useLanguage } from '../hooks/useLanguage';
 import { clsx } from 'clsx';
 import type { ClipboardItem, Settings } from '../types';
 import { ContextMenu } from '../components/ContextMenu';
@@ -139,6 +140,8 @@ function getRelativeTime(dateStr: string, lang: string) {
 
 export function ImageViewerWindow() {
   const { t, i18n } = useTranslation();
+  const [language, setLanguage] = useState<string>();
+  useLanguage(language);
   const [clip, setClip] = useState<ClipboardItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [switching, setSwitching] = useState(false);
@@ -433,6 +436,7 @@ export function ImageViewerWindow() {
     invoke<Settings>('get_settings')
       .then((s) => {
         settingsRef.current = s;
+        setLanguage(s.language);
         applyTheme(s.theme, s.tint);
         // Reveal the window now that the theme has been applied, so the user
         // never sees a blank surface before the themed background. Mirror the
@@ -471,6 +475,7 @@ export function ImageViewerWindow() {
 
     const unlistenSettings = listen<Settings>('settings-changed', (event) => {
       settingsRef.current = event.payload;
+      setLanguage(event.payload.language);
       applyTheme(event.payload.theme, event.payload.tint);
     });
 
