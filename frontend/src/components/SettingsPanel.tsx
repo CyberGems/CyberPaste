@@ -58,7 +58,12 @@ import {
 } from 'react';
 import { useTheme } from '../hooks/useTheme';
 import { TINTS } from '../lib/tints';
-import { matchSettings, normalizeForSearch, SETTINGS_TAB_LABEL_KEYS } from './settingsSearchIndex';
+import {
+  matchSettings,
+  normalizeForSearch,
+  SETTINGS_TAB_DESCRIPTION_KEYS,
+  SETTINGS_TAB_LABEL_KEYS,
+} from './settingsSearchIndex';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
@@ -124,6 +129,7 @@ function SettingsTabPanel({
   searchMode: boolean;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   if (searchMode) return <>{children}</>;
   if (tab !== activeTab) return null;
   return (
@@ -133,6 +139,12 @@ function SettingsTabPanel({
       aria-labelledby={`settings-tab-${tab}`}
       tabIndex={0}
     >
+      <header className="mb-6 space-y-1.5">
+        <h2 className="text-sm font-semibold text-primary">{t(SETTINGS_TAB_LABEL_KEYS[tab])}</h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t(SETTINGS_TAB_DESCRIPTION_KEYS[tab])}
+        </p>
+      </header>
       {children}
     </div>
   );

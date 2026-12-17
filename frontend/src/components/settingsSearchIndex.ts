@@ -508,6 +508,20 @@ export const SETTINGS_TAB_LABEL_KEYS: Record<SettingsSearchTab, string> = {
   achievements: 'settings.achievements',
 };
 
+/** One-line purpose for each tab, shown under its heading in the panel. */
+export const SETTINGS_TAB_DESCRIPTION_KEYS: Record<SettingsSearchTab, string> = {
+  general: 'settings.generalTabDescription',
+  clipboard: 'settings.clipboardTabDescription',
+  notifications: 'settings.notificationsTabDescription',
+  compact: 'settings.compactTabDescription',
+  full: 'settings.fullTabDescription',
+  security: 'settings.securityTabDescription',
+  folders: 'settings.foldersTabDescription',
+  ai: 'settings.aiTabDescription',
+  maintenance: 'settings.maintenanceTabDescription',
+  achievements: 'settings.achievementsTabDescription',
+};
+
 /** Lowercase and strip diacritics so "seccion" matches "Sección". */
 export const normalizeForSearch = (value: string): string =>
   value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
