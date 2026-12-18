@@ -17,6 +17,7 @@ import {
   Info,
   Infinity as InfinityIcon,
   Gem,
+  Keyboard,
   Lock,
   Unlock,
   Pause,
@@ -79,6 +80,7 @@ type TrayAction =
   | 'toggle_pause'
   | 'settings'
   | 'about'
+  | 'shortcuts'
   | 'check_updates'
   | 'quit'
   | 'lock'
@@ -822,7 +824,13 @@ export function TrayMenuWindow() {
                 label={t('tray.pinTrayIcon', {})}
                 onClick={() => hideThenInvoke('show_tray_pin_tip')}
               />
-              <div className="mx-2 my-1 h-px bg-border/70" />
+              <div role="separator" className="mx-2 my-1 h-px bg-border/70" />
+              <TrayItem
+                compact
+                icon={<Keyboard size={14} strokeWidth={1.75} />}
+                label={t('common.keyboardShortcuts')}
+                onClick={() => runAction('shortcuts')}
+              />
               <TrayItem
                 compact
                 icon={<Book size={14} strokeWidth={1.75} />}

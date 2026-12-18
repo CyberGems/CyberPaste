@@ -51,6 +51,7 @@ import { UndoWarningDialog } from './components/UndoWarningDialog';
 import { dismissAllTooltips } from './components/Tooltip';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { AppLockScreen } from './components/AppLockScreen';
+import { ShortcutsModal } from './components/ShortcutsModal';
 import { NavEventOptions, TITLEBAR_HOTKEYS, useKeyboard } from './hooks/useKeyboard';
 import { useClipboardMonitoring } from './hooks/useClipboardMonitoring';
 import { TITLE_BAR_MENU_TOGGLE_EVENT } from './components/TitleBarMenu';
@@ -204,6 +205,7 @@ function App() {
   } = updateNotice;
   const restartAfterUndoWarning = useRef<string | null>(null);
   const [showCloseWindowDialog, setShowCloseWindowDialog] = useState(false);
+  const [showShortcutsSheet, setShowShortcutsSheet] = useState(false);
   const [deletedStack, setDeletedStack] = useState<{ ids: string[] }[]>([]);
   const [showUndoWarning, setShowUndoWarning] = useState(false);
   const [undoWarningAttentionTrigger, setUndoWarningAttentionTrigger] = useState(0);
@@ -280,6 +282,7 @@ function App() {
         setPreviewClip(null);
         setDetailPanelOpen(false);
         setShowAddFolderModal(false);
+        setShowShortcutsSheet(false);
       } else if (wasLocked) {
         setClipListResetToken((prev) => prev + 1);
         setDetailPanelOpen(settingsRef.current?.full_detail_panel_open ?? true);
@@ -577,6 +580,11 @@ function App() {
       void mountActionsRef.current.openSettings(event.payload);
     });
 
+    // Listen for open-shortcuts from the tray Help menu
+    const unlistenOpenShortcuts = listen('open-shortcuts', () => {
+      if (!isLockedRef.current) setShowShortcutsSheet(true);
+    });
+
     // Listen for select-clip from toast click
     const unlistenSelectClip = listen<string>('select-clip', (event) => {
       const clipId = event.payload;
@@ -692,6 +700,7 @@ function App() {
       unlisten.then((f) => f());
       unlistenAchievements.then((f) => f());
       unlistenOpenSettings.then((f) => f());
+      unlistenOpenShortcuts.then((f) => f());
       unlistenSelectClip.then((f) => f());
       unlistenEditClip.then((f) => f());
       unlistenReset.then((f) => f());
@@ -832,6 +841,15 @@ function App() {
     } catch (e) {
       console.error('Failed to open settings window:', e);
     }
+  }, []);
+
+  const openShortcutsSheet = useCallback(() => {
+    if (isLockedRef.current) return;
+    setShowShortcutsSheet(true);
+  }, []);
+
+  const closeShortcutsSheet = useCallback(() => {
+    setShowShortcutsSheet(false);
   }, []);
 
   const commitSearchHistory = useCallback(async (query: string) => {
@@ -3908,6 +3926,7 @@ function App() {
       void openSettings();
     },
     settingsHotkey: TITLEBAR_HOTKEYS.settings,
+    onOpenShortcuts: openShortcutsSheet,
     onToggleMore: () => window.dispatchEvent(new Event(TITLE_BAR_MENU_TOGGLE_EVENT)),
     moreHotkey: TITLEBAR_HOTKEYS.more,
     onResetSize: () => {
@@ -4130,6 +4149,7 @@ function App() {
               onToggleEmojiMode={handleToggleEmojiMode}
               emojiHotkey={TITLEBAR_HOTKEYS.emoji}
               onPasteEmoji={handlePasteEmoji}
+              onOpenShortcuts={openShortcutsSheet}
             />
           ) : (
             <div
@@ -4195,6 +4215,7 @@ function App() {
                 canUndo={deletedStack.length > 0}
                 onUndo={handleUndoDelete}
                 isEmojiMode={isEmojiMode}
+                onOpenShortcuts={openShortcutsSheet}
               />
 
               {/* Type filter chips (Full mode) */}
@@ -4434,6 +4455,13 @@ function App() {
           isOpen={showCloseWindowDialog}
           onCancel={() => setShowCloseWindowDialog(false)}
           onAction={handleCloseChoice}
+        />
+
+        <ShortcutsModal
+          isOpen={showShortcutsSheet}
+          onClose={closeShortcutsSheet}
+          hotkey={settings?.hotkey}
+          viewModeHotkey={settings?.view_mode_hotkey}
         />
 
         <ConfirmDialog

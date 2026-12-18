@@ -9,6 +9,7 @@ export const TITLEBAR_HOTKEYS = {
   about: 'F1',
   settings: 'Ctrl+,',
   more: 'Alt+M',
+  shortcuts: 'Ctrl+/',
   // Windows owns Win+↓ / Win+↑; the constants only feed the tooltips.
   maximize: 'Win+↑',
   restore: 'Win+↓',
@@ -76,6 +77,8 @@ interface KeyboardOptions {
   onOpenAbout?: () => void;
   onOpenSettings?: () => void;
   settingsHotkey?: string;
+  /** Ctrl+/ — opens the keyboard shortcuts sheet */
+  onOpenShortcuts?: () => void;
   onToggleMore?: () => void;
   moreHotkey?: string;
   onResetSize?: () => void;
@@ -125,6 +128,15 @@ export function useKeyboard(options: KeyboardOptions) {
         return;
       }
 
+      // Modal dialogs own the keyboard while they are open; their focus trap
+      // handles Escape and Tab, and background shortcuts must not fire behind them.
+      if (
+        typeof document.querySelector === 'function' &&
+        document.querySelector('[role="dialog"][aria-modal="true"]')
+      ) {
+        return;
+      }
+
       // Full grid zoom owns Ctrl+Up/Down outside editable fields and menus.
       if (
         options.onZoom &&
@@ -169,6 +181,18 @@ export function useKeyboard(options: KeyboardOptions) {
         e.preventDefault();
         e.stopPropagation();
         options.onOpenAbout();
+        return;
+      }
+
+      if (
+        options.onOpenShortcuts &&
+        !e.repeat &&
+        !isTyping &&
+        matchesHotkey(TITLEBAR_HOTKEYS.shortcuts)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        options.onOpenShortcuts();
         return;
       }
 
