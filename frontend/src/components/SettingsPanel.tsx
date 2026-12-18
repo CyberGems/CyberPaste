@@ -1626,7 +1626,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 <LayoutGrid size={14} className="shrink-0" />
                 {t('settings.fullTab')}
               </button>
-              <div className="my-2 border-t border-border/70" role="separator" />
               <button
                 role="tab"
                 id={'settings-tab-ai'}
@@ -1678,6 +1677,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 <RotateCcw size={14} className="shrink-0" />
                 {t('settings.maintenance')}
               </button>
+              <div className="my-2 border-t border-border/70" role="separator" />
               <button
                 role="tab"
                 id={'settings-tab-achievements'}
@@ -1761,25 +1761,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <>
                     {/* Appearance */}
                     <section className="space-y-4">
-                      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                        <div>
-                          <span className="text-sm font-medium">{t('onboarding.reopenTitle')}</span>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t('onboarding.reopenDesc')}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
-                          onClick={() =>
-                            invoke('open_onboarding').catch(() =>
-                              toast.error(t('onboarding.openError'))
-                            )
-                          }
-                        >
-                          {t('onboarding.reopen')}
-                        </button>
-                      </div>
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Palette size={14} className="shrink-0" /> {t('settings.appearanceSection')}
                       </h3>
@@ -2414,6 +2395,28 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             onChange={(val) => updateSetting('show_app_recommendations', val)}
                             aria-label={t('settings.showAppRecommendations')}
                           />
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                          <div>
+                            <span className="text-sm font-medium">
+                              {t('onboarding.reopenTitle')}
+                            </span>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {t('onboarding.reopenDesc')}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+                            onClick={() =>
+                              invoke('open_onboarding').catch(() =>
+                                toast.error(t('onboarding.openError'))
+                              )
+                            }
+                          >
+                            {t('onboarding.reopen')}
+                          </button>
                         </div>
                       </div>
                     </section>
