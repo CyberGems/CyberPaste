@@ -6671,26 +6671,33 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
     .shadow(false)
     .visible(false);
 
-    if let (Some(x), Some(y)) = (settings.settings_window_x, settings.settings_window_y) {
-        builder = builder.position(x as f64, y as f64);
-    } else {
-        if let Some(ref_win) = reference_window {
-            if let Some(cursor_monitor) = crate::get_monitor_at_cursor(&ref_win) {
-                let scale_factor = cursor_monitor.scale_factor();
-                let monitor_pos = cursor_monitor.position();
-                let monitor_size = cursor_monitor.size();
-                
-                let window_w = (settings.settings_window_width.unwrap_or(800.0) * scale_factor) as u32;
-                let window_h = (settings.settings_window_height.unwrap_or(700.0) * scale_factor) as u32;
-                let x = monitor_pos.x + ((monitor_size.width as i32 - window_w as i32) / 2);
-                let y = monitor_pos.y + ((monitor_size.height as i32 - window_h as i32) / 2);
-                builder = builder.position(x as f64, y as f64);
-            } else {
-                builder = builder.center();
+    let width = settings.settings_window_width.unwrap_or(800.0);
+    let height = settings.settings_window_height.unwrap_or(700.0);
+    let invocation_monitor = reference_window
+        .as_ref()
+        .and_then(crate::get_monitor_at_cursor);
+    let saved_pos = match (settings.settings_window_x, settings.settings_window_y) {
+        (Some(x), Some(y)) => Some((x as f64, y as f64)),
+        _ => None,
+    };
+
+    // Open on the screen the window was invoked from. The remembered spot is
+    // kept only while it stays on that same screen; otherwise the window is
+    // centered there, so it never reopens on another monitor.
+    let position = match (saved_pos, invocation_monitor.as_ref(), reference_window.as_ref()) {
+        (Some((x, y)), Some(monitor), Some(win)) => {
+            match crate::monitor_for_logical_point(win, x, y) {
+                Some(saved) if saved.position() == monitor.position() => Some((x, y)),
+                _ => Some(crate::logical_center_on_monitor(monitor, width, height)),
             }
-        } else {
-            builder = builder.center();
         }
+        (_, Some(monitor), _) => Some(crate::logical_center_on_monitor(monitor, width, height)),
+        _ => None,
+    };
+    if let Some((x, y)) = position {
+        builder = builder.position(x, y);
+    } else {
+        builder = builder.center();
     }
 
     if let Ok(_webview_create_guard) = crate::WEBVIEW_CREATE_LOCK.lock() {
