@@ -38,6 +38,10 @@ import {
   Send,
   Languages,
   Palette,
+  SlidersHorizontal,
+  FolderPlus,
+  Cpu,
+  MessageSquare,
   Pin,
   Sparkles,
   AlignLeft,
@@ -113,6 +117,20 @@ function resolveSettingsTab(value: string | null | undefined): Tab | null {
   return null;
 }
 
+/** Tab icon, shared by the sidebar entry and the panel heading. */
+const TAB_ICONS: Record<Tab, ReactNode> = {
+  general: <SettingsIcon size={14} className="shrink-0" />,
+  clipboard: <Clipboard size={14} className="shrink-0" />,
+  security: <Shield size={14} className="shrink-0" />,
+  folders: <FolderIcon size={14} className="shrink-0" />,
+  compact: <List size={14} className="shrink-0" />,
+  full: <LayoutGrid size={14} className="shrink-0" />,
+  ai: <BrainCircuit size={14} className="shrink-0" />,
+  notifications: <Bell size={14} className="shrink-0" />,
+  maintenance: <RotateCcw size={14} className="shrink-0" />,
+  achievements: <Trophy size={14} className="shrink-0" />,
+};
+
 /**
  * One tabpanel per settings tab (APG pattern): the sidebar tab controls this
  * wrapper, and only the active one is mounted. In search mode every section
@@ -138,9 +156,13 @@ function SettingsTabPanel({
       id={`settings-panel-${tab}`}
       aria-labelledby={`settings-tab-${tab}`}
       tabIndex={0}
+      className="space-y-8"
     >
-      <header className="mb-6 space-y-1.5">
-        <h2 className="text-sm font-semibold text-primary">{t(SETTINGS_TAB_LABEL_KEYS[tab])}</h2>
+      <header className="space-y-1.5">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-primary">
+          {TAB_ICONS[tab]}
+          {t(SETTINGS_TAB_LABEL_KEYS[tab])}
+        </h2>
         <p className="text-xs leading-relaxed text-muted-foreground">
           {t(SETTINGS_TAB_DESCRIPTION_KEYS[tab])}
         </p>
@@ -1572,6 +1594,23 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               </button>
               <button
                 role="tab"
+                id={'settings-tab-compact'}
+                aria-controls="settings-panel-compact"
+                aria-selected={activeTab === 'compact'}
+                data-settings-tab="compact"
+                onClick={() => selectTab('compact')}
+                className={clsx(
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'compact'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <List size={14} className="shrink-0" />
+                {t('settings.compactTab')}
+              </button>
+              <button
+                role="tab"
                 id={'settings-tab-full'}
                 aria-controls="settings-panel-full"
                 aria-selected={activeTab === 'full'}
@@ -1588,40 +1627,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {t('settings.fullTab')}
               </button>
               <div className="my-2 border-t border-border/70" role="separator" />
-              <button
-                role="tab"
-                id={'settings-tab-achievements'}
-                aria-controls="settings-panel-achievements"
-                aria-selected={activeTab === 'achievements'}
-                data-settings-tab="achievements"
-                onClick={() => selectTab('achievements')}
-                className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'achievements'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <Trophy size={14} className="shrink-0" />
-                {t('settings.achievements')}
-              </button>
-              <button
-                role="tab"
-                id={'settings-tab-compact'}
-                aria-controls="settings-panel-compact"
-                aria-selected={activeTab === 'compact'}
-                data-settings-tab="compact"
-                onClick={() => selectTab('compact')}
-                className={clsx(
-                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  activeTab === 'compact'
-                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                )}
-              >
-                <List size={14} className="shrink-0" />
-                {t('settings.compactTab')}
-              </button>
               <button
                 role="tab"
                 id={'settings-tab-ai'}
@@ -1672,6 +1677,23 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               >
                 <RotateCcw size={14} className="shrink-0" />
                 {t('settings.maintenance')}
+              </button>
+              <button
+                role="tab"
+                id={'settings-tab-achievements'}
+                aria-controls="settings-panel-achievements"
+                aria-selected={activeTab === 'achievements'}
+                data-settings-tab="achievements"
+                onClick={() => selectTab('achievements')}
+                className={clsx(
+                  'flex items-center gap-2 whitespace-nowrap rounded-[4px] px-[9px] py-2 text-[12px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  activeTab === 'achievements'
+                    ? 'border-l-[3px] border-primary bg-primary/10 text-primary shadow-none'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+              >
+                <Trophy size={14} className="shrink-0" />
+                {t('settings.achievements')}
               </button>
             </div>
 
@@ -1759,8 +1781,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </button>
                       </div>
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <SettingsIcon size={14} className="shrink-0" />{' '}
-                        {t('settings.appearanceSection')}
+                        <Palette size={14} className="shrink-0" /> {t('settings.appearanceSection')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.appearanceSectionDesc')}
@@ -2588,7 +2609,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Behavior & Pasting */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Clipboard size={14} className="shrink-0" />{' '}
+                        <SlidersHorizontal size={14} className="shrink-0" />{' '}
                         {t('settings.clipboardBehaviorSection', {})}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -3118,7 +3139,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Folders Management */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <FolderIcon size={14} className="shrink-0" /> {t('settings.manageFolders')}
+                        <FolderPlus size={14} className="shrink-0" /> {t('settings.manageFolders')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.manageFoldersDesc')}
@@ -3677,8 +3698,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <section className="space-y-4">
                           <div>
                             <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                              <BrainCircuit size={14} className="shrink-0" />{' '}
-                              {t('settings.aiConfiguration')}
+                              <Cpu size={14} className="shrink-0" /> {t('settings.aiConfiguration')}
                             </h3>
                             <p className="mt-1 text-xs text-muted-foreground">
                               {t('settings.aiConfigurationDesc')}
@@ -3904,7 +3924,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {(activeTab === 'notifications' || searchMode) && (
                   <section className="space-y-4">
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Bell size={14} className="shrink-0" /> {t('settings.toasts')}
+                      <MessageSquare size={14} className="shrink-0" /> {t('settings.toasts')}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">{t('settings.toastsDesc')}</p>
 
