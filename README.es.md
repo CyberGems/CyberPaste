@@ -236,6 +236,19 @@ Consulta [¿Cómo se usa CyberPaste?](https://github.com/CyberGems/CyberPaste/wi
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 de 64 bits o posterior |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 1 GHz o equivalente |
+| **Memoria** | 2 GB |
+| **Espacio en disco** | ~50 MB |
+| **Entorno de ejecución** | WebView2 Evergreen Runtime (el instalador lo descarga; la versión portable lo requiere instalado) |
+| **Privilegios** | Usuario estándar |
+
 - **Plataforma:** Windows 10 / 11
 - **Backend:** Rust + Tauri 2.x
 - **Frontend:** React 18 + TypeScript + Tailwind CSS
