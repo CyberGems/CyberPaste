@@ -11,7 +11,6 @@ import {
   Settings as SettingsIcon,
   BrainCircuit,
   Folder as FolderIcon,
-  MoreHorizontal,
   Pencil,
   Eye,
   EyeOff,
@@ -22,15 +21,11 @@ import {
   Volume2,
   Clipboard,
   Layout,
-  Command,
-  Lock,
   Shield,
   ShieldAlert,
-  Database,
   HardDrive,
   Bell,
   BellOff,
-  Layers,
   List,
   LayoutGrid,
   Monitor,
@@ -38,10 +33,6 @@ import {
   Send,
   Languages,
   Palette,
-  SlidersHorizontal,
-  FolderPlus,
-  Cpu,
-  MessageSquare,
   Pin,
   Sparkles,
   AlignLeft,
@@ -159,11 +150,11 @@ function SettingsTabPanel({
       className="space-y-8"
     >
       <header className="space-y-1.5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-primary">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-primary">
           {TAB_ICONS[tab]}
           {t(SETTINGS_TAB_LABEL_KEYS[tab])}
         </h2>
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
           {t(SETTINGS_TAB_DESCRIPTION_KEYS[tab])}
         </p>
       </header>
@@ -1762,7 +1753,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Appearance */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Palette size={14} className="shrink-0" /> {t('settings.appearanceSection')}
+                        {t('settings.appearanceSection')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.appearanceSectionDesc')}
@@ -1984,7 +1975,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Sounds */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Volume2 size={14} /> {t('settings.soundsSection')}
+                        {t('settings.soundsSection')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.soundsSectionDesc')}
@@ -2144,7 +2135,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Shortcuts */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Command size={14} /> {t('settings.shortcuts')}
+                        {t('settings.shortcuts')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.shortcutsDesc')}
@@ -2331,7 +2322,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Other Section */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <MoreHorizontal size={14} /> {t('settings.otherSection', {})}
+                        {t('settings.otherSection', {})}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.otherSectionDesc')}
@@ -2439,7 +2430,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Limits & Storage */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Database size={14} /> {t('settings.clipboardLimitsSection', {})}
+                        {t('settings.clipboardLimitsSection', {})}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.clipboardLimitsSectionDesc')}
@@ -2612,7 +2603,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Behavior & Pasting */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <SlidersHorizontal size={14} className="shrink-0" />{' '}
                         {t('settings.clipboardBehaviorSection', {})}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -2788,7 +2778,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <>
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Lock size={14} /> {t('settings.appLock')}
+                        {t('settings.appLock')}
                       </h3>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="flex items-start justify-between gap-4">
@@ -3068,7 +3058,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <EyeOff size={14} /> {t('settings.excludedApps')}
+                        {t('settings.excludedApps')}
                       </h3>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <p className="text-xs text-muted-foreground">
@@ -3142,7 +3132,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Folders Management */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <FolderPlus size={14} className="shrink-0" /> {t('settings.manageFolders')}
+                        {t('settings.manageFolders')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.manageFoldersDesc')}
@@ -3248,7 +3238,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Wheel Folder Navigation Option */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Layers size={14} /> {t('settings.appearanceBehavior')}
+                        {t('settings.appearanceBehavior')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.appearanceBehaviorDesc')}
@@ -3287,7 +3277,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <>
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Layout size={14} /> {t('settings.fullLayout')}
+                        {t('settings.fullLayout')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.fullLayoutDesc')}
@@ -3362,7 +3352,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Eye size={14} /> {t('settings.fullVisibility')}
+                        {t('settings.fullVisibility')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.fullVisibilityDesc')}
@@ -3437,7 +3427,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Layout & Navigation */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Layout size={14} /> {t('settings.layoutNavigation')}
+                        {t('settings.layoutNavigation')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.layoutNavigationDesc')}
@@ -3520,7 +3510,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Visibility Toggles */}
                     <section className="space-y-4">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Layers size={14} /> {t('settings.compactVisibility')}
+                        {t('settings.compactVisibility')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.compactVisibilityDesc')}
@@ -3701,7 +3691,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <section className="space-y-4">
                           <div>
                             <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                              <Cpu size={14} className="shrink-0" /> {t('settings.aiConfiguration')}
+                              {t('settings.aiConfiguration')}
                             </h3>
                             <p className="mt-1 text-xs text-muted-foreground">
                               {t('settings.aiConfigurationDesc')}
@@ -3860,7 +3850,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <section className="space-y-4 border-t border-border pt-4">
                           <div>
                             <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                              <Sparkles size={14} /> {t('settings.customPrompts')}
+                              {t('settings.customPrompts')}
                             </h3>
                             <p className="mt-1 text-xs text-muted-foreground">
                               {t('settings.customPromptsDesc')}
@@ -3927,7 +3917,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {(activeTab === 'notifications' || searchMode) && (
                   <section className="space-y-4">
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <MessageSquare size={14} className="shrink-0" /> {t('settings.toasts')}
+                      {t('settings.toasts')}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">{t('settings.toastsDesc')}</p>
 
@@ -4132,7 +4122,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     </div>
 
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                      <Layout size={14} /> {t('settings.locationSection')}
+                      {t('settings.locationSection')}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t('settings.locationSectionDesc')}
@@ -4332,7 +4322,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* System & Storage */}
                     <section className="space-y-3">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <FolderOpen size={14} /> {t('settings.systemDebug')}
+                        {t('settings.systemDebug')}
                       </h3>
                       <div className="rounded-xl border border-border bg-card p-4">
                         <div className="flex flex-col gap-4">
@@ -4411,7 +4401,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Data Management */}
                     <section className="space-y-3">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
-                        <Database size={14} /> {t('settings.dataManagement')}
+                        {t('settings.dataManagement')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t('settings.dataManagementDesc')}
@@ -4449,7 +4439,6 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Backup & Restore */}
                     <section className="space-y-3">
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
-                        <Database size={14} />
                         {t('settings.backupRestore')}
                       </h3>
                       <p className="mt-1 text-xs text-muted-foreground">
