@@ -1762,6 +1762,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <SettingsIcon size={14} className="shrink-0" />{' '}
                         {t('settings.appearanceSection')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.appearanceSectionDesc')}
+                      </p>
                       <div className="divide-y divide-border rounded-xl border border-border bg-card">
                         {/* Row 1: Language */}
                         <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
@@ -1981,6 +1984,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Volume2 size={14} /> {t('settings.soundsSection')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.soundsSectionDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         {/* Clipboard Sound Group */}
                         <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
@@ -2138,6 +2144,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Command size={14} /> {t('settings.shortcuts')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.shortcutsDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3">
                           <label className="block">
@@ -2322,6 +2331,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <MoreHorizontal size={14} /> {t('settings.otherSection', {})}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.otherSectionDesc')}
+                      </p>
                       <div className="space-y-4">
                         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
                           <div className="flex min-w-0 gap-3">
@@ -2405,6 +2417,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Database size={14} /> {t('settings.clipboardLimitsSection', {})}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.clipboardLimitsSectionDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         {/* History limit slider */}
                         <div className="space-y-3">
@@ -2576,6 +2591,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <Clipboard size={14} className="shrink-0" />{' '}
                         {t('settings.clipboardBehaviorSection', {})}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.clipboardBehaviorSectionDesc')}
+                      </p>
                       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                         {/* Pause monitoring */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
@@ -3102,6 +3120,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <FolderIcon size={14} className="shrink-0" /> {t('settings.manageFolders')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.manageFoldersDesc')}
+                      </p>
                       <div className="space-y-3">
                         <div className="flex gap-2">
                           <input
@@ -3205,6 +3226,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Layers size={14} /> {t('settings.appearanceBehavior')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.appearanceBehaviorDesc')}
+                      </p>
                       <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                         <div>
                           <span className="text-sm font-medium">
@@ -3241,6 +3265,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Layout size={14} /> {t('settings.fullLayout')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.fullLayoutDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3">
                           <label className="block">
@@ -3313,6 +3340,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Eye size={14} /> {t('settings.fullVisibility')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.fullVisibilityDesc')}
+                      </p>
                       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                         {(
                           [
@@ -3385,6 +3415,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Layout size={14} /> {t('settings.layoutNavigation')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.layoutNavigationDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3 border-b border-border/60 pb-4">
                           <label className="block">
@@ -3465,6 +3498,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                         <Layers size={14} /> {t('settings.compactVisibility')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.compactVisibilityDesc')}
+                      </p>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         {/* Show Source Icon */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
@@ -3870,6 +3906,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                       <Bell size={14} className="shrink-0" /> {t('settings.toasts')}
                     </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">{t('settings.toastsDesc')}</p>
 
                     {(() => {
                       const until = settings.notifications_pause_until
@@ -4074,6 +4111,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
                       <Layout size={14} /> {t('settings.locationSection')}
                     </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {t('settings.locationSectionDesc')}
+                    </p>
 
                     <div className="divide-y divide-border/60 rounded-xl border border-border bg-card p-4">
                       {/* Row 1: Posición de notificación */}
@@ -4350,6 +4390,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
                         <Database size={14} /> {t('settings.dataManagement')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.dataManagementDesc')}
+                      </p>
                       <div className="rounded-xl border border-destructive/20 bg-card p-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <button
@@ -4386,6 +4429,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <Database size={14} />
                         {t('settings.backupRestore')}
                       </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t('settings.backupRestoreDesc')}
+                      </p>
                       <div className="rounded-xl border border-border bg-card p-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <button
