@@ -18,6 +18,7 @@ import {
   Trophy,
   HelpCircle,
   ChevronRight,
+  Keyboard,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -32,6 +33,7 @@ import {
 import Tooltip, { dismissAllTooltips } from './Tooltip';
 import { ConfirmDialog } from './ConfirmDialog';
 import { toast } from '../utils/toast';
+import { TITLEBAR_HOTKEYS } from '../hooks/useKeyboard';
 
 const DONATE_URL = 'https://github.com/CyberGems/CyberPaste#%EF%B8%8F-donate';
 const WIKI_URL = 'https://github.com/CyberGems/CyberPaste/wiki';
@@ -51,6 +53,7 @@ export function TitleBarMenu({
   onAddFolder,
   onUndo,
   canUndo = false,
+  onOpenShortcuts,
 }: {
   iconSize?: number;
   variant?: TitleBarMenuVariant;
@@ -59,6 +62,7 @@ export function TitleBarMenu({
   onAddFolder?: () => void;
   onUndo?: () => void;
   canUndo?: boolean;
+  onOpenShortcuts?: () => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -69,6 +73,7 @@ export function TitleBarMenu({
   const [helpPos, setHelpPos] = useState({ top: 0, left: 0, maxHeight: 800 });
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   const helpTriggerRef = useRef<HTMLButtonElement>(null);
   const helpMenuRef = useRef<HTMLDivElement>(null);
   const helpId = useId();
@@ -298,6 +303,7 @@ export function TitleBarMenu({
     <div ref={wrapRef} className="no-drag relative flex items-center">
       <Tooltip label={moreLabel} placement="bottom" disabled={open}>
         <button
+          ref={moreButtonRef}
           type="button"
           aria-haspopup="true"
           aria-expanded={open}
@@ -605,6 +611,30 @@ export function TitleBarMenu({
                   <span>{t('githubStar.idle')}</span>
                 </button>
                 <div role="separator" className="my-1 border-t border-border" />
+                {onOpenShortcuts && (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      aria-keyshortcuts={TITLEBAR_HOTKEYS.shortcuts}
+                      className={itemClass}
+                      onClick={() =>
+                        closeAnd(() => {
+                          // The Help submenu item unmounts with the menu. Move
+                          // focus to the always-mounted trigger before opening
+                          // so the sheet trap captures a connected opener and
+                          // restores focus to it when the sheet closes.
+                          moreButtonRef.current?.focus();
+                          onOpenShortcuts();
+                        })
+                      }
+                    >
+                      <Keyboard size={14} className={iconClass} />
+                      <span>{t('common.keyboardShortcuts')}</span>
+                    </button>
+                    <div role="separator" className="my-1 border-t border-border" />
+                  </>
+                )}
                 <button
                   type="button"
                   role="menuitem"

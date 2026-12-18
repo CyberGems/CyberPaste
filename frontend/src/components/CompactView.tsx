@@ -506,6 +506,7 @@ interface CompactViewProps {
   onToggleEmojiMode?: () => void;
   emojiHotkey?: string;
   onPasteEmoji?: (emoji: string) => void;
+  onOpenShortcuts?: () => void;
 }
 
 interface CompactSidebarFolderItemProps {
@@ -771,6 +772,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
   onToggleEmojiMode,
   emojiHotkey = TITLEBAR_HOTKEYS.emoji,
   onPasteEmoji,
+  onOpenShortcuts,
 }) => {
   const { t } = useTranslation();
   const hints = buildShortcutHints(t);
@@ -1881,6 +1883,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
             onAddFolder={onAddFolder}
             canUndo={canUndo}
             onUndo={onUndo}
+            onOpenShortcuts={onOpenShortcuts}
           />
 
           {/* Divider between app actions and window controls */}

@@ -176,6 +176,7 @@ interface ControlBarProps {
   canUndo?: boolean;
   onUndo?: () => void;
   isEmojiMode?: boolean;
+  onOpenShortcuts?: () => void;
 }
 
 interface FolderTabButtonProps {
@@ -305,6 +306,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   canUndo = false,
   onUndo,
   isEmojiMode = false,
+  onOpenShortcuts,
 }) => {
   const foldersRef = React.useRef<HTMLDivElement>(null);
   const {
@@ -839,6 +841,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
             onAddFolder={onAddClick}
             canUndo={canUndo}
             onUndo={onUndo}
+            onOpenShortcuts={onOpenShortcuts}
           />
 
           {/* Divider between app actions and window controls */}

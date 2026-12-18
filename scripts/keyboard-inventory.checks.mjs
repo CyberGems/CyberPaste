@@ -78,3 +78,71 @@ test('global shortcut registration wiring stays enumerated', () => {
   }
   assert.ok(libRs.includes('tauri_plugin_global_shortcut::Builder::new().build()'), 'global shortcut plugin builder missing');
 });
+
+// Keyboard shortcuts sheet: single source entries, modal semantics, Help and
+// tray entry points. Pins the static wiring; runtime keys stay in e2e-keyboard.
+const shortcutsModal = read('frontend/src/components/ShortcutsModal.tsx');
+const shortcutsSheet = read('frontend/src/lib/shortcutsSheet.ts');
+const titleBarMenu = read('frontend/src/components/TitleBarMenu.tsx');
+const trayMenuWindow = read('frontend/src/windows/TrayMenuWindow.tsx');
+const appSource = read('frontend/src/App.tsx');
+
+test('keyboard shortcuts sheet wiring stays pinned', () => {
+  const anchors = [
+    ['Ctrl+/ open shortcut', keyboard, ['shortcuts: \'Ctrl+/\'']],
+    ['open shortcut handler', keyboard, ['options.onOpenShortcuts', 'matchesHotkey(TITLEBAR_HOTKEYS.shortcuts)']],
+    ['modal semantics and shared trap', shortcutsModal, [
+      'role="dialog"',
+      'aria-modal="true"',
+      'useDialogFocusTrap(panelRef',
+      "initialFocus: 'none'",
+      'onEscape: handleEscape',
+      'event.target === event.currentTarget',
+      "t('common.close')",
+      'useTextFieldContextMenu(searchInputRef',
+      'onContextMenu={onContextMenu}',
+    ]],
+    ['Help submenu entry', titleBarMenu, ["t('common.keyboardShortcuts')", "TITLEBAR_HOTKEYS.shortcuts", 'moreButtonRef.current?.focus()', 'onOpenShortcuts()']],
+    ['tray menu entry', trayMenuWindow, ["label={t('common.keyboardShortcuts')}", "runAction('shortcuts')"]],
+    ['tray restores window then opens sheet', commandsRs, ['"shortcuts" =>', 'position_window_at_bottom(&win)', 'win.emit("open-shortcuts", ())']],
+    ['renderer listens for tray request', appSource, ["listen('open-shortcuts'", 'setShowShortcutsSheet(true)']],
+  ];
+  for (const [label, source, needles] of anchors) {
+    for (const needle of needles) {
+      assert.ok(source.includes(needle), `${label} missing anchor "${needle}"`);
+    }
+  }
+  assert.ok(shortcutsSheet.includes('OPEN_SHORTCUTS_CHORD = TITLEBAR_HOTKEYS.shortcuts'));
+});
+
+test('shortcuts sheet labels exist in every shipped catalog and placeholders match', () => {
+  const registry = JSON.parse(read('frontend/src/i18n/languages.json'));
+  const codes = (registry.languages ?? registry).map?.((language) => language.code) ?? Object.keys(registry.languages ?? registry);
+  const labelKeys = [...new Set([...shortcutsSheet.matchAll(/labelKey: '([^']+)'/g)].map((match) => match[1]))];
+  const entryKeys = [...shortcutsSheet.matchAll(/labelKey: 'shortcutsSheet\.items\.([^']+)'/g)].map((match) => match[1]);
+  const groupKeys = [...shortcutsSheet.matchAll(/labelKey: 'shortcutsSheet\.groups\.([^']+)'/g)].map((match) => match[1]);
+  assert.ok(entryKeys.length > 30, `expected the sheet to declare entries, found ${entryKeys.length}`);
+  assert.ok(groupKeys.length >= 8, `expected the sheet to declare groups, found ${groupKeys.length}`);
+  assert.deepEqual(new Set(entryKeys).size, entryKeys.length, 'shortcut sheet has duplicate item keys');
+  assert.deepEqual(new Set(groupKeys).size, groupKeys.length, 'shortcut sheet has duplicate group keys');
+  const lookup = (catalog, dotted) => dotted.split('.').reduce((value, part) => value?.[part], catalog);
+  const catalogs = Object.fromEntries(codes.map((code) => [code, JSON.parse(read(`frontend/src/i18n/locales/${code}.json`))]));
+  const reference = catalogs.en;
+  for (const code of codes) {
+    const catalog = catalogs[code];
+    assert.ok(typeof catalog.common?.keyboardShortcuts === 'string' && catalog.common.keyboardShortcuts.trim(), `${code}.json missing common.keyboardShortcuts`);
+    assert.ok(catalog.shortcutsSheet, `${code}.json missing shortcutsSheet`);
+    for (const key of labelKeys) {
+      const value = lookup(catalog, key);
+      assert.ok(typeof value === 'string' && value.trim(), `${code}.json missing ${key}`);
+      assert.equal(
+        (value.match(/\{[a-zA-Z]+\}/g) ?? []).sort().join(','),
+        (String(lookup(reference, key)).match(/\{[a-zA-Z]+\}/g) ?? []).sort().join(','),
+        `${code}.json placeholder mismatch for ${key}`
+      );
+      if (code !== 'en' && ['shortcutsSheet.title', 'shortcutsSheet.subtitle', 'shortcutsSheet.searchPlaceholder', 'shortcutsSheet.searchLabel', 'shortcutsSheet.noResults'].includes(key)) {
+        assert.notEqual(value, lookup(reference, key), `${code}.json leaves ${key} in English`);
+      }
+    }
+  }
+});

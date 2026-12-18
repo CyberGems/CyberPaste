@@ -6760,6 +6760,20 @@ pub async fn tray_menu_action(
             }
         }
         "about" => open_about_window(&app),
+        "shortcuts" => {
+            if !crate::onboarding::capture_allowed(&app) {
+                crate::onboarding::request_open(&app);
+            } else if crate::app_lock::is_locked() {
+                if let Some(win) = app.get_webview_window("main") {
+                    crate::position_window_at_bottom(&win);
+                }
+            } else if let Some(win) = app.get_webview_window("main") {
+                // Restore and focus the main window first, then ask the React
+                // shell to open the keyboard shortcuts sheet.
+                crate::position_window_at_bottom(&win);
+                let _ = win.emit("open-shortcuts", ());
+            }
+        }
         "check_updates" => {
             PENDING_ABOUT_UPDATE_CHECK_MS.store(tray_menu_now_ms(), Ordering::SeqCst);
             open_about_window(&app);
