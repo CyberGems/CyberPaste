@@ -54,6 +54,34 @@ impl OnboardingDraft {
     }
 }
 
+fn mark_skipped(settings: &mut AppSettings) -> bool {
+    if settings.onboarding_completed {
+        return false;
+    }
+    settings.onboarding_completed = true;
+    settings.pinned = false;
+    true
+}
+
+fn onboarding_window_rect(
+    desired_width: f64,
+    desired_height: f64,
+    scale: f64,
+    work_x: i32,
+    work_y: i32,
+    work_width: u32,
+    work_height: u32,
+) -> (i32, i32, u32, u32) {
+    let margin = (16.0 * scale).round() as u32;
+    let max_width = work_width.saturating_sub(margin * 2).max(1);
+    let max_height = work_height.saturating_sub(margin * 2).max(1);
+    let width = ((desired_width * scale).round().max(1.0) as u32).min(max_width).max(1);
+    let height = ((desired_height * scale).round().max(1.0) as u32).min(max_height).max(1);
+    let x = work_x + (work_width.saturating_sub(width) / 2) as i32;
+    let y = work_y + (work_height.saturating_sub(height) / 2) as i32;
+    (x, y, width, height)
+}
+
 pub async fn migrate_state(
     path: &Path,
     db: &Database,
@@ -183,9 +211,8 @@ async fn open(app: &tauri::AppHandle) -> Result<(), String> {
     ))
     .title("CyberPaste")
     .inner_size(920.0, 640.0)
-    .min_inner_size(640.0, 560.0)
     .center()
-    .resizable(true)
+    .resizable(false)
     .maximizable(false)
     .decorations(false)
     .transparent(true)
@@ -195,6 +222,28 @@ async fn open(app: &tauri::AppHandle) -> Result<(), String> {
     .build()
     .map_err(|e| e.to_string())?;
     crate::suppress_window_border(&window);
+    let monitor = app
+        .get_webview_window("main")
+        .and_then(|main| main.current_monitor().ok().flatten())
+        .or_else(|| window.primary_monitor().ok().flatten());
+    if let Some(monitor) = monitor {
+        let work = monitor.work_area();
+        let (x, y, width, height) = onboarding_window_rect(
+            920.0,
+            640.0,
+            monitor.scale_factor(),
+            work.position.x,
+            work.position.y,
+            work.size.width,
+            work.size.height,
+        );
+        window
+            .set_size(tauri::PhysicalSize::new(width, height))
+            .map_err(|e| e.to_string())?;
+        window
+            .set_position(tauri::PhysicalPosition::new(x, y))
+            .map_err(|e| e.to_string())?;
+    }
     apply_theme(app, &app.state::<Arc<SettingsManager>>().get());
     Ok(())
 }
@@ -238,50 +287,25 @@ pub fn save_onboarding_draft(
     Ok(())
 }
 
-#[tauri::command]
-pub async fn finish_onboarding(
-    app: tauri::AppHandle,
-    window: tauri::WebviewWindow,
+fn close_onboarding_window(
+    app: &tauri::AppHandle,
+    window: &tauri::WebviewWindow,
+    first_run: bool,
 ) -> Result<(), String> {
-    if window.label() != "onboarding" {
-        return Err("Invalid onboarding window".into());
-    }
-    crate::app_lock::require_unlocked()?;
-    let _guard = FINISH_LOCK.lock().await;
-    let manager = app.state::<Arc<SettingsManager>>();
-    let settings = manager.get();
-    let first_run = !settings.onboarding_completed;
-    if first_run {
-        if settings.onboarding_step != 3 {
-            return Err("Onboarding is not ready to finish".into());
-        }
-        let draft = OnboardingDraft {
-            language: settings.language.clone(),
-            theme: settings.theme.clone(),
-            tint: settings.tint.clone(),
-            view_mode: settings.view_mode.clone(),
-            step: 3,
-            include_samples: settings.onboarding_samples,
-        };
-        let saved = commit_profile(
-            app.state::<Arc<Database>>().inner(),
-            &draft,
-            &settings.hotkey,
-        )
-        .await?;
-        manager.update_sync(|settings| {
-            saved.apply(settings);
-            settings.onboarding_completed = true;
-            settings.pinned = false;
-        })?;
-        #[cfg(not(any(feature = "portable", feature = "app-store")))]
-        crate::apply_autostart(&app, manager.get().startup_with_windows);
-    }
     window.destroy().map_err(|e| e.to_string())?;
-    crate::settings_manager::emit_changed(&app);
+    crate::settings_manager::emit_changed(app);
     let _ = app.emit("clipboard-change", ());
-    if let Some(main) = app.get_webview_window("main") {
-        crate::position_window_at_bottom(&main);
+    if first_run {
+        if let Some(main) = app.get_webview_window("main") {
+            crate::position_window_at_bottom(&main);
+            let _ = main.set_focus();
+        }
+    } else if let Some(settings_window) = app.get_webview_window("settings") {
+        let _ = settings_window.set_focus();
+    } else if let Some(main) = app.get_webview_window("main") {
+        if main.is_visible().unwrap_or(false) {
+            let _ = main.set_focus();
+        }
     }
     #[cfg(target_os = "windows")]
     if first_run {
@@ -297,11 +321,63 @@ pub async fn finish_onboarding(
 }
 
 #[tauri::command]
-pub fn dismiss_onboarding(window: tauri::WebviewWindow) -> Result<(), String> {
+pub async fn finish_onboarding(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<(), String> {
     if window.label() != "onboarding" {
         return Err("Invalid onboarding window".into());
     }
-    window.destroy().map_err(|e| e.to_string())
+    crate::app_lock::require_unlocked()?;
+    let _guard = FINISH_LOCK.lock().await;
+    let manager = app.state::<Arc<SettingsManager>>();
+    let settings = manager.get();
+    let first_run = !settings.onboarding_completed;
+    if first_run {
+        if settings.onboarding_step != 2 {
+            return Err("Onboarding is not ready to finish".into());
+        }
+        let draft = OnboardingDraft {
+            language: settings.language.clone(),
+            theme: settings.theme.clone(),
+            tint: settings.tint.clone(),
+            view_mode: settings.view_mode.clone(),
+            step: 2,
+            include_samples: settings.onboarding_samples,
+        };
+        let saved = commit_profile(
+            app.state::<Arc<Database>>().inner(),
+            &draft,
+            &settings.hotkey,
+        )
+        .await?;
+        manager.update_sync(|settings| {
+            saved.apply(settings);
+            settings.onboarding_completed = true;
+            settings.pinned = false;
+        })?;
+    }
+    close_onboarding_window(&app, &window, first_run)
+}
+
+#[tauri::command]
+pub async fn dismiss_onboarding(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<(), String> {
+    if window.label() != "onboarding" {
+        return Err("Invalid onboarding window".into());
+    }
+    crate::app_lock::require_unlocked()?;
+    let _guard = FINISH_LOCK.lock().await;
+    let manager = app.state::<Arc<SettingsManager>>();
+    let first_run = !manager.get().onboarding_completed;
+    if first_run {
+        manager.update_sync(|settings| {
+            mark_skipped(settings);
+        })?;
+    }
+    close_onboarding_window(&app, &window, first_run)
 }
 
 #[cfg(test)]
@@ -320,7 +396,7 @@ mod tests {
             theme: "light".into(),
             tint: "cyan".into(),
             view_mode: "compact".into(),
-            step: 3,
+            step: 2,
             include_samples: samples,
         }
     }
@@ -388,6 +464,41 @@ mod tests {
         assert!(draft.validate().is_err(), "a payload was accepted as a tint");
         draft.tint = String::new();
         assert!(draft.validate().is_ok(), "a profile without a tint was refused");
+    }
+
+    #[test]
+    fn skipping_completes_without_seeding_examples_or_changing_choices() {
+        let mut settings = AppSettings {
+            language: "de".into(),
+            theme: "dark".into(),
+            tint: "violet".into(),
+            view_mode: "full".into(),
+            onboarding_samples: true,
+            ..AppSettings::default()
+        };
+        assert!(mark_skipped(&mut settings));
+        assert!(settings.onboarding_completed);
+        assert!(!settings.pinned);
+        assert_eq!(settings.language, "de");
+        assert_eq!(settings.theme, "dark");
+        assert_eq!(settings.tint, "violet");
+        assert_eq!(settings.view_mode, "full");
+        assert!(settings.onboarding_samples);
+        assert!(!mark_skipped(&mut settings), "already completed stays idempotent");
+    }
+
+    #[test]
+    fn the_onboarding_window_is_clamped_inside_the_work_area_with_a_margin() {
+        // 1024x768 at 125% scaling leaves roughly 819x614 DIPs of work area.
+        let (x, y, width, height) = onboarding_window_rect(920.0, 640.0, 1.25, 0, 0, 1024, 720);
+        assert_eq!((width, height), (984, 680));
+        assert!(width <= 1024 - 40 && height <= 720 - 40);
+        assert_eq!((x, y), (20, 20));
+
+        // Normal display: requested size, centered, never larger than requested.
+        let (x, y, width, height) = onboarding_window_rect(920.0, 640.0, 1.0, 100, 50, 1920, 1040);
+        assert_eq!((width, height), (920, 640));
+        assert_eq!((x, y), (600, 250));
     }
 
     #[tokio::test]

@@ -235,21 +235,30 @@ async function driveOnboarding(lang) {
     if (target) target.click();
     return true;
   })()`);
-  await session.evaluate(`(() => {
-    const input = document.querySelector('label.onboarding-samples input');
-    if (input && !input.checked) input.click();
-    return true;
-  })()`);
-  // Step 0 -> 1 -> 2 -> 3 -> finish; the last next invokes finish_onboarding,
-  // which commits the profile and seeds the localized sample clips.
-  for (let step = 0; step < 4; step++) {
+  const clickNext = async () => {
     await session.evaluate(`(() => {
       const next = document.querySelector('.onboarding-next');
       if (next) next.click();
       return true;
     })()`);
     await new Promise((r) => setTimeout(r, 600));
-  }
+  };
+  // Step 0 (welcome) -> step 1 (view and samples).
+  await clickNext();
+  await waitForDocument(
+    session,
+    '!!document.querySelector("label.onboarding-samples input")',
+    'the sample-clips checkbox'
+  );
+  await session.evaluate(`(() => {
+    const input = document.querySelector('label.onboarding-samples input');
+    if (input && !input.checked) input.click();
+    return true;
+  })()`);
+  // Step 1 -> step 2 (ready) -> finish; the last click invokes finish_onboarding,
+  // which commits the profile and seeds the localized sample clips.
+  await clickNext();
+  await clickNext();
   await new Promise((r) => setTimeout(r, 1200));
 }
 

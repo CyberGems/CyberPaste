@@ -251,7 +251,7 @@ impl Default for AppSettings {
             auto_paste: true,
             single_click_paste: true,
             ignore_ghost_clips: false,
-            startup_with_windows: true,
+            startup_with_windows: false,
             round_corners: true,
             view_mode: "compact".to_string(),
             scroll_direction: "vertical".to_string(),
@@ -526,8 +526,13 @@ mod tests {
     fn legacy_settings_skip_onboarding_but_new_profiles_need_it() {
         assert!(!super::AppSettings::default().onboarding_completed);
         assert!(super::AppSettings::default().onboarding_samples);
+        assert!(
+            !super::AppSettings::default().startup_with_windows,
+            "fresh profiles must not start with Windows enabled before the installer or Settings opts in"
+        );
         let legacy: super::AppSettings = serde_json::from_str("{}").unwrap();
         assert!(legacy.onboarding_completed);
+        assert!(!legacy.startup_with_windows);
         let pending: super::AppSettings = serde_json::from_str(r#"{"onboarding_completed":false}"#).unwrap();
         assert!(!pending.onboarding_completed);
         assert!(pending.onboarding_samples);

@@ -167,7 +167,7 @@ Wording status per language: every language covers all keys and passes the autom
 2. Run the installer or the portable executable
 3. Launch CyberPaste. No other requirements needed: you do **not** need Node.js or Rust
 
-> The NSIS installer asks for a language at startup: English, Spanish, German, French, Italian or Portuguese (Brazil). That choice affects the installer only; the app language is set in the welcome assistant or Settings.
+> The NSIS installer asks for a language at startup: English, Spanish, German, French, Italian or Portuguese (Brazil). That choice affects the installer only; the app language is set in the welcome assistant or Settings. The installer also offers an unchecked **Start with Windows** option; you can change it later in Settings.
 
 > **WinGet:** Support is planned, but `CyberGems.CyberPaste` has not yet been published in the official WinGet community source. The `winget install CyberGems.CyberPaste` command is not available yet.
 
@@ -206,17 +206,17 @@ You can verify the file independently: compare the SHA with the GitHub release, 
 
 ### First launch
 
-A new profile opens a three-step welcome assistant. Existing profiles open their history as usual.
+A new profile opens a three-step welcome guide. Existing profiles open their history as usual.
 
-1. **Language:** choose the language for the app and the example clips.
-2. **Appearance:** select a theme, which applies immediately, and choose COMPACT or Full using the schematic previews.
-3. **First copy:** try the copy button, review the global shortcut and choose whether to include five example clips. Examples are enabled by default.
+1. **Welcome:** choose the language for the app and the example clips, then select a theme and accent. Changes apply immediately.
+2. **View and sample clips:** choose COMPACT or Full with the schematic previews, and decide whether to include five example clips. Examples are enabled by default.
+3. **Ready:** review the global shortcut and try copying the practice phrase.
 
-![Welcome assistant: live themes and schematic view previews](./docs/screenshots/onboarding-appearance-en.png)
+![Welcome guide: schematic view previews and sample clips](./docs/screenshots/onboarding-appearance-en.png)
 
-Clipboard capture starts when you finish the welcome assistant, with the clipboard window unpinned. Closing the assistant before finishing saves your progress so you can continue later.
+Clipboard capture starts when you finish, skip, or close the welcome guide, with the clipboard window unpinned. Skipping or closing still saves the language, theme and view choices you already made; sample clips are only added when you choose **Get started** with the option enabled.
 
-To revisit it, use **Settings → General → Open welcome**. Reopening the assistant preserves your history and does not add examples again. See the [illustrated getting-started guide](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use#first-launch) for all three steps.
+To revisit it, use **Settings → General → Welcome guide → Show welcome guide**. Reopening the guide preserves your history and does not add examples again. See the [illustrated getting-started guide](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use#first-launch) for all three steps.
 
 ### Everyday use
 

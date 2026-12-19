@@ -40,6 +40,18 @@ jobs:
       - name: Test winget submission policy
         run: node --test .github/scripts/submit-winget.checks.mjs
 
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Test the NSIS startup hook in isolation
+        run: npm run test:installer
+
   # The desktop E2E launches the real Tauri app and drives its WebView2, so it
   # needs a Windows desktop and a Rust build, which the other jobs do not.
   desktop-e2e:
@@ -58,3 +70,5 @@ jobs:
         run: cargo build --manifest-path src-tauri/Cargo.toml
       - name: Run the desktop end-to-end test
         run: npm run test:e2e:desktop
+      - name: Run the onboarding end-to-end test
+        run: npm run test:onboarding

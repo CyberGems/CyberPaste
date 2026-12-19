@@ -239,6 +239,39 @@ if (APP === 'CyberPaste') {
       !onboardingUi.includes("invoke<void>('save_onboarding_draft'")) {
     problems.push('onboarding must apply the selected theme locally and persist its draft');
   }
+  const settingsCommands = fs.readFileSync('src-tauri/src/settings_commands.rs', 'utf8');
+  const tauriConf = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+  const installerNsi = fs.readFileSync('src-tauri/installer.nsi', 'utf8');
+  const installerNsh = fs.readFileSync('src-tauri/installer.nsh', 'utf8');
+  if (!/startup_with_windows:\s*false/.test(modelsSource) ||
+      onboardingSource.includes('apply_autostart') ||
+      !nativeSource.includes('reconcile_autostart(app.handle())') ||
+      !settingsCommands.includes('crate::reconcile_autostart(&app)') ||
+      !settingsCommands.includes('crate::apply_autostart(&app, requested)')) {
+    problems.push('startup must default off, never start from onboarding, and reconcile OS state');
+  }
+  if (tauriConf.bundle?.windows?.nsis?.template !== 'installer.nsi' ||
+      !installerNsi.includes('!insertmacro CYBERPASTE_STARTUP_PAGE') ||
+      !installerNsh.includes('!macro CYBERPASTE_STARTUP_PAGE') ||
+      !installerNsh.includes('--autostart') ||
+      !installerNsh.includes('DeleteRegValue HKCU "${CYBERPASTE_RUN_KEY}" "${CYBERPASTE_RUN_VALUE}"')) {
+    problems.push('the installer must offer the startup page, write the shared command and clean it on uninstall');
+  }
+  const step1Start = onboardingUi.indexOf('draft.step === 1');
+  const step2Start = onboardingUi.indexOf('draft.step === 2');
+  if (!onboardingSource.includes('settings.onboarding_step != 2') ||
+      !onboardingSource.includes('mark_skipped') ||
+      !onboardingUi.includes('const LAST_STEP = 2;') ||
+      !onboardingUi.includes('useDialogFocusTrap(') ||
+      !onboardingUi.includes('role="dialog"') ||
+      !onboardingUi.includes('aria-modal="true"') ||
+      !onboardingUi.includes("invoke('dismiss_onboarding')") ||
+      !onboardingUi.includes('onboarding-skip') ||
+      step1Start < 0 ||
+      step2Start <= step1Start ||
+      !onboardingUi.slice(step1Start, step2Start).includes('onboarding-samples')) {
+    problems.push('onboarding must use three steps, a modal dialog shell, every skip path and samples on step 2');
+  }
   const onboardingKeys = Object.keys(JSON.parse(fs.readFileSync('frontend/src/i18n/locales/en.json', 'utf8')).onboarding);
   for (const language of LANGUAGE_CODES) {
     const translated = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).onboarding;
