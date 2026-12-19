@@ -243,6 +243,11 @@ if (APP === 'CyberPaste') {
   const tauriConf = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
   const installerNsi = fs.readFileSync('src-tauri/installer.nsi', 'utf8');
   const installerNsh = fs.readFileSync('src-tauri/installer.nsh', 'utf8');
+  const autostartGuard = nativeSource.match(/fn autostart_isolated\(\) -> bool \{[\s\S]*?\n\}/)?.[0] ?? '';
+  if (!autostartGuard.includes('cfg!(debug_assertions)') ||
+      !autostartGuard.includes('user_data_dir_override().is_some()')) {
+    problems.push('development builds and test profiles must never read or write the user startup entry');
+  }
   if (!/startup_with_windows:\s*false/.test(modelsSource) ||
       onboardingSource.includes('apply_autostart') ||
       !nativeSource.includes('reconcile_autostart(app.handle())') ||
