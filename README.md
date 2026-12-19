@@ -321,6 +321,8 @@ This project also builds on open-source components including Tauri, React, SQLit
 
 ## ⌨️ Keyboard Shortcuts
 
+Open the in-app shortcuts sheet with `Ctrl+/`, from **More → Help → Keyboard shortcuts**, or from the tray Help menu. It groups every shortcut by context and includes a search field.
+
 ### Global
 
 | Key | Action |

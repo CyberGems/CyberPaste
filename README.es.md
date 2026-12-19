@@ -321,6 +321,8 @@ Este proyecto también se construye sobre componentes de código abierto como Ta
 
 ## ⌨️ Atajos de teclado
 
+Abre la hoja de atajos integrada con `Ctrl+/`, desde **Más → Ayuda → Atajos de teclado** o desde el menú Ayuda de la bandeja. Agrupa todos los atajos por contexto e incluye un campo de búsqueda.
+
 ### Global
 
 | Tecla | Acción |
