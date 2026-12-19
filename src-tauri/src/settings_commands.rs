@@ -7,13 +7,27 @@ const MAX_RECENT_SEARCHES: usize = 10;
 
 #[tauri::command]
 pub async fn get_settings(app: AppHandle) -> Result<serde_json::Value, String> {
+    #[cfg(not(any(feature = "app-store", feature = "portable")))]
+    let os_startup = if crate::autostart_isolated() {
+        None
+    } else {
+        crate::reconcile_autostart(&app)
+    };
+
     let manager = app.state::<Arc<SettingsManager>>();
     let mut value = manager.frontend_value();
 
     #[cfg(not(any(feature = "app-store", feature = "portable")))]
     {
         use tauri_plugin_autostart::ManagerExt;
-        if let Ok(is_enabled) = app.autolaunch().is_enabled() {
+        let enabled = if let Some(enabled) = os_startup {
+            Some(enabled)
+        } else if crate::autostart_isolated() {
+            None
+        } else {
+            app.autolaunch().is_enabled().ok()
+        };
+        if let Some(is_enabled) = enabled {
             if let Some(obj) = value.as_object_mut() {
                 obj.insert(
                     "startup_with_windows".to_string(),
@@ -208,12 +222,31 @@ pub async fn save_settings(app: AppHandle, settings: serde_json::Value) -> Resul
     }
 
     #[cfg(not(any(feature = "app-store", feature = "portable")))]
+    let mut startup_error: Option<String> = None;
+    #[cfg(not(any(feature = "app-store", feature = "portable")))]
     {
         use tauri_plugin_autostart::ManagerExt;
-        let startup = new_settings.startup_with_windows;
-        let current_state = app.autolaunch().is_enabled().unwrap_or(false);
-        if startup != current_state {
-            crate::apply_autostart(&app, startup);
+        let requested = new_settings.startup_with_windows;
+        if crate::autostart_isolated() {
+            // Isolated test profiles must never read or write the real HKCU Run.
+            new_settings.startup_with_windows = current.startup_with_windows;
+        } else {
+            let current_state = app
+                .autolaunch()
+                .is_enabled()
+                .unwrap_or(current.startup_with_windows);
+            if requested != current_state {
+                match crate::apply_autostart(&app, requested) {
+                    Ok(actual) => new_settings.startup_with_windows = actual,
+                    Err(error) => {
+                        let actual = app.autolaunch().is_enabled().unwrap_or(current_state);
+                        new_settings.startup_with_windows = actual;
+                        startup_error = Some(error);
+                    }
+                }
+            } else {
+                new_settings.startup_with_windows = current_state;
+            }
         }
     }
     log::info!(
@@ -234,6 +267,10 @@ pub async fn save_settings(app: AppHandle, settings: serde_json::Value) -> Resul
             manager.get(),
         )
         .await;
+    }
+    #[cfg(not(any(feature = "app-store", feature = "portable")))]
+    if let Some(error) = startup_error {
+        return Err(error);
     }
     Ok(())
 }

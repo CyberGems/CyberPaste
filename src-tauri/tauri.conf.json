@@ -65,6 +65,7 @@
     "windows": {
       "nsis": {
   "installMode": "both",
+  "template": "installer.nsi",
   "installerHooks": "installer.nsh",
   "displayLanguageSelector": true,
   "sidebarImage": "icons/installerSidebar.bmp",

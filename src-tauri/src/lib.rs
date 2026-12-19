@@ -869,6 +869,10 @@ pub fn run_app() {
                 MAIN_WINDOW_SHOW_PENDING.store(false, Ordering::SeqCst);
             }
             app.manage(Arc::new(settings_manager));
+            #[cfg(not(any(feature = "app-store", feature = "portable")))]
+            if !autostart_isolated() {
+                reconcile_autostart(app.handle());
+            }
 
             // Resolve the active profile at runtime: portable image folders are
             // beside the executable and cannot be covered by $APPDATA scopes.
@@ -902,13 +906,6 @@ pub fn run_app() {
             log::info!(
                 "CyberPaste starting... (rich clipboard side channel: enabled)"
             );
-
-            #[cfg(not(any(feature = "app-store", feature = "portable")))]
-            {
-                if initial_settings.onboarding_completed && initial_settings.startup_with_windows {
-                    apply_autostart(app.handle(), true);
-                }
-            }
 
             {
                 let manager = app.state::<Arc<SettingsManager>>();
@@ -2012,32 +2009,93 @@ pub fn skip_lock_on_next_hide() {
 
 /// Enable or disable OS autostart. On Windows the auto-launch crate writes an
 /// unquoted `Program Files` path plus any plugin args, which Explorer cannot
-/// launch from HKCU\...\Run. After enable() we rewrite a quoted command.
+/// launch from HKCU\...\Run. After enable() we rewrite a quoted command and
+/// return the real registration state read back from the OS.
 #[cfg(not(any(feature = "app-store", feature = "portable")))]
-pub(crate) fn apply_autostart(app: &tauri::AppHandle, enable: bool) {
+pub(crate) fn apply_autostart(app: &tauri::AppHandle, enable: bool) -> Result<bool, String> {
+    if autostart_isolated() {
+        return Ok(false);
+    }
     use tauri_plugin_autostart::ManagerExt;
     if enable {
-        if let Err(e) = app.autolaunch().enable() {
-            log::warn!("autostart.enable failed: {e}");
-        }
+        app.autolaunch().enable().map_err(|e| e.to_string())?;
         #[cfg(windows)]
-        quote_windows_run_command();
-    } else if let Err(e) = app.autolaunch().disable() {
-        log::warn!("autostart.disable failed: {e}");
+        quote_windows_run_command()?;
+    } else {
+        app.autolaunch().disable().map_err(|e| e.to_string())?;
     }
+    app.autolaunch().is_enabled().map_err(|e| e.to_string())
+}
+
+/// Test profiles set CYBERPASTE_USER_DATA_DIR so they never read or write the
+/// user's real HKCU Run entry. Treat them like portable builds for startup.
+#[cfg(not(any(feature = "app-store", feature = "portable")))]
+pub(crate) fn autostart_isolated() -> bool {
+    user_data_dir_override().is_some()
+}
+
+/// Reconciliation plan for the saved startup boolean and the real OS entry.
+/// The OS registration is the source of truth: a mismatch updates the saved
+/// setting, and an enabled entry is refreshed to point at the current binary.
+#[cfg(not(any(feature = "app-store", feature = "portable")))]
+#[derive(Debug, PartialEq, Eq)]
+struct AutostartReconcile {
+    persist: Option<bool>,
+    ensure_enabled: bool,
+}
+
+#[cfg(not(any(feature = "app-store", feature = "portable")))]
+fn plan_autostart_reconcile(stored: bool, actual: bool) -> AutostartReconcile {
+    AutostartReconcile {
+        persist: (stored != actual).then_some(actual),
+        ensure_enabled: actual,
+    }
+}
+
+/// Make the saved startup boolean match HKCU Run and keep an enabled entry
+/// pointed at this executable. Called at startup and whenever Settings opens.
+#[cfg(not(any(feature = "app-store", feature = "portable")))]
+pub(crate) fn reconcile_autostart(app: &tauri::AppHandle) -> Option<bool> {
+    use tauri_plugin_autostart::ManagerExt;
+    if autostart_isolated() {
+        return None;
+    }
+    let actual = match app.autolaunch().is_enabled() {
+        Ok(enabled) => enabled,
+        Err(error) => {
+            log::warn!("autostart.reconcile: could not read OS state: {error}");
+            return None;
+        }
+    };
+    let manager = app.state::<Arc<SettingsManager>>();
+    let stored = manager.get().startup_with_windows;
+    let plan = plan_autostart_reconcile(stored, actual);
+    if let Some(value) = plan.persist {
+        if let Err(error) = manager.update_sync(|settings| {
+            settings.startup_with_windows = value;
+        }) {
+            log::warn!("autostart.reconcile: could not persist OS state: {error}");
+        }
+    }
+    if plan.ensure_enabled {
+        if let Err(error) = apply_autostart(app, true) {
+            log::warn!("autostart.reconcile: could not refresh startup command: {error}");
+        }
+    }
+    Some(actual)
 }
 
 /// Rewrite HKCU Run so the path is quoted (required when it contains spaces).
 #[cfg(all(windows, not(any(feature = "app-store", feature = "portable"))))]
-fn quote_windows_run_command() {
+fn quote_windows_run_command() -> Result<(), String> {
     use windows::core::{w, HSTRING};
     use windows::Win32::Foundation::WIN32_ERROR;
     use windows::Win32::System::Registry::{RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
 
-    let Ok(exe) = std::env::current_exe() else {
-        log::warn!("autostart: current_exe() failed");
-        return;
-    };
+    let exe = std::env::current_exe().map_err(|error| {
+        log::warn!("autostart: current_exe() failed: {error}");
+        error.to_string()
+    })?;
     let cmd = format!("\"{}\" --autostart", exe.display());
     let data: Vec<u16> = cmd.encode_utf16().chain(std::iter::once(0)).collect();
     let bytes = (data.len() * 2) as u32;
@@ -2054,8 +2112,10 @@ fn quote_windows_run_command() {
     };
     if status == WIN32_ERROR(0) {
         log::info!("autostart: Run command set to {cmd}");
+        Ok(())
     } else {
         log::warn!("autostart: quoting Run command failed ({})", status.0);
+        Err(format!("Could not write the startup command ({})", status.0))
     }
 }
 
@@ -2913,5 +2973,54 @@ mod data_dir_tests {
         let _absolute = EnvGuard::set(Some(profile.to_string_lossy().as_ref()));
         assert_eq!(user_data_dir_override(), Some(profile.clone()));
         assert_eq!(get_data_dir(), profile);
+    }
+
+    #[cfg(not(any(feature = "app-store", feature = "portable")))]
+    #[test]
+    fn isolated_test_profiles_never_touch_os_startup() {
+        let _guard = EnvGuard::set(None);
+        assert!(!crate::autostart_isolated());
+        let profile = std::env::temp_dir().join("cyberpaste-autostart-isolated");
+        let _isolated = EnvGuard::set(Some(profile.to_string_lossy().as_ref()));
+        assert!(crate::autostart_isolated());
+    }
+
+    #[cfg(not(any(feature = "app-store", feature = "portable")))]
+    #[test]
+    fn startup_settings_adopt_the_os_registration_and_refresh_its_command() {
+        use super::{plan_autostart_reconcile, AutostartReconcile};
+
+        let enabled = plan_autostart_reconcile(false, true);
+        assert_eq!(
+            enabled,
+            AutostartReconcile {
+                persist: Some(true),
+                ensure_enabled: true
+            }
+        );
+        let disabled = plan_autostart_reconcile(true, false);
+        assert_eq!(
+            disabled,
+            AutostartReconcile {
+                persist: Some(false),
+                ensure_enabled: false
+            }
+        );
+        let unchanged_on = plan_autostart_reconcile(true, true);
+        assert_eq!(
+            unchanged_on,
+            AutostartReconcile {
+                persist: None,
+                ensure_enabled: true
+            }
+        );
+        let unchanged_off = plan_autostart_reconcile(false, false);
+        assert_eq!(
+            unchanged_off,
+            AutostartReconcile {
+                persist: None,
+                ensure_enabled: false
+            }
+        );
     }
 }

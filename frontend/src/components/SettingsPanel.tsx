@@ -986,7 +986,24 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
           }
         } catch (error) {
           console.error(`Failed to save settings:`, error);
-          toast.error(t('settings.failedToSave'));
+          toast.error(
+            t(
+              'startup_with_windows' in updates
+                ? 'settings.startupFailedToSave'
+                : 'settings.failedToSave'
+            )
+          );
+          if ('startup_with_windows' in updates) {
+            try {
+              const fresh = await invoke<Settings>('get_settings');
+              setSettings((prev) => ({
+                ...prev,
+                startup_with_windows: fresh.startup_with_windows,
+              }));
+            } catch (refreshError) {
+              console.error('Failed to refresh startup state:', refreshError);
+            }
+          }
         }
       })();
 
@@ -995,7 +1012,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
       const keys = Object.keys(updates);
       if (keys.length === 1) {
         const key = keys[0] as keyof Settings;
-        if (key !== 'theme') {
+        if (key !== 'theme' && key !== 'startup_with_windows') {
           showSaved();
         }
       } else if (keys.length > 1) {
