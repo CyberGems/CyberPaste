@@ -2027,11 +2027,18 @@ pub(crate) fn apply_autostart(app: &tauri::AppHandle, enable: bool) -> Result<bo
     app.autolaunch().is_enabled().map_err(|e| e.to_string())
 }
 
-/// Test profiles set CYBERPASTE_USER_DATA_DIR so they never read or write the
-/// user's real HKCU Run entry. Treat them like portable builds for startup.
+/// Development builds never own the OS startup registration: running
+/// `tauri dev` must not replace an installed app's HKCU Run command with the
+/// debug executable. Test profiles set CYBERPASTE_USER_DATA_DIR so they never
+/// read or write the user's real HKCU Run entry either.
 #[cfg(not(any(feature = "app-store", feature = "portable")))]
 pub(crate) fn autostart_isolated() -> bool {
-    user_data_dir_override().is_some()
+    autostart_is_isolated(cfg!(debug_assertions), user_data_dir_override().is_some())
+}
+
+#[cfg(not(any(feature = "app-store", feature = "portable")))]
+fn autostart_is_isolated(debug_build: bool, explicit_profile: bool) -> bool {
+    debug_build || explicit_profile
 }
 
 /// Reconciliation plan for the saved startup boolean and the real OS entry.
@@ -2977,9 +2984,23 @@ mod data_dir_tests {
 
     #[cfg(not(any(feature = "app-store", feature = "portable")))]
     #[test]
-    fn isolated_test_profiles_never_touch_os_startup() {
+    fn development_builds_and_test_profiles_never_touch_os_startup() {
+        use super::autostart_is_isolated;
+
+        // Only a release build with the normal profile owns the OS entry.
+        assert!(!autostart_is_isolated(false, false));
+        // An explicit test profile is isolated in any build.
+        assert!(autostart_is_isolated(false, true));
+        // Development builds never touch the installed app's Run command.
+        assert!(autostart_is_isolated(true, false));
+        assert!(autostart_is_isolated(true, true));
+
         let _guard = EnvGuard::set(None);
+        #[cfg(debug_assertions)]
+        assert!(crate::autostart_isolated());
+        #[cfg(not(debug_assertions))]
         assert!(!crate::autostart_isolated());
+
         let profile = std::env::temp_dir().join("cyberpaste-autostart-isolated");
         let _isolated = EnvGuard::set(Some(profile.to_string_lossy().as_ref()));
         assert!(crate::autostart_isolated());
