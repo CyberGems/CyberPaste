@@ -314,7 +314,7 @@ impl Default for AppSettings {
             type_to_search: true,
             recent_searches: Vec::new(),
             clip_numbering: "positional".to_string(),
-            auto_check_updates: false,
+            auto_check_updates: true,
             show_app_recommendations: true,
             full_show_hud: true,
             full_detail_panel_open: true,

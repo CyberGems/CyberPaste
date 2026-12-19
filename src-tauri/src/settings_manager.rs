@@ -332,6 +332,11 @@ mod tests {
     use super::*;
 
     #[test]
+    fn update_notifications_default_to_on() {
+        assert!(AppSettings::default().auto_check_updates);
+    }
+
+    #[test]
     fn onboarding_choices_survive_a_stale_main_window_layout_save() {
         let dir = std::env::temp_dir().join(format!("cyberpaste-draft-{}", uuid::Uuid::new_v4()));
         let manager = SettingsManager { file_path: dir.join("settings.json"), settings: RwLock::new(AppSettings::default()) };

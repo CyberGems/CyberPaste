@@ -2387,7 +2387,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               </p>
                             </div>
                             <Switch
-                              checked={initialSettings.auto_check_updates ?? false}
+                              checked={initialSettings.auto_check_updates ?? true}
                               onChange={changeUpdateNotifications}
                               aria-label={t('settings.autoCheckUpdates')}
                             />
