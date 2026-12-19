@@ -2,6 +2,42 @@
 
 All notable changes to CyberPaste are documented here.
 
+## [1.36.0] - 2026-12-18
+
+### 🇺🇸 English
+
+- **Three-step onboarding**: Replace the first-run flow with the suite's three-step standard, with labeled choices, split appearance and view steps, and no guessed language saved before settings arrive.
+- **Searchable keyboard shortcuts sheet**: Open a searchable shortcuts reference from Help and the tray, with captures refreshed in dark and light themes.
+- **Keyboard navigation everywhere**: Add focus support across dialogs, menus and selects, make cards and rows navigable with focus peek, fix Shift+Escape handling and honor reduced motion.
+- **Clearer settings**: Give every tab a title, short description and its own tabpanel, strengthen heading hierarchy, complete settings search, and tighten spacing, separators and icon alignment.
+- **Standardized accent tints**: Align accent tints across themes, tray menu and branding, add semantic color tokens, raise dark contrast and align viewer and toast windows with theme tokens.
+- **Localized emoji names and dialogs**: Show emoji display names in German, French, Italian and Portuguese (Brazil), include them in search, localize native backup dialogs and follow language changes in the image viewer.
+- **Aligned tray flyouts**: Open flyouts at the row that triggered them and refresh the tray-menu screenshots.
+- **Responsive titlebars**: Collapse secondary actions on narrow windows and hide groups only on genuine overflow, with a runtime regression check.
+- **Clearer loading and errors**: Announce loading states, stop empty history popups, show load errors with retry and validate inline locks.
+- **Safer irreversible actions**: Confirm before discarding edits or switching AI providers when custom values would be lost.
+- **Settings on the invoking monitor**: Open the settings window on the monitor that invoked it.
+- **Cleaner installer header**: Remove the glitchy arc from the installer header.
+- **Safer startup registration**: Keep development builds from replacing the installed app's Windows startup entry.
+- **Refreshed documentation**: Document standardized system requirements, remove an obsolete CyberTray claim, use the SPDX license name and add a donation link to release notes.
+
+### 🇪🇸 Español
+
+- **Onboarding de tres pasos**: Sustituye el flujo inicial por el estándar de tres pasos de la suite, con opciones etiquetadas, pasos de apariencia y vista separados y sin guardar un idioma supuesto antes de que lleguen los ajustes.
+- **Hoja de atajos de teclado con búsqueda**: Abre una referencia de atajos buscable desde Ayuda y la bandeja, con capturas renovadas en temas claro y oscuro.
+- **Navegación por teclado en toda la app**: Añade foco en diálogos, menús y selectores, permite recorrer tarjetas y filas con vista de foco, corrige Shift+Escape y respeta movimiento reducido.
+- **Ajustes más claros**: Da a cada pestaña un título, una descripción breve y su propio panel, refuerza la jerarquía de encabezados, completa la búsqueda de ajustes y ajusta espaciado, separadores e iconos.
+- **Tintes de acento estandarizados**: Alinea los tintes entre temas, menú de bandeja y marca, añade tokens semánticos de color, sube el contraste oscuro y alinea visor y avisos con los tokens del tema.
+- **Nombres de emojis y diálogos localizados**: Muestra nombres de emojis en alemán, francés, italiano y portugués de Brasil, los incluye en la búsqueda, localiza los diálogos nativos de copia y sigue el cambio de idioma en el visor de imágenes.
+- **Menús de bandeja alineados**: Abre los submenús en la fila que los originó y renueva las capturas del menú de bandeja.
+- **Barras de título adaptativas**: Contrae las acciones secundarias en ventanas estrechas y oculta grupos solo ante desbordamiento real, con una comprobación de regresión en ejecución.
+- **Carga y errores más claros**: Anuncia estados de carga, evita ventanas vacías de historial, muestra errores con reintento y valida bloqueos internos.
+- **Acciones irreversibles más seguras**: Pide confirmación antes de descartar cambios o cambiar de proveedor de IA cuando se perderían valores personalizados.
+- **Ajustes en el monitor que los abre**: Abre la ventana de ajustes en el monitor desde el que se invocó.
+- **Cabecera del instalador más limpia**: Quita el arco defectuoso de la cabecera del instalador.
+- **Registro de inicio más seguro**: Evita que las compilaciones de desarrollo reemplacen la entrada de inicio de Windows de la app instalada.
+- **Documentación renovada**: Documenta requisitos del sistema estandarizados, retira una afirmación obsoleta sobre CyberTray, usa el identificador SPDX de licencia y añade un enlace de donación a las notas de release.
+
 ## [1.35.0] - 2026-12-08
 
 ### 🇺🇸 English
