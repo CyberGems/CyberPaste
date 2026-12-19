@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds a six-language installer dialog, a full Unicode emoji picker, a cyan-based light theme with accent tints, an animated tray guide, clearer search and copy feedback, more reliable pasting, and fuller localization across every shipped language.
+Adds a three-step onboarding, a searchable keyboard shortcuts sheet, fuller keyboard navigation, refined settings and accent tints, localized emoji names and dialogs, aligned tray flyouts, responsive titlebars, and safer startup handling.
 <!-- changelog-summary:end -->
 
 > **New to CyberPaste?** A fast, privacy-first Windows clipboard manager with history, folders, OCR, and optional AI actions.
@@ -18,25 +18,27 @@ Adds a six-language installer dialog, a full Unicode emoji picker, a cyan-based 
 
 ### ✨ Key Features & Highlights
 
-- **Six-language installer dialog**: Choose English, Spanish, German, French, Italian or Portuguese (Brazil) before setup starts; the choice applies to the installer only.
-- **Cyan light theme and accent tints**: Add six accent tints for the CyberPaste and Light themes, also in onboarding, with a readable palette for light toasts; Gray stays neutral.
-- **Full Unicode emoji picker**: Browse every Unicode emoji and search emoji keywords in all six shipped languages.
-- **Animated tray pinning guide**: Follow the animation in the first-run tip, with "do not show again" checked by default and no taskbar placeholders.
-- **Clearer tray and copy feedback**: Get simpler tray submenus, the CyberGems brand on the right and the destination folder named in copy toasts.
-- **Refined search and history**: Keep the search scope on the right, improve history menus and stop history from reopening during an active query.
-- **Reliable paste of the letter "v"**: Fix the intermittent literal "v" insertion with phased scan-coded SendInput.
-- **COMPACT name everywhere**: Use COMPACT as the mode name in the app and documentation, with translated wording only for prose about the window.
-- **More complete localization**: Translate startup and welcome toasts, dates, About, save-dialog filters, emoji keywords and other interface attributes, with full plural forms in all six locales.
-- **Clearer update tooltip**: Align the titlebar update notice with the suite wording and show the installed version consistently.
-- **Refreshed documentation and captures**: Update both READMEs, the privacy path, translation guidance, the featured preview and regenerated screenshots.
-- **More ways to support the project**: Add Dogecoin to the crypto donation table.
+- **Three-step onboarding**: Replace the first-run flow with the suite's three-step standard, with labeled choices, split appearance and view steps, and no guessed language saved before settings arrive.
+- **Searchable keyboard shortcuts sheet**: Open a searchable shortcuts reference from Help and the tray, with captures refreshed in dark and light themes.
+- **Keyboard navigation everywhere**: Add focus support across dialogs, menus and selects, make cards and rows navigable with focus peek, fix Shift+Escape handling and honor reduced motion.
+- **Clearer settings**: Give every tab a title, short description and its own tabpanel, strengthen heading hierarchy, complete settings search, and tighten spacing, separators and icon alignment.
+- **Standardized accent tints**: Align accent tints across themes, tray menu and branding, add semantic color tokens, raise dark contrast and align viewer and toast windows with theme tokens.
+- **Localized emoji names and dialogs**: Show emoji display names in German, French, Italian and Portuguese (Brazil), include them in search, localize native backup dialogs and follow language changes in the image viewer.
+- **Aligned tray flyouts**: Open flyouts at the row that triggered them and refresh the tray-menu screenshots.
+- **Responsive titlebars**: Collapse secondary actions on narrow windows and hide groups only on genuine overflow, with a runtime regression check.
+- **Clearer loading and errors**: Announce loading states, stop empty history popups, show load errors with retry and validate inline locks.
+- **Safer irreversible actions**: Confirm before discarding edits or switching AI providers when custom values would be lost.
+- **Settings on the invoking monitor**: Open the settings window on the monitor that invoked it.
+- **Cleaner installer header**: Remove the glitchy arc from the installer header.
+- **Safer startup registration**: Keep development builds from replacing the installed app's Windows startup entry.
+- **Refreshed documentation**: Document standardized system requirements, remove an obsolete CyberTray claim, use the SPDX license name and add a donation link to release notes.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade un selector de idioma para el instalador, un selector de emojis Unicode completo, tema claro en cian con tintes de acento, guía animada de bandeja, búsqueda y avisos de copia más claros, pegado más fiable y localización completa en los seis idiomas.
+Añade un onboarding de tres pasos, una hoja de atajos de teclado con búsqueda, navegación por teclado más completa, ajustes y tintes refinados, nombres de emojis y diálogos localizados, menús de bandeja alineados, barras de título adaptativas y un arranque más seguro.
 
 > **¿Nuevo en CyberPaste?** Un gestor de portapapeles rápido y privado para Windows, con historial, carpetas, OCR y acciones de IA opcionales.
 
@@ -44,18 +46,20 @@ Añade un selector de idioma para el instalador, un selector de emojis Unicode c
 
 ### ✨ Novedades destacadas
 
-- **Selector de idioma del instalador en seis idiomas**: Elige inglés, español, alemán, francés, italiano o portugués de Brasil antes de empezar; la elección afecta solo al instalador.
-- **Tema claro en cian y tintes de acento**: Añade seis tintes para los temas CyberPaste y Claro, también en la bienvenida, con una paleta legible para los toasts claros; Gris conserva su tono neutro.
-- **Selector de emojis Unicode completo**: Muestra todos los emojis Unicode y busca palabras clave en los seis idiomas publicados.
-- **Guía animada para fijar en bandeja**: Sigue la animación del aviso inicial, con «no mostrar de nuevo» marcado por defecto y sin recuadros de barra de tareas.
-- **Bandeja y avisos de copia más claros**: Submenús más sencillos, marca CyberGems a la derecha y carpeta de destino indicada en los avisos de copia.
-- **Búsqueda e historial refinados**: Alcance de búsqueda a la derecha, menús de historial mejorados y historial que no se reabre durante una consulta activa.
-- **Pegado fiable de la letra «v»**: Corrige la inserción intermitente de una «v» literal mediante SendInput por fases con códigos de análisis.
-- **Nombre COMPACT en todas partes**: Usa COMPACT como nombre del modo en la app y la documentación, con traducción solo en el texto descriptivo de la ventana.
-- **Localización más completa**: Traduce avisos de inicio y bienvenida, fechas, Acerca de, filtros de guardado, emojis y otros atributos de interfaz, con plurales completos en seis idiomas.
-- **Aviso de actualización más claro**: Iguala el aviso de la barra de título con la redacción de la suite y muestra la versión instalada de forma coherente.
-- **Documentación y capturas renovadas**: Actualiza ambos README, la ruta de privacidad, la guía de traducciones, la vista destacada y las capturas regeneradas.
-- **Más formas de apoyar el proyecto**: Añade Dogecoin a la tabla de donaciones.
+- **Onboarding de tres pasos**: Sustituye el flujo inicial por el estándar de tres pasos de la suite, con opciones etiquetadas, pasos de apariencia y vista separados y sin guardar un idioma supuesto antes de que lleguen los ajustes.
+- **Hoja de atajos de teclado con búsqueda**: Abre una referencia de atajos buscable desde Ayuda y la bandeja, con capturas renovadas en temas claro y oscuro.
+- **Navegación por teclado en toda la app**: Añade foco en diálogos, menús y selectores, permite recorrer tarjetas y filas con vista de foco, corrige Shift+Escape y respeta movimiento reducido.
+- **Ajustes más claros**: Da a cada pestaña un título, una descripción breve y su propio panel, refuerza la jerarquía de encabezados, completa la búsqueda de ajustes y ajusta espaciado, separadores e iconos.
+- **Tintes de acento estandarizados**: Alinea los tintes entre temas, menú de bandeja y marca, añade tokens semánticos de color, sube el contraste oscuro y alinea visor y avisos con los tokens del tema.
+- **Nombres de emojis y diálogos localizados**: Muestra nombres de emojis en alemán, francés, italiano y portugués de Brasil, los incluye en la búsqueda, localiza los diálogos nativos de copia y sigue el cambio de idioma en el visor de imágenes.
+- **Menús de bandeja alineados**: Abre los submenús en la fila que los originó y renueva las capturas del menú de bandeja.
+- **Barras de título adaptativas**: Contrae las acciones secundarias en ventanas estrechas y oculta grupos solo ante desbordamiento real, con una comprobación de regresión en ejecución.
+- **Carga y errores más claros**: Anuncia estados de carga, evita ventanas vacías de historial, muestra errores con reintento y valida bloqueos internos.
+- **Acciones irreversibles más seguras**: Pide confirmación antes de descartar cambios o cambiar de proveedor de IA cuando se perderían valores personalizados.
+- **Ajustes en el monitor que los abre**: Abre la ventana de ajustes en el monitor desde el que se invocó.
+- **Cabecera del instalador más limpia**: Quita el arco defectuoso de la cabecera del instalador.
+- **Registro de inicio más seguro**: Evita que las compilaciones de desarrollo reemplacen la entrada de inicio de Windows de la app instalada.
+- **Documentación renovada**: Documenta requisitos del sistema estandarizados, retira una afirmación obsoleta sobre CyberTray, usa el identificador SPDX de licencia y añade un enlace de donación a las notas de release.
 
 ### ℹ️ Antes de instalar
 
