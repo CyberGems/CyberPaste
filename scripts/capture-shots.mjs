@@ -320,6 +320,63 @@ async function captureFullView(lang, outDir, manifest, webpOut, theme, view, can
   return session;
 }
 
+/** Captures the keyboard shortcuts sheet over the seeded clip grid. */
+async function captureShortcutsView(lang, outDir, manifest, webpOut, session, canvasColor, view = 'shortcuts-modal') {
+  const locale = JSON.parse(
+    fs.readFileSync(path.join(root, 'frontend', 'src', 'i18n', 'locales', `${lang}.json`), 'utf8')
+  );
+  const copy = locale.shortcutsSheet;
+  const closeLabel = locale.common.close;
+  await session.evaluate(
+    `document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true, cancelable: true }))`
+  );
+  await waitForDocument(
+    session,
+    `!!document.querySelector('[data-shortcuts-sheet="true"]')`,
+    'the keyboard shortcuts sheet'
+  );
+  await assertScene(
+    session,
+    (title, placeholder) => {
+      const dialog = document.querySelector('[data-shortcuts-sheet="true"]');
+      if (!dialog) return { ok: false, why: 'the shortcuts sheet is not open' };
+      const heading = dialog.querySelector('h2')?.textContent?.trim();
+      const input = dialog.querySelector('input[type="search"]');
+      const groups = dialog.querySelectorAll('section').length;
+      if (heading !== title)
+        return { ok: false, why: `the shortcuts title is "${heading}", expected "${title}"` };
+      if (input?.placeholder !== placeholder)
+        return {
+          ok: false,
+          why: `the search placeholder is "${input?.placeholder}", expected "${placeholder}"`,
+        };
+      if (groups < 3)
+        return { ok: false, why: `the shortcuts sheet shows only ${groups} groups` };
+      return { ok: true };
+    },
+    'shortcuts sheet scene',
+    [copy.title, copy.searchPlaceholder]
+  );
+  const file = path.join(outDir, `${view}-${lang}.png`);
+  const bytes = await captureWindow(session, file, canvasColor);
+  manifest.push({ file: `${view}-${lang}.png`, lang, view, bytes });
+  console.log(`Captured ${view}-${lang}.png (${Math.round(bytes / 1024)} KB)`);
+  if (webpOut) await exportWebsiteWebp(file, webpOut, view, lang);
+  await session.evaluate(`(() => {
+    const dialog = document.querySelector('[data-shortcuts-sheet="true"]');
+    const close = dialog && [...dialog.querySelectorAll('button')].find(
+      (button) => button.getAttribute('aria-label') === ${JSON.stringify(closeLabel)}
+    );
+    if (close) close.click();
+    return true;
+  })()`);
+  await waitForDocument(
+    session,
+    `!document.querySelector('[data-shortcuts-sheet="true"]')`,
+    'the keyboard shortcuts sheet to close'
+  );
+}
+
 async function captureCompactView(lang, outDir, manifest, webpOut) {
   const session = await attachTarget(isMainTarget);
   await waitForDocument(
@@ -536,6 +593,7 @@ async function captureLang(lang, outDir, manifest, webpOut) {
   await captureFullView(lang, outDir, manifest, webpOut, 'cyberpaste', 'main', CANVAS_DARK);
 
   const session = await attachTarget(isMainTarget);
+  await captureShortcutsView(lang, outDir, manifest, webpOut, session, CANVAS_DARK);
   await session.evaluate(`(async () => {
     const settings = await window.__TAURI__.core.invoke('get_settings');
     settings.theme = 'light';
@@ -545,6 +603,15 @@ async function captureLang(lang, outDir, manifest, webpOut) {
   })()`);
   await new Promise((r) => setTimeout(r, 1200));
   await captureFullView(lang, outDir, manifest, webpOut, 'light', 'main-light', CANVAS_LIGHT);
+  await captureShortcutsView(
+    lang,
+    outDir,
+    manifest,
+    webpOut,
+    session,
+    CANVAS_LIGHT,
+    'shortcuts-modal-light'
+  );
 
   // The compact bar publishes in Dark; revert the theme before the morph.
   await session.evaluate(`(async () => {
