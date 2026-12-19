@@ -456,7 +456,7 @@ export function AchievementProgressPanel({
                       </p>
                     </div>
                     {achievement.unlocked && (
-                      <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-success">
+                      <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold tracking-wide text-success">
                         {t('settings.achievementUnlocked')}
                       </span>
                     )}

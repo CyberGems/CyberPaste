@@ -281,7 +281,7 @@ function PromptEditor({
             </Tooltip>
             <span
               className={clsx(
-                'shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide',
+                'shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold tracking-wide',
                 isCustom ? 'bg-primary/15 text-primary' : 'bg-muted/60 text-muted-foreground'
               )}
             >
@@ -1725,14 +1725,14 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40 blur-[3px]" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <span className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">
                   {t('settings.saved')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-transparent py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-transparent py-1.5 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 {t('common.close')}
                 <span className="flex h-4 min-w-[18px] items-center justify-center rounded-[3px] border border-border bg-secondary/70 px-[3px] text-[9px] font-semibold leading-none">
