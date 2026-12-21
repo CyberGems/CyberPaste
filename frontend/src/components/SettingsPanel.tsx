@@ -149,7 +149,7 @@ function SettingsTabPanel({
       tabIndex={0}
       className="space-y-8"
     >
-      <header className="space-y-1.5 border-b border-border/60 pb-3">
+      <header className="space-y-1.5 border-b border-border pb-3">
         <h2 className="flex items-center gap-2 text-base font-semibold text-primary">
           {TAB_ICONS[tab]}
           {t(SETTINGS_TAB_LABEL_KEYS[tab])}
