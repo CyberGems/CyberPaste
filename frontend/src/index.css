@@ -943,14 +943,9 @@
     padding-bottom: 0 !important;
   }
 
-  /* Settings section headers spacing */
-  .dark section.space-y-4:not(:first-child) {
-    margin-top: 1.5rem;
-  }
-  .dark section.space-y-4 > h3 {
-    padding-bottom: 0.25rem;
-    color: var(--primary) !important; /* Silver accent */
-  }
+  /* Settings section headers keep the same spacing in every theme; the Gray
+     face used to shorten the section margin here, which made the panel jump
+     when the theme changed. */
 
   /* Settings inputs margins and flat wrappers */
   .dark .rounded-xl.border.border-border\/40.bg-accent\/10 {
