@@ -483,11 +483,7 @@ export function OnboardingWindow() {
                     onKeyDown={radioKeys}
                   >
                     {TINTS.map((tint) => (
-                      <Tooltip
-                        key={tint.id}
-                        label={t(`settings.tints.${tint.id}`)}
-                        placement="top"
-                      >
+                      <Tooltip key={tint.id} label={t(`settings.tints.${tint.id}`)} placement="top">
                         <button
                           type="button"
                           role="radio"
