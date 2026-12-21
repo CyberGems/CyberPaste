@@ -1969,7 +1969,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div>
-                        <span className="text-[13px] font-medium">{t('settings.windowPosition')}</span>
+                        <span className="text-[13px] font-medium">
+                          {t('settings.windowPosition')}
+                        </span>
                         <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.windowPositionDesc')}
                         </p>
@@ -2686,7 +2688,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Auto paste */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-[13px] font-medium">{t('settings.autoPaste')}</span>
+                            <span className="text-[13px] font-medium">
+                              {t('settings.autoPaste')}
+                            </span>
                             <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.autoPasteDesc')}
                             </p>
@@ -3756,7 +3760,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-[13px] font-medium">{t('settings.provider')}</span>
+                              <span className="text-[13px] font-medium">
+                                {t('settings.provider')}
+                              </span>
                               <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.providerDesc')}
                               </p>
@@ -3779,7 +3785,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-[13px] font-medium">{t('settings.apiKey')}</span>
+                              <span className="text-[13px] font-medium">
+                                {t('settings.apiKey')}
+                              </span>
                               <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.apiKeyDesc')}
                               </p>
@@ -3884,7 +3892,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-[13px] font-medium">{t('settings.baseUrl')}</span>
+                              <span className="text-[13px] font-medium">
+                                {t('settings.baseUrl')}
+                              </span>
                               <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.baseUrlDesc')}
                               </p>
@@ -4031,7 +4041,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-[13px] font-medium">{t('settings.enableToasts')}</span>
+                        <span className="text-[13px] font-medium">
+                          {t('settings.enableToasts')}
+                        </span>
                         <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.enableToastsDesc')}
                         </p>
@@ -4045,7 +4057,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-[13px] font-medium">{t('settings.duplicateToasts')}</span>
+                        <span className="text-[13px] font-medium">
+                          {t('settings.duplicateToasts')}
+                        </span>
                         <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.duplicateToastsDesc')}
                         </p>
