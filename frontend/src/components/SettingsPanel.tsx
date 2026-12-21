@@ -1888,23 +1888,22 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               }}
                             >
                               {TINTS.map((tint) => (
-                                <button
+                                <Tooltip
                                   key={tint.id}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={(settings.tint ?? 'cyan') === tint.id}
-                                  aria-label={t(`settings.tints.${tint.id}`)}
-                                  title={t(`settings.tints.${tint.id}`)}
-                                  onClick={() => updateSetting('tint', tint.id)}
-                                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors ${
-                                    (settings.tint ?? 'cyan') === tint.id
-                                      ? 'border-primary bg-primary/10 text-foreground'
-                                      : 'border-border bg-card text-muted-foreground hover:text-foreground'
-                                  }`}
+                                  label={t(`settings.tints.${tint.id}`)}
+                                  placement="top"
                                 >
-                                  <span
-                                    aria-hidden="true"
-                                    className="h-3 w-3 rounded-full ring-1 ring-black/30"
+                                  <button
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={(settings.tint ?? 'cyan') === tint.id}
+                                    aria-label={t(`settings.tints.${tint.id}`)}
+                                    onClick={() => updateSetting('tint', tint.id)}
+                                    className={`h-7 w-7 rounded-full border transition-transform hover:scale-105 ${
+                                      (settings.tint ?? 'cyan') === tint.id
+                                        ? 'border-primary ring-2 ring-primary'
+                                        : 'border-border'
+                                    }`}
                                     style={{
                                       background:
                                         effectiveTheme === 'light'
@@ -1912,8 +1911,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                           : `hsl(${tint.cyberpaste.hsl})`,
                                     }}
                                   />
-                                  {t(`settings.tints.${tint.id}`)}
-                                </button>
+                                </Tooltip>
                               ))}
                             </div>
                           </div>
