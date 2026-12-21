@@ -68,10 +68,16 @@ interface ThemeCardProps {
   onSelect: (mode: ThemeMode) => void;
   cardWidth?: number;
   tabIndex?: number;
+  /** Live accent for this card's face: ring, chip, dot and selected glow. */
+  accent?: string;
+  /** rgba() glow for the selected card, since the accent is an hsl() string. */
+  accentGlow?: string;
+  /** The light face's accent, used by the System split. */
+  lightAccent?: string;
 }
 
 /** Content of one mini-window: ring glyph, three text lines, an accent dot. */
-function WindowContent({ pal, w }: { pal: ThemePalette; w: number }) {
+function WindowContent({ pal, w, accent }: { pal: ThemePalette; w: number; accent: string }) {
   const inset = w * 0.085;
   const inner = w - inset * 2;
   const line: React.CSSProperties = { height: 3, borderRadius: 1.5 };
@@ -88,7 +94,7 @@ function WindowContent({ pal, w }: { pal: ThemePalette; w: number }) {
           height: 7,
           top: inset * 0.9,
           left: inset,
-          border: `1.2px solid ${pal.textMuted}`,
+          border: `1.2px solid ${accent}`,
         }}
       />
       {/* three text lines */}
@@ -120,31 +126,50 @@ function WindowContent({ pal, w }: { pal: ThemePalette; w: number }) {
             alignSelf: 'flex-start',
           }}
         />
+        {/* accent chip, under the lines */}
+        <div
+          style={{
+            width: inner * 0.3,
+            height: 4,
+            borderRadius: 2,
+            background: accent,
+            alignSelf: 'flex-start',
+            marginTop: 1,
+          }}
+        />
       </div>
       {/* accent dot, bottom-right */}
       <div
         className="absolute rounded-full"
-        style={{ width: 6, height: 6, right: inset, bottom: inset * 0.9, background: pal.accent }}
+        style={{ width: 6, height: 6, right: inset, bottom: inset * 0.9, background: accent }}
       />
     </div>
   );
 }
 
 /** Diagonal light/dark split for the "System / follows OS" card. */
-function SystemSplit({ w }: { w: number }) {
+function SystemSplit({
+  w,
+  darkAccent,
+  lightAccent,
+}: {
+  w: number;
+  darkAccent: string;
+  lightAccent: string;
+}) {
   const light = THEME_PALETTES.light;
   const cyber = THEME_PALETTES.cyberpaste;
   const cyberBg = cyber.background;
   const lightBg = light.background;
   return (
     <div className="absolute inset-0" style={{ background: cyberBg }}>
-      <WindowContent pal={cyber} w={w} />
+      <WindowContent pal={cyber} w={w} accent={darkAccent} />
       {/* light half: clipped to the top-left triangle */}
       <div
         className="absolute inset-0"
         style={{ background: lightBg, clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
       >
-        <WindowContent pal={light} w={w} />
+        <WindowContent pal={light} w={w} accent={lightAccent} />
       </div>
     </div>
   );
@@ -157,12 +182,18 @@ export function ThemeCard({
   onSelect,
   cardWidth = CARD_W,
   tabIndex,
+  accent,
+  accentGlow,
+  lightAccent,
 }: ThemeCardProps) {
   const [hover, setHover] = React.useState(false);
 
   const pal = THEME_PALETTES[mode];
-  // The glow of the "System" card uses the cyberpaste face's accent.
-  const glowAccent = mode === 'system' ? THEME_PALETTES.cyberpaste.accent : pal.accent;
+  // The tint the user picked is what the card advertises: the ring, the chip,
+  // the dot and the selected glow all take its colour for this theme's face.
+  const cardAccent = accent ?? pal.accent;
+  const cardGlow = accentGlow ?? `${pal.accent}80`;
+  const cardLightAccent = lightAccent ?? THEME_PALETTES.light.accent;
 
   const PREVIEW_W = 76;
 
@@ -187,13 +218,13 @@ export function ThemeCard({
           padding: CARD_PAD,
           background: 'linear-gradient(115deg, #404247 0%, #303237 45%, #26282D 100%)',
           borderColor: selected
-            ? glowAccent
+            ? cardAccent
             : hover
               ? 'rgba(255,255,255,0.35)'
               : 'rgba(255,255,255,0.16)',
           borderWidth: 1.5,
           boxShadow: selected
-            ? `0 0 10px 0 ${glowAccent}80, 0 2px 6px rgba(0,0,0,0.4)`
+            ? `0 0 10px 0 ${cardGlow}, 0 2px 6px rgba(0,0,0,0.4)`
             : '0 2px 6px rgba(0,0,0,0.3)',
         }}
       >
@@ -206,9 +237,9 @@ export function ThemeCard({
           }}
         >
           {mode === 'system' ? (
-            <SystemSplit w={PREVIEW_W} />
+            <SystemSplit w={PREVIEW_W} darkAccent={cardAccent} lightAccent={cardLightAccent} />
           ) : (
-            <WindowContent pal={pal} w={PREVIEW_W} />
+            <WindowContent pal={pal} w={PREVIEW_W} accent={cardAccent} />
           )}
         </div>
       </div>

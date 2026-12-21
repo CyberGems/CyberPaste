@@ -52,7 +52,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTheme } from '../hooks/useTheme';
-import { TINTS } from '../lib/tints';
+import { TINTS, getTint } from '../lib/tints';
 import {
   matchSettings,
   normalizeForSearch,
@@ -1743,7 +1743,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
           </div>
 
           {/* Content Area */}
-          <div ref={settingsContentRef} className="custom-scrollbar flex-1 overflow-y-auto p-6">
+          <div
+            ref={settingsContentRef}
+            className="custom-scrollbar flex-1 overflow-y-auto p-6"
+            style={{ scrollbarGutter: 'stable' }}
+          >
             {searchMode && searchVisibleCount === 0 && (
               <div
                 data-search-empty
@@ -1828,21 +1832,32 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             className="flex flex-shrink-0 flex-wrap gap-3 pt-1 sm:pl-8"
                           >
                             {(['cyberpaste', 'dark', 'light', 'system'] as ThemeMode[]).map(
-                              (mode) => (
-                                <ThemeCard
-                                  key={mode}
-                                  mode={mode}
-                                  caption={
-                                    mode === 'cyberpaste'
-                                      ? 'CyberPaste'
-                                      : t(
-                                          `settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}`
-                                        )
-                                  }
-                                  selected={settings.theme === mode}
-                                  onSelect={(m) => handleThemeChange(m)}
-                                />
-                              )
+                              (mode) => {
+                                // The theme cards advertise the tint the user picked,
+                                // painted on the face that theme would show.
+                                const face = mode === 'system' ? effectiveTheme : mode;
+                                const tintSet = getTint(settings.tint);
+                                const cardFace =
+                                  face === 'light' ? tintSet.light : tintSet.cyberpaste;
+                                return (
+                                  <ThemeCard
+                                    key={mode}
+                                    mode={mode}
+                                    caption={
+                                      mode === 'cyberpaste'
+                                        ? 'CyberPaste'
+                                        : t(
+                                            `settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}`
+                                          )
+                                    }
+                                    selected={settings.theme === mode}
+                                    onSelect={(m) => handleThemeChange(m)}
+                                    accent={`hsl(${cardFace.hsl})`}
+                                    accentGlow={`rgba(${cardFace.rgb}, 0.5)`}
+                                    lightAccent={`hsl(${tintSet.light.hsl})`}
+                                  />
+                                );
+                              }
                             )}
                           </div>
                           <div className="flex flex-col gap-3 border-t border-border/60 pt-4">
