@@ -76,7 +76,7 @@ interface ThemeCardProps {
   lightAccent?: string;
 }
 
-/** Content of one mini-window: ring glyph, three text lines, an accent dot. */
+/** Content of one mini-window: three text lines, an accent chip and dot. */
 function WindowContent({ pal, w, accent }: { pal: ThemePalette; w: number; accent: string }) {
   const inset = w * 0.085;
   const inner = w - inset * 2;
@@ -86,17 +86,6 @@ function WindowContent({ pal, w, accent }: { pal: ThemePalette; w: number; accen
       className="relative flex h-full w-full items-center"
       style={{ padding: `${inset * 0.9}px ${inset}px` }}
     >
-      {/* ring glyph, top-left */}
-      <div
-        className="absolute rounded-full"
-        style={{
-          width: 7,
-          height: 7,
-          top: inset * 0.9,
-          left: inset,
-          border: `1.2px solid ${accent}`,
-        }}
-      />
       {/* three text lines */}
       <div className="flex w-full flex-col" style={{ gap: 4.5 }}>
         <div
