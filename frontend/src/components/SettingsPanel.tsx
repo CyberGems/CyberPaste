@@ -289,7 +289,7 @@ function PromptEditor({
             </span>
           </div>
           {!open && (
-            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground/80">
+            <p className="mt-0.5 truncate font-mono text-[11.5px] text-muted-foreground/80">
               {preview}
             </p>
           )}
@@ -1774,10 +1774,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Appearance */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.appearanceSection')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.appearanceSectionDesc')}
                         </p>
                       </div>
@@ -1787,7 +1787,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           <div className="flex gap-3">
                             <Languages className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                             <div>
-                              <span className="block text-sm font-medium text-foreground">
+                              <span className="block text-[13px] font-medium text-foreground">
                                 {t('settings.languageTitle')}
                               </span>
                               <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -1819,7 +1819,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           <div className="flex gap-3">
                             <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                             <div>
-                              <span className="block text-sm font-medium text-foreground">
+                              <span className="block text-[13px] font-medium text-foreground">
                                 {t('settings.themeTitle')}
                               </span>
                               <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -1864,7 +1864,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <div className="flex gap-3">
                               <Palette className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                               <div>
-                                <span className="block text-sm font-medium text-foreground">
+                                <span className="block text-[13px] font-medium text-foreground">
                                   {t('settings.tintTitle')}
                                 </span>
                                 <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -1936,10 +1936,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                       <div>
-                        <span className="text-sm font-medium">
+                        <span className="text-[13px] font-medium">
                           {t('settings.startupWithWindows')}
                         </span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.startupWithWindowsDesc')}
                         </p>
                       </div>
@@ -1952,8 +1952,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                       <div>
-                        <span className="text-sm font-medium">{t('settings.hideOnBlur')}</span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <span className="text-[13px] font-medium">{t('settings.hideOnBlur')}</span>
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.hideOnBlurDesc')}
                         </p>
                       </div>
@@ -1969,8 +1969,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div>
-                        <span className="text-sm font-medium">{t('settings.windowPosition')}</span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <span className="text-[13px] font-medium">{t('settings.windowPosition')}</span>
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.windowPositionDesc')}
                         </p>
                       </div>
@@ -1990,10 +1990,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                       <div>
-                        <span className="text-sm font-medium">
+                        <span className="text-[13px] font-medium">
                           {t('settings.titleBarAnimation')}
                         </span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.titleBarAnimationDesc')}
                         </p>
                       </div>
@@ -2007,10 +2007,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Sounds */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.soundsSection')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.soundsSectionDesc')}
                         </p>
                       </div>
@@ -2019,7 +2019,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t('settings.clipboardSound')}
                               </span>
                               <p className="text-xs text-muted-foreground">
@@ -2094,7 +2094,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t('settings.startupSound')}
                               </span>
                               <p className="text-xs text-muted-foreground">
@@ -2169,17 +2169,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Shortcuts */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.shortcuts')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.shortcutsDesc')}
                         </p>
                       </div>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">{t('settings.hotkey')}</span>
+                            <span className="text-[13px] font-medium">{t('settings.hotkey')}</span>
                             <p className="text-xs text-muted-foreground">
                               {t('settings.hotkeyDesc')}
                             </p>
@@ -2263,7 +2263,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.viewModeHotkey')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2358,10 +2358,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Other Section */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.otherSection', {})}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.otherSectionDesc')}
                         </p>
                       </div>
@@ -2370,10 +2370,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           <div className="flex min-w-0 gap-3">
                             <Pin className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                             <div>
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t('settings.keepVisibleInTray')}
                               </span>
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.keepVisibleInTrayDesc')}
                               </p>
                             </div>
@@ -2392,7 +2392,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {!IS_PORTABLE_BUILD && (
                           <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
                             <div className="min-w-0">
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t('settings.autoCheckUpdates')}
                               </span>
                               <p className="mt-1 text-xs text-secondary-foreground">
@@ -2411,10 +2411,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           <div className="flex min-w-0 gap-3">
                             <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                             <div>
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t('settings.showAppRecommendations')}
                               </span>
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.showAppRecommendationsDesc')}
                               </p>
                             </div>
@@ -2428,10 +2428,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('onboarding.reopenTitle')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('onboarding.reopenDesc')}
                             </p>
                           </div>
@@ -2468,10 +2468,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Limits & Storage */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.clipboardLimitsSection', {})}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.clipboardLimitsSectionDesc')}
                         </p>
                       </div>
@@ -2479,7 +2479,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* History limit slider */}
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.historyLimit')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2504,10 +2504,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Auto delete */}
                         <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-secondary p-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0 pr-4">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.autoDeleteHistory')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.autoDeleteHistoryDesc')}
                             </p>
                           </div>
@@ -2545,7 +2545,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Text limit */}
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.clipboardTextLimit')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2577,7 +2577,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Image limit */}
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.clipboardImageLimit')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2609,7 +2609,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Storage quota */}
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.storageQuota')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2643,10 +2643,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Behavior & Pasting */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.clipboardBehaviorSection', {})}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.clipboardBehaviorSectionDesc')}
                         </p>
                       </div>
@@ -2654,7 +2654,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Pause monitoring */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.pauseMonitoring')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2670,10 +2670,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Single click paste */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="min-w-0 pr-4">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.singleClickPaste')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.singleClickPasteDesc')}
                             </p>
                           </div>
@@ -2686,8 +2686,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Auto paste */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">{t('settings.autoPaste')}</span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <span className="text-[13px] font-medium">{t('settings.autoPaste')}</span>
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.autoPasteDesc')}
                             </p>
                           </div>
@@ -2705,10 +2705,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Auto inject paste */}
                         <div className="ml-4 flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="min-w-0 flex-1 pr-4">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.autoInjectPaste')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.autoInjectPasteDesc')}
                             </p>
                           </div>
@@ -2722,7 +2722,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Type to search */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.typeToSearch')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2738,10 +2738,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Reset view on paste */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="min-w-0 flex-1 pr-4">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.resetViewOnPaste')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.resetViewOnPasteDesc')}
                             </p>
                           </div>
@@ -2754,10 +2754,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Preserve rich clipboard flavors */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div className="min-w-0 flex-1 pr-4">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.preserveRichClipboard')}
                             </span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.preserveRichClipboardDesc')}
                             </p>
                           </div>
@@ -2770,7 +2770,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* External image editor */}
                         <div className="space-y-3 pt-1">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.externalImageEditor')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -2819,14 +2819,14 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {(activeTab === 'security' || searchMode) && (
                   <>
                     <section className="space-y-4">
-                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                         {t('settings.appLock')}
                       </h3>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <span className="text-sm font-medium">{t('settings.appLock')}</span>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <span className="text-[13px] font-medium">{t('settings.appLock')}</span>
+                            <p className="mt-1 text-[11.5px] text-muted-foreground">
                               {t('settings.appLockDesc')}
                             </p>
                           </div>
@@ -2867,7 +2867,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <label className="flex items-center justify-between gap-3 pt-1">
                               <span>
                                 <span className="block text-sm">{t('settings.appLockOnHide')}</span>
-                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
                                   {t('settings.appLockOnHideDesc')}
                                 </span>
                               </span>
@@ -2882,7 +2882,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <span className="block text-sm">
                                   {t('settings.appLockOnWindowsLock')}
                                 </span>
-                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
                                   {t('settings.appLockOnWindowsLockDesc')}
                                 </span>
                               </span>
@@ -2894,7 +2894,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             </label>
                             <label className="block">
                               <span className="text-sm">{t('settings.appLockIdle')}</span>
-                              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                              <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
                                 {t('settings.appLockIdleDesc')}
                               </span>
                               <div className="mt-1">
@@ -2924,7 +2924,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <span className="block text-sm">
                                   {t('settings.appLockPauseCapture')}
                                 </span>
-                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
                                   {t('settings.appLockPauseCaptureDesc')}
                                 </span>
                               </span>
@@ -2939,7 +2939,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <span className="block text-sm">
                                   {t('settings.appLockHideToasts')}
                                 </span>
-                                <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
                                   {t('settings.appLockHideToastsDesc')}
                                 </span>
                               </span>
@@ -2952,7 +2952,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                             <button
                               type="button"
-                              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                              className="text-[11.5px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                               onClick={() => setShowChangeSecret((v) => !v)}
                             >
                               {t('settings.appLockChangeSecret')}
@@ -2965,7 +2965,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <button
                               type="button"
                               disabled={lockBusy}
-                              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                              className="text-[11.5px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
                               onClick={() => void handleRotateRecoveryKey()}
                             >
                               {lockStatus.has_recovery_key
@@ -3099,7 +3099,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     </section>
 
                     <section className="space-y-4">
-                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                         {t('settings.excludedApps')}
                       </h3>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
@@ -3131,7 +3131,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="custom-scrollbar max-h-40 space-y-1 overflow-y-auto pr-1">
                           {ignoredApps.length === 0 ? (
                             <div className="rounded-lg border border-dashed border-border p-4 text-center">
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.noIgnoredApps')}
                               </p>
                             </div>
@@ -3174,10 +3174,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Folders Management */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.manageFolders')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.manageFoldersDesc')}
                         </p>
                       </div>
@@ -3282,19 +3282,19 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Wheel Folder Navigation Option */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.appearanceBehavior')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.appearanceBehaviorDesc')}
                         </p>
                       </div>
                       <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                         <div>
-                          <span className="text-sm font-medium">
+                          <span className="text-[13px] font-medium">
                             {t('settings.wheelFolderNavigation')}
                           </span>
-                          <p className="mt-1 text-xs text-muted-foreground">
+                          <p className="mt-1 text-[11.5px] text-muted-foreground">
                             {t('settings.wheelFolderNavigationDesc')}
                           </p>
                         </div>
@@ -3323,17 +3323,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <>
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.fullLayout')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.fullLayoutDesc')}
                         </p>
                       </div>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.fullGridScale')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3356,7 +3356,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.fullCardFormat')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3375,7 +3375,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.fullGridColumns')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3400,10 +3400,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.fullVisibility')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.fullVisibilityDesc')}
                         </p>
                       </div>
@@ -3424,7 +3424,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3"
                           >
                             <div>
-                              <span className="text-sm font-medium">
+                              <span className="text-[13px] font-medium">
                                 {t(`settings.${translationKey}`)}
                               </span>
                               <p className="text-xs text-muted-foreground">
@@ -3477,17 +3477,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Layout & Navigation */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.layoutNavigation')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.layoutNavigationDesc')}
                         </p>
                       </div>
                       <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                         <div className="space-y-3 border-b border-border/60 pb-4">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactFolderLayout')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3506,7 +3506,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           {(settings.compact_folder_layout || 'horizontal') === 'vertical' && (
                             <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                               <div>
-                                <span className="text-sm font-medium">
+                                <span className="text-[13px] font-medium">
                                   {t('settings.compactSidebarCollapsed')}
                                 </span>
                                 <p className="text-xs text-muted-foreground">
@@ -3524,7 +3524,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-b border-border border-border/60 bg-secondary p-3 pb-4">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactPeekEnabled')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3539,7 +3539,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                         <div className="space-y-3">
                           <label className="block">
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.clipNumbering')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3562,10 +3562,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Visibility Toggles */}
                     <section className="space-y-4">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.compactVisibility')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.compactVisibilityDesc')}
                         </p>
                       </div>
@@ -3573,7 +3573,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Show Source Icon */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactShowSourceIcon')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3590,7 +3590,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Show Capture Time */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactShowTime')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3607,7 +3607,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Show Type Icon */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactShowTypeIcon')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3624,7 +3624,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Show Clip Number */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactShowNumber')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3641,7 +3641,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         {/* Show Scrollbar */}
                         <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                           <div>
-                            <span className="text-sm font-medium">
+                            <span className="text-[13px] font-medium">
                               {t('settings.compactShowScrollbar')}
                             </span>
                             <p className="text-xs text-muted-foreground">
@@ -3745,10 +3745,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <section className="space-y-4">
                           <div>
                             <div className="space-y-2">
-                              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                                 {t('settings.aiConfiguration')}
                               </h3>
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.aiConfigurationDesc')}
                               </p>
                             </div>
@@ -3756,8 +3756,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-sm font-medium">{t('settings.provider')}</span>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <span className="text-[13px] font-medium">{t('settings.provider')}</span>
+                              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.providerDesc')}
                               </p>
                             </label>
@@ -3779,8 +3779,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-sm font-medium">{t('settings.apiKey')}</span>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <span className="text-[13px] font-medium">{t('settings.apiKey')}</span>
+                              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.apiKeyDesc')}
                               </p>
                             </label>
@@ -3826,7 +3826,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             {settings.ai_api_key_configured && (
                               <button
                                 type="button"
-                                className="text-[11px] text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+                                className="text-[11.5px] text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
                                 onClick={() =>
                                   setConfirmDialog({
                                     isOpen: true,
@@ -3848,8 +3848,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-sm font-medium">{t('settings.model')}</span>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <span className="text-[13px] font-medium">{t('settings.model')}</span>
+                              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.modelDesc')}
                               </p>
                             </label>
@@ -3884,8 +3884,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                           <div className="space-y-3">
                             <label className="block">
-                              <span className="text-sm font-medium">{t('settings.baseUrl')}</span>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <span className="text-[13px] font-medium">{t('settings.baseUrl')}</span>
+                              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {t('settings.baseUrlDesc')}
                               </p>
                             </label>
@@ -3906,10 +3906,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <section className="space-y-4 border-t border-border pt-4">
                           <div>
                             <div className="space-y-2">
-                              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                                 {t('settings.customPrompts')}
                               </h3>
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.customPromptsDesc')}
                               </p>
                             </div>
@@ -3975,10 +3975,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {(activeTab === 'notifications' || searchMode) && (
                   <section className="space-y-4">
                     <div className="space-y-2">
-                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                         {t('settings.toasts')}
                       </h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-[11.5px] text-muted-foreground">
                         {t('settings.toastsDesc')}
                       </p>
                     </div>
@@ -4009,7 +4009,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               <p className="text-xs font-medium text-foreground">
                                 {t('settings.notificationsPausedBanner')}
                               </p>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                                 {timeLabel} · {t('settings.notificationsPausedDesc')}
                               </p>
                             </div>
@@ -4031,8 +4031,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-sm font-medium">{t('settings.enableToasts')}</span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <span className="text-[13px] font-medium">{t('settings.enableToasts')}</span>
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.enableToastsDesc')}
                         </p>
                       </div>
@@ -4045,8 +4045,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-sm font-medium">{t('settings.duplicateToasts')}</span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <span className="text-[13px] font-medium">{t('settings.duplicateToasts')}</span>
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.duplicateToastsDesc')}
                         </p>
                       </div>
@@ -4061,10 +4061,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-sm font-medium">
+                        <span className="text-[13px] font-medium">
                           {t('settings.showActionMessages')}
                         </span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.showActionMessagesDesc')}
                         </p>
                       </div>
@@ -4157,10 +4157,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
 
                     <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
                       <div>
-                        <span className="text-sm font-medium">
+                        <span className="text-[13px] font-medium">
                           {t('settings.toastClickAction')}
                         </span>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.toastClickActionDesc')}
                         </p>
                       </div>
@@ -4184,10 +4184,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                         {t('settings.locationSection')}
                       </h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-[11.5px] text-muted-foreground">
                         {t('settings.locationSectionDesc')}
                       </p>
                     </div>
@@ -4198,7 +4198,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex gap-3">
                           <Layout className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                           <div>
-                            <span className="block text-sm font-medium text-foreground">
+                            <span className="block text-[13px] font-medium text-foreground">
                               {t('settings.toastPositionTitle')}
                             </span>
                             <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
@@ -4288,7 +4288,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex gap-3">
                           <Monitor className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                           <div>
-                            <span className="block text-sm font-medium text-foreground">
+                            <span className="block text-[13px] font-medium text-foreground">
                               {t('settings.toastMonitorTitle')}
                             </span>
                             <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
@@ -4317,7 +4317,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex gap-3">
                           <Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                           <div>
-                            <span className="block text-sm font-medium text-foreground">
+                            <span className="block text-[13px] font-medium text-foreground">
                               {t('settings.toastDurationTitle')}
                             </span>
                             <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
@@ -4345,7 +4345,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="flex gap-3">
                           <Send className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
                           <div>
-                            <span className="block text-sm font-medium text-foreground">
+                            <span className="block text-[13px] font-medium text-foreground">
                               {t('settings.testNotificationTitle')}
                             </span>
                             <p className="mt-1 max-w-[420px] text-xs text-muted-foreground">
@@ -4385,7 +4385,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
                     {/* System & Storage */}
                     <section className="space-y-3">
-                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                         {t('settings.systemDebug')}
                       </h3>
                       <div className="rounded-xl border border-border bg-card p-4">
@@ -4394,7 +4394,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <div className="flex gap-3">
                               <HardDrive className="h-5 w-5 flex-shrink-0 text-primary/80" />
                               <div>
-                                <span className="block text-sm font-medium text-foreground">
+                                <span className="block text-[13px] font-medium text-foreground">
                                   {t('settings.storageUsage')}
                                 </span>
                                 <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -4415,7 +4415,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <div className="flex gap-3">
                               <HardDrive className="h-5 w-5 flex-shrink-0 text-warning/80" />
                               <div>
-                                <span className="block text-sm font-medium text-foreground">
+                                <span className="block text-[13px] font-medium text-foreground">
                                   {t('common.databaseSize')}
                                 </span>
                                 <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -4431,7 +4431,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <div className="flex gap-3">
                               <HardDrive className="h-5 w-5 flex-shrink-0 text-cyan-500/80" />
                               <div>
-                                <span className="block text-sm font-medium text-foreground">
+                                <span className="block text-[13px] font-medium text-foreground">
                                   {t('settings.storageImages')}
                                 </span>
                                 <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -4468,7 +4468,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
                           {t('settings.dataManagement')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.dataManagementDesc')}
                         </p>
                       </div>
@@ -4505,10 +4505,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     {/* Backup & Restore */}
                     <section className="space-y-3">
                       <div className="space-y-2">
-                        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
                           {t('settings.backupRestore')}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
                           {t('settings.backupRestoreDesc')}
                         </p>
                       </div>
@@ -4574,7 +4574,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         <div className="mt-4 space-y-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-3">
                           <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
-                              <span className="block text-sm font-medium text-foreground">
+                              <span className="block text-[13px] font-medium text-foreground">
                                 {t('settings.autoBackupTitle')}
                               </span>
                               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -4592,7 +4592,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           <div className="h-px bg-border/60" />
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
-                              <span className="block text-sm font-medium text-foreground">
+                              <span className="block text-[13px] font-medium text-foreground">
                                 {t('settings.autoBackupFolder')}
                               </span>
                               <p
@@ -4620,10 +4620,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </div>
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <span className="block text-sm font-medium text-foreground">
+                              <span className="block text-[13px] font-medium text-foreground">
                                 {t('settings.autoBackupRetention')}
                               </span>
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-[11.5px] text-muted-foreground">
                                 {t('settings.autoBackupRetentionDesc')}
                               </p>
                             </div>
