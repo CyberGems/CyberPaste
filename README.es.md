@@ -151,7 +151,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Inyección de pegado automático**: pega los clips seleccionados directamente en la aplicación activa
 
 ### 🎨 Personalización
-- **3 temas + Sistema:** CyberPaste, Oscuro y Claro, más Sistema para seguir a Windows (CyberPaste si está en oscuro, Claro si está en claro); seis tintes de acento colorean CyberPaste y Claro, mientras Oscuro conserva su tono neutro
+- **3 temas + Sistema:** CyberPaste, Gris y Claro, más Sistema para seguir a Windows (CyberPaste si está en oscuro, Claro si está en claro); diez tintes de acento (Cian, Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata) recolorean todos los temas, y Plata convierte Gris en monocromo
 - **Efectos Mica**: vibrancias nativas de Windows Mica y Mica-Alt con radios de esquina personalizados
 - **6 idiomas + automático**: inglés, español, alemán, francés, italiano y portugués (Brasil), con traducción completa y detección automática del idioma del sistema
 
