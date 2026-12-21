@@ -260,27 +260,18 @@
   gap: 8px;
   padding: 0 2px 2px;
 }
-/* One swatch per accent; the check mark keeps the selection legible without
-   relying on colour alone. */
+/* One round swatch per accent; the check mark keeps the selection legible
+   without relying on colour alone. The name lives in the tooltip. */
 .onboarding-tint {
   position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 58px;
-  min-height: 58px;
-  padding: 6px 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: 50%;
   background: hsl(var(--card));
-}
-.onboarding-tint-name {
-  font-size: 9px;
-  line-height: 1.15;
-  text-align: center;
-  color: hsl(var(--foreground) / 0.75);
 }
 .onboarding-tint[aria-checked='true'] {
   border-color: hsl(var(--primary) / 0.7);

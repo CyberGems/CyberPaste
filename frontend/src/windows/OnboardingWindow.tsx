@@ -483,39 +483,41 @@ export function OnboardingWindow() {
                     onKeyDown={radioKeys}
                   >
                     {TINTS.map((tint) => (
-                      <button
+                      <Tooltip
                         key={tint.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={(draft.tint ?? 'cyan') === tint.id}
-                        aria-label={t(`settings.tints.${tint.id}`)}
-                        tabIndex={(draft.tint ?? 'cyan') === tint.id ? 0 : -1}
-                        className="onboarding-tint"
-                        onClick={() => update({ tint: tint.id })}
+                        label={t(`settings.tints.${tint.id}`)}
+                        placement="top"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="onboarding-tint-dot"
-                          style={{
-                            background:
-                              effectiveTheme === 'light'
-                                ? `hsl(${tint.light.hsl})`
-                                : `hsl(${tint.cyberpaste.hsl})`,
-                          }}
-                        />
-                        <span className="onboarding-tint-name">
-                          {t(`settings.tints.${tint.id}`)}
-                        </span>
-                        <Check
-                          size={13}
-                          aria-hidden="true"
-                          className={
-                            (draft.tint ?? 'cyan') === tint.id
-                              ? 'choice-check'
-                              : 'choice-check is-hidden'
-                          }
-                        />
-                      </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={(draft.tint ?? 'cyan') === tint.id}
+                          aria-label={t(`settings.tints.${tint.id}`)}
+                          tabIndex={(draft.tint ?? 'cyan') === tint.id ? 0 : -1}
+                          className="onboarding-tint"
+                          onClick={() => update({ tint: tint.id })}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="onboarding-tint-dot"
+                            style={{
+                              background:
+                                effectiveTheme === 'light'
+                                  ? `hsl(${tint.light.hsl})`
+                                  : `hsl(${tint.cyberpaste.hsl})`,
+                            }}
+                          />
+                          <Check
+                            size={13}
+                            aria-hidden="true"
+                            className={
+                              (draft.tint ?? 'cyan') === tint.id
+                                ? 'choice-check'
+                                : 'choice-check is-hidden'
+                            }
+                          />
+                        </button>
+                      </Tooltip>
                     ))}
                   </div>
                 </div>

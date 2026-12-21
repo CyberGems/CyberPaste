@@ -34,7 +34,7 @@ const results = {
 };
 
 assert.equal(results.defaultTint, 'cyan', 'the default tint is not cyan');
-assert.equal(results.ids.length, 7, 'expected 7 tint presets');
+assert.equal(results.ids.length, 10, 'expected 10 tint presets');
 assert.equal(results.ids[0], 'cyan', 'cyan must be the first tint preset');
 assert.equal(results.ids.at(-1), 'silver', 'silver must be the last tint preset');
 assert.deepEqual(results.fallbacks, Array(5).fill('cyan'), 'an unknown tint does not fall back to cyan');
@@ -61,6 +61,44 @@ assert.notEqual(
   results.lightVars['--primary'],
   'both faces paint the same accent',
 );
+
+// Every pair is visibly apart on both faces (SUITE-TINTS.md: CIE Lab 20).
+const hslToRgb = (value) => {
+  const [h, s, l] = value.split(/\s+/).map((part) => parseFloat(part));
+  const sat = s / 100;
+  const lig = l / 100;
+  const c = (1 - Math.abs(2 * lig - 1)) * sat;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = lig - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x]
+    : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r + m, g + m, b + m].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255));
+};
+const lab = (rgb) => {
+  const [r8, g8, b8] = rgb.map((v) => v / 255);
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const r = lin(r8);
+  const g = lin(g8);
+  const b = lin(b8);
+  const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+};
+for (let i = 0; i < TINTS.length; i += 1) {
+  for (let j = i + 1; j < TINTS.length; j += 1) {
+    for (const face of ['cyberpaste', 'light']) {
+      const a = lab(hslToRgb(TINTS[i][face].hsl));
+      const b = lab(hslToRgb(TINTS[j][face].hsl));
+      const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      assert.ok(
+        distance >= 20,
+        `${TINTS[i].id}/${TINTS[j].id} on ${face} are only ${distance.toFixed(1)} apart`
+      );
+    }
+  }
+}
 for (const key of ['--primary', '--primary-rgb', '--ring', '--primary-foreground']) {
   assert.ok(results.pasteVars[key], `the app face has no ${key}`);
   assert.ok(results.lightVars[key], `the light face has no ${key}`);

@@ -15,10 +15,22 @@
  * - `system` resolves to `cyberpaste` or `light`, so it follows whichever one
  *   the OS chose.
  *
- * The values are measured in `scripts/check-light-theme.mjs`.
+ * The values are measured in `scripts/check-light-theme.mjs`. The ten ids are
+ * the suite standard (SUITE-TINTS.md).
  */
 
-export const TINT_IDS = ['cyan', 'blue', 'violet', 'green', 'amber', 'rose', 'silver'] as const;
+export const TINT_IDS = [
+  'cyan',
+  'blue',
+  'violet',
+  'pink',
+  'rose',
+  'red',
+  'coral',
+  'amber',
+  'green',
+  'silver',
+] as const;
 
 export type TintId = (typeof TINT_IDS)[number];
 
@@ -57,9 +69,24 @@ export const TINTS: readonly Tint[] = [
     light: { hsl: '258 65% 47%', rgb: '104, 42, 197', onAccent: '0 0% 98%' },
   },
   {
-    id: 'green',
-    cyberpaste: { hsl: '145 90% 55%', rgb: '44, 242, 136', onAccent: '228 28% 7%' },
-    light: { hsl: '147 70% 26%', rgb: '20, 112, 61', onAccent: '0 0% 98%' },
+    id: 'pink',
+    cyberpaste: { hsl: '320 100% 61%', rgb: '255, 56, 189', onAccent: '228 28% 7%' },
+    light: { hsl: '320 80% 40%', rgb: '184, 20, 129', onAccent: '0 0% 98%' },
+  },
+  {
+    id: 'rose',
+    cyberpaste: { hsl: '340 100% 65%', rgb: '255, 77, 136', onAccent: '228 28% 7%' },
+    light: { hsl: '340 75% 38%', rgb: '170, 24, 74', onAccent: '0 0% 98%' },
+  },
+  {
+    id: 'red',
+    cyberpaste: { hsl: '0 100% 66%', rgb: '255, 82, 82', onAccent: '228 28% 7%' },
+    light: { hsl: '355 90% 26%', rgb: '126, 7, 17', onAccent: '0 0% 98%' },
+  },
+  {
+    id: 'coral',
+    cyberpaste: { hsl: '14 100% 56%', rgb: '255, 83, 31', onAccent: '228 28% 7%' },
+    light: { hsl: '14 95% 37%', rgb: '184, 47, 5', onAccent: '0 0% 98%' },
   },
   {
     id: 'amber',
@@ -67,9 +94,9 @@ export const TINTS: readonly Tint[] = [
     light: { hsl: '32 85% 30%', rgb: '142, 70, 11', onAccent: '0 0% 98%' },
   },
   {
-    id: 'rose',
-    cyberpaste: { hsl: '340 100% 65%', rgb: '255, 77, 136', onAccent: '228 28% 7%' },
-    light: { hsl: '340 75% 38%', rgb: '170, 24, 74', onAccent: '0 0% 98%' },
+    id: 'green',
+    cyberpaste: { hsl: '145 90% 55%', rgb: '44, 242, 136', onAccent: '228 28% 7%' },
+    light: { hsl: '147 70% 26%', rgb: '20, 112, 61', onAccent: '0 0% 98%' },
   },
   {
     id: 'silver',
