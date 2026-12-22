@@ -19,7 +19,16 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`;
-const { TINTS, DEFAULT_TINT, normalizeTintId, tintFaceOf, tintVars } = await import(moduleUrl);
+const {
+  TINTS,
+  DEFAULT_TINT,
+  BRAND_ICON_PALETTES,
+  TINT_VAR_NAMES,
+  getBrandPalette,
+  normalizeTintId,
+  tintFaceOf,
+  tintVars,
+} = await import(moduleUrl);
 
 const results = {
   defaultTint: DEFAULT_TINT,
@@ -46,7 +55,48 @@ assert.equal(results.unknown, 'cyberpaste', 'an unknown theme does not resolve t
 assert.ok(results.darkTint, 'the gray face received no tint');
 assert.ok(results.pasteVars, 'the app face received no tint');
 assert.ok(results.lightVars, 'the light face received no tint');
-assert.deepEqual(results.darkTint, results.pasteVars, 'gray face tint differs from dark face tint');
+const accentKeys = ['--primary', '--primary-rgb', '--ring', '--primary-foreground'];
+assert.deepEqual(
+  Object.fromEntries(accentKeys.map((key) => [key, results.darkTint[key]])),
+  Object.fromEntries(accentKeys.map((key) => [key, results.pasteVars[key]])),
+  'gray face accent tokens differ from dark face accent tokens'
+);
+
+const hexColor = /^#[0-9a-f]{6}$/;
+for (const face of ['cyberpaste', 'dark', 'light']) {
+  for (const tint of TINTS) {
+    const vars = tintVars(tint.id, face);
+    const palette = getBrandPalette(tint.id, face);
+    assert.deepEqual(
+      palette,
+      BRAND_ICON_PALETTES[face][tint.id],
+      `brand palette lookup mismatch for ${face}/${tint.id}`
+    );
+    for (const key of TINT_VAR_NAMES) {
+      assert.ok(vars[key], `${face}/${tint.id} is missing ${key}`);
+    }
+    for (const key of ['--brand-base', '--brand-mid', '--brand-bright', '--brand-tab', '--brand-line']) {
+      assert.match(vars[key], hexColor, `${face}/${tint.id} ${key} is not a #rrggbb hex color: ${vars[key]}`);
+    }
+    assert.equal(
+      vars['--brand-wordmark-suffix'],
+      `color-mix(in srgb, ${palette.bright} 55%, hsl(var(--foreground)))`,
+      `${face}/${tint.id} wordmark suffix mix mismatch`
+    );
+  }
+}
+
+assert.deepEqual(
+  getBrandPalette('silver', 'dark'),
+  {
+    base: '#1c1c1c',
+    mid: '#8e8e8e',
+    bright: '#c2c2c2',
+    tab: '#d6d6d6',
+    line: '#e2e2e2',
+  },
+  'dark/silver brand palette must stay strictly monochrome'
+);
 
 const silverDark = tintVars('silver', 'dark');
 const silverLight = tintVars('silver', 'light');
@@ -119,11 +169,41 @@ for (const file of [
   assert.match(source, /useTheme\([^)]*tint/, `${file} calls useTheme without the tint`);
 }
 
-const trayMenuSource = read('frontend/src/windows/TrayMenuWindow.tsx');
-assert.match(trayMenuSource, /tintVars\(/, 'TrayMenuWindow does not apply tintVars');
-assert.match(trayMenuSource, /--brand-accent/, 'TrayMenuWindow wordmark does not lock --brand-accent');
-const aboutSource = read('frontend/src/windows/AboutWindow.tsx');
-assert.match(aboutSource, /--brand-accent-rgb/, 'AboutWindow logo glow does not lock --brand-accent-rgb');
+for (const file of [
+  'frontend/src/hooks/useTheme.ts',
+  'frontend/src/windows/TrayMenuWindow.tsx',
+  'frontend/src/windows/ImageViewerWindow.tsx',
+]) {
+  assert.match(read(file), /TINT_VAR_NAMES/, `${file} does not clear shared TINT_VAR_NAMES`);
+}
+
+for (const file of [
+  'frontend/src/components/ControlBar.tsx',
+  'frontend/src/components/CompactView.tsx',
+  'frontend/src/components/SettingsPanel.tsx',
+  'frontend/src/windows/AboutWindow.tsx',
+  'frontend/src/windows/OnboardingWindow.tsx',
+  'frontend/src/windows/TrayMenuWindow.tsx',
+  'frontend/src/windows/ImageViewerWindow.tsx',
+]) {
+  const source = read(file);
+  assert.match(source, /<BrandIcon\b/, `${file} does not render BrandIcon`);
+  assert.match(source, /<BrandWordmark\b/, `${file} does not render BrandWordmark`);
+  assert.doesNotMatch(source, /\/logo\.png/, `${file} still references fixed /logo.png`);
+}
+
+for (const file of [
+  'frontend/src/windows/TrayPinTipWindow.tsx',
+  'frontend/src/windows/ToastWindow.tsx',
+]) {
+  const source = read(file);
+  assert.match(source, /<BrandIcon\b/, `${file} does not render BrandIcon`);
+}
+assert.match(
+  read('frontend/src/windows/TrayPinTipWindow.tsx'),
+  /<TrayPinAnimation iconSrc="\/logo\.png" \/>/,
+  'TrayPinTipWindow must keep official cyan /logo.png inside TrayPinAnimation'
+);
 
 // The onboarding is a separate window with its own Rust draft, so it has to
 // carry the tint through that struct: a choice made there must survive the

@@ -30,9 +30,10 @@ import {
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { BrandIcon, BrandWordmark } from '../components/BrandIcon';
 import Tooltip from '../components/Tooltip';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
-import { tintVars } from '../lib/tints';
+import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 import type { Settings as AppSettings } from '../types';
 import { RECOMMENDED_SUITE_APPS, suiteShortKey } from '../data/suiteApps';
 
@@ -51,7 +52,7 @@ function applyTrayTheme(theme: string | undefined, tint?: string) {
   const root = window.document.documentElement;
   root.classList.remove('cyberpaste', 'dark', 'light', 'toast-window');
   root.classList.add(cls);
-  for (const name of ['--primary', '--primary-rgb', '--ring', '--primary-foreground']) {
+  for (const name of TINT_VAR_NAMES) {
     root.style.removeProperty(name);
   }
   const vars = tintVars(tint, cls);
@@ -599,13 +600,9 @@ export function TrayMenuWindow() {
               className="group flex w-full select-none items-center justify-center gap-1.5 px-3 pb-2.5 pt-3.5 text-[12px] font-medium tracking-wide text-muted-foreground"
             >
               <span className="flex items-center gap-1.5 opacity-60 transition-opacity duration-150 group-hover:opacity-100">
-                <img
-                  src="/logo.png"
-                  alt=""
-                  className="h-3.5 w-3.5 shrink-0 object-contain transition-transform duration-150 ease-out group-hover:scale-105"
-                />
-                <span>
-                  Cyber<span style={{ color: 'hsl(var(--brand-accent))' }}>Paste</span>{' '}
+                <BrandIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-out group-hover:scale-105" />
+                <span className="inline-flex items-baseline gap-1">
+                  <BrandWordmark className="text-[12px]" />
                   <span className="text-[11px] tracking-wide text-muted-foreground">
                     v{state?.version ?? '…'}
                   </span>

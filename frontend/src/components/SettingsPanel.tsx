@@ -1,6 +1,7 @@
 import { Settings, FolderItem, AppLockStatus, AppLockKeyResult } from '../types';
 import { AppLockRecoveryKeyDialog } from './AppLockRecoveryKeyDialog';
 import { AchievementProgressPanel } from './AchievementProgressPanel';
+import { BrandIcon, BrandWordmark } from './BrandIcon';
 import { ModalIcon } from './ModalIcon';
 import {
   Search,
@@ -1410,7 +1411,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
             <Tooltip label={t('common.openAbout')} placement="bottom">
               <button
                 type="button"
-                className="no-drag -ml-1.5 flex min-w-0 items-center gap-3 rounded-md px-1.5 py-1 transition-colors hover:bg-accent/60"
+                className="no-drag -ml-1.5 flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-accent/60"
                 aria-label={t('common.openAbout')}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1418,10 +1419,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
               >
-                <img src="/logo.png" alt="" className="h-5 w-5 object-contain" />
-                <span className="text-[18px] font-bold tracking-tight text-foreground">
-                  CyberPaste
-                </span>
+                <BrandIcon className="h-5 w-5 shrink-0 select-none" />
+                <BrandWordmark className="leading-5" />
               </button>
             </Tooltip>
           </div>
@@ -4711,15 +4710,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
               className="group flex flex-col items-center gap-1 rounded-md px-2 py-1 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-1.5 text-[11px] leading-none text-foreground/70 transition-colors duration-200 group-hover:text-foreground">
-                <img
-                  src="/logo.png"
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  className="h-4 w-4 object-contain opacity-80 transition duration-200 group-hover:scale-[1.08] group-hover:opacity-100 group-focus-visible:scale-[1.08] group-focus-visible:opacity-100"
-                />
-                <span>
-                  CyberPaste <span className="opacity-80">v{appVersion || '...'}</span>
+                <BrandIcon className="h-4 w-4 shrink-0 opacity-80 transition duration-200 group-hover:scale-[1.08] group-hover:opacity-100 group-focus-visible:scale-[1.08] group-focus-visible:opacity-100" />
+                <span className="inline-flex items-baseline gap-1">
+                  <BrandWordmark className="text-[11px] leading-none" />
+                  <span className="opacity-80">v{appVersion || '...'}</span>
                 </span>
               </span>
               <span className="text-[10.5px] font-medium text-muted-foreground transition-colors duration-200 group-hover:text-foreground/75">

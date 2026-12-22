@@ -1,3 +1,4 @@
+import { BrandIcon, BrandWordmark } from './BrandIcon';
 import { ClipDropIndicator } from './ClipDropIndicator';
 import React, {
   lazy,
@@ -1770,10 +1771,8 @@ export const CompactView: React.FC<CompactViewProps> = ({
               onPointerUp={handleBrandingPointerUp}
               onClick={handleBrandingClick}
             >
-              <img src="/logo.png" alt="" className="h-5 w-5 shrink-0 select-none object-contain" />
-              <span className="titlebar-brand-label truncate text-sm font-bold leading-5 tracking-tight text-foreground">
-                CyberPaste
-              </span>
+              <BrandIcon className="h-5 w-5 shrink-0 select-none" />
+              <BrandWordmark className="titlebar-brand-label truncate leading-5" />
               <span className="titlebar-brand-badge inline-flex shrink-0 items-center justify-center rounded border border-primary/30 bg-primary/10 px-1 py-px text-[8px] font-semibold uppercase leading-none tracking-wide text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.15)]">
                 {t('compact.badge')}
               </span>

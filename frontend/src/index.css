@@ -422,6 +422,12 @@
     --primary-rgb: 11, 106, 132;
     --brand-accent: 193 85% 28%;
     --brand-accent-rgb: 11, 106, 132;
+    --brand-base: #1a2430;
+    --brand-mid: #1f8499;
+    --brand-bright: #1993ad;
+    --brand-tab: #5cb3c4;
+    --brand-line: #f0f3f7;
+    --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, hsl(var(--foreground)));
 
     --sidebar-background: 193 23% 88%; /* #DEE6E8 */
     --sidebar-foreground: 0 0% 10%;
@@ -459,6 +465,12 @@
     --primary-rgb: 184, 190, 198;
     --brand-accent: 180 100% 50%;
     --brand-accent-rgb: 0, 255, 255;
+    --brand-base: #1c1c20;
+    --brand-mid: #249bb3;
+    --brand-bright: #5fd4e8;
+    --brand-tab: #7bc6d4;
+    --brand-line: #e2e2e6;
+    --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, hsl(var(--foreground)));
     /* Selection accent: a whisper-dimmer, cooler silver than the primary. */
     --selection-accent-rgb: 168, 176, 186;
 
@@ -499,6 +511,12 @@
     --primary-rgb: 0, 255, 255;
     --brand-accent: 180 100% 50%;
     --brand-accent-rgb: 0, 255, 255;
+    --brand-base: #11161f;
+    --brand-mid: #249bb3;
+    --brand-bright: #5fd4e8;
+    --brand-tab: #7bc6d4;
+    --brand-line: #e6e8ec;
+    --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, hsl(var(--foreground)));
     /* Window border (compact mode). A desaturated steel-teal instead of the
        neon primary, so the floating panel edge reads quiet, not glarey. */
     --window-border-color: rgba(58, 148, 158, 0.38);
@@ -580,6 +598,27 @@
 }
 
 @layer components {
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 13.5px;
+    letter-spacing: 0.2px;
+    color: hsl(var(--foreground));
+  }
+
+  .brand-wordmark__prefix {
+    font-weight: 550;
+    opacity: 0.8;
+  }
+
+  .brand-wordmark__suffix {
+    font-weight: 600;
+    color: var(
+      --brand-wordmark-suffix,
+      color-mix(in srgb, var(--brand-bright, #5fd4e8) 55%, hsl(var(--foreground)))
+    );
+  }
+
   .clip-card {
     @apply relative rounded-2xl border border-white/[0.03] bg-gradient-to-br from-zinc-900/80 to-black/95 p-4 backdrop-blur-md transition-all duration-300;
     box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.5);

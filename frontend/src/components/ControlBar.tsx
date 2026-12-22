@@ -1,5 +1,6 @@
 // HMR Force Reload
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { BrandIcon, BrandWordmark } from './BrandIcon';
 import {
   Search,
   Plus,
@@ -744,10 +745,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               aria-keyshortcuts={TITLEBAR_HOTKEYS.about}
               onClick={() => invoke('open_about').catch(console.error)}
             >
-              <img src="/logo.png" alt="" className="h-5 w-5 object-contain" />
-              <span className="titlebar-brand-label text-sm font-bold leading-5 tracking-tight text-foreground">
-                CyberPaste
-              </span>
+              <BrandIcon className="h-5 w-5 shrink-0 select-none" />
+              <BrandWordmark className="titlebar-brand-label leading-5" />
             </button>
           </Tooltip>
         </div>
