@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronUp, X } from 'lucide-react';
+import { BrandIcon } from '../components/BrandIcon';
 import { TrayPinAnimation } from '../components/TrayPinAnimation';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
@@ -130,12 +131,7 @@ export function TrayPinTipWindow() {
         >
           <div className="flex items-start gap-2.5">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <img
-                src="/logo.png"
-                alt=""
-                draggable={false}
-                className="h-7 w-7 shrink-0 object-contain drop-shadow-sm"
-              />
+              <BrandIcon className="h-7 w-7 shrink-0 drop-shadow-sm" />
               <h1 className="text-[14px] font-semibold leading-snug text-foreground">
                 {t('trayPinTip.title')}
               </h1>

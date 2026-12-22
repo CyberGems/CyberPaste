@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { tintVars } from '../lib/tints';
+import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 
 export type ThemeId = 'cyberpaste' | 'dark' | 'light' | 'system';
 
 const THEME_CLASSES = ['cyberpaste', 'dark', 'light'] as const;
-
-/** Inline variables a tint writes on the active theme face. */
-const TINT_VARS = ['--primary', '--primary-rgb', '--ring', '--primary-foreground'] as const;
 
 const getSystemIsDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -33,7 +30,7 @@ export function useTheme(theme: string, tint?: string) {
       root.classList.add(resolved);
       // Apply the active accent tint across every resolved face (`cyberpaste`,
       // `dark` Gray, and `light`) so secondary windows stay in sync.
-      for (const name of TINT_VARS) root.style.removeProperty(name);
+      for (const name of TINT_VAR_NAMES) root.style.removeProperty(name);
       const vars = tintVars(tint, resolved);
       for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
       setEffectiveTheme(resolved);

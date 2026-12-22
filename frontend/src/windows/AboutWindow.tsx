@@ -30,6 +30,7 @@ import {
   isUpdaterNetworkError,
   type UpdateCheckResult,
 } from '../utils/updater';
+import { BrandIcon, BrandWordmark } from '../components/BrandIcon';
 import Tooltip from '../components/Tooltip';
 import { RECOMMENDED_SUITE_APPS, suiteTaglineKey } from '../data/suiteApps';
 
@@ -276,14 +277,12 @@ export function AboutWindow() {
             <section className="grid cursor-default select-none grid-cols-[auto_minmax(200px,1fr)] items-center gap-9 py-1">
               <div className="flex items-center gap-5">
                 <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
-                  <img
-                    src="/logo.png"
-                    alt="CyberPaste"
-                    className="h-14 w-14 select-none object-contain drop-shadow-[0_0_10px_rgba(var(--brand-accent-rgb),0.4)]"
-                  />
+                  <BrandIcon className="h-14 w-14 shrink-0 select-none [filter:drop-shadow(0_0_10px_color-mix(in_srgb,var(--brand-bright)_40%,transparent))]" />
                 </div>
                 <div className="min-w-0 cursor-default select-none">
-                  <h2 className="text-[32px] font-bold tracking-tight">CyberPaste</h2>
+                  <h2 className="leading-none">
+                    <BrandWordmark className="text-[32px] tracking-tight" />
+                  </h2>
                   <p className="mt-1 text-[14px] text-muted-foreground">
                     {t('settings.versionLabel', { version: appVersion || '...' })}
                   </p>

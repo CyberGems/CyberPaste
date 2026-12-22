@@ -7,6 +7,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
+import { BrandIcon } from '../components/BrandIcon';
 import Tooltip from '../components/Tooltip';
 
 /**
@@ -982,7 +983,7 @@ export function ToastWindow() {
             <div className="flex h-full w-full select-none items-center px-3.5 py-2.5">
               {/* CyberSnap-like layout with the app logo on the left */}
               <div className="mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 p-1">
-                <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
+                <BrandIcon className="h-8 w-8 shrink-0" />
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col justify-center pr-6">

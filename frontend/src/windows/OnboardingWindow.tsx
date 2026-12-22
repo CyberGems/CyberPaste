@@ -17,6 +17,7 @@ import { useSettingsSnapshot } from '../hooks/useSettingsSnapshot';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
 import { LANGUAGES } from '../i18n/languages';
 import { useTheme } from '../hooks/useTheme';
+import { BrandIcon, BrandWordmark } from '../components/BrandIcon';
 import { ThemeCard, type ThemeMode } from '../components/ThemeCard';
 import { EnterGlyph, EscGlyph, useDialogFocusTrap } from '../components/ModalActions';
 import { TINTS } from '../lib/tints';
@@ -362,8 +363,8 @@ export function OnboardingWindow() {
     >
       <header className="onboarding-titlebar" data-tauri-drag-region>
         <div className="onboarding-brand" data-tauri-drag-region>
-          <img src="/logo.png" alt="" />
-          CyberPaste
+          <BrandIcon className="h-5 w-5 shrink-0 select-none" />
+          <BrandWordmark />
         </div>
         <Tooltip label={t('onboarding.closeHint')} placement="bottom">
           <button

@@ -32,15 +32,7 @@
 .onboarding-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.onboarding-brand img {
-  width: 21px;
-  height: 25px;
-  object-fit: contain;
+  gap: 8px;
 }
 .onboarding-close {
   padding: 7px;

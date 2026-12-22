@@ -39,11 +39,12 @@ import { dateFnsLocale } from '../i18n/languages';
 import { useLanguage } from '../hooks/useLanguage';
 import { clsx } from 'clsx';
 import type { ClipboardItem, Settings } from '../types';
+import { BrandIcon, BrandWordmark } from '../components/BrandIcon';
 import { ContextMenu } from '../components/ContextMenu';
 import Tooltip from '../components/Tooltip';
 import { TitleBarMenu } from '../components/TitleBarMenu';
 import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
-import { tintVars } from '../lib/tints';
+import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 8;
@@ -261,7 +262,7 @@ export function ImageViewerWindow() {
           : 'cyberpaste';
     root.classList.remove('cyberpaste', 'dark', 'light');
     root.classList.add(resolved);
-    for (const name of ['--primary', '--primary-rgb', '--ring', '--primary-foreground']) {
+    for (const name of TINT_VAR_NAMES) {
       root.style.removeProperty(name);
     }
     const vars = tintVars(tint, resolved);
@@ -1004,7 +1005,6 @@ export function ImageViewerWindow() {
   const shellBg = 'bg-background/95';
   const shellBorder = 'border-primary/30';
   const headerBg = 'border-border bg-card/90';
-  const textPrimary = 'text-foreground';
   const textMuted = 'text-muted-foreground';
   const canvasBg = 'bg-muted/40';
   const btnHover = 'hover:bg-accent hover:text-accent-foreground';
@@ -1142,17 +1142,8 @@ export function ImageViewerWindow() {
               onPointerUp={handleBrandingPointerUp}
               onClick={handleBrandingClick}
             >
-              <img
-                src="/logo.png"
-                alt=""
-                className="h-5 w-5 shrink-0 select-none object-contain"
-                draggable={false}
-              />
-              <span
-                className={`hidden shrink-0 select-none text-[16px] font-bold tracking-tight sm:inline ${textPrimary}`}
-              >
-                CyberPaste
-              </span>
+              <BrandIcon className="h-5 w-5 shrink-0 select-none" />
+              <BrandWordmark className="hidden shrink-0 select-none sm:inline" />
               <span className="inline-flex shrink-0 items-center justify-center rounded border border-primary/30 bg-primary/10 px-1 py-px text-[8px] font-semibold uppercase leading-none tracking-wide text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.15)]">
                 {t('viewer.badge', 'VISOR')}
               </span>
