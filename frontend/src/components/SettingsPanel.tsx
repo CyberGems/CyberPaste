@@ -1722,8 +1722,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 )}
               >
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40 blur-[3px]" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-40 blur-[3px]" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                 </span>
                 <span className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">
                   {t('settings.saved')}
