@@ -499,6 +499,31 @@ if (APP === 'CyberPaste') {
   }
   console.log('SMOKE PASS CSP is set and the opener is scoped to the app hosts');
 
+  // Release gate: no long-lived token and a signature check. A `GH_PAT`
+  // secret in the release workflow outlives the run and can publish
+  // without this job's permissions; the scoped `GITHUB_TOKEN` cannot.
+  // The .sig check runs right after tauri-action, before any release
+  // mutation, so an unsigned build fails instead of shipping.
+  const releaseProblems = [];
+  const releaseWorkflow = fs.readFileSync('.github/workflows/release.yml', 'utf8');
+  if (releaseWorkflow.includes('GH_PAT')) {
+    releaseProblems.push('the release workflow still references the long-lived GH_PAT secret');
+  }
+  const buildIndex = releaseWorkflow.indexOf('- uses: tauri-apps/tauri-action@v0');
+  const sigIndex = releaseWorkflow.indexOf('- name: Verify the updater signature was published');
+  const checksumsIndex = releaseWorkflow.indexOf('- name: Publish checksums in release notes');
+  if (sigIndex === -1) {
+    releaseProblems.push('the release workflow has no updater signature check');
+  } else if (buildIndex === -1 || sigIndex < buildIndex || sigIndex > checksumsIndex) {
+    releaseProblems.push('the updater signature check must run after tauri-action and before the release notes update');
+  }
+  if (releaseProblems.length) {
+    console.error('SMOKE FAIL release gate (token / signature):');
+    for (const problem of releaseProblems) console.error(` - ${problem}`);
+    process.exit(1);
+  }
+  console.log('SMOKE PASS release uses only GITHUB_TOKEN and verifies the updater signature');
+
   // A window that follows settings must follow the interface language too. The
   // image viewer used to listen for theme changes only and kept its old text.
   const windowsDir = path.resolve('frontend/src/windows');
