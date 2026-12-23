@@ -432,6 +432,51 @@ execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inh
 execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
 
 if (APP === 'CyberPaste') {
+  // Renderer isolation: the CSP must stay set and the opener must stay scoped.
+  // `csp: null` and `opener:default` both meant any compromised renderer could
+  // open any URL, so a regression back to either fails here instead of at the
+  // next security audit. The check reads the config it guards: an empty CSP or
+  // a missing capability file is a failure, not a pass.
+  const securityProblems = [];
+  const tauriConfig = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+  const csp = tauriConfig.app?.security?.csp;
+  if (typeof csp !== 'string' || !csp.trim()) {
+    securityProblems.push('src-tauri/tauri.conf.json app.security.csp is missing or empty');
+  } else {
+    if (!/default-src\s+'self'/.test(csp)) securityProblems.push('CSP has no default-src \'self\'');
+    if (!/script-src\s+'self'/.test(csp)) securityProblems.push('CSP has no script-src \'self\'');
+    if (/'unsafe-eval'/.test(csp)) securityProblems.push('CSP allows \'unsafe-eval\'');
+    if (!/asset:\s+http:\/\/asset\.localhost/.test(csp)) securityProblems.push('CSP does not allow the asset protocol for clip images');
+    if (!/connect-src[^;]*api\.github\.com/.test(csp)) securityProblems.push('CSP connect-src does not allow api.github.com for release notes');
+  }
+  if (!fs.existsSync('src-tauri/capabilities/default.json')) {
+    securityProblems.push('src-tauri/capabilities/default.json is missing');
+  } else {
+    const capability = JSON.parse(fs.readFileSync('src-tauri/capabilities/default.json', 'utf8'));
+    if (capability.windows?.includes('*')) securityProblems.push('capabilities/default.json grants all windows');
+    if ((capability.permissions ?? []).includes('opener:default')) {
+      securityProblems.push('capabilities/default.json still grants opener:default, which allows any URL');
+    }
+    const opener = (capability.permissions ?? []).find(
+      (permission) => permission && typeof permission === 'object' && permission.identifier === 'opener:allow-open-url',
+    );
+    if (!opener || !Array.isArray(opener.allow) || opener.allow.length === 0) {
+      securityProblems.push('capabilities/default.json has no scoped opener:allow-open-url permission');
+    } else {
+      for (const entry of opener.allow) {
+        if (typeof entry?.url !== 'string' || !entry.url.startsWith('https://')) {
+          securityProblems.push(`opener scope entry is not an https URL: ${JSON.stringify(entry)}`);
+        }
+      }
+    }
+  }
+  if (securityProblems.length) {
+    console.error('SMOKE FAIL CyberPaste renderer isolation (CSP / opener scope):');
+    for (const problem of securityProblems) console.error(` - ${problem}`);
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CSP is set and the opener is scoped to the app hosts');
+
   // A window that follows settings must follow the interface language too. The
   // image viewer used to listen for theme changes only and kept its old text.
   const windowsDir = path.resolve('frontend/src/windows');
