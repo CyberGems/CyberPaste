@@ -1,8 +1,14 @@
 {
   "identifier": "default",
-  "description": "Default capabilities for the main window",
+  "description": "Default capabilities for the six app windows. The opener scope covers only the hosts the app itself links to, so a compromised renderer cannot open arbitrary URLs.",
   "windows": [
-    "*"
+    "main",
+    "toast",
+    "image_viewer",
+    "tray_menu",
+    "about",
+    "settings",
+    "onboarding"
   ],
   "permissions": [
     "core:default",
@@ -13,11 +19,26 @@
     "core:window:allow-start-dragging",
     "core:app:default",
     "core:path:default",
-    "core:webview:allow-create-webview-window",
     "global-shortcut:default",
     "clipboard-x:default",
     "log:default",
-    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/CyberGems/CyberPaste/**"
+        },
+        {
+          "url": "https://github.com/CyberGems/CyberPaste"
+        },
+        {
+          "url": "https://cybergems.org/**"
+        },
+        {
+          "url": "https://cybergems.org"
+        }
+      ]
+    },
     "updater:default",
     "process:default",
     "notification:default",
@@ -31,14 +52,6 @@
     "core:window:allow-is-minimized",
     "core:window:allow-set-always-on-top",
     "core:window:allow-set-focus",
-    "core:window:allow-show",
-    {
-      "identifier": "opener:allow-open-url",
-      "allow": [
-        {
-          "url": "https://github.com/CyberGems/CyberPaste"
-        }
-      ]
-    }
+    "core:window:allow-show"
   ]
 }
