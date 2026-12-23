@@ -1062,7 +1062,7 @@ function TrayItem({
             ? 'text-destructive drop-shadow-[0_0_5px_rgba(239,68,68,0.5)] group-hover:text-destructive/80'
             : warning
               ? 'text-warning drop-shadow-[0_0_5px_rgba(245,158,11,0.5)] group-hover:text-warning'
-              : 'text-primary drop-shadow-[0_0_4px_rgba(var(--primary-rgb),0.32)]'
+              : 'text-muted-foreground group-focus-within:text-primary group-hover:text-primary'
         )}
       >
         {icon}
