@@ -150,7 +150,7 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         id: tauri_build
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
@@ -161,10 +161,25 @@ jobs:
           prerelease: false
           args: ${{ matrix.settings.args }}
 
+      - name: Verify the updater signature was published
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:RELEASE_TAG
+          $assets = @(gh release view $tag --json assets --jq '.assets[].name')
+          if ($LASTEXITCODE -ne 0) { throw "Could not list release assets for $tag." }
+          $signature = $assets | Where-Object { $_ -match '\.sig$' } | Select-Object -First 1
+          if (-not $signature) {
+            throw "No updater signature was published for $tag. The build was not signed, and the updater refuses an installer it cannot verify."
+          }
+          Write-Host "Updater signature present: $signature"
+
       - name: Publish checksums in release notes
         shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = $env:RELEASE_TAG
           $versionNum = $tag.TrimStart("v")
@@ -193,7 +208,7 @@ jobs:
         shell: pwsh
         env:
           VITE_CYBERPASTE_PORTABLE: "true"
-          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
         run: |
           $tag = $env:RELEASE_TAG
