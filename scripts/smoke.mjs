@@ -4,6 +4,10 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Release workflow hardening (SUITE-SECURITY.md section 6): pinned actions,
+// build provenance, SBOM and reusable-workflow pins must stay in place.
+execFileSync(process.execPath, ['scripts/check-release-workflow.mjs'], { stdio: 'inherit' });
+
 const APP = path.basename(process.cwd());
 // Shipped codes come from the app registry (see frontend/src/i18n/languages.json).
 const LANGUAGE_REGISTRY = JSON.parse(fs.readFileSync('frontend/src/i18n/languages.json', 'utf8'));
@@ -509,7 +513,7 @@ if (APP === 'CyberPaste') {
   if (releaseWorkflow.includes('GH_PAT')) {
     releaseProblems.push('the release workflow still references the long-lived GH_PAT secret');
   }
-  const buildIndex = releaseWorkflow.indexOf('- uses: tauri-apps/tauri-action@v0');
+  const buildIndex = releaseWorkflow.indexOf('- uses: tauri-apps/tauri-action@');
   const sigIndex = releaseWorkflow.indexOf('- name: Verify the updater signature was published');
   const checksumsIndex = releaseWorkflow.indexOf('- name: Publish checksums in release notes');
   if (sigIndex === -1) {
