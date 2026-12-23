@@ -12,7 +12,7 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use sqlx::{Row, SqlitePool};
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -4659,34 +4659,113 @@ pub fn get_data_dir_path() -> Result<String, String> {
     Ok(crate::get_data_dir().to_string_lossy().to_string())
 }
 
+/// Validate a user-configured editor before spawning it. The value comes
+/// from settings the renderer can write, so a compromised webview must not
+/// turn it into arbitrary executable launch: only an existing file with an
+/// executable extension is accepted, and never a shell, interpreter, or
+/// shortcut that would resolve to one.
+fn validate_editor_path(app_path: &str) -> Result<PathBuf, String> {
+    let trimmed = app_path.trim();
+    if trimmed.is_empty() {
+        return Err("No editor path configured".to_string());
+    }
+    let path = PathBuf::from(trimmed);
+    if path.is_dir() {
+        return Err(format!("Editor path is a directory: {}", trimmed));
+    }
+    if !path.is_file() {
+        return Err(format!("Editor not found: {}", trimmed));
+    }
+    let extension = path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(|ext| ext.to_ascii_lowercase())
+        .unwrap_or_default();
+    if extension != "exe" {
+        return Err(format!(
+            "Editor must be an executable file (.exe), got extension '.{}'",
+            extension
+        ));
+    }
+    Ok(path)
+}
+
+fn validate_open_target(file_path: &str) -> Result<PathBuf, String> {
+    let trimmed = file_path.trim();
+    if trimmed.is_empty() {
+        return Err("No file path provided".to_string());
+    }
+    let path = PathBuf::from(trimmed);
+    if !path.is_file() {
+        return Err(format!("File not found: {}", trimmed));
+    }
+    Ok(path)
+}
+
+/// Open a file through ShellExecuteW. This hands the path to the OS
+/// association handler with no intermediate shell, so metacharacters in the
+/// path cannot break out of quoting.
+#[cfg(target_os = "windows")]
+fn shell_open_file(path: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::w;
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+    let wide: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let result = unsafe {
+        ShellExecuteW(
+            None,
+            w!("open"),
+            windows::core::PCWSTR(wide.as_ptr()),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        )
+    };
+    if result.0 as isize > 32 {
+        Ok(())
+    } else {
+        Err(format!(
+            "ShellExecute failed for {} (code {:?})",
+            path.display(),
+            result.0
+        ))
+    }
+}
+
 #[tauri::command]
 pub fn open_with(app_path: String, file_path: String) -> Result<(), String> {
+    crate::app_lock::require_unlocked()?;
     log::info!(
         "open_with called: editor='{}', file='{}'",
         app_path,
         file_path
     );
+    let target = validate_open_target(&file_path)?;
     #[cfg(target_os = "windows")]
     {
-        use std::process::Command;
         if app_path.trim().is_empty() {
-            Command::new("cmd")
-                .args(["/C", "start", "", &file_path])
+            shell_open_file(&target)?;
+        } else {
+            let editor = validate_editor_path(&app_path)?;
+            std::process::Command::new(&editor)
+                .arg(&target)
                 .spawn()
                 .map_err(|e| {
-                    log::error!("Failed to open file with default viewer: {}", e);
+                    log::error!("Failed to spawn editor: {}", e);
                     e.to_string()
                 })?;
-        } else {
-            Command::new(app_path).arg(file_path).spawn().map_err(|e| {
-                log::error!("Failed to spawn editor: {}", e);
-                e.to_string()
-            })?;
         }
         Ok(())
     }
     #[cfg(not(target_os = "windows"))]
     {
+        let _ = target;
         Err("Not supported on this OS".to_string())
     }
 }
@@ -6837,19 +6916,55 @@ pub fn open_text_in_system_viewer(text: String) -> Result<(), String> {
 
     #[cfg(target_os = "windows")]
     {
-        use std::process::Command;
-        Command::new("cmd")
-            .args(["/C", "start", "", &temp_file_path.to_string_lossy()])
-            .spawn()
-            .map_err(|e| {
-                log::error!("Failed to open temp text file with default viewer: {}", e);
-                e.to_string()
-            })?;
+        shell_open_file(&temp_file_path).map_err(|e| {
+            log::error!("Failed to open temp text file with default viewer: {}", e);
+            e
+        })?;
         Ok(())
     }
     #[cfg(not(target_os = "windows"))]
     {
         Err("Not supported on this OS".to_string())
+    }
+}
+
+#[cfg(test)]
+mod open_with_validation_tests {
+    use super::*;
+
+    fn temp_file(suffix: &str, contents: &[u8]) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "cyberpaste-open-with-{}-{}",
+            std::process::id(),
+            suffix
+        ));
+        std::fs::write(&path, contents).unwrap();
+        path
+    }
+
+    #[test]
+    fn editor_path_accepts_existing_executable() {
+        let path = temp_file("editor.exe", b"stub");
+        assert_eq!(validate_editor_path(&path.to_string_lossy()).unwrap(), path);
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn editor_path_rejects_missing_and_non_executable() {
+        assert!(validate_editor_path("").is_err());
+        assert!(validate_editor_path("C:\\missing\\editor.exe").is_err());
+        let script = temp_file("editor.bat", b"@echo off");
+        assert!(validate_editor_path(&script.to_string_lossy()).is_err());
+        std::fs::remove_file(&script).unwrap();
+    }
+
+    #[test]
+    fn open_target_requires_an_existing_file() {
+        assert!(validate_open_target("").is_err());
+        assert!(validate_open_target("C:\\missing\\clip.png").is_err());
+        let path = temp_file("target.png", b"stub");
+        assert_eq!(validate_open_target(&path.to_string_lossy()).unwrap(), path);
+        std::fs::remove_file(&path).unwrap();
     }
 }
 
