@@ -454,6 +454,28 @@ if (APP === 'CyberPaste') {
   } else {
     const capability = JSON.parse(fs.readFileSync('src-tauri/capabilities/default.json', 'utf8'));
     if (capability.windows?.includes('*')) securityProblems.push('capabilities/default.json grants all windows');
+    // Every window label the Rust side can create must be named here. A label
+    // missing from the capability gets no permissions, so its renderer never
+    // mounts: the onboarding window failed exactly that way.
+    const rustSources = ['src-tauri/src/lib.rs', 'src-tauri/src/commands.rs', 'src-tauri/src/onboarding.rs'];
+    const createdLabels = new Set();
+    for (const source of rustSources) {
+      const text = fs.readFileSync(source, 'utf8');
+      for (const match of text.matchAll(/WebviewWindowBuilder::new\(\s*(?:&app|app),?\s*"(\w+)"/g)) {
+        createdLabels.add(match[1]);
+      }
+      for (const match of text.matchAll(/let window_label = "(\w+)"/g)) createdLabels.add(match[1]);
+    }
+    for (const label of (tauriConfig.app?.windows ?? []).map((window) => window.label)) {
+      if (label && !capability.windows?.includes(label)) {
+        securityProblems.push(`capabilities/default.json does not name the "${label}" window from tauri.conf.json`);
+      }
+    }
+    for (const label of createdLabels) {
+      if (!capability.windows?.includes(label)) {
+        securityProblems.push(`capabilities/default.json does not name the "${label}" window created in Rust`);
+      }
+    }
     if ((capability.permissions ?? []).includes('opener:default')) {
       securityProblems.push('capabilities/default.json still grants opener:default, which allows any URL');
     }
