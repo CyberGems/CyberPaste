@@ -4,8 +4,8 @@
   ],
   "catalogs": [
     {
-      "path": "frontend/src/data/suiteApps.ts",
-      "pattern": "\\bslug\\s*:\\s*['\"](cyber[a-z0-9-]+)['\"]"
+      "path": "frontend/src/data/suite.json",
+      "pattern": "\"slug\"\\s*:\\s*\"(cyber[a-z0-9-]+)\""
     }
   ],
   "exclude": [

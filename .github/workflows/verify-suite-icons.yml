@@ -7,6 +7,7 @@ on:
       - '.github/about-icons.json'
       - '.github/workflows/release.yml'
       - '.github/workflows/verify-suite-icons.yml'
+      - 'frontend/src/data/suite.json'
       - 'frontend/src/data/suiteApps.ts'
       - 'frontend/public/suite/**'
   pull_request:
