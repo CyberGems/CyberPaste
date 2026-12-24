@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Diamond,
   Heart,
   Star,
   HelpCircle,
@@ -35,7 +36,7 @@ import Tooltip from '../components/Tooltip';
 import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
 import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 import type { Settings as AppSettings } from '../types';
-import { RECOMMENDED_SUITE_APPS, suiteShortKey } from '../data/suiteApps';
+import { RECOMMENDED_SUITE_APPS, suiteShortKey, type SuiteApp } from '../data/suiteApps';
 
 /** Resolve the effective palette class for the tray menu (mirrors useTheme). */
 function trayThemeClass(theme: string | undefined): 'cyberpaste' | 'dark' | 'light' {
@@ -899,9 +900,7 @@ export function TrayMenuWindow() {
                   <TrayItem
                     key={app.slug}
                     compact
-                    icon={
-                      <img src={app.icon} alt="" className="h-4 w-4 rounded-[4px] object-contain" />
-                    }
+                    icon={<SuiteAppIcon app={app} />}
                     label={app.name}
                     description={t(suiteShortKey(app.slug))}
                     onClick={() => hideThenOpen(app.site)}
@@ -935,6 +934,21 @@ export function TrayMenuWindow() {
         </div>
       </div>
     </div>
+  );
+}
+
+function SuiteAppIcon({ app }: { app: SuiteApp }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <Diamond size={14} strokeWidth={1.75} aria-hidden="true" />;
+  }
+  return (
+    <img
+      src={app.icon}
+      alt=""
+      className="h-4 w-4 rounded-[4px] object-contain"
+      onError={() => setFailed(true)}
+    />
   );
 }
 
