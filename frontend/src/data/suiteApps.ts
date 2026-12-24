@@ -1,3 +1,5 @@
+import suiteManifest from './suite.json';
+
 export interface SuiteApp {
   slug: string;
   name: string;
@@ -5,73 +7,29 @@ export interface SuiteApp {
   icon: string;
 }
 
-// Local catalog, adapted from CyberNotes' CyberGems suite recommendations.
-// Keeping it in the bundle avoids network requests while rendering About/tray.
-// The blurbs are not here: they live in the translation catalog under
-// `suite.<slug>.short` and `suite.<slug>.tagline`, so every shipped language
-// gets the same copy instead of an English/Spanish pair.
-export const SUITE_APPS: SuiteApp[] = [
-  {
-    slug: 'cyberclock',
-    name: 'CyberClock',
-    site: 'https://cybergems.org/apps/cyberclock/',
-    icon: '/suite/cyberclock.png',
-  },
-  {
-    slug: 'cyberfeeds',
-    name: 'CyberFeeds',
-    site: 'https://cybergems.org/apps/cyberfeeds/',
-    icon: '/suite/cyberfeeds.png',
-  },
-  {
-    slug: 'cyberlauncher',
-    name: 'CyberLauncher',
-    site: 'https://cybergems.org/apps/cyberlauncher/',
-    icon: '/suite/cyberlauncher.png',
-  },
-  {
-    slug: 'cybermanager',
-    name: 'CyberManager',
-    site: 'https://cybergems.org/apps/cybermanager/',
-    icon: '/suite/cybermanager.png',
-  },
-  {
-    slug: 'cybernotes',
-    name: 'CyberNotes',
-    site: 'https://cybergems.org/apps/cybernotes/',
-    icon: '/suite/cybernotes.png',
-  },
-  {
-    slug: 'cyberpaste',
-    name: 'CyberPaste',
-    site: 'https://cybergems.org/apps/cyberpaste/',
-    icon: '/suite/cyberpaste.png',
-  },
-  {
-    slug: 'cybersnap',
-    name: 'CyberSnap',
-    site: 'https://cybergems.org/apps/cybersnap/',
-    icon: '/suite/cybersnap.png',
-  },
-  {
-    slug: 'cybertray',
-    name: 'CyberTray',
-    site: 'https://cybergems.org/apps/cybertray/',
-    icon: '/suite/cybertray.png',
-  },
-  {
-    slug: 'cyberviewer',
-    name: 'CyberViewer',
-    site: 'https://cybergems.org/apps/cyberviewer/',
-    icon: '/suite/cyberviewer.png',
-  },
-  {
-    slug: 'cyberwall',
-    name: 'CyberWall',
-    site: 'https://cybergems.org/apps/cyberwall/',
-    icon: '/suite/cyberwall.png',
-  },
-];
+interface SuiteManifestApp {
+  slug: string;
+  name: string;
+  site: string;
+}
+
+interface SuiteManifest {
+  apps: SuiteManifestApp[];
+}
+
+// Local catalog derived from the canonical suite.json manifest (kept in sync
+// with CyberLauncher/public/assets/suite/suite.json). Keeping it in the bundle
+// avoids network requests while rendering About/tray. The blurbs are not
+// here: they live in the translation catalog under `suite.<slug>.short` and
+// `suite.<slug>.tagline`, so every shipped language gets the same copy
+// instead of an English/Spanish pair. Only slug, name and site come from the
+// manifest; the icon path is derived from the slug.
+export const SUITE_APPS: SuiteApp[] = (suiteManifest as SuiteManifest).apps.map((app) => ({
+  slug: app.slug,
+  name: app.name,
+  site: app.site,
+  icon: `/suite/${app.slug}.png`,
+}));
 
 export const RECOMMENDED_SUITE_APPS = SUITE_APPS.filter((app) => app.slug !== 'cyberpaste');
 
