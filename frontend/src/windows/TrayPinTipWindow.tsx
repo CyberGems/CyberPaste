@@ -14,6 +14,40 @@ type TaskbarEdge = 'bottom' | 'top' | 'left' | 'right';
 const CARD_WIDTH = 340;
 const SHADOW_PAD = 20;
 const TAIL = 10;
+const DEFAULT_PRIMARY_FILL = '#0e7490';
+
+function withReadableWhiteText(r: number, g: number, b: number): string {
+  const linearize = (channel: number) => {
+    const v = channel / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  for (let step = 100; step >= 0; step -= 1) {
+    const cr = Math.round((r * step) / 100);
+    const cg = Math.round((g * step) / 100);
+    const cb = Math.round((b * step) / 100);
+    const luminance = 0.2126 * linearize(cr) + 0.7152 * linearize(cg) + 0.0722 * linearize(cb);
+    if (1.05 / (luminance + 0.05) >= 4.5) {
+      return `#${[cr, cg, cb].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+    }
+  }
+  return '#000000';
+}
+
+function readPrimaryFill(): string {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--primary-rgb').trim();
+  if (!raw) return DEFAULT_PRIMARY_FILL;
+  const parts = raw
+    .split(/[\s,]+/)
+    .map((part) => Number(part))
+    .filter((n) => Number.isFinite(n));
+  if (parts.length < 3) return DEFAULT_PRIMARY_FILL;
+  const [r, g, b] = parts;
+  return withReadableWhiteText(
+    Math.min(255, Math.max(0, r)),
+    Math.min(255, Math.max(0, g)),
+    Math.min(255, Math.max(0, b))
+  );
+}
 
 function parseEdge(value: string | undefined): TaskbarEdge {
   if (value === 'top' || value === 'left' || value === 'right' || value === 'bottom') {
@@ -32,9 +66,17 @@ export function TrayPinTipWindow() {
   const dontShowAgainRef = useRef(true);
   const closingRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [primaryFill, setPrimaryFill] = useState(DEFAULT_PRIMARY_FILL);
 
-  useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
+  const effectiveTheme = useTheme(settings?.theme ?? 'cyberpaste', settings?.tint);
   useLanguage(settings?.language);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setPrimaryFill(readPrimaryFill());
+    });
+    return () => cancelAnimationFrame(id);
+  }, [effectiveTheme, settings?.theme, settings?.tint]);
 
   useEffect(() => {
     dontShowAgainRef.current = dontShowAgain;
@@ -172,9 +214,14 @@ export function TrayPinTipWindow() {
             />
             <span
               aria-hidden="true"
+              style={
+                dontShowAgain
+                  ? { backgroundColor: primaryFill, borderColor: primaryFill, color: '#ffffff' }
+                  : undefined
+              }
               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background ${
                 dontShowAgain
-                  ? 'border-primary bg-primary text-primary-foreground'
+                  ? ''
                   : 'border-muted-foreground/50 bg-background group-hover:border-primary/70'
               }`}
             >
@@ -199,7 +246,8 @@ export function TrayPinTipWindow() {
             <button
               type="button"
               onClick={openSettings}
-              className="rounded-md bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90"
+              style={{ backgroundColor: primaryFill, borderColor: primaryFill, color: '#ffffff' }}
+              className="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-opacity hover:opacity-90"
             >
               {t('trayPinTip.openWindowsSettings')}
             </button>
