@@ -597,13 +597,13 @@ export function TrayMenuWindow() {
                 runAction('about');
               }}
               aria-label={t('tray.about', {})}
-              className="group flex w-full select-none items-center justify-center gap-1.5 px-3 pb-2.5 pt-3.5 text-[12px] font-medium tracking-wide text-muted-foreground"
+              className="group flex w-full select-none items-center justify-center gap-[7px] px-3.5 pb-2 pt-3 text-[12px] font-medium tracking-wide"
             >
-              <span className="flex items-center gap-1.5 opacity-60 transition-opacity duration-150 group-hover:opacity-100">
-                <BrandIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-out group-hover:scale-105" />
-                <span className="inline-flex items-baseline gap-1">
+              <span className="flex items-center gap-[7px] opacity-60 transition-opacity duration-150 group-hover:opacity-100">
+                <BrandIcon className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                <span className="inline-flex items-baseline gap-[5px]">
                   <BrandWordmark className="text-[12px]" />
-                  <span className="text-[11px] tracking-wide text-muted-foreground">
+                  <span className="text-[11px] font-medium text-muted-foreground">
                     v{state?.version ?? '…'}
                   </span>
                 </span>
