@@ -167,7 +167,7 @@ Estado de la redacción por idioma: todos los idiomas cubren todas las claves y 
 2. Ejecuta el instalador o el ejecutable portable
 3. Inicia CyberPaste. No necesitas ningún otro requisito: **no** necesitas Node.js ni Rust
 
-> El instalador NSIS pregunta el idioma al iniciarse: inglés, español, alemán, francés, italiano o portugués de Brasil. Esa elección afecta solo al instalador; el idioma de la app se ajusta en la guía de bienvenida o en Configuración. El instalador también ofrece la opción **Iniciar con Windows**, desmarcada por defecto; puedes cambiarla más adelante en Configuración.
+> El instalador NSIS pregunta el idioma al iniciarse: inglés, español, alemán, francés, italiano o portugués de Brasil. Esa elección afecta solo al instalador; el idioma de la app se ajusta en la configuración rápida o en Configuración. El instalador también ofrece la opción **Iniciar con Windows**, desmarcada por defecto; puedes cambiarla más adelante en Configuración.
 
 > **WinGet:** se tiene previsto darle soporte, pero `CyberGems.CyberPaste` aún no se ha publicado en la fuente comunitaria oficial de WinGet. El comando `winget install CyberGems.CyberPaste` aún no está disponible.
 
@@ -206,17 +206,17 @@ Puedes verificar el archivo de forma independiente: compara el SHA con el releas
 
 ### Primer inicio
 
-Un perfil nuevo abre una guía de bienvenida de tres pasos. Los perfiles existentes abren su historial como siempre.
+Un perfil nuevo abre la configuración rápida de tres pasos. Los perfiles existentes abren su historial como siempre.
 
 1. **Bienvenida:** elige el idioma de la aplicación y de los clips de ejemplo, y selecciona un tema y un acento. Los cambios se aplican al instante.
 2. **Vista y clips de ejemplo:** elige COMPACT o Completa con los esquemas y decide si quieres incluir cinco clips de ejemplo. Los ejemplos están activados por defecto.
 3. **Listo:** consulta el atajo global y prueba a copiar la frase de práctica.
 
-![Guía de bienvenida: esquemas de las vistas y clips de ejemplo](./docs/screenshots/onboarding-appearance-es.png)
+![Configuración rápida: esquemas de las vistas y clips de ejemplo](./docs/screenshots/onboarding-appearance-es.png)
 
-La captura comienza al terminar, omitir o cerrar la guía de bienvenida y la ventana del portapapeles se abre sin fijar. Omitir o cerrar guarda igualmente el idioma, el tema y la vista que ya hayas elegido; los clips de ejemplo solo se añaden al pulsar **Empezar** con la opción marcada.
+La captura comienza al terminar, omitir o cerrar la configuración rápida y la ventana del portapapeles se abre sin fijar. Omitir o cerrar guarda igualmente el idioma, el tema y la vista que ya hayas elegido; los clips de ejemplo solo se añaden al pulsar **Empezar** con la opción marcada.
 
-Para volver a verla, usa **Configuración → General → Guía de bienvenida → Mostrar guía**. Reabrir la guía conserva tu historial y no vuelve a añadir ejemplos. Consulta los tres pasos en la [guía de inicio ilustrada](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use-es#primer-inicio).
+Para volver a verla, usa **Configuración → General → Configuración rápida → Mostrar configuración rápida**. Reabrir la configuración rápida conserva tu historial y no vuelve a añadir ejemplos. Consulta los tres pasos en la [guía de inicio ilustrada](https://github.com/CyberGems/CyberPaste/wiki/How-Do-You-Use-es#primer-inicio).
 
 ### Uso cotidiano
 

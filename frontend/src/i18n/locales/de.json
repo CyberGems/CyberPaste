@@ -1223,7 +1223,7 @@
     "copyExample": "Kopieren testen",
     "copied": "Kopiert",
     "practiceHint": "Dies kopiert einen Beispielsatz in die Zwischenablage.",
-    "copiedHint": "Bereit zum Einfügen. Die Erfassung beginnt, wenn du diese Begrüßung abschließt.",
+    "copiedHint": "Bereit zum Einfügen. Die Erfassung beginnt, wenn du diese Schnelleinrichtung abschließt.",
     "copiedReplayHint": "Bereit zum Einfügen in eine andere App.",
     "copyError": "Der Beispielsatz konnte nicht kopiert werden. Bitte erneut versuchen.",
     "samplesTitle": "Fünf Beispiel-Clips hinzufügen",
@@ -1237,11 +1237,11 @@
     "next": "Weiter",
     "saving": "Speichern…",
     "getStarted": "Loslegen",
-    "closeHint": "Begrüßung schließen",
-    "reopenTitle": "Willkommensleitfaden",
-    "reopenDesc": "Öffne die Begrüßung erneut, um Sprache, Design und Ansicht anzupassen.",
-    "reopen": "Leitfaden anzeigen",
-    "openError": "Der Willkommensleitfaden konnte nicht geöffnet werden."
+    "closeHint": "Schnelleinrichtung schließen",
+    "reopenTitle": "Schnelleinrichtung",
+    "reopenDesc": "Öffne die Schnelleinrichtung erneut, um Sprache, Design und Ansicht anzupassen.",
+    "reopen": "Schnelleinrichtung anzeigen",
+    "openError": "Die Schnelleinrichtung konnte nicht geöffnet werden."
   },
   "githubStar": {
     "idle": "Auf GitHub mit Stern markieren",

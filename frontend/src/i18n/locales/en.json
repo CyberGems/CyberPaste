@@ -1223,7 +1223,7 @@
     "copyExample": "Try copying",
     "copied": "Copied",
     "practiceHint": "This copies a sample phrase to your clipboard.",
-    "copiedHint": "Ready to paste. Capture begins when you finish this welcome.",
+    "copiedHint": "Ready to paste. Capture begins when you finish this quick setup.",
     "copiedReplayHint": "Ready to paste into another app.",
     "copyError": "Could not copy the practice phrase. Please try again.",
     "samplesTitle": "Include five sample clips",
@@ -1237,11 +1237,11 @@
     "next": "Next",
     "saving": "Saving…",
     "getStarted": "Get started",
-    "closeHint": "Close welcome",
-    "reopenTitle": "Welcome guide",
-    "reopenDesc": "Revisit the welcome to adjust your language, theme and view.",
-    "reopen": "Show welcome guide",
-    "openError": "Could not open the welcome guide."
+    "closeHint": "Close quick setup",
+    "reopenTitle": "Quick setup",
+    "reopenDesc": "Reopen the quick setup to adjust your language, theme and view.",
+    "reopen": "Show quick setup",
+    "openError": "Could not open the quick setup."
   },
   "githubStar": {
     "idle": "Star on GitHub",

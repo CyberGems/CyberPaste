@@ -1248,7 +1248,7 @@
     "copyExample": "Essayer la copie",
     "copied": "Copié",
     "practiceHint": "Copie une phrase d'exemple dans le presse-papiers.",
-    "copiedHint": "Prêt à coller. La capture commence lorsque vous terminez cet accueil.",
+    "copiedHint": "Prêt à coller. La capture commence lorsque vous terminez cette configuration rapide.",
     "copiedReplayHint": "Prêt à coller dans une autre application.",
     "copyError": "Impossible de copier la phrase d'exemple. Veuillez réessayer.",
     "samplesTitle": "Inclure cinq clips d'exemple",
@@ -1262,11 +1262,11 @@
     "next": "Suivant",
     "saving": "Enregistrement…",
     "getStarted": "Commencer",
-    "closeHint": "Fermer l'accueil",
-    "reopenTitle": "Guide de bienvenue",
-    "reopenDesc": "Revenez à l'accueil pour ajuster votre langue, votre thème et votre vue.",
-    "reopen": "Afficher le guide",
-    "openError": "Impossible d'ouvrir le guide de bienvenue."
+    "closeHint": "Fermer la configuration rapide",
+    "reopenTitle": "Configuration rapide",
+    "reopenDesc": "Rouvrez la configuration rapide pour ajuster votre langue, votre thème et votre vue.",
+    "reopen": "Afficher la configuration rapide",
+    "openError": "Impossible d'ouvrir la configuration rapide."
   },
   "githubStar": {
     "idle": "Ajouter une étoile sur GitHub",
