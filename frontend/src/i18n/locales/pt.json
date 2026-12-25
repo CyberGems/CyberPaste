@@ -1248,7 +1248,7 @@
     "copyExample": "Testar cópia",
     "copied": "Copiado",
     "practiceHint": "Isto copia uma frase de exemplo para a área de transferência.",
-    "copiedHint": "Pronto para colar. A captura começa quando você concluir estas boas-vindas.",
+    "copiedHint": "Pronto para colar. A captura começa quando você concluir esta configuração rápida.",
     "copiedReplayHint": "Pronto para colar em outro aplicativo.",
     "copyError": "Não foi possível copiar a frase de prática. Tente novamente.",
     "samplesTitle": "Incluir cinco clipes de exemplo",
@@ -1262,11 +1262,11 @@
     "next": "Avançar",
     "saving": "Salvando…",
     "getStarted": "Começar",
-    "closeHint": "Fechar boas-vindas",
-    "reopenTitle": "Guia de boas-vindas",
-    "reopenDesc": "Reveja as boas-vindas para ajustar idioma, tema e visualização.",
-    "reopen": "Mostrar guia",
-    "openError": "Não foi possível abrir as boas-vindas."
+    "closeHint": "Fechar configuração rápida",
+    "reopenTitle": "Configuração rápida",
+    "reopenDesc": "Reabra a configuração rápida para ajustar idioma, tema e visualização.",
+    "reopen": "Mostrar configuração rápida",
+    "openError": "Não foi possível abrir a configuração rápida."
   },
   "githubStar": {
     "idle": "Adicionar uma estrela no GitHub",

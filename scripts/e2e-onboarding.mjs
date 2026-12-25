@@ -11,7 +11,7 @@
 //     error and a working Retry;
 //   - Skip, Esc, close button and native close all persist completion with no
 //     sample clips; a relaunch does not reopen onboarding;
-//   - Settings > General > Welcome guide reopens onboarding with current values
+//   - Settings > General > Quick setup reopens onboarding with current values
 //     and closing it leaves clips and settings untouched.
 //
 // Usage: node scripts/e2e-onboarding.mjs [--keep-profile]
@@ -670,11 +670,11 @@ async function scenarioFinishAndReplay() {
     await waitFor(
       () =>
         settings.evaluate(
-          `[...document.querySelectorAll('button')].some((b) => (b.textContent || '').includes('Show welcome guide'))`
+          `[...document.querySelectorAll('button')].some((b) => (b.textContent || '').includes('Show quick setup'))`
         ),
-      'the Settings Welcome guide row'
+      'the Settings quick setup row'
     );
-    await clickText(settings, 'button', 'Show welcome guide');
+    await clickText(settings, 'button', 'Show quick setup');
     const replay = await attachOnboarding();
     await waitForShell(replay);
     const replayStart = await replay.evaluate(`(() => ({

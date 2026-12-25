@@ -1248,7 +1248,7 @@
     "copyExample": "Prova a copiare",
     "copied": "Copiato",
     "practiceHint": "Questo copia una frase di esempio negli appunti.",
-    "copiedHint": "Pronto per incollare. La cattura inizia quando concludi questo benvenuto.",
+    "copiedHint": "Pronto per incollare. La cattura inizia quando concludi questa configurazione rapida.",
     "copiedReplayHint": "Pronto per incollare in un'altra app.",
     "copyError": "Impossibile copiare la frase di esempio. Riprova.",
     "samplesTitle": "Includi cinque clip di esempio",
@@ -1262,11 +1262,11 @@
     "next": "Avanti",
     "saving": "Salvataggio…",
     "getStarted": "Inizia",
-    "closeHint": "Chiudi il benvenuto",
-    "reopenTitle": "Guida di benvenuto",
-    "reopenDesc": "Rivedi il benvenuto per modificare lingua, tema e vista.",
-    "reopen": "Mostra guida",
-    "openError": "Impossibile aprire la guida di benvenuto."
+    "closeHint": "Chiudi configurazione rapida",
+    "reopenTitle": "Configurazione rapida",
+    "reopenDesc": "Riapri la configurazione rapida per modificare lingua, tema e vista.",
+    "reopen": "Mostra configurazione rapida",
+    "openError": "Impossibile aprire la configurazione rapida."
   },
   "githubStar": {
     "idle": "Aggiungi una stella su GitHub",
