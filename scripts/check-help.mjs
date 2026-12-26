@@ -44,7 +44,16 @@ fragments('frontend/src/windows/AboutWindow.tsx', [
   'await copyDiagnosticInfo(t, settings, appVersion)',
   "t('settings.aboutDiagnosticTooltip')",
   'openUrl(ISSUES_URL)',
+  '<Gem size={15} strokeWidth={1.5} />',
+  `<Tooltip label={t('settings.aboutWebsiteTooltip')} placement="top">`,
 ]);
+const aboutSource = read('frontend/src/windows/AboutWindow.tsx');
+if (aboutSource.includes("title={t('settings.aboutWebsiteTooltip')}")) {
+  fail('AboutWindow.tsx still uses a native title tooltip for the CyberGems footer branding');
+}
+if ((aboutSource.match(/openUrl\(WEBSITE_URL\)/g) ?? []).length < 2) {
+  fail('AboutWindow.tsx footer must link to the CyberGems website from both branding and gem icon');
+}
 
 const tray = read('frontend/src/windows/TrayMenuWindow.tsx');
 for (const fragment of [
@@ -290,6 +299,9 @@ fragments('scripts/lib/help-e2e.mjs', [
   'menuHeightBefore',
   'portalToBody',
   'common.keyboardShortcuts',
+  'async function checkTrayLeftSide(',
+  'await checkTrayLeftSide(session, port)',
+  'slot must sit left of the card',
 ]);
 
 const rustCommands = read('src-tauri/src/commands.rs');

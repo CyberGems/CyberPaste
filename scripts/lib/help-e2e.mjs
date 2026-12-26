@@ -413,11 +413,11 @@ async function openMoreHelp(session, tag = 'More Help') {
   return menuHeightBefore;
 }
 
-async function openTrayHelp(main, port) {
+async function showTray(main, port, anchorRatio) {
   const anchor = await main.evaluate(`(() => {
     const dpr = window.devicePixelRatio || 1;
     return {
-      x: Math.round(window.screen.availWidth * 0.25 * dpr),
+      x: Math.round(window.screen.availWidth * ${anchorRatio} * dpr),
       y: Math.round(window.screen.availHeight * 0.45 * dpr),
     };
   })()`);
@@ -456,6 +456,11 @@ async function openTrayHelp(main, port) {
       })()`),
     'Tray menu stage reveal'
   );
+  return tray;
+}
+
+async function openTrayHelp(main, port) {
+  const tray = await showTray(main, port, 0.25);
   let opened = false;
   for (let attempt = 0; attempt < 30 && !opened; attempt += 1) {
     await tray.evaluate(
@@ -475,6 +480,114 @@ async function openTrayHelp(main, port) {
   // The flyout fades/scales in over 150 ms; measure after it settles.
   await delay(260);
   return tray;
+}
+
+async function checkTrayLeftSide(main, port) {
+  await setState(main, { language: 'en', theme: 'cyberpaste', show_app_recommendations: true });
+  await waitState(main, 'en', 'cyberpaste', true);
+  const tray = await showTray(main, port, 0.85);
+  try {
+    await delay(300);
+    const layout = await tray.evaluate(`(() => {
+      const card = document.querySelector('[data-flyout-trigger="help"]')?.closest('[role="menu"]');
+      const slot = card?.nextElementSibling;
+      if (!card || !slot) return null;
+      const cardRect = card.getBoundingClientRect();
+      const slotRect = slot.getBoundingClientRect();
+      return {
+        cardLeft: cardRect.left,
+        slotRight: slotRect.right,
+        slotWidth: slotRect.width,
+      };
+    })()`);
+    assert(layout, 'left-side tray layout was not found');
+    assert(
+      layout.slotRight <= layout.cardLeft + 0.5,
+      `tray flyout slot must sit left of the card: ${JSON.stringify(layout)}`
+    );
+    assert(
+      Math.abs(layout.slotWidth - 360) <= 1,
+      `left-side tray flyout slot width is ${layout.slotWidth}, expected 360`
+    );
+
+    const checks = [
+      ['help', 360, 'Tray Help'],
+      ['pauseNotifications', 268, 'Tray Pause notifications'],
+      ['suite', 268, 'Tray Suite'],
+    ];
+    for (const [id, expectedWidth, label] of checks) {
+      const present = await tray.evaluate(
+        `!!document.querySelector('[data-flyout-trigger="${id}"]')`
+      );
+      if (!present) {
+        if (id === 'suite') continue;
+        assert(false, `${label} trigger is missing on the left side`);
+      }
+      await tray.evaluate(`(() => {
+        const trigger = document.querySelector('[data-flyout-trigger="${id}"]');
+        if (trigger && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
+        return !!trigger;
+      })()`);
+      await waitFor(
+        () =>
+          tray.evaluate(`(() => {
+            const trigger = document.querySelector('[data-flyout-trigger="${id}"]');
+            const card = document.querySelector('[data-flyout-trigger="help"]')?.closest('[role="menu"]');
+            const slot = card?.nextElementSibling;
+            const active = slot?.querySelector('[role="menu"][aria-hidden="false"]');
+            return trigger?.getAttribute('aria-expanded') === 'true' && !!active;
+          })()`),
+        `${label} left-side flyout`
+      );
+      await delay(260);
+      const info = await tray.evaluate(`(() => {
+        const card = document.querySelector('[data-flyout-trigger="help"]')?.closest('[role="menu"]');
+        const slot = card?.nextElementSibling;
+        const panel = slot?.querySelector('[role="menu"][aria-hidden="false"]');
+        if (!card || !slot || !panel) return null;
+        const cardRect = card.getBoundingClientRect();
+        const slotRect = slot.getBoundingClientRect();
+        const panelRect = panel.getBoundingClientRect();
+        return {
+          cardLeft: cardRect.left,
+          slotLeft: slotRect.left,
+          slotRight: slotRect.right,
+          panelLeft: panelRect.left,
+          panelRight: panelRect.right,
+          panelWidth: panelRect.width,
+          gap: cardRect.left - panelRect.right,
+          viewportOk:
+            panelRect.left >= -0.5 &&
+            panelRect.top >= -0.5 &&
+            panelRect.right <= window.innerWidth + 0.5 &&
+            panelRect.bottom <= window.innerHeight + 0.5,
+        };
+      })()`);
+      assert(info, `${label} left-side flyout could not be measured`);
+      assert(
+        Math.abs(info.panelWidth - expectedWidth) <= 0.6,
+        `${label} left-side width is ${info.panelWidth}, expected ${expectedWidth}`
+      );
+      assert(
+        info.panelRight <= info.slotRight + 0.5 && info.panelRight >= info.slotRight - 0.5,
+        `${label} left-side flyout must stay anchored to the card-adjacent slot edge: ${JSON.stringify(info)}`
+      );
+      assert(
+        Math.abs(info.gap - 4) <= 0.6,
+        `${label} left-side gap to the card is ${info.gap}, expected 4`
+      );
+      assert(
+        info.panelLeft >= info.slotLeft - 0.5,
+        `${label} left-side flyout leaves its slot on the left: ${JSON.stringify(info)}`
+      );
+      assert(info.viewportOk, `${label} left-side flyout leaves the viewport`);
+    }
+  } finally {
+    await main
+      .evaluate(`window.__TAURI_INTERNALS__.invoke('hide_tray_menu')`)
+      .catch(() => {});
+    tray.close();
+  }
 }
 
 export async function checkHelpMenus({ session, port, root }) {
@@ -546,4 +659,6 @@ export async function checkHelpMenus({ session, port, root }) {
       }
     }
   }
+
+  await checkTrayLeftSide(session, port);
 }
