@@ -314,6 +314,16 @@ if (APP === 'CyberPaste') {
     problems.push('narrow titlebars must keep hiding only the secondary actions');
   }
   const settingsPanelSource = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
+  const tabOrderStart = settingsPanelSource.indexOf('const TAB_ORDER: Tab[] = [');
+  const tabOrderEnd =
+    tabOrderStart < 0 ? -1 : settingsPanelSource.indexOf('];', tabOrderStart);
+  const tabOrder =
+    tabOrderStart < 0 || tabOrderEnd < 0
+      ? []
+      : Array.from(
+          settingsPanelSource.slice(tabOrderStart, tabOrderEnd).matchAll(/'([a-z]+)'/g),
+          (m) => m[1]
+        );
   for (const tab of [
     'general',
     'clipboard',
@@ -326,14 +336,18 @@ if (APP === 'CyberPaste') {
     'notifications',
     'maintenance',
   ]) {
+    const component = tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab';
     if (
-      !settingsPanelSource.includes(`aria-controls="settings-panel-${tab}"`) ||
-      !settingsPanelSource.includes(`tab="${tab}"`)
+      !tabOrder.includes(tab) ||
+      !settingsPanelSource.includes(`${tab}: ${component},`) ||
+      !fs.existsSync(`frontend/src/components/settings/${component}.tsx`)
     ) {
-      problems.push(`settings tab ${tab} must control its own tabpanel`);
+      problems.push(`settings tab ${tab} must have its own component and tabpanel`);
     }
   }
   if (
+    !settingsPanelSource.includes('aria-controls={`settings-panel-${tab}`}') ||
+    !settingsPanelSource.includes('<SettingsTabPanel tab={tab}') ||
     !settingsPanelSource.includes('role="tabpanel"') ||
     !settingsPanelSource.includes('id={`settings-panel-${tab}`}') ||
     !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')
