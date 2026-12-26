@@ -190,6 +190,12 @@ if (APP === 'CyberPaste') {
       /settings.compactViewPosition/.test(fullSettingsUi + settingsIndex)) {
     problems.push('shared window positioning must be reachable in General settings and search');
   }
+  const commandSource = fs.readFileSync('src-tauri/src/commands.rs', 'utf8');
+  const settingsWindowOpen = commandSource.slice(commandSource.indexOf('fn open_settings_window'));
+  if (!/min_inner_size\(MIN_WIDTH, MIN_HEIGHT\)/.test(settingsWindowOpen) ||
+      !/saved_width\.clamp\(MIN_WIDTH, max_width\)/.test(settingsWindowOpen)) {
+    problems.push('the settings window must enforce a minimum size and clamp the saved size to the monitor');
+  }
   const sampleImage = fs.readFileSync('frontend/src/assets/sample-collection.png');
   const sampleCatalog = JSON.parse(fs.readFileSync('frontend/src/data/sampleClips.json', 'utf8'));
   if (sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||

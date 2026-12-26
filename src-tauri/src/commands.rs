@@ -6733,16 +6733,36 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
         None => "index.html?window=settings".to_string(),
     };
 
+    const MIN_WIDTH: f64 = 760.0;
+    const MIN_HEIGHT: f64 = 520.0;
+
+    let invocation_monitor = reference_window
+        .as_ref()
+        .and_then(crate::get_monitor_at_cursor);
+    let saved_width = settings.settings_window_width.unwrap_or(800.0);
+    let saved_height = settings.settings_window_height.unwrap_or(700.0);
+    let (width, height) = match invocation_monitor.as_ref() {
+        Some(monitor) => {
+            let scale = monitor.scale_factor().max(0.1);
+            let area = monitor.work_area();
+            let max_width = (area.size.width as f64 / scale).max(MIN_WIDTH);
+            let max_height = (area.size.height as f64 / scale).max(MIN_HEIGHT);
+            (
+                saved_width.clamp(MIN_WIDTH, max_width),
+                saved_height.clamp(MIN_HEIGHT, max_height),
+            )
+        }
+        None => (saved_width.max(MIN_WIDTH), saved_height.max(MIN_HEIGHT)),
+    };
+
     let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
         app,
         "settings",
         tauri::WebviewUrl::App(url.into()),
     ))
     .title("CyberPaste Settings")
-    .inner_size(
-        settings.settings_window_width.unwrap_or(800.0),
-        settings.settings_window_height.unwrap_or(700.0),
-    )
+    .inner_size(width, height)
+    .min_inner_size(MIN_WIDTH, MIN_HEIGHT)
     .resizable(true)
     .maximizable(true)
     .decorations(false)
@@ -6750,11 +6770,6 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
     .shadow(false)
     .visible(false);
 
-    let width = settings.settings_window_width.unwrap_or(800.0);
-    let height = settings.settings_window_height.unwrap_or(700.0);
-    let invocation_monitor = reference_window
-        .as_ref()
-        .and_then(crate::get_monitor_at_cursor);
     let saved_pos = match (settings.settings_window_x, settings.settings_window_y) {
         (Some(x), Some(y)) => Some((x as f64, y as f64)),
         _ => None,
