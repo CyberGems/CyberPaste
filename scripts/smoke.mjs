@@ -13,146 +13,56 @@ const APP = path.basename(process.cwd());
 const LANGUAGE_REGISTRY = JSON.parse(fs.readFileSync('frontend/src/i18n/languages.json', 'utf8'));
 const LANGUAGE_CODES = LANGUAGE_REGISTRY.languages.map((language) => language.code);
 const CHECKS = {
-  "CyberClock": {
-    "files": [
-      "src-tauri/tauri.conf.json",
-      "src"
-    ],
-    "keywords": [
-      "clock",
-      "timer",
-      "calendar"
-    ]
+  CyberClock: {
+    files: ['src-tauri/tauri.conf.json', 'src'],
+    keywords: ['clock', 'timer', 'calendar'],
   },
-  "CyberFeeds": {
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "keywords": [
-      "rss",
-      "feed",
-      "youtube"
-    ]
+  CyberFeeds: {
+    files: ['package.json', 'src'],
+    keywords: ['rss', 'feed', 'youtube'],
   },
-  "CyberFiles": {
-    "files": [
-      "src-tauri/tauri.conf.json",
-      "src"
-    ],
-    "keywords": [
-      "dual",
-      "pane",
-      "file"
-    ]
+  CyberFiles: {
+    files: ['src-tauri/tauri.conf.json', 'src'],
+    keywords: ['dual', 'pane', 'file'],
   },
-  "CyberGo": {
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "keywords": [
-      "reminder",
-      "agenda",
-      "task"
-    ]
+  CyberGo: {
+    files: ['package.json', 'src'],
+    keywords: ['reminder', 'agenda', 'task'],
   },
-  "CyberLauncher": {
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "keywords": [
-      "hotkey",
-      "launcher",
-      "terminal"
-    ]
+  CyberLauncher: {
+    files: ['package.json', 'src'],
+    keywords: ['hotkey', 'launcher', 'terminal'],
   },
-  "CyberManager": {
-    "files": [
-      "Directory.Build.props",
-      "src"
-    ],
-    "keywords": [
-      "process",
-      "task manager",
-      "compact"
-    ]
+  CyberManager: {
+    files: ['Directory.Build.props', 'src'],
+    keywords: ['process', 'task manager', 'compact'],
   },
-  "CyberNotes": {
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "keywords": [
-      "note",
-      "folder",
-      "floating"
-    ]
+  CyberNotes: {
+    files: ['package.json', 'src'],
+    keywords: ['note', 'folder', 'floating'],
   },
-  "CyberPaste": {
-    "files": [
-      "src-tauri/tauri.conf.json",
-      "frontend"
-    ],
-    "keywords": [
-      "clipboard",
-      "history",
-      "local"
-    ],
-    "walk": [
-      "frontend",
-      "src-tauri",
-      "scripts"
-    ]
+  CyberPaste: {
+    files: ['src-tauri/tauri.conf.json', 'frontend'],
+    keywords: ['clipboard', 'history', 'local'],
+    walk: ['frontend', 'src-tauri', 'scripts'],
   },
-  "CyberSnap": {
-    "files": [
-      "Directory.Build.props",
-      "tests/CyberSnap.ResultTabs.Smoke"
-    ],
-    "keywords": [
-      "capture",
-      "annotation",
-      "ocr"
-    ]
+  CyberSnap: {
+    files: ['Directory.Build.props', 'tests/CyberSnap.ResultTabs.Smoke'],
+    keywords: ['capture', 'annotation', 'ocr'],
   },
-  "CyberTray": {
-    "files": [
-      "package.json",
-      "src"
-    ],
-    "keywords": [
-      "hotspot",
-      "tray",
-      "shortcut"
-    ]
+  CyberTray: {
+    files: ['package.json', 'src'],
+    keywords: ['hotspot', 'tray', 'shortcut'],
   },
-  "CyberViewer": {
-    "files": [
-      "package.json",
-      "main.js"
-    ],
-    "keywords": [
-      "viewer",
-      "video",
-      "audio"
-    ],
-    "walk": [
-      "."
-    ]
+  CyberViewer: {
+    files: ['package.json', 'main.js'],
+    keywords: ['viewer', 'video', 'audio'],
+    walk: ['.'],
   },
-  "CyberWall": {
-    "files": [
-      "Directory.Build.props",
-      "src"
-    ],
-    "keywords": [
-      "firewall",
-      "mode",
-      "connection"
-    ]
-  }
+  CyberWall: {
+    files: ['Directory.Build.props', 'src'],
+    keywords: ['firewall', 'mode', 'connection'],
+  },
 };
 const cfg = CHECKS[APP];
 if (!cfg) {
@@ -170,37 +80,60 @@ if (APP === 'CyberPaste') {
   const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
   const nativeSource = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
   const clipboardSource = fs.readFileSync('src-tauri/src/clipboard.rs', 'utf8');
-  if (!/full_detail_panel_open:\s*true/.test(modelsSource) ||
-      /full_detail_panel_open\s*\?\?\s*false/.test(appSource)) {
-    problems.push('Full-mode details must open by default and preserve an explicit closed preference');
+  if (
+    !/full_detail_panel_open:\s*true/.test(modelsSource) ||
+    /full_detail_panel_open\s*\?\?\s*false/.test(appSource)
+  ) {
+    problems.push(
+      'Full-mode details must open by default and preserve an explicit closed preference'
+    );
   }
-  if (!/pinned:\s*false/.test(modelsSource) ||
-      !/CLIPBOARD_MONITORING_PAUSED: AtomicBool = AtomicBool::new\(false\)/.test(clipboardSource)) {
+  if (
+    !/pinned:\s*false/.test(modelsSource) ||
+    !/CLIPBOARD_MONITORING_PAUSED: AtomicBool = AtomicBool::new\(false\)/.test(clipboardSource)
+  ) {
     problems.push('startup must leave capture active and the window unpinned');
   }
   const fullSettingsUi = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
   const fullGridSource = fs.readFileSync('frontend/src/components/ClipList.tsx', 'utf8');
-  if (/pub full_scroll_direction:/.test(modelsSource) ||
-      /full_scroll_direction/.test(appSource + fullSettingsUi) ||
-      /scrollDirection/.test(fullGridSource)) {
+  if (
+    /pub full_scroll_direction:/.test(modelsSource) ||
+    /full_scroll_direction/.test(appSource + fullSettingsUi) ||
+    /scrollDirection/.test(fullGridSource)
+  ) {
     problems.push('retired Full horizontal scrolling must not be exposed or consumed');
   }
   const settingsIndex = fs.readFileSync('frontend/src/components/settingsSearchIndex.ts', 'utf8');
-  if (!/tab: 'general',\s*labelKey: 'settings.windowPosition'/.test(settingsIndex) ||
-      /settings.compactViewPosition/.test(fullSettingsUi + settingsIndex)) {
+  if (
+    !/tab: 'general',\s*labelKey: 'settings.windowPosition'/.test(settingsIndex) ||
+    /settings.compactViewPosition/.test(fullSettingsUi + settingsIndex)
+  ) {
     problems.push('shared window positioning must be reachable in General settings and search');
   }
   const commandSource = fs.readFileSync('src-tauri/src/commands.rs', 'utf8');
   const settingsWindowOpen = commandSource.slice(commandSource.indexOf('fn open_settings_window'));
-  if (!/min_inner_size\(MIN_WIDTH, MIN_HEIGHT\)/.test(settingsWindowOpen) ||
-      !/saved_width\.clamp\(MIN_WIDTH, max_width\)/.test(settingsWindowOpen)) {
-    problems.push('the settings window must enforce a minimum size and clamp the saved size to the monitor');
+  if (
+    !/min_inner_size\(MIN_WIDTH, MIN_HEIGHT\)/.test(settingsWindowOpen) ||
+    !/saved_width\.clamp\(MIN_WIDTH, max_width\)/.test(settingsWindowOpen)
+  ) {
+    problems.push(
+      'the settings window must enforce a minimum size and clamp the saved size to the monitor'
+    );
+  }
+  const achievementUi = fs.readFileSync(
+    'frontend/src/components/AchievementProgressPanel.tsx',
+    'utf8'
+  );
+  if (/text-\[(?:9|10(?:\.5)?)px\]/.test(fullSettingsUi + achievementUi)) {
+    problems.push('settings surfaces must keep auxiliary text at 11px or larger');
   }
   const sampleImage = fs.readFileSync('frontend/src/assets/sample-collection.png');
   const sampleCatalog = JSON.parse(fs.readFileSync('frontend/src/data/sampleClips.json', 'utf8'));
-  if (sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||
-      sampleImage.readUInt32BE(20) !== sampleCatalog.image.height ||
-      sampleImage.length !== sampleCatalog.image.size_bytes) {
+  if (
+    sampleImage.readUInt32BE(16) !== sampleCatalog.image.width ||
+    sampleImage.readUInt32BE(20) !== sampleCatalog.image.height ||
+    sampleImage.length !== sampleCatalog.image.size_bytes
+  ) {
     problems.push('bundled sample image must match its size and dimensions');
   }
   if (sampleImage.length > 200 * 1024) {
@@ -221,76 +154,106 @@ if (APP === 'CyberPaste') {
     problems.push('generated samples must use the app display name, not an executable name');
   }
   const trayTipSource = fs.readFileSync('src-tauri/src/tray_pin_tip.rs', 'utf8');
-  if (!trayTipSource.includes('show_pin_tip(&app, false).await') ||
-      !trayTipSource.includes('.focusable(request_focus)') ||
-      !trayTipSource.includes('win.set_focusable(request_focus)') ||
-      !trayTipSource.includes('SW_SHOWNOACTIVATE') ||
-      !trayTipSource.includes('present(&win, FOCUS_REQUESTED.load(Ordering::SeqCst))') ||
-      !trayTipSource.includes('.focused(false)') ||
-      trayTipSource.includes('.focused(true)')) {
+  if (
+    !trayTipSource.includes('show_pin_tip(&app, false).await') ||
+    !trayTipSource.includes('.focusable(request_focus)') ||
+    !trayTipSource.includes('win.set_focusable(request_focus)') ||
+    !trayTipSource.includes('SW_SHOWNOACTIVATE') ||
+    !trayTipSource.includes('present(&win, FOCUS_REQUESTED.load(Ordering::SeqCst))') ||
+    !trayTipSource.includes('.focused(false)') ||
+    trayTipSource.includes('.focused(true)')
+  ) {
     problems.push('automatic tray guidance must not activate its window or steal focus');
   }
-  if (!trayTipSource.includes('!settings.onboarding_completed') ||
-      !trayTipSource.includes('app.get_webview_window("onboarding").is_some()') ||
-      !onboardingSource.includes('onboarding.tray-pin-tip')) {
+  if (
+    !trayTipSource.includes('!settings.onboarding_completed') ||
+    !trayTipSource.includes('app.get_webview_window("onboarding").is_some()') ||
+    !onboardingSource.includes('onboarding.tray-pin-tip')
+  ) {
     problems.push('automatic tray guidance must wait until onboarding has finished');
   }
   const onboardingUi = fs.readFileSync('frontend/src/windows/OnboardingWindow.tsx', 'utf8');
-  if (!/onboarding_samples:\s*true/.test(modelsSource) ||
-      !onboardingUi.includes('include_samples: settings.onboarding_samples !== false')) {
+  if (
+    !/onboarding_samples:\s*true/.test(modelsSource) ||
+    !onboardingUi.includes('include_samples: settings.onboarding_samples !== false')
+  ) {
     problems.push('onboarding examples must default to enabled and preserve an explicit opt-out');
   }
-  if (!clipboardSource.includes('onboarding::capture_allowed(&app_clone)') ||
-      !nativeSource.includes('onboarding::request_open(app.handle())') ||
-      !onboardingSource.includes("INSERT INTO settings (key, value) VALUES ('onboarding_result', ?)")) {
+  if (
+    !clipboardSource.includes('onboarding::capture_allowed(&app_clone)') ||
+    !nativeSource.includes('onboarding::request_open(app.handle())') ||
+    !onboardingSource.includes("INSERT INTO settings (key, value) VALUES ('onboarding_result', ?)")
+  ) {
     problems.push('onboarding must gate first-run capture and persist completion with its samples');
   }
-  if (!/useTheme\(\s*draft\?\.theme/.test(onboardingUi) || !onboardingUi.includes('setDraft(next)') ||
-      !onboardingUi.includes("invoke<void>('save_onboarding_draft'")) {
+  if (
+    !/useTheme\(\s*draft\?\.theme/.test(onboardingUi) ||
+    !onboardingUi.includes('setDraft(next)') ||
+    !onboardingUi.includes("invoke<void>('save_onboarding_draft'")
+  ) {
     problems.push('onboarding must apply the selected theme locally and persist its draft');
   }
   const settingsCommands = fs.readFileSync('src-tauri/src/settings_commands.rs', 'utf8');
   const tauriConf = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
   const installerNsi = fs.readFileSync('src-tauri/installer.nsi', 'utf8');
   const installerNsh = fs.readFileSync('src-tauri/installer.nsh', 'utf8');
-  const autostartGuard = nativeSource.match(/fn autostart_isolated\(\) -> bool \{[\s\S]*?\n\}/)?.[0] ?? '';
-  if (!autostartGuard.includes('cfg!(debug_assertions)') ||
-      !autostartGuard.includes('user_data_dir_override().is_some()')) {
-    problems.push('development builds and test profiles must never read or write the user startup entry');
+  const autostartGuard =
+    nativeSource.match(/fn autostart_isolated\(\) -> bool \{[\s\S]*?\n\}/)?.[0] ?? '';
+  if (
+    !autostartGuard.includes('cfg!(debug_assertions)') ||
+    !autostartGuard.includes('user_data_dir_override().is_some()')
+  ) {
+    problems.push(
+      'development builds and test profiles must never read or write the user startup entry'
+    );
   }
-  if (!/startup_with_windows:\s*false/.test(modelsSource) ||
-      onboardingSource.includes('apply_autostart') ||
-      !nativeSource.includes('reconcile_autostart(app.handle())') ||
-      !settingsCommands.includes('crate::reconcile_autostart(&app)') ||
-      !settingsCommands.includes('crate::apply_autostart(&app, requested)')) {
+  if (
+    !/startup_with_windows:\s*false/.test(modelsSource) ||
+    onboardingSource.includes('apply_autostart') ||
+    !nativeSource.includes('reconcile_autostart(app.handle())') ||
+    !settingsCommands.includes('crate::reconcile_autostart(&app)') ||
+    !settingsCommands.includes('crate::apply_autostart(&app, requested)')
+  ) {
     problems.push('startup must default off, never start from onboarding, and reconcile OS state');
   }
-  if (tauriConf.bundle?.windows?.nsis?.template !== 'installer.nsi' ||
-      !installerNsi.includes('!insertmacro CYBERPASTE_STARTUP_PAGE') ||
-      !installerNsh.includes('!macro CYBERPASTE_STARTUP_PAGE') ||
-      !installerNsh.includes('--autostart') ||
-      !installerNsh.includes('DeleteRegValue HKCU "${CYBERPASTE_RUN_KEY}" "${CYBERPASTE_RUN_VALUE}"')) {
-    problems.push('the installer must offer the startup page, write the shared command and clean it on uninstall');
+  if (
+    tauriConf.bundle?.windows?.nsis?.template !== 'installer.nsi' ||
+    !installerNsi.includes('!insertmacro CYBERPASTE_STARTUP_PAGE') ||
+    !installerNsh.includes('!macro CYBERPASTE_STARTUP_PAGE') ||
+    !installerNsh.includes('--autostart') ||
+    !installerNsh.includes('DeleteRegValue HKCU "${CYBERPASTE_RUN_KEY}" "${CYBERPASTE_RUN_VALUE}"')
+  ) {
+    problems.push(
+      'the installer must offer the startup page, write the shared command and clean it on uninstall'
+    );
   }
   const step1Start = onboardingUi.indexOf('draft.step === 1');
   const step2Start = onboardingUi.indexOf('draft.step === 2');
-  if (!onboardingSource.includes('settings.onboarding_step != 2') ||
-      !onboardingSource.includes('mark_skipped') ||
-      !onboardingUi.includes('const LAST_STEP = 2;') ||
-      !onboardingUi.includes('useDialogFocusTrap(') ||
-      !onboardingUi.includes('role="dialog"') ||
-      !onboardingUi.includes('aria-modal="true"') ||
-      !onboardingUi.includes("invoke('dismiss_onboarding')") ||
-      !onboardingUi.includes('onboarding-skip') ||
-      step1Start < 0 ||
-      step2Start <= step1Start ||
-      !onboardingUi.slice(step1Start, step2Start).includes('onboarding-samples')) {
-    problems.push('onboarding must use three steps, a modal dialog shell, every skip path and samples on step 2');
+  if (
+    !onboardingSource.includes('settings.onboarding_step != 2') ||
+    !onboardingSource.includes('mark_skipped') ||
+    !onboardingUi.includes('const LAST_STEP = 2;') ||
+    !onboardingUi.includes('useDialogFocusTrap(') ||
+    !onboardingUi.includes('role="dialog"') ||
+    !onboardingUi.includes('aria-modal="true"') ||
+    !onboardingUi.includes("invoke('dismiss_onboarding')") ||
+    !onboardingUi.includes('onboarding-skip') ||
+    step1Start < 0 ||
+    step2Start <= step1Start ||
+    !onboardingUi.slice(step1Start, step2Start).includes('onboarding-samples')
+  ) {
+    problems.push(
+      'onboarding must use three steps, a modal dialog shell, every skip path and samples on step 2'
+    );
   }
-  const onboardingKeys = Object.keys(JSON.parse(fs.readFileSync('frontend/src/i18n/locales/en.json', 'utf8')).onboarding);
+  const onboardingKeys = Object.keys(
+    JSON.parse(fs.readFileSync('frontend/src/i18n/locales/en.json', 'utf8')).onboarding
+  );
   for (const language of LANGUAGE_CODES) {
-    const translated = JSON.parse(fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')).onboarding;
-    if (!translated || onboardingKeys.some(key => !translated[key])) {
+    const translated = JSON.parse(
+      fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')
+    ).onboarding;
+    if (!translated || onboardingKeys.some((key) => !translated[key])) {
       problems.push(`onboarding translations incomplete: ${language}`);
     }
   }
@@ -300,19 +263,26 @@ if (APP === 'CyberPaste') {
   const prepareListener = appSource.match(
     /listen<string>\('prepare-window-show', \(event\) => \{([\s\S]*?)\n    \}\);/
   );
-  if (!prepareListener?.[1].includes('resetViewBeforeWindowShow()') ||
-      !prepareListener[1].includes('flushSync')) {
+  if (
+    !prepareListener?.[1].includes('resetViewBeforeWindowShow()') ||
+    !prepareListener[1].includes('flushSync')
+  ) {
     problems.push('search/view reset must commit while the native window is still hidden');
   }
   const nativeShow = nativeSource.slice(nativeSource.indexOf('pub fn animate_window_show('));
   const prepareIndex = nativeShow.indexOf('if !prepare_main_window_show(&window)');
-  if (prepareIndex < 0 || prepareIndex > nativeShow.indexOf('window.show()') ||
-      !nativeSource.includes('receiver.recv_timeout') ||
-      !nativeSource.includes('"window-show-prepared"')) {
+  if (
+    prepareIndex < 0 ||
+    prepareIndex > nativeShow.indexOf('window.show()') ||
+    !nativeSource.includes('receiver.recv_timeout') ||
+    !nativeSource.includes('"window-show-prepared"')
+  ) {
     problems.push('native show must wait for the prepared-view acknowledgement');
   }
-  if (!appSource.includes('if (windowShowRequest) setWindowShowReady(windowShowRequest)') ||
-      !appSource.includes("emit('window-show-prepared', windowShowReady)")) {
+  if (
+    !appSource.includes('if (windowShowRequest) setWindowShowReady(windowShowRequest)') ||
+    !appSource.includes("emit('window-show-prepared', windowShowReady)")
+  ) {
     problems.push('show acknowledgement must follow the unfiltered clipboard load');
   }
   if (
@@ -331,33 +301,61 @@ if (APP === 'CyberPaste') {
   const controlBarSource = fs.readFileSync('frontend/src/components/ControlBar.tsx', 'utf8');
   const compactViewSource = fs.readFileSync('frontend/src/components/CompactView.tsx', 'utf8');
   const titlebarCss = fs.readFileSync('frontend/src/index.css', 'utf8');
-  if (!titlebarHook.includes('needed > bar.clientWidth') ||
-      !titlebarHook.includes('hysteresis')) {
+  if (!titlebarHook.includes('needed > bar.clientWidth') || !titlebarHook.includes('hysteresis')) {
     problems.push('titlebar collapse must stay measured against the bar width, with hysteresis');
   }
-  if (!controlBarSource.includes('useTitlebarNarrow(') ||
-      !compactViewSource.includes('useTitlebarNarrow(')) {
+  if (
+    !controlBarSource.includes('useTitlebarNarrow(') ||
+    !compactViewSource.includes('useTitlebarNarrow(')
+  ) {
     problems.push('both titlebars must use the measured overflow hook');
   }
   if (!/\.titlebar-narrow \.titlebar-secondary-action/.test(titlebarCss)) {
     problems.push('narrow titlebars must keep hiding only the secondary actions');
   }
   const settingsPanelSource = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
-  for (const tab of ['general', 'clipboard', 'security', 'folders', 'full', 'achievements', 'compact', 'ai', 'notifications', 'maintenance']) {
-    if (!settingsPanelSource.includes(`aria-controls="settings-panel-${tab}"`) ||
-        !settingsPanelSource.includes(`tab="${tab}"`)) {
+  for (const tab of [
+    'general',
+    'clipboard',
+    'security',
+    'folders',
+    'full',
+    'achievements',
+    'compact',
+    'ai',
+    'notifications',
+    'maintenance',
+  ]) {
+    if (
+      !settingsPanelSource.includes(`aria-controls="settings-panel-${tab}"`) ||
+      !settingsPanelSource.includes(`tab="${tab}"`)
+    ) {
       problems.push(`settings tab ${tab} must control its own tabpanel`);
     }
   }
-  if (!settingsPanelSource.includes('role="tabpanel"') ||
-      !settingsPanelSource.includes('id={`settings-panel-${tab}`}') ||
-      !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')) {
+  if (
+    !settingsPanelSource.includes('role="tabpanel"') ||
+    !settingsPanelSource.includes('id={`settings-panel-${tab}`}') ||
+    !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')
+  ) {
     problems.push('settings tabs must render one tabpanel per tab (APG pattern)');
   }
 }
 
 const skip = new Set(['node_modules', 'dist', 'target', 'bin', 'obj', '.git', 'artifacts']);
-const exts = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.cs', '.rs', '.json', '.html', '.css']);
+const exts = new Set([
+  '.ts',
+  '.tsx',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.cs',
+  '.rs',
+  '.json',
+  '.html',
+  '.css',
+]);
 const chunks = [];
 function walk(dir, depth = 0) {
   if (depth > 8 || !fs.existsSync(dir)) return;
@@ -366,7 +364,9 @@ function walk(dir, depth = 0) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, depth + 1);
     else if (exts.has(path.extname(entry.name))) {
-      try { chunks.push(fs.readFileSync(full, 'utf8')); } catch {}
+      try {
+        chunks.push(fs.readFileSync(full, 'utf8'));
+      } catch {}
     }
   }
 }
@@ -380,7 +380,8 @@ for (const kw of cfg.keywords) {
 if (fs.existsSync('package.json')) {
   try {
     const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-    if (!pkg.scripts?.build && !pkg.scripts?.dev && !pkg.scripts?.start) problems.push('package.json has no build/dev/start script');
+    if (!pkg.scripts?.build && !pkg.scripts?.dev && !pkg.scripts?.start)
+      problems.push('package.json has no build/dev/start script');
   } catch (err) {
     problems.push(`invalid package.json: ${err.message}`);
   }
@@ -410,8 +411,13 @@ if (fs.existsSync(path.join('src-tauri', 'gen'))) {
 
 // The file the query above depends on: if it disappears while nothing is
 // tracked, the query stays clean and the next build reintroduces the problem.
-if (fs.existsSync(path.join('src-tauri', 'Cargo.toml')) && !fs.existsSync(path.join('src-tauri', '.gitignore'))) {
-  problems.push('src-tauri/.gitignore is missing, so gen/schemas is not ignored (restore /target/ and /gen/schemas)');
+if (
+  fs.existsSync(path.join('src-tauri', 'Cargo.toml')) &&
+  !fs.existsSync(path.join('src-tauri', '.gitignore'))
+) {
+  problems.push(
+    'src-tauri/.gitignore is missing, so gen/schemas is not ignored (restore /target/ and /gen/schemas)'
+  );
 }
 
 if (problems.length) {
@@ -440,7 +446,9 @@ execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clip-drop.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-tooltip-drag.mjs'], { stdio: 'inherit' });
-execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], {
+  stdio: 'inherit',
+});
 
 if (APP === 'CyberPaste') {
   // Renderer isolation: the CSP must stay set and the opener must stay scoped.
@@ -454,47 +462,67 @@ if (APP === 'CyberPaste') {
   if (typeof csp !== 'string' || !csp.trim()) {
     securityProblems.push('src-tauri/tauri.conf.json app.security.csp is missing or empty');
   } else {
-    if (!/default-src\s+'self'/.test(csp)) securityProblems.push('CSP has no default-src \'self\'');
-    if (!/script-src\s+'self'/.test(csp)) securityProblems.push('CSP has no script-src \'self\'');
-    if (/'unsafe-eval'/.test(csp)) securityProblems.push('CSP allows \'unsafe-eval\'');
-    if (!/asset:\s+http:\/\/asset\.localhost/.test(csp)) securityProblems.push('CSP does not allow the asset protocol for clip images');
-    if (!/connect-src[^;]*api\.github\.com/.test(csp)) securityProblems.push('CSP connect-src does not allow api.github.com for release notes');
+    if (!/default-src\s+'self'/.test(csp)) securityProblems.push("CSP has no default-src 'self'");
+    if (!/script-src\s+'self'/.test(csp)) securityProblems.push("CSP has no script-src 'self'");
+    if (/'unsafe-eval'/.test(csp)) securityProblems.push("CSP allows 'unsafe-eval'");
+    if (!/asset:\s+http:\/\/asset\.localhost/.test(csp))
+      securityProblems.push('CSP does not allow the asset protocol for clip images');
+    if (!/connect-src[^;]*api\.github\.com/.test(csp))
+      securityProblems.push('CSP connect-src does not allow api.github.com for release notes');
   }
   if (!fs.existsSync('src-tauri/capabilities/default.json')) {
     securityProblems.push('src-tauri/capabilities/default.json is missing');
   } else {
     const capability = JSON.parse(fs.readFileSync('src-tauri/capabilities/default.json', 'utf8'));
-    if (capability.windows?.includes('*')) securityProblems.push('capabilities/default.json grants all windows');
+    if (capability.windows?.includes('*'))
+      securityProblems.push('capabilities/default.json grants all windows');
     // Every window label the Rust side can create must be named here. A label
     // missing from the capability gets no permissions, so its renderer never
     // mounts: the onboarding window failed exactly that way.
-    const rustSources = ['src-tauri/src/lib.rs', 'src-tauri/src/commands.rs', 'src-tauri/src/onboarding.rs'];
+    const rustSources = [
+      'src-tauri/src/lib.rs',
+      'src-tauri/src/commands.rs',
+      'src-tauri/src/onboarding.rs',
+    ];
     const createdLabels = new Set();
     for (const source of rustSources) {
       const text = fs.readFileSync(source, 'utf8');
-      for (const match of text.matchAll(/WebviewWindowBuilder::new\(\s*(?:&app|app),?\s*"(\w+)"/g)) {
+      for (const match of text.matchAll(
+        /WebviewWindowBuilder::new\(\s*(?:&app|app),?\s*"(\w+)"/g
+      )) {
         createdLabels.add(match[1]);
       }
       for (const match of text.matchAll(/let window_label = "(\w+)"/g)) createdLabels.add(match[1]);
     }
     for (const label of (tauriConfig.app?.windows ?? []).map((window) => window.label)) {
       if (label && !capability.windows?.includes(label)) {
-        securityProblems.push(`capabilities/default.json does not name the "${label}" window from tauri.conf.json`);
+        securityProblems.push(
+          `capabilities/default.json does not name the "${label}" window from tauri.conf.json`
+        );
       }
     }
     for (const label of createdLabels) {
       if (!capability.windows?.includes(label)) {
-        securityProblems.push(`capabilities/default.json does not name the "${label}" window created in Rust`);
+        securityProblems.push(
+          `capabilities/default.json does not name the "${label}" window created in Rust`
+        );
       }
     }
     if ((capability.permissions ?? []).includes('opener:default')) {
-      securityProblems.push('capabilities/default.json still grants opener:default, which allows any URL');
+      securityProblems.push(
+        'capabilities/default.json still grants opener:default, which allows any URL'
+      );
     }
     const opener = (capability.permissions ?? []).find(
-      (permission) => permission && typeof permission === 'object' && permission.identifier === 'opener:allow-open-url',
+      (permission) =>
+        permission &&
+        typeof permission === 'object' &&
+        permission.identifier === 'opener:allow-open-url'
     );
     if (!opener || !Array.isArray(opener.allow) || opener.allow.length === 0) {
-      securityProblems.push('capabilities/default.json has no scoped opener:allow-open-url permission');
+      securityProblems.push(
+        'capabilities/default.json has no scoped opener:allow-open-url permission'
+      );
     } else {
       for (const entry of opener.allow) {
         if (typeof entry?.url !== 'string' || !entry.url.startsWith('https://')) {
@@ -526,7 +554,9 @@ if (APP === 'CyberPaste') {
   if (sigIndex === -1) {
     releaseProblems.push('the release workflow has no updater signature check');
   } else if (buildIndex === -1 || sigIndex < buildIndex || sigIndex > checksumsIndex) {
-    releaseProblems.push('the updater signature check must run after tauri-action and before the release notes update');
+    releaseProblems.push(
+      'the updater signature check must run after tauri-action and before the release notes update'
+    );
   }
   if (releaseProblems.length) {
     console.error('SMOKE FAIL release gate (token / signature):');

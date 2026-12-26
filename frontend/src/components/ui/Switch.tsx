@@ -46,7 +46,7 @@ export const Switch: React.FC<SwitchProps> = ({
       onClick={handleToggle}
       className={twMerge(
         clsx(
-          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+          'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer items-center rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           disabled && 'cursor-not-allowed opacity-50',
           isChecked
             ? 'border-primary bg-primary shadow-[0_0_12px_rgba(var(--primary-rgb),0.4)]'

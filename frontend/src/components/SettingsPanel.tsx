@@ -283,7 +283,7 @@ function PromptEditor({
             </Tooltip>
             <span
               className={clsx(
-                'shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold tracking-wide',
+                'shrink-0 rounded-full px-1.5 py-px text-[11px] font-semibold tracking-wide',
                 isCustom ? 'bg-primary/15 text-primary' : 'bg-muted/60 text-muted-foreground'
               )}
             >
@@ -315,8 +315,9 @@ function PromptEditor({
               }
             }}
             placeholder={placeholder}
+            aria-label={label}
             rows={3}
-            className="min-h-[72px] w-full resize-y rounded-lg border border-border bg-input px-2.5 py-2 font-mono text-[12px] leading-relaxed text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
+            className="min-h-[72px] w-full resize-y rounded-lg border border-border bg-input px-2.5 py-2 font-mono text-[12px] leading-relaxed text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {isCustom && (
             <button
@@ -603,8 +604,50 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     setActiveTab(tab);
   }, []);
 
-  // Arrow/Home/End navigation across the sidebar tabs (APG tablist pattern):
-  // moving focus also activates the tab, matching click behaviour.
+  // Arrow keys move focus and selection inside grouped radio controls (theme, tint, toast position).
+  const handleRadioGroupKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const options = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')
+    );
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+    const next = options[(index + step + options.length) % options.length];
+    next.focus();
+    next.click();
+  };
+
+  // The toast position picker is a 3x3 grid with the center cell empty; arrows step
+  // along the matching row or column, skipping the missing center and wrapping around.
+  const handleToastPositionKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const buttons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')
+    );
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const row = Number(buttons[current].dataset.row);
+    const col = Number(buttons[current].dataset.col);
+    const rowStep = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    const colStep = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    let next: HTMLButtonElement | undefined;
+    for (let step = 1; step <= 3 && !next; step += 1) {
+      const nextRow = (row + rowStep * step + 3) % 3;
+      const nextCol = (col + colStep * step + 3) % 3;
+      next = buttons.find(
+        (button) => Number(button.dataset.row) === nextRow && Number(button.dataset.col) === nextCol
+      );
+    }
+    if (next) {
+      next.focus();
+      next.click();
+    }
+  };
+
+  // Move focus and activation with arrows across sidebar tabs (APG tablist).
   const handleTabListKeyDown = (e: React.KeyboardEvent) => {
     const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
     if (!keys.includes(e.key)) return;
@@ -1496,7 +1539,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     placeholder={t('settings.searchPlaceholder')}
                     spellCheck={false}
                     aria-label={t('settings.searchPlaceholder')}
-                    className="w-full rounded-lg border border-border bg-input py-1.5 pl-8 pr-7 text-[12px] text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:bg-background focus:outline-none"
+                    className="w-full rounded-lg border border-border bg-input py-1.5 pl-8 pr-7 text-[12px] text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   {settingsQuery && (
                     <button
@@ -1514,7 +1557,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   )}
                 </div>
                 {settingsQuery && (
-                  <p role="status" className="mt-1 px-1 text-[10px] text-muted-foreground/70">
+                  <p role="status" className="mt-1 px-1 text-[11px] text-muted-foreground/70">
                     {searchMode
                       ? searchVisibleCount > 0
                         ? t('settings.searchResultsCount', { count: searchVisibleCount })
@@ -1728,17 +1771,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-40 blur-[3px]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                   </span>
-                  <span className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground">
+                  <span className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground">
                     {t('settings.saved')}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-transparent py-1.5 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-border bg-transparent py-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   {t('common.close')}
-                  <span className="flex h-4 min-w-[18px] items-center justify-center rounded-[3px] border border-border bg-secondary/70 px-[3px] text-[9px] font-semibold leading-none">
+                  <span className="flex h-4 min-w-[18px] items-center justify-center rounded-[3px] border border-border bg-secondary/70 px-[3px] text-[11px] font-semibold leading-none">
                     Esc
                   </span>
                 </button>
@@ -1768,8 +1811,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="general"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['general']}
                     {t(SETTINGS_TAB_LABEL_KEYS['general'])}
                   </h2>
                 )}
@@ -1834,6 +1878,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             </div>
                             <div
                               role="radiogroup"
+                              aria-label={t('settings.themeTitle')}
+                              onKeyDown={handleRadioGroupKeyDown}
                               className="flex flex-shrink-0 flex-wrap gap-3 pt-1 sm:pl-8"
                             >
                               {(['cyberpaste', 'dark', 'light', 'system'] as ThemeMode[]).map(
@@ -1856,6 +1902,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                             )
                                       }
                                       selected={settings.theme === mode}
+                                      tabIndex={settings.theme === mode ? 0 : -1}
                                       onSelect={(m) => handleThemeChange(m)}
                                       accent={`hsl(${cardFace.hsl})`}
                                       accentGlow={`rgba(${cardFace.rgb}, 0.5)`}
@@ -1881,31 +1928,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 role="radiogroup"
                                 aria-label={t('settings.tintTitle')}
                                 className="flex flex-wrap gap-2 sm:pl-8"
-                                onKeyDown={(event) => {
-                                  // Arrow keys move cleanly across the tint swatches.
-                                  if (
-                                    !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(
-                                      event.key
-                                    )
-                                  )
-                                    return;
-                                  const options = [
-                                    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                                      '[role="radio"]:not(:disabled)'
-                                    ),
-                                  ];
-                                  const index = options.indexOf(
-                                    document.activeElement as HTMLButtonElement
-                                  );
-                                  if (index < 0) return;
-                                  event.preventDefault();
-                                  const step =
-                                    event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
-                                  const next =
-                                    options[(index + step + options.length) % options.length];
-                                  next.focus();
-                                  next.click();
-                                }}
+                                onKeyDown={handleRadioGroupKeyDown}
                               >
                                 {TINTS.map((tint) => (
                                   <Tooltip
@@ -1918,8 +1941,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                       role="radio"
                                       aria-checked={(settings.tint ?? 'cyan') === tint.id}
                                       aria-label={t(`settings.tints.${tint.id}`)}
+                                      tabIndex={(settings.tint ?? 'cyan') === tint.id ? 0 : -1}
                                       onClick={() => updateSetting('tint', tint.id)}
-                                      className={`h-7 w-7 rounded-full border transition-transform hover:scale-105 ${
+                                      className={`h-7 w-7 rounded-full border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                         (settings.tint ?? 'cyan') === tint.id
                                           ? 'border-primary ring-2 ring-primary'
                                           : 'border-border'
@@ -2016,11 +2040,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <input
                                   type="text"
                                   value={settings.clipboard_sound_path || ''}
+                                  aria-label={t('settings.clipboardSound')}
                                   onChange={(e) =>
                                     updateSetting('clipboard_sound_path', e.target.value)
                                   }
                                   placeholder={t('settings.soundPathPlaceholder')}
-                                  className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                  className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 <button
                                   onClick={async () => {
@@ -2087,11 +2112,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <input
                                   type="text"
                                   value={settings.startup_sound_path || ''}
+                                  aria-label={t('settings.startupSound')}
                                   onChange={(e) =>
                                     updateSetting('startup_sound_path', e.target.value)
                                   }
                                   placeholder={t('settings.soundPathPlaceholder')}
-                                  className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                  className="h-8 flex-1 rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                                 <button
                                   onClick={async () => {
@@ -2193,7 +2219,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleStartRecording('hotkey')}
-                                  className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
+                                  className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                   <span
                                     className={clsx(
@@ -2207,7 +2233,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   </span>
                                   <span
                                     className={clsx(
-                                      'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
+                                      'ml-auto text-[11px] italic text-muted-foreground transition-opacity',
                                       settings.hotkey
                                         ? 'opacity-0 group-hover:opacity-100'
                                         : 'opacity-70 group-hover:opacity-100'
@@ -2279,7 +2305,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleStartRecording('view_mode_hotkey')}
-                                  className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus:ring-0"
+                                  className="group flex flex-1 items-center gap-2 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground transition-colors hover:border-ring focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                   <span
                                     className={clsx(
@@ -2295,7 +2321,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   </span>
                                   <span
                                     className={clsx(
-                                      'ml-auto text-[10px] italic text-muted-foreground transition-opacity',
+                                      'ml-auto text-[11px] italic text-muted-foreground transition-opacity',
                                       settings.view_mode_hotkey === ''
                                         ? 'opacity-70 group-hover:opacity-100'
                                         : 'opacity-0 group-hover:opacity-100'
@@ -2408,8 +2434,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="clipboard"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['clipboard']}
                     {t(SETTINGS_TAB_LABEL_KEYS['clipboard'])}
                   </h2>
                 )}
@@ -2443,11 +2470,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 min="50"
                                 max="1000"
                                 step="50"
+                                aria-label={t('settings.historyLimit')}
                                 value={settings.max_items || 300}
                                 onChange={(e) =>
                                   updateSetting('max_items', parseInt(e.target.value))
                                 }
-                                className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-accent accent-primary"
+                                className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-accent accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               />
                               <span className="min-w-[3rem] rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-center font-mono text-sm font-bold text-primary shadow-sm">
                                 {settings.max_items || 300}
@@ -2697,9 +2725,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               <input
                                 type="text"
                                 value={settings.image_editor_path || ''}
+                                aria-label={t('settings.externalImageEditor')}
                                 onChange={(e) => updateSetting('image_editor_path', e.target.value)}
                                 placeholder={t('settings.externalViewerPlaceholder')}
-                                className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               />
                               <button
                                 onClick={async () => {
@@ -2726,8 +2755,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="security"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['security']}
                     {t(SETTINGS_TAB_LABEL_KEYS['security'])}
                   </h2>
                 )}
@@ -2749,7 +2779,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                          <div className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
                             <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warning" />
                             <span>{t('settings.appLockWarning')}</span>
                           </div>
@@ -2769,8 +2799,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <input
                                   type="password"
                                   value={lockCurrent}
+                                  aria-label={t('settings.appLockDisableNeedSecret')}
                                   onChange={(e) => setLockCurrent(e.target.value)}
-                                  className="mt-1 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground focus:border-ring focus:outline-none"
+                                  className="mt-1 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                               </label>
                               <button
@@ -2878,7 +2909,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 {t('settings.appLockChangeSecret')}
                               </button>
                               {!lockStatus.has_recovery_key && (
-                                <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                                <p className="rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
                                   {t('settings.appLockRecoveryKeyMissing')}
                                 </p>
                               )}
@@ -2919,18 +2950,20 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                       )
                                     }
                                     placeholder={t('settings.appLockNewSecret')}
-                                    className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                                    aria-label={t('settings.appLockNewSecret')}
+                                    className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   />
                                   <input
                                     type="password"
                                     value={lockConfirm}
                                     onChange={(e) => setLockConfirm(e.target.value)}
                                     placeholder={t('settings.appLockConfirmSecret')}
+                                    aria-label={t('settings.appLockConfirmSecret')}
                                     aria-invalid={lockMismatch}
                                     aria-describedby={
                                       lockMismatch ? 'app-lock-mismatch' : undefined
                                     }
-                                    className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
+                                    className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${lockMismatch ? 'border-destructive' : ''}`}
                                   />
                                   {lockMismatch && (
                                     <p
@@ -2990,16 +3023,22 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                     ? t('appLock.pinPlaceholder')
                                     : t('appLock.passwordPlaceholder')
                                 }
-                                className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none"
+                                aria-label={
+                                  lockMode === 'pin'
+                                    ? t('appLock.pinPlaceholder')
+                                    : t('appLock.passwordPlaceholder')
+                                }
+                                className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               />
                               <input
                                 type="password"
                                 value={lockConfirm}
                                 onChange={(e) => setLockConfirm(e.target.value)}
                                 placeholder={t('settings.appLockConfirmSecret')}
+                                aria-label={t('settings.appLockConfirmSecret')}
                                 aria-invalid={lockMismatch}
                                 aria-describedby={lockMismatch ? 'app-lock-mismatch' : undefined}
-                                className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none ${lockMismatch ? 'border-destructive' : ''}`}
+                                className={`w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${lockMismatch ? 'border-destructive' : ''}`}
                               />
                               {lockMismatch && (
                                 <p
@@ -3038,9 +3077,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <input
                               type="text"
                               value={newIgnoredApp}
+                              aria-label={t('settings.ignoredAppPlaceholder')}
                               onChange={(e) => setNewIgnoredApp(e.target.value)}
                               placeholder={t('settings.ignoredAppPlaceholder')}
-                              className="h-8 flex-1 rounded-[4px] border border-border bg-input px-2.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              className="h-8 flex-1 rounded-[4px] border border-border bg-input px-2.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               onKeyDown={(e) => e.key === 'Enter' && handleAddIgnoredApp()}
                             />
                             <Tooltip label={t('settings.browseExecutable')} placement="top">
@@ -3048,7 +3088,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 type="button"
                                 onClick={handleBrowseFile}
                                 aria-label={t('settings.browseExecutable')}
-                                className="flex w-8 shrink-0 items-center justify-center rounded-[4px] border border-border bg-input text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                                className="flex w-8 shrink-0 items-center justify-center rounded-[4px] border border-border bg-input text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                               >
                                 <FolderOpen size={14} />
                               </button>
@@ -3090,8 +3130,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="folders"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['folders']}
                     {t(SETTINGS_TAB_LABEL_KEYS['folders'])}
                   </h2>
                 )}
@@ -3108,9 +3149,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             <input
                               type="text"
                               value={newFolderName}
+                              aria-label={t('settings.newFolderPlaceholder')}
                               onChange={(e) => setNewFolderName(e.target.value)}
                               placeholder={t('settings.newFolderPlaceholder')}
-                              className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                              className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
                             />
                             <button
@@ -3141,8 +3183,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                         <input
                                           type="text"
                                           value={renameValue}
+                                          aria-label={t('folders.rename')}
                                           onChange={(e) => setRenameValue(e.target.value)}
-                                          className="flex-1 rounded border border-input bg-background px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                                          className="flex-1 rounded border border-input bg-background px-2 py-0.5 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                           autoFocus
                                           onKeyDown={(e) => {
                                             if (e.key === 'Enter') saveRenameFolder();
@@ -3167,12 +3210,12 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                         <div className="flex min-w-0 flex-1 items-center gap-2">
                                           <FolderIcon
                                             size={14}
-                                            className="flex-shrink-0 text-blue-400"
+                                            className="flex-shrink-0 text-info"
                                           />
                                           <span className="truncate font-medium">
                                             {folder.name}
                                           </span>
-                                          <span className="flex-shrink-0 text-[10px] text-muted-foreground">
+                                          <span className="flex-shrink-0 text-[11px] text-muted-foreground">
                                             {t('folders.itemCount', { count: folder.item_count })}
                                           </span>
                                         </div>
@@ -3225,158 +3268,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   )}
                 </SettingsTabPanel>
 
-                {/* --- FULL MODE TAB --- */}
-                {searchMode && (
-                  <h2
-                    data-search-tab="full"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
-                  >
-                    {t(SETTINGS_TAB_LABEL_KEYS['full'])}
-                  </h2>
-                )}
-                <SettingsTabPanel tab="full" activeTab={activeTab} searchMode={searchMode}>
-                  {(activeTab === 'full' || searchMode) && (
-                    <>
-                      <section className="space-y-4">
-                        <div className="space-y-2">
-                          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
-                            {t('settings.fullLayout')}
-                          </h3>
-                          <p className="mt-1 text-[11.5px] text-muted-foreground">
-                            {t('settings.fullLayoutDesc')}
-                          </p>
-                        </div>
-                        <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-                          <div className="space-y-3">
-                            <label className="block">
-                              <span className="text-[13px] font-medium">
-                                {t('settings.fullGridScale')}
-                              </span>
-                              <p className="text-xs text-muted-foreground">
-                                {t('settings.fullGridScaleDesc')}
-                              </p>
-                            </label>
-                            <Select
-                              aria-label={t('settings.fullGridScale')}
-                              value={String(settings.full_grid_scale ?? 1)}
-                              onChange={(value) => updateSetting('full_grid_scale', Number(value))}
-                              options={[
-                                { value: '0.6', label: '60%' },
-                                { value: '0.75', label: '75%' },
-                                { value: '1', label: '100%' },
-                                { value: '1.25', label: '125%' },
-                                { value: '1.5', label: '150%' },
-                                { value: '1.75', label: '175%' },
-                              ]}
-                            />
-                          </div>
-                          <div className="space-y-3">
-                            <label className="block">
-                              <span className="text-[13px] font-medium">
-                                {t('settings.fullCardFormat')}
-                              </span>
-                              <p className="text-xs text-muted-foreground">
-                                {t('settings.fullCardFormatDesc')}
-                              </p>
-                            </label>
-                            <Select
-                              aria-label={t('settings.fullCardFormat')}
-                              value={settings.full_card_format ?? 'square'}
-                              onChange={(value) => updateSetting('full_card_format', value)}
-                              options={[
-                                { value: 'square', label: t('settings.fullCardFormatSquare') },
-                                {
-                                  value: 'panoramic',
-                                  label: t('settings.fullCardFormatPanoramic'),
-                                },
-                              ]}
-                            />
-                          </div>
-                          <div className="space-y-3">
-                            <label className="block">
-                              <span className="text-[13px] font-medium">
-                                {t('settings.fullGridColumns')}
-                              </span>
-                              <p className="text-xs text-muted-foreground">
-                                {t('settings.fullGridColumnsDesc')}
-                              </p>
-                            </label>
-                            <Select
-                              aria-label={t('settings.fullGridColumns')}
-                              value={String(settings.full_grid_columns ?? 0)}
-                              onChange={(value) =>
-                                updateSetting('full_grid_columns', Number(value))
-                              }
-                              options={[
-                                { value: '0', label: t('settings.fullGridColumnsAuto') },
-                                ...[2, 3, 4, 5, 6, 7, 8].map((count) => ({
-                                  value: String(count),
-                                  label: t('settings.fullGridColumnsCount', { count }),
-                                })),
-                              ]}
-                            />
-                          </div>
-                        </div>
-                      </section>
-
-                      <SettingsSection
-                        title={t('settings.fullVisibility')}
-                        description={t('settings.fullVisibilityDesc')}
-                      >
-                        <SettingsCard divided>
-                          {(
-                            [
-                              ['full_peek_enabled', 'fullPeekEnabled'],
-                              ['full_show_hud', 'fullShowHud'],
-                              ['full_show_source_icon', 'fullShowSourceIcon'],
-                              ['full_show_time', 'fullShowTime'],
-                              ['full_show_type_icon', 'fullShowTypeIcon'],
-                              ['full_show_number', 'fullShowNumber'],
-                              ['full_show_scrollbar', 'fullShowScrollbar'],
-                            ] as const
-                          ).map(([key, translationKey]) => (
-                            <SettingsRow
-                              key={key}
-                              title={t(`settings.${translationKey}`)}
-                              description={t(`settings.${translationKey}Desc`)}
-                            >
-                              <Switch
-                                checked={settings[key] ?? true}
-                                onChange={(val) => updateSetting(key, val)}
-                                aria-label={t(`settings.${translationKey}`)}
-                              />
-                            </SettingsRow>
-                          ))}
-                        </SettingsCard>
-                      </SettingsSection>
-                    </>
-                  )}
-                </SettingsTabPanel>
-
-                {searchMode && (
-                  <h2
-                    data-search-tab="achievements"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
-                  >
-                    {t(SETTINGS_TAB_LABEL_KEYS['achievements'])}
-                  </h2>
-                )}
-                <SettingsTabPanel tab="achievements" activeTab={activeTab} searchMode={searchMode}>
-                  {(activeTab === 'achievements' || searchMode) && (
-                    <AchievementProgressPanel
-                      settings={settings}
-                      onUpdate={(key, value) => updateSetting(key, value)}
-                      onRequestReset={handleResetAchievementProgress}
-                    />
-                  )}
-                </SettingsTabPanel>
-
                 {/* --- COMPACT MODE TAB --- */}
                 {searchMode && (
                   <h2
                     data-search-tab="compact"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['compact']}
                     {t(SETTINGS_TAB_LABEL_KEYS['compact'])}
                   </h2>
                 )}
@@ -3525,12 +3423,142 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   )}
                 </SettingsTabPanel>
 
+                {/* --- FULL MODE TAB --- */}
+                {searchMode && (
+                  <h2
+                    data-search-tab="full"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
+                  >
+                    {TAB_ICONS['full']}
+                    {t(SETTINGS_TAB_LABEL_KEYS['full'])}
+                  </h2>
+                )}
+                <SettingsTabPanel tab="full" activeTab={activeTab} searchMode={searchMode}>
+                  {(activeTab === 'full' || searchMode) && (
+                    <>
+                      <section className="space-y-4">
+                        <div className="space-y-2">
+                          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
+                            {t('settings.fullLayout')}
+                          </h3>
+                          <p className="mt-1 text-[11.5px] text-muted-foreground">
+                            {t('settings.fullLayoutDesc')}
+                          </p>
+                        </div>
+                        <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-[13px] font-medium">
+                                {t('settings.fullGridScale')}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t('settings.fullGridScaleDesc')}
+                              </p>
+                            </label>
+                            <Select
+                              aria-label={t('settings.fullGridScale')}
+                              value={String(settings.full_grid_scale ?? 1)}
+                              onChange={(value) => updateSetting('full_grid_scale', Number(value))}
+                              options={[
+                                { value: '0.6', label: '60%' },
+                                { value: '0.75', label: '75%' },
+                                { value: '1', label: '100%' },
+                                { value: '1.25', label: '125%' },
+                                { value: '1.5', label: '150%' },
+                                { value: '1.75', label: '175%' },
+                              ]}
+                            />
+                          </div>
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-[13px] font-medium">
+                                {t('settings.fullCardFormat')}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t('settings.fullCardFormatDesc')}
+                              </p>
+                            </label>
+                            <Select
+                              aria-label={t('settings.fullCardFormat')}
+                              value={settings.full_card_format ?? 'square'}
+                              onChange={(value) => updateSetting('full_card_format', value)}
+                              options={[
+                                { value: 'square', label: t('settings.fullCardFormatSquare') },
+                                {
+                                  value: 'panoramic',
+                                  label: t('settings.fullCardFormatPanoramic'),
+                                },
+                              ]}
+                            />
+                          </div>
+                          <div className="space-y-3">
+                            <label className="block">
+                              <span className="text-[13px] font-medium">
+                                {t('settings.fullGridColumns')}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                {t('settings.fullGridColumnsDesc')}
+                              </p>
+                            </label>
+                            <Select
+                              aria-label={t('settings.fullGridColumns')}
+                              value={String(settings.full_grid_columns ?? 0)}
+                              onChange={(value) =>
+                                updateSetting('full_grid_columns', Number(value))
+                              }
+                              options={[
+                                { value: '0', label: t('settings.fullGridColumnsAuto') },
+                                ...[2, 3, 4, 5, 6, 7, 8].map((count) => ({
+                                  value: String(count),
+                                  label: t('settings.fullGridColumnsCount', { count }),
+                                })),
+                              ]}
+                            />
+                          </div>
+                        </div>
+                      </section>
+
+                      <SettingsSection
+                        title={t('settings.fullVisibility')}
+                        description={t('settings.fullVisibilityDesc')}
+                      >
+                        <SettingsCard divided>
+                          {(
+                            [
+                              ['full_peek_enabled', 'fullPeekEnabled'],
+                              ['full_show_hud', 'fullShowHud'],
+                              ['full_show_source_icon', 'fullShowSourceIcon'],
+                              ['full_show_time', 'fullShowTime'],
+                              ['full_show_type_icon', 'fullShowTypeIcon'],
+                              ['full_show_number', 'fullShowNumber'],
+                              ['full_show_scrollbar', 'fullShowScrollbar'],
+                            ] as const
+                          ).map(([key, translationKey]) => (
+                            <SettingsRow
+                              key={key}
+                              title={t(`settings.${translationKey}`)}
+                              description={t(`settings.${translationKey}Desc`)}
+                            >
+                              <Switch
+                                checked={settings[key] ?? true}
+                                onChange={(val) => updateSetting(key, val)}
+                                aria-label={t(`settings.${translationKey}`)}
+                              />
+                            </SettingsRow>
+                          ))}
+                        </SettingsCard>
+                      </SettingsSection>
+                    </>
+                  )}
+                </SettingsTabPanel>
+
                 {/* --- AI PROCESSING TAB --- */}
                 {searchMode && (
                   <h2
                     data-search-tab="ai"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['ai']}
                     {t(SETTINGS_TAB_LABEL_KEYS['ai'])}
                   </h2>
                 )}
@@ -3675,7 +3703,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                         ? t('settings.apiKeySaved')
                                         : t('settings.apiKeyPlaceholder')
                                     }
-                                    className="w-full rounded-[4px] border border-border bg-input py-1.5 pl-2.5 pr-10 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                    aria-label={t('settings.apiKey')}
+                                    className="w-full rounded-[4px] border border-border bg-input py-1.5 pl-2.5 pr-10 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   />
                                   <button
                                     type="button"
@@ -3748,7 +3777,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                       if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                                     }}
                                     placeholder={t('settings.modelPlaceholder')}
-                                    className="mt-2 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                    aria-label={t('settings.model')}
+                                    className="mt-2 w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   />
                                 )}
                               </div>
@@ -3771,7 +3801,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                     if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                                   }}
                                   placeholder={t('settings.baseUrlPlaceholder')}
-                                  className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
+                                  aria-label={t('settings.baseUrl')}
+                                  className="w-full rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 />
                               </div>
                             </SettingsCard>
@@ -3832,8 +3863,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="notifications"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['notifications']}
                     {t(SETTINGS_TAB_LABEL_KEYS['notifications'])}
                   </h2>
                 )}
@@ -3868,7 +3900,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               }),
                             });
                         return (
-                          <div className="flex items-center justify-between gap-4 rounded-[4px] border border-amber-500/20 bg-amber-500/5 p-3">
+                          <div className="flex items-center justify-between gap-4 rounded-[4px] border border-warning/25 bg-warning/5 p-3">
                             <div className="flex items-center gap-2.5">
                               <BellOff size={15} className="shrink-0 text-warning" />
                               <div>
@@ -3887,7 +3919,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   action: 'resume_notifications',
                                 }).catch(console.error)
                               }
-                              className="btn flex-shrink-0 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-amber-500/20"
+                              className="btn flex-shrink-0 rounded-[4px] border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-warning/20"
                             >
                               {t('settings.resumeNow')}
                             </button>
@@ -4061,57 +4093,85 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                           </div>
                           <div className="flex-shrink-0">
                             <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
-                              <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1">
+                              <div
+                                role="radiogroup"
+                                aria-label={t('settings.toastPositionTitle')}
+                                onKeyDown={handleToastPositionKeyDown}
+                                className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1"
+                              >
                                 {[
                                   {
                                     value: 'top-left',
                                     label: t('settings.posTopLeft'),
                                     dotClass: 'top-0.5 left-0.5',
+                                    row: 0,
+                                    col: 0,
                                   },
                                   {
                                     value: 'top-center',
                                     label: t('settings.posTopCenter'),
                                     dotClass: 'top-0.5 left-1/2 -translate-x-1/2',
+                                    row: 0,
+                                    col: 1,
                                   },
                                   {
                                     value: 'top-right',
                                     label: t('settings.posTopRight'),
                                     dotClass: 'top-0.5 right-0.5',
+                                    row: 0,
+                                    col: 2,
                                   },
                                   {
                                     value: 'center-left',
                                     label: t('settings.posCenterLeft'),
                                     dotClass: 'top-1/2 -translate-y-1/2 left-0.5',
+                                    row: 1,
+                                    col: 0,
                                   },
-                                  { value: 'center', label: '', isCenter: true },
+                                  {
+                                    value: 'center',
+                                    label: '',
+                                    isCenter: true,
+                                    row: 1,
+                                    col: 1,
+                                  },
                                   {
                                     value: 'center-right',
                                     label: t('settings.posCenterRight'),
                                     dotClass: 'top-1/2 -translate-y-1/2 right-0.5',
+                                    row: 1,
+                                    col: 2,
                                   },
                                   {
                                     value: 'bottom-left',
                                     label: t('settings.posBottomLeft'),
                                     dotClass: 'bottom-0.5 left-0.5',
+                                    row: 2,
+                                    col: 0,
                                   },
                                   {
                                     value: 'bottom-center',
                                     label: t('settings.posBottomCenter'),
                                     dotClass: 'bottom-0.5 left-1/2 -translate-x-1/2',
+                                    row: 2,
+                                    col: 1,
                                   },
                                   {
                                     value: 'bottom-right',
                                     label: t('settings.posBottomRight'),
                                     dotClass: 'bottom-0.5 right-0.5',
+                                    row: 2,
+                                    col: 2,
                                   },
                                 ].map((pos, idx) => {
                                   if (pos.isCenter) {
                                     return (
                                       <div
                                         key={idx}
+                                        aria-hidden="true"
                                         className="pointer-events-none flex items-center justify-center opacity-20"
                                       >
-                                        <div className="h-1.5 w-1.5 rounded-[2px] bg-white/40" />
+                                        <div className="h-1.5 w-1.5 rounded-[2px] bg-muted-foreground/30" />
                                       </div>
                                     );
                                   }
@@ -4121,11 +4181,17 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                     <Tooltip key={pos.value} label={pos.label} placement="top">
                                       <button
                                         type="button"
+                                        role="radio"
+                                        aria-checked={isActive}
+                                        aria-label={pos.label}
+                                        tabIndex={isActive ? 0 : -1}
+                                        data-row={pos.row}
+                                        data-col={pos.col}
                                         onClick={() => updateSetting('toast_position', pos.value)}
-                                        className={`relative rounded-[4px] transition-colors hover:bg-accent focus:outline-none ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
+                                        className={`relative rounded-[4px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
                                       >
                                         <span
-                                          className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-neutral-400 darkface:bg-white/20'}`}
+                                          className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-muted-foreground/40'}`}
                                         />
                                       </button>
                                     </Tooltip>
@@ -4228,8 +4294,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                 {searchMode && (
                   <h2
                     data-search-tab="maintenance"
-                    className="flex items-center gap-2 border-b border-border pb-2 text-sm font-semibold text-primary"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
                   >
+                    {TAB_ICONS['maintenance']}
                     {t(SETTINGS_TAB_LABEL_KEYS['maintenance'])}
                   </h2>
                 )}
@@ -4282,7 +4349,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                             </div>
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                               <div className="flex gap-3">
-                                <HardDrive className="h-5 w-5 flex-shrink-0 text-cyan-500/80" />
+                                <HardDrive className="h-5 w-5 flex-shrink-0 text-info/80" />
                                 <div>
                                   <span className="block text-[13px] font-medium text-foreground">
                                     {t('settings.storageImages')}
@@ -4306,10 +4373,10 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               <div className="flex flex-wrap gap-2">
                                 <button
                                   onClick={openDataDir}
-                                  className="flex items-center gap-2 rounded-[4px] border border-border bg-input px-3 py-2 text-xs font-medium transition-all hover:bg-white/10"
+                                  className="flex items-center gap-2 rounded-[4px] border border-border bg-input px-3 py-2 text-xs font-medium transition-all hover:bg-accent"
                                 >
                                   <FolderOpen size={16} />
-                                  {t('settings.dataDirectory')}
+                                  <span>{t('settings.dataDirectory')}</span>
                                 </button>
                               </div>
                             </div>
@@ -4320,7 +4387,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       {/* Data Management */}
                       <section className="space-y-3">
                         <div className="space-y-2">
-                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-rose-400/80">
+                          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-destructive">
                             {t('settings.dataManagement')}
                           </h3>
                           <p className="mt-1 text-[11.5px] text-muted-foreground">
@@ -4334,7 +4401,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               className="btn w-full rounded-[4px] border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20"
                             >
                               <Trash2 size={16} className="mr-2" />
-                              {t('settings.clearHistory')}
+                              <span>{t('settings.clearHistory')}</span>
                             </button>
                             <button
                               onClick={() => {
@@ -4351,7 +4418,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               className="btn w-full rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
                             >
                               <Eye size={16} className="mr-2" />
-                              {t('settings.loadDemoClips')}
+                              <span>{t('settings.loadDemoClips')}</span>
                             </button>
                           </div>
                         </div>
@@ -4388,7 +4455,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                               className="btn rounded-[4px] border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
                             >
                               <FolderOpen size={16} className="mr-2" />
-                              {t('settings.exportBackup')}
+                              <span>{t('settings.exportBackup')}</span>
                             </button>
 
                             <button
@@ -4417,13 +4484,13 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                   },
                                 });
                               }}
-                              className="btn rounded-[4px] border border-orange-500/20 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
+                              className="btn rounded-[4px] border border-warning/25 bg-warning/10 text-warning hover:bg-warning/20"
                             >
                               <Plus size={16} className="mr-2" />
-                              {t('settings.importBackup')}
+                              <span>{t('settings.importBackup')}</span>
                             </button>
                           </div>
-                          <p className="mt-3 text-[10px] text-muted-foreground">
+                          <p className="mt-3 text-[11px] text-muted-foreground">
                             {t('settings.backupDesc')}
                           </p>
                           <div className="mt-4 space-y-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-3">
@@ -4450,24 +4517,26 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 <span className="block text-[13px] font-medium text-foreground">
                                   {t('settings.autoBackupFolder')}
                                 </span>
-                                <p
-                                  className="mt-1 truncate text-xs text-muted-foreground"
-                                  title={settings.auto_backup_folder || defaultAutoBackupFolder}
+                                <Tooltip
+                                  label={settings.auto_backup_folder || defaultAutoBackupFolder}
+                                  placement="top"
                                 >
-                                  {settings.auto_backup_folder || defaultAutoBackupFolder}
-                                </p>
+                                  <p className="mt-1 cursor-default truncate text-xs text-muted-foreground">
+                                    {settings.auto_backup_folder || defaultAutoBackupFolder}
+                                  </p>
+                                </Tooltip>
                               </div>
                               <div className="flex flex-shrink-0 gap-2">
                                 <button
                                   onClick={openAutomaticBackupFolder}
-                                  className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
+                                  className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-accent"
                                 >
                                   <FolderOpen size={14} className="mr-1.5 inline-block" />
                                   {t('settings.openAutoBackupFolder')}
                                 </button>
                                 <button
                                   onClick={selectAutoBackupFolder}
-                                  className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-white/10"
+                                  className="btn rounded-[4px] border border-border bg-input px-3 py-1.5 text-xs font-medium hover:bg-accent"
                                 >
                                   {t('settings.chooseAutoBackupFolder')}
                                 </button>
@@ -4509,9 +4578,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 aria-busy={autoBackupStatus.state === 'working'}
                                 className="btn flex-shrink-0 rounded-[4px] border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 disabled:cursor-wait disabled:opacity-60"
                               >
-                                {autoBackupStatus.state === 'working'
-                                  ? t('settings.autoBackupInProgress')
-                                  : t('settings.autoBackupNow')}
+                                <span>
+                                  {autoBackupStatus.state === 'working'
+                                    ? t('settings.autoBackupInProgress')
+                                    : t('settings.autoBackupNow')}
+                                </span>
                               </button>
                             </div>
                             {autoBackupStatus.state !== 'idle' && (
@@ -4519,15 +4590,15 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                                 role="status"
                                 className={`rounded-md border px-3 py-2 text-xs ${
                                   autoBackupStatus.state === 'success'
-                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-success'
+                                    ? 'border-success/30 bg-success/10 text-success'
                                     : autoBackupStatus.state === 'error'
-                                      ? 'border-red-500/30 bg-red-500/10 text-destructive'
+                                      ? 'border-destructive/30 bg-destructive/10 text-destructive'
                                       : 'border-primary/20 bg-primary/10 text-primary'
                                 }`}
                               >
                                 <span>{autoBackupStatus.message}</span>
                                 {autoBackupStatus.fileName && (
-                                  <span className="mt-1 block truncate font-mono text-[10px] opacity-80">
+                                  <span className="mt-1 block truncate font-mono text-[11px] opacity-80">
                                     {autoBackupStatus.fileName}
                                   </span>
                                 )}
@@ -4537,6 +4608,24 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                         </div>
                       </section>
                     </div>
+                  )}
+                </SettingsTabPanel>
+                {searchMode && (
+                  <h2
+                    data-search-tab="achievements"
+                    className="flex items-center gap-2 border-b border-border pb-3 text-[15px] font-semibold text-primary"
+                  >
+                    {TAB_ICONS['achievements']}
+                    {t(SETTINGS_TAB_LABEL_KEYS['achievements'])}
+                  </h2>
+                )}
+                <SettingsTabPanel tab="achievements" activeTab={activeTab} searchMode={searchMode}>
+                  {(activeTab === 'achievements' || searchMode) && (
+                    <AchievementProgressPanel
+                      settings={settings}
+                      onUpdate={(key, value) => updateSetting(key, value)}
+                      onRequestReset={handleResetAchievementProgress}
+                    />
                   )}
                 </SettingsTabPanel>
               </div>
@@ -4559,7 +4648,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                   <span className="opacity-80">v{appVersion || '...'}</span>
                 </span>
               </span>
-              <span className="text-[10.5px] font-medium text-muted-foreground transition-colors duration-200 group-hover:text-foreground/75">
+              <span className="text-[11px] font-medium text-muted-foreground transition-colors duration-200 group-hover:text-foreground/75">
                 © 2026 CyberGems
               </span>
             </button>
