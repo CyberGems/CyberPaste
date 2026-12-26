@@ -146,18 +146,18 @@
     "resumeMonitoring": "Reanudar monitoreo",
     "updateAvailable": "Actualización disponible",
     "settings": "Configuración...",
-    "about": "Acerca de...",
+    "about": "Acerca de CyberPaste...",
     "quit": "Salir",
     "help": "Ayuda",
     "docs": "Documentación online",
     "faq": "Preguntas frecuentes",
     "changelog": "Registro de cambios",
-    "website": "Sitio web",
+    "website": "Sitio web oficial",
     "donate": "Donar",
     "checkUpdates": "Buscar actualizaciones...",
     "suite": "Más de CyberGems",
     "suiteMore": "Más detalles online...",
-    "pinTrayIcon": "Fijar icono en la bandeja...",
+    "pinTrayIcon": "Mantener visible en la bandeja...",
     "pauseNotifications": "Pausar notificaciones",
     "resumeNotifications": "Reanudar notificaciones",
     "pausedUntil": "Pausadas hasta las {{time}}",
@@ -169,7 +169,9 @@
     "pause24hSuggested": "Sugerida",
     "pausePermanent": "Hasta que las reactive",
     "lock": "Bloquear ahora",
-    "unlock": "Desbloquear..."
+    "unlock": "Desbloquear...",
+    "reportIssue": "Reportar un problema",
+    "copyDiagnostics": "Copiar info de diagnóstico"
   },
   "trayPinTip": {
     "title": "Mantén CyberPaste visible en la bandeja",
@@ -183,11 +185,6 @@
     "updateAvailable": "Actualización disponible: v{{version}}",
     "updateAvailableNoVersion": "Actualización disponible",
     "moreMenu": {
-      "docs": "Documentación online",
-      "website": "Sitio web",
-      "changelog": "Registro de cambios",
-      "github": "GitHub",
-      "about": "Acerca de CyberPaste...",
       "exit": "Salir de CyberPaste",
       "achievements": "Logros..."
     }
@@ -662,7 +659,7 @@
     "aboutDocsTooltip": "Documentación online",
     "aboutGithubTooltip": "Ver CyberPaste en GitHub",
     "aboutIssuesTooltip": "Informar de un error o abrir una incidencia",
-    "aboutDiagnosticTooltip": "Copiar información de diagnóstico",
+    "aboutDiagnosticTooltip": "Copiar info de diagnóstico",
     "aboutDiagnosticCopied": "Información de diagnóstico copiada",
     "aboutDiagnosticInfo": "CyberPaste {{version}}\nPlataforma: {{platform}}\nAgente de usuario: {{userAgent}}\nIdioma: {{language}}\nTema: {{theme}}\nCompilación portable: {{portable}}\nProporción de píxeles del dispositivo: {{dpr}}",
     "aboutDiagnosticCopyFailed": "No se pudo copiar la información de diagnóstico",

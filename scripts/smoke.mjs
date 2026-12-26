@@ -416,6 +416,7 @@ if (problems.length) {
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-help.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-light-theme.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-tints.mjs'], { stdio: 'inherit' });
 

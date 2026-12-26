@@ -6,11 +6,14 @@ import {
   Star,
   Gem,
   Tag,
-  Github,
   Info,
   Power,
   Book,
   Trash2,
+  Bug,
+  ClipboardCopy,
+  Pin,
+  RefreshCw,
   Settings,
   RotateCcw,
   FolderPlus,
@@ -33,13 +36,18 @@ import {
 import Tooltip, { dismissAllTooltips } from './Tooltip';
 import { ConfirmDialog } from './ConfirmDialog';
 import { toast } from '../utils/toast';
+import { copyDiagnosticInfo } from '../utils/diagnostics';
+import {
+  CHANGELOG_URL,
+  DONATE_URL,
+  FAQ_URL,
+  ISSUES_URL,
+  WEBSITE_URL,
+  WIKI_URL,
+} from '../utils/helpLinks';
+import type { Settings as AppSettings } from '../types';
 import { TITLEBAR_HOTKEYS } from '../hooks/useKeyboard';
 
-const DONATE_URL = 'https://github.com/CyberGems/CyberPaste#%EF%B8%8F-donate';
-const WIKI_URL = 'https://github.com/CyberGems/CyberPaste/wiki';
-const WEBSITE_URL = 'https://cybergems.org';
-const CHANGELOG_URL = 'https://github.com/CyberGems/CyberPaste/releases';
-const GITHUB_URL = 'https://github.com/CyberGems/CyberPaste';
 export const TITLE_BAR_MENU_TOGGLE_EVENT = 'cyberpaste:toggle-titlebar-menu';
 export const TITLE_BAR_MENU_OPEN_EVENT = 'cyberpaste:titlebar-menu-open';
 
@@ -64,7 +72,7 @@ export function TitleBarMenu({
   canUndo?: boolean;
   onOpenShortcuts?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [menuPointerActive, setMenuPointerActive] = useState(false);
@@ -114,32 +122,45 @@ export function TitleBarMenu({
     if (!open || !helpOpen || !helpTriggerRef.current || !helpMenuRef.current) return;
     const updateHelpPosition = () => {
       const triggerRect = helpTriggerRef.current?.getBoundingClientRect();
-      const menuRect = helpMenuRef.current?.getBoundingClientRect();
-      if (!triggerRect || !menuRect) return;
+      const flyout = helpMenuRef.current;
+      const moreMenu = menuRef.current;
+      if (!triggerRect || !flyout || !moreMenu) return;
+      const moreRect = moreMenu.getBoundingClientRect();
+      const width = flyout.offsetWidth || 224;
+      const naturalHeight = flyout.offsetHeight || 160;
+      const margin = 8;
+      const gap = 6;
+      const bottomLimit = window.innerHeight - margin;
+      const spaceLeft = moreRect.left - gap - margin;
+      const spaceRight = window.innerWidth - moreRect.right - gap - margin;
 
-      const padding = 6;
-      const gap = 4;
-      const width = menuRect.width || 224;
-      const height = menuRect.height || 160;
-      let left = triggerRect.right + gap;
-      if (left + width > window.innerWidth - padding) {
-        left = triggerRect.left - width - gap;
-      }
-      left = Math.max(padding, Math.min(left, window.innerWidth - width - padding));
+      let left: number;
+      if (spaceLeft >= width) left = moreRect.left - gap - width;
+      else if (spaceRight >= width) left = moreRect.right + gap;
+      else
+        left =
+          spaceLeft >= spaceRight ? margin : Math.max(margin, window.innerWidth - margin - width);
+      left = Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - margin - width));
 
-      let top = triggerRect.top - 5;
-      if (top + height > window.innerHeight - padding) {
-        top = window.innerHeight - height - padding;
-      }
-      top = Math.max(padding, Math.min(top, window.innerHeight - height - padding));
-
-      setHelpPos({ top, left, maxHeight: window.innerHeight - padding * 2 });
+      const top = Math.min(
+        Math.max(margin, triggerRect.top - 4),
+        Math.max(margin, bottomLimit - naturalHeight)
+      );
+      setHelpPos({ top, left, maxHeight: Math.max(120, bottomLimit - top) });
     };
 
     updateHelpPosition();
+    // The More menu can settle its own position in the same commit; re-measure
+    // after paint so the flyout follows it with the standard gap and margin.
+    const frame = requestAnimationFrame(updateHelpPosition);
+    const settle = window.setTimeout(updateHelpPosition, 120);
     window.addEventListener('resize', updateHelpPosition);
-    return () => window.removeEventListener('resize', updateHelpPosition);
-  }, [helpOpen, open]);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      window.removeEventListener('resize', updateHelpPosition);
+    };
+  }, [helpOpen, open, i18n.language]);
 
   useEffect(() => {
     const onToggleMenu = () => setOpen((value) => !value);
@@ -149,8 +170,8 @@ export function TitleBarMenu({
 
   useEffect(() => {
     setMenuPointerActive(false);
-    setHelpOpen(false);
     if (!open) {
+      setHelpOpen(false);
       if (document.body.dataset.titlebarMenuOpen === 'true') {
         delete document.body.dataset.titlebarMenuOpen;
       }
@@ -161,6 +182,9 @@ export function TitleBarMenu({
     document.body.dataset.titlebarMenuOpen = 'true';
     window.dispatchEvent(new Event(TITLE_BAR_MENU_OPEN_EVENT));
     const frame = requestAnimationFrame(() => {
+      // Help may already own focus when the menu's first-frame focus lands;
+      // stealing it back would trigger onFocusCapture and close the flyout.
+      if (helpMenuRef.current) return;
       menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
     });
     return () => cancelAnimationFrame(frame);
@@ -283,10 +307,34 @@ export function TitleBarMenu({
     }
   };
 
+  const copyDiagnostics = async () => {
+    try {
+      const settings = await invoke<AppSettings>('get_settings');
+      await copyDiagnosticInfo(t, settings);
+      toast.success(t('settings.aboutDiagnosticCopied'));
+    } catch (error) {
+      console.error('Failed to copy diagnostic information:', error);
+      toast.error(t('settings.aboutDiagnosticCopyFailed'));
+    }
+  };
+
+  const openShortcuts = () => {
+    // The Help submenu item unmounts with the menu. Move focus to the
+    // always-mounted trigger before opening so the sheet trap captures a
+    // connected opener and restores focus to it when the sheet closes.
+    moreButtonRef.current?.focus();
+    if (onOpenShortcuts) {
+      onOpenShortcuts();
+      return;
+    }
+    invoke('tray_menu_action', { action: 'shortcuts', durationMinutes: null }).catch(console.error);
+  };
+
   const itemClass = clsx(
     'group flex w-full items-center gap-2.5 rounded-md px-2.5 py-[5px] text-left text-[13px] font-medium text-foreground/90 transition-colors focus:outline-none focus-visible:bg-accent focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-primary/50',
     menuPointerActive && 'hover:bg-accent hover:text-foreground'
   );
+  const helpItemClass = clsx(itemClass, 'whitespace-nowrap');
   const iconClass = clsx(
     'shrink-0 text-muted-foreground transition-colors',
     menuPointerActive && 'group-hover:text-primary'
@@ -589,7 +637,7 @@ export function TitleBarMenu({
                           items.length;
                   items[nextIndex]?.focus();
                 }}
-                className="custom-scrollbar fixed z-[310] flex max-h-[calc(100vh-16px)] w-56 flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-popover p-[5px] shadow-[0_10px_30px_rgba(0,0,0,0.5),0_1px_3px_rgba(0,0,0,0.3)]"
+                className="custom-scrollbar fixed z-[310] flex max-h-[calc(100vh-16px)] w-max min-w-56 flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-popover p-[5px] shadow-[0_10px_30px_rgba(0,0,0,0.5),0_1px_3px_rgba(0,0,0,0.3)]"
                 style={{
                   top: helpPos.top,
                   left: helpPos.left,
@@ -600,7 +648,90 @@ export function TitleBarMenu({
                 <button
                   type="button"
                   role="menuitem"
-                  className={itemClass}
+                  data-help-action="shortcuts"
+                  aria-keyshortcuts={TITLEBAR_HOTKEYS.shortcuts}
+                  className={helpItemClass}
+                  onClick={() => closeAnd(openShortcuts)}
+                >
+                  <Keyboard size={14} className={iconClass} />
+                  <span>{t('common.keyboardShortcuts')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="docs"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      openUrl(WIKI_URL).catch(console.error);
+                    })
+                  }
+                >
+                  <Book size={14} className={iconClass} />
+                  <span>{t('tray.docs')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="faq"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      openUrl(FAQ_URL).catch(console.error);
+                    })
+                  }
+                >
+                  <HelpCircle size={14} className={iconClass} />
+                  <span>{t('tray.faq')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="changelog"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      openUrl(CHANGELOG_URL).catch(console.error);
+                    })
+                  }
+                >
+                  <Tag size={14} className={iconClass} />
+                  <span>{t('tray.changelog')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="report-issue"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      openUrl(ISSUES_URL).catch(console.error);
+                    })
+                  }
+                >
+                  <Bug size={14} className={iconClass} />
+                  <span>{t('tray.reportIssue')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="copy-diagnostics"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      void copyDiagnostics();
+                    })
+                  }
+                >
+                  <ClipboardCopy size={14} className={iconClass} />
+                  <span>{t('tray.copyDiagnostics')}</span>
+                </button>
+                <div role="separator" className="mx-2 my-1 h-px shrink-0 bg-foreground/15" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="star"
+                  className={helpItemClass}
                   onClick={() =>
                     closeAnd(() => {
                       invoke('star_repository').catch(console.error);
@@ -610,48 +741,11 @@ export function TitleBarMenu({
                   <Star size={14} className={iconClass} />
                   <span>{t('githubStar.idle')}</span>
                 </button>
-                <div role="separator" className="my-1 border-t border-border" />
-                {onOpenShortcuts && (
-                  <>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      aria-keyshortcuts={TITLEBAR_HOTKEYS.shortcuts}
-                      className={itemClass}
-                      onClick={() =>
-                        closeAnd(() => {
-                          // The Help submenu item unmounts with the menu. Move
-                          // focus to the always-mounted trigger before opening
-                          // so the sheet trap captures a connected opener and
-                          // restores focus to it when the sheet closes.
-                          moreButtonRef.current?.focus();
-                          onOpenShortcuts();
-                        })
-                      }
-                    >
-                      <Keyboard size={14} className={iconClass} />
-                      <span>{t('common.keyboardShortcuts')}</span>
-                    </button>
-                    <div role="separator" className="my-1 border-t border-border" />
-                  </>
-                )}
                 <button
                   type="button"
                   role="menuitem"
-                  className={itemClass}
-                  onClick={() =>
-                    closeAnd(() => {
-                      openUrl(WIKI_URL).catch(console.error);
-                    })
-                  }
-                >
-                  <Book size={14} className={iconClass} />
-                  <span>{t('titleBar.moreMenu.docs')}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={itemClass}
+                  data-help-action="website"
+                  className={helpItemClass}
                   onClick={() =>
                     closeAnd(() => {
                       openUrl(WEBSITE_URL).catch(console.error);
@@ -659,39 +753,46 @@ export function TitleBarMenu({
                   }
                 >
                   <Gem size={14} className={iconClass} />
-                  <span>{t('titleBar.moreMenu.website')}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={itemClass}
-                  onClick={() =>
-                    closeAnd(() => {
-                      openUrl(CHANGELOG_URL).catch(console.error);
-                    })
-                  }
-                >
-                  <Tag size={14} className={iconClass} />
-                  <span>{t('titleBar.moreMenu.changelog')}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={itemClass}
-                  onClick={() =>
-                    closeAnd(() => {
-                      openUrl(GITHUB_URL).catch(console.error);
-                    })
-                  }
-                >
-                  <Github size={14} className={iconClass} />
-                  <span>{t('titleBar.moreMenu.github')}</span>
+                  <span>{t('tray.website')}</span>
                 </button>
                 <div role="separator" className="mx-2 my-1 h-px shrink-0 bg-foreground/15" />
                 <button
                   type="button"
                   role="menuitem"
-                  className={itemClass}
+                  data-help-action="pin"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      invoke('show_tray_pin_tip').catch(console.error);
+                    })
+                  }
+                >
+                  <Pin size={14} className={iconClass} />
+                  <span>{t('tray.pinTrayIcon', {})}</span>
+                </button>
+                <div role="separator" className="mx-2 my-1 h-px shrink-0 bg-foreground/15" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="check-updates"
+                  className={helpItemClass}
+                  onClick={() =>
+                    closeAnd(() => {
+                      invoke('tray_menu_action', {
+                        action: 'check_updates',
+                        durationMinutes: null,
+                      }).catch(console.error);
+                    })
+                  }
+                >
+                  <RefreshCw size={14} className={iconClass} />
+                  <span>{t('tray.checkUpdates', {})}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-help-action="about"
+                  className={helpItemClass}
                   onClick={() =>
                     closeAnd(() => {
                       invoke('open_about').catch(console.error);
@@ -699,7 +800,7 @@ export function TitleBarMenu({
                   }
                 >
                   <Info size={14} className={iconClass} />
-                  <span>{t('titleBar.moreMenu.about')}</span>
+                  <span>{t('tray.about', {})}</span>
                 </button>
               </div>
             )}

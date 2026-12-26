@@ -34,6 +34,7 @@ import {
   waitForPort,
   webview2BrowserArgs,
 } from './lib/cdp.mjs';
+import { checkHelpMenus } from './lib/help-e2e.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // A fixed port can already be taken on a shared runner, and WebView2 then stays
@@ -413,6 +414,12 @@ async function main() {
     pid = relaunch.pid;
     await waitForLaunchPort(relaunch);
     session = await attachMain();
+    session.socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      if (message.method === 'Runtime.exceptionThrown') {
+        pageErrors.push(message.params?.exceptionDetails?.text ?? 'exception');
+      }
+    });
     const restored = await waitFor(
       // The target can be attached before its document is parsed, so body may
       // still be null on the first pass; that is a "not yet", not a failure.
@@ -426,6 +433,11 @@ async function main() {
 
     const after = readClips(profile).find((clip) => (clip.text_preview || '') === TEXT);
     assert(after, 'The clip row must still exist after the restart');
+
+    // The Help submenu standard in both surfaces, in every shipped language
+    // and theme: fixed order, no clipped label, side placement, no overlap.
+    await checkHelpMenus({ session, port, root });
+    console.log('E2E PASS: tray and More Help match the suite standard in six languages');
     assert(pageErrors.length === 0, `The renderer reported errors: ${pageErrors.join('; ')}`);
     assert(
       settings.onboarding_completed === true,

@@ -146,18 +146,18 @@
     "resumeMonitoring": "Reprendre la surveillance",
     "updateAvailable": "Mise à jour disponible",
     "settings": "Paramètres...",
-    "about": "À propos...",
+    "about": "À propos de CyberPaste...",
     "quit": "Quitter",
     "help": "Aide",
     "docs": "Documentation en ligne",
-    "faq": "Foire aux questions",
+    "faq": "FAQ",
     "changelog": "Journal des modifications",
-    "website": "Site web",
+    "website": "Site officiel",
     "donate": "Faire un don",
     "checkUpdates": "Rechercher des mises à jour...",
     "suite": "Plus de CyberGems",
     "suiteMore": "Plus de détails en ligne...",
-    "pinTrayIcon": "Épingler l'icône à la barre des tâches...",
+    "pinTrayIcon": "Rester visible dans la zone de notification...",
     "pauseNotifications": "Suspendre les notifications",
     "resumeNotifications": "Reprendre les notifications",
     "pausedUntil": "Suspendues jusqu'à {{time}}",
@@ -169,7 +169,9 @@
     "pause24hSuggested": "Suggéré",
     "pausePermanent": "Jusqu'à ce que je les réactive",
     "lock": "Verrouiller",
-    "unlock": "Déverrouiller..."
+    "unlock": "Déverrouiller...",
+    "reportIssue": "Signaler un problème",
+    "copyDiagnostics": "Copier les informations de diagnostic"
   },
   "trayPinTip": {
     "title": "Garder CyberPaste visible dans la zone de notification",
@@ -183,11 +185,6 @@
     "updateAvailable": "Mise à jour disponible : v{{version}}",
     "updateAvailableNoVersion": "Mise à jour disponible",
     "moreMenu": {
-      "docs": "Documentation en ligne",
-      "website": "Site web",
-      "changelog": "Journal des modifications",
-      "github": "GitHub",
-      "about": "À propos de CyberPaste...",
       "exit": "Quitter CyberPaste",
       "achievements": "Succès..."
     }

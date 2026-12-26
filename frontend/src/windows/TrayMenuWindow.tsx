@@ -8,9 +8,11 @@ import {
   Bell,
   BellOff,
   Book,
+  Bug,
   ChevronLeft,
   ChevronRight,
   Clock,
+  ClipboardCopy,
   Diamond,
   Heart,
   Star,
@@ -37,6 +39,16 @@ import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
 import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 import type { Settings as AppSettings } from '../types';
 import { RECOMMENDED_SUITE_APPS, suiteShortKey, type SuiteApp } from '../data/suiteApps';
+import { copyDiagnosticInfo } from '../utils/diagnostics';
+import {
+  CHANGELOG_URL,
+  DONATE_URL,
+  FAQ_URL,
+  ISSUES_URL,
+  SUITE_URL,
+  WEBSITE_URL,
+  WIKI_URL,
+} from '../utils/helpLinks';
 
 /** Resolve the effective palette class for the tray menu (mirrors useTheme). */
 function trayThemeClass(theme: string | undefined): 'cyberpaste' | 'dark' | 'light' {
@@ -91,15 +103,10 @@ type TrayAction =
   | 'resume_notifications';
 type TrayFlyoutId = 'help' | 'suite' | 'pauseNotifications';
 
-const DONATE_URL = 'https://github.com/CyberGems/CyberPaste#%EF%B8%8F-donate';
-const WIKI_URL = 'https://github.com/CyberGems/CyberPaste/wiki';
-const FAQ_URL = 'https://github.com/CyberGems/CyberPaste/wiki/FAQ';
-const CHANGELOG_URL = 'https://github.com/CyberGems/CyberPaste/releases';
-const WEBSITE_URL = 'https://cybergems.org';
-const SUITE_URL = 'https://cybergems.org/#apps';
-
 /** Card width: room for label + Ctrl+Shift+V without clipping */
 const MENU_WIDTH = 268;
+/** Help flyout width: room for the longest localized Help label without clipping */
+const FLYOUT_WIDTH = 360;
 /** Transparent bleed around the card for the CSS box-shadow. Must match TRAY_MENU_SHADOW_PAD. */
 const SHADOW_PAD = 26;
 
@@ -321,6 +328,23 @@ export function TrayMenuWindow() {
     },
     [cancelFlyoutTimers]
   );
+
+  const hideThenCopyDiagnostics = useCallback(async () => {
+    openRef.current = false;
+    cancelFlyoutTimers();
+    setActiveFlyout(null);
+    try {
+      await invoke('hide_tray_menu');
+    } catch (e) {
+      console.error('hide_tray_menu failed:', e);
+    }
+    try {
+      const settings = await invoke<AppSettings>('get_settings');
+      await copyDiagnosticInfo(t, settings, state?.version);
+    } catch (error) {
+      console.error('Failed to copy diagnostic information:', error);
+    }
+  }, [cancelFlyoutTimers, state?.version, t]);
 
   const cancelPendingReport = useCallback(() => {
     const t = reportTimersRef.current;
@@ -739,7 +763,10 @@ export function TrayMenuWindow() {
         </div>
 
         {/* Side-by-side Flyout Slot */}
-        <div className="pointer-events-none relative h-full shrink-0" style={{ width: MENU_WIDTH }}>
+        <div
+          className="pointer-events-none relative h-full shrink-0"
+          style={{ width: FLYOUT_WIDTH }}
+        >
           {/* Pause Notifications Flyout */}
           <div
             ref={pauseFlyoutRef}
@@ -749,7 +776,8 @@ export function TrayMenuWindow() {
             onMouseEnter={() => cancelFlyoutTimers()}
             onMouseLeave={() => scheduleFlyoutClose()}
             className={clsx(
-              'absolute left-0 right-0 select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+              'absolute select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+              flyoutSide === 'left' ? 'right-0' : 'left-0',
               verticalAlign === 'top' ? 'top-0' : 'bottom-0',
               flyoutVisibleClass('pauseNotifications')
             )}
@@ -795,29 +823,97 @@ export function TrayMenuWindow() {
             ref={helpFlyoutRef}
             role="menu"
             aria-hidden={activeFlyout !== 'help'}
-            style={cardShellStyle}
+            style={{ ...cardShellStyle, width: FLYOUT_WIDTH }}
             onMouseEnter={() => cancelFlyoutTimers()}
             onMouseLeave={() => scheduleFlyoutClose()}
             className={clsx(
-              'absolute left-0 right-0 select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+              'absolute select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+              flyoutSide === 'left' ? 'right-0' : 'left-0',
               verticalAlign === 'top' ? 'top-0' : 'bottom-0',
               flyoutVisibleClass('help')
             )}
           >
-            <div className="tray-scrollbar flex max-h-[360px] flex-col gap-0.5 overflow-y-auto px-1.5 py-1.5">
+            <div className="tray-scrollbar flex max-h-[480px] flex-col gap-0.5 overflow-y-auto px-1.5 py-1.5">
               <TrayItem
                 compact
-                icon={<Star size={14} strokeWidth={1.75} />}
-                label={t('githubStar.idle')}
+                noTruncate
+                helpAction="shortcuts"
+                icon={<Keyboard size={14} strokeWidth={1.75} />}
+                label={t('common.keyboardShortcuts')}
+                onClick={() => runAction('shortcuts')}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="docs"
+                icon={<Book size={14} strokeWidth={1.75} />}
+                label={t('tray.docs', {})}
+                onClick={() => hideThenOpen(WIKI_URL)}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="faq"
+                icon={<HelpCircle size={14} strokeWidth={1.75} />}
+                label={t('tray.faq', {})}
+                onClick={() => hideThenOpen(FAQ_URL)}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="changelog"
+                icon={<Tag size={14} strokeWidth={1.75} />}
+                label={t('tray.changelog', {})}
+                onClick={() => hideThenOpen(CHANGELOG_URL)}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="report-issue"
+                icon={<Bug size={14} strokeWidth={1.75} />}
+                label={t('tray.reportIssue', {})}
+                onClick={() => hideThenOpen(ISSUES_URL)}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="copy-diagnostics"
+                icon={<ClipboardCopy size={14} strokeWidth={1.75} />}
+                label={t('tray.copyDiagnostics', {})}
                 onClick={() => {
-                  void invoke('hide_tray_menu')
-                    .then(() => invoke('star_repository'))
-                    .catch(console.error);
+                  void hideThenCopyDiagnostics();
                 }}
               />
               <div role="separator" className="mx-2 my-1 h-px bg-border/70" />
               <TrayItem
                 compact
+                noTruncate
+                helpAction="star"
+                icon={<Star size={14} strokeWidth={1.75} />}
+                label={t('githubStar.idle')}
+                onClick={() => hideThenInvoke('star_repository')}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="website"
+                icon={<Gem size={14} strokeWidth={1.75} />}
+                label={t('tray.website', {})}
+                onClick={() => hideThenOpen(WEBSITE_URL)}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="donate"
+                icon={<Heart size={14} strokeWidth={1.75} className="text-destructive" />}
+                label={t('tray.donate', {})}
+                onClick={() => hideThenOpen(DONATE_URL)}
+              />
+              <div role="separator" className="mx-2 my-1 h-px bg-border/70" />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="pin"
                 icon={<Pin size={14} strokeWidth={1.75} />}
                 label={t('tray.pinTrayIcon', {})}
                 onClick={() => hideThenInvoke('show_tray_pin_tip')}
@@ -825,52 +921,19 @@ export function TrayMenuWindow() {
               <div role="separator" className="mx-2 my-1 h-px bg-border/70" />
               <TrayItem
                 compact
-                icon={<Keyboard size={14} strokeWidth={1.75} />}
-                label={t('common.keyboardShortcuts')}
-                onClick={() => runAction('shortcuts')}
-              />
-              <TrayItem
-                compact
-                icon={<Book size={14} strokeWidth={1.75} />}
-                label={t('tray.docs', {})}
-                onClick={() => hideThenOpen(WIKI_URL)}
-              />
-              <TrayItem
-                compact
-                icon={<HelpCircle size={14} strokeWidth={1.75} />}
-                label={t('tray.faq', {})}
-                onClick={() => hideThenOpen(FAQ_URL)}
-              />
-              <TrayItem
-                compact
-                icon={<Tag size={14} strokeWidth={1.75} />}
-                label={t('tray.changelog', {})}
-                onClick={() => hideThenOpen(CHANGELOG_URL)}
-              />
-              <TrayItem
-                compact
-                icon={<Gem size={14} strokeWidth={1.75} />}
-                label={t('tray.website', {})}
-                onClick={() => hideThenOpen(WEBSITE_URL)}
-              />
-              <TrayItem
-                compact
-                icon={<Heart size={14} strokeWidth={1.75} className="text-destructive" />}
-                label={t('tray.donate', {})}
-                onClick={() => hideThenOpen(DONATE_URL)}
-              />
-              <div className="mx-2 my-1 h-px bg-border/70" />
-              <TrayItem
-                compact
-                icon={<Info size={14} strokeWidth={1.75} />}
-                label={t('tray.about', {})}
-                onClick={() => runAction('about')}
-              />
-              <TrayItem
-                compact
+                noTruncate
+                helpAction="check-updates"
                 icon={<RefreshCw size={14} strokeWidth={1.75} />}
                 label={t('tray.checkUpdates', {})}
                 onClick={() => runAction('check_updates')}
+              />
+              <TrayItem
+                compact
+                noTruncate
+                helpAction="about"
+                icon={<Info size={14} strokeWidth={1.75} />}
+                label={t('tray.about', {})}
+                onClick={() => runAction('about')}
               />
             </div>
           </div>
@@ -885,7 +948,8 @@ export function TrayMenuWindow() {
               onMouseEnter={() => cancelFlyoutTimers()}
               onMouseLeave={() => scheduleFlyoutClose()}
               className={clsx(
-                'absolute left-0 right-0 select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+                'absolute select-none overflow-hidden rounded-2xl border border-border bg-card transition-[opacity,transform] duration-150',
+                flyoutSide === 'left' ? 'right-0' : 'left-0',
                 verticalAlign === 'top' ? 'top-0' : 'bottom-0',
                 flyoutVisibleClass('suite')
               )}
@@ -1014,6 +1078,8 @@ function TrayItem({
   flyoutTrigger,
   flyoutActive,
   navDirection,
+  noTruncate,
+  helpAction,
   onMouseEnter,
   onClick,
 }: {
@@ -1028,6 +1094,8 @@ function TrayItem({
   flyoutTrigger?: TrayFlyoutId;
   flyoutActive?: boolean;
   navDirection?: 'left' | 'right';
+  noTruncate?: boolean;
+  helpAction?: string;
   onMouseEnter?: () => void;
   onClick: () => void;
 }) {
@@ -1037,6 +1105,7 @@ function TrayItem({
       type="button"
       role="menuitem"
       data-flyout-trigger={flyoutTrigger}
+      data-help-action={helpAction}
       aria-haspopup={nav ? 'menu' : undefined}
       aria-expanded={nav ? Boolean(flyoutActive) : undefined}
       onMouseEnter={onMouseEnter}
@@ -1088,7 +1157,7 @@ function TrayItem({
           compact ? 'text-[11.5px]' : 'text-[12.5px]'
         )}
       >
-        <span className="block truncate">{label}</span>
+        <span className={noTruncate ? 'block whitespace-nowrap' : 'block truncate'}>{label}</span>
         {description ? (
           <span className="mt-0.5 block truncate text-[9.5px] font-medium leading-tight text-muted-foreground/75">
             {description}
