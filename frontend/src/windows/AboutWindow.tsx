@@ -9,6 +9,7 @@ import {
   BookOpen,
   CheckCircle2,
   Copy,
+  Gem,
   Github,
   Heart,
   Star,
@@ -393,17 +394,28 @@ export function AboutWindow() {
         <footer className="flex items-center justify-between border-t border-border bg-black/5 px-[18px] py-2.5">
           <span className="text-[10px] font-semibold text-muted-foreground">
             © {new Date().getFullYear()}{' '}
-            <button
-              type="button"
-              onClick={() => openUrl(WEBSITE_URL).catch(console.error)}
-              title={t('settings.aboutWebsiteTooltip')}
-              aria-label={t('settings.aboutWebsiteTooltip')}
-              className="transition-colors hover:text-foreground"
-            >
-              CyberGems
-            </button>
+            <Tooltip label={t('settings.aboutWebsiteTooltip')} placement="top">
+              <button
+                type="button"
+                onClick={() => openUrl(WEBSITE_URL).catch(console.error)}
+                aria-label={t('settings.aboutWebsiteTooltip')}
+                className="transition-colors hover:text-foreground"
+              >
+                CyberGems
+              </button>
+            </Tooltip>
           </span>
           <div className="flex items-center gap-1">
+            <Tooltip label={t('settings.aboutWebsiteTooltip')} placement="top">
+              <button
+                type="button"
+                aria-label={t('settings.aboutWebsiteTooltip')}
+                onClick={() => openUrl(WEBSITE_URL).catch(console.error)}
+                className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <Gem size={15} strokeWidth={1.5} />
+              </button>
+            </Tooltip>
             <Tooltip label={t('settings.aboutDocsTooltip')} placement="top">
               <button
                 type="button"
