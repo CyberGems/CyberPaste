@@ -146,18 +146,18 @@
     "resumeMonitoring": "Retomar monitoramento",
     "updateAvailable": "Atualização disponível",
     "settings": "Configurações...",
-    "about": "Sobre...",
+    "about": "Sobre o CyberPaste...",
     "quit": "Encerrar",
     "help": "Ajuda",
     "docs": "Documentação online",
     "faq": "Perguntas frequentes",
-    "changelog": "Notas de versão",
-    "website": "Site",
+    "changelog": "Registro de alterações",
+    "website": "Site oficial",
     "donate": "Doar",
     "checkUpdates": "Verificar atualizações...",
     "suite": "Mais do CyberGems",
     "suiteMore": "Mais detalhes online...",
-    "pinTrayIcon": "Fixar ícone na barra de tarefas...",
+    "pinTrayIcon": "Manter visível na bandeja do sistema...",
     "pauseNotifications": "Pausar notificações",
     "resumeNotifications": "Retomar notificações",
     "pausedUntil": "Pausado até {{time}}",
@@ -169,7 +169,9 @@
     "pause24hSuggested": "Sugerido",
     "pausePermanent": "Até eu ativar novamente",
     "lock": "Bloquear agora",
-    "unlock": "Desbloquear..."
+    "unlock": "Desbloquear...",
+    "reportIssue": "Relatar um problema",
+    "copyDiagnostics": "Copiar informações de diagnóstico"
   },
   "trayPinTip": {
     "title": "Mantenha o CyberPaste visível na bandeja",
@@ -183,11 +185,6 @@
     "updateAvailable": "Atualização disponível: v{{version}}",
     "updateAvailableNoVersion": "Atualização disponível",
     "moreMenu": {
-      "docs": "Documentação online",
-      "website": "Site",
-      "changelog": "Notas de versão",
-      "github": "GitHub",
-      "about": "Sobre o CyberPaste...",
       "exit": "Encerrar o CyberPaste",
       "achievements": "Conquistas..."
     }

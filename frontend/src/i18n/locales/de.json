@@ -142,18 +142,18 @@
     "resumeMonitoring": "Überwachung fortsetzen",
     "updateAvailable": "Update verfügbar",
     "settings": "Einstellungen...",
-    "about": "Über...",
+    "about": "Über CyberPaste...",
     "quit": "Beenden",
     "help": "Hilfe",
     "docs": "Online-Dokumentation",
-    "faq": "Häufig gestellte Fragen",
+    "faq": "FAQ",
     "changelog": "Änderungsprotokoll",
-    "website": "Webseite",
+    "website": "Offizielle Website",
     "donate": "Spenden",
     "checkUpdates": "Nach Updates suchen...",
     "suite": "Mehr von CyberGems",
     "suiteMore": "Mehr Details online...",
-    "pinTrayIcon": "Symbol an die Taskleiste heften...",
+    "pinTrayIcon": "Im Infobereich sichtbar halten...",
     "pauseNotifications": "Benachrichtigungen pausieren",
     "resumeNotifications": "Benachrichtigungen fortsetzen",
     "pausedUntil": "Pausiert bis {{time}}",
@@ -165,7 +165,9 @@
     "pause24hSuggested": "Empfohlen",
     "pausePermanent": "Bis ich sie wieder einschalte",
     "lock": "Jetzt sperren",
-    "unlock": "Entsperren..."
+    "unlock": "Entsperren...",
+    "reportIssue": "Ein Problem melden",
+    "copyDiagnostics": "Diagnoseinformationen kopieren"
   },
   "trayPinTip": {
     "title": "CyberPaste im Infobereich sichtbar halten",
@@ -179,11 +181,6 @@
     "updateAvailable": "Update verfügbar: v{{version}}",
     "updateAvailableNoVersion": "Update verfügbar",
     "moreMenu": {
-      "docs": "Online-Dokumentation",
-      "website": "Webseite",
-      "changelog": "Änderungsprotokoll",
-      "github": "GitHub",
-      "about": "Über CyberPaste...",
       "exit": "CyberPaste beenden",
       "achievements": "Erfolge..."
     }

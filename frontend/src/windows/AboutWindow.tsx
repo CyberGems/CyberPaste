@@ -25,6 +25,15 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
 import { toast } from '../utils/toast';
 import { IS_PORTABLE_BUILD } from '../utils/build';
+import { copyDiagnosticInfo } from '../utils/diagnostics';
+import {
+  DONATE_URL,
+  ISSUES_URL,
+  REPO_URL,
+  SUITE_URL,
+  WEBSITE_URL,
+  WIKI_URL,
+} from '../utils/helpLinks';
 import {
   formatUpdaterError,
   isUpdaterNetworkError,
@@ -34,11 +43,6 @@ import { BrandIcon, BrandWordmark } from '../components/BrandIcon';
 import Tooltip from '../components/Tooltip';
 import { RECOMMENDED_SUITE_APPS, suiteTaglineKey } from '../data/suiteApps';
 
-const REPO_URL = 'https://github.com/CyberGems/CyberPaste';
-const WEBSITE_URL = 'https://cybergems.org';
-const WIKI_URL = 'https://github.com/CyberGems/CyberPaste/wiki';
-const DONATE_URL = 'https://github.com/CyberGems/CyberPaste#%EF%B8%8F-donate';
-const SUITE_URL = 'https://cybergems.org/#apps';
 const HEART_COLOR = '#F43F5E';
 
 function pickRecommendedSuiteApps() {
@@ -160,18 +164,8 @@ export function AboutWindow() {
   const handleCopyDiagnosticInfo = async () => {
     if (!settings) return;
 
-    const diagnosticInfo = t('settings.aboutDiagnosticInfo', {
-      version: appVersion || 'unknown',
-      platform: navigator.platform || 'unknown',
-      userAgent: navigator.userAgent,
-      language: settings.language || 'system',
-      theme: settings.theme || 'unknown',
-      portable: IS_PORTABLE_BUILD ? t('common.yes') : t('common.no'),
-      dpr: window.devicePixelRatio,
-    });
-
     try {
-      await navigator.clipboard.writeText(diagnosticInfo);
+      await copyDiagnosticInfo(t, settings, appVersion);
       toast.success(t('settings.aboutDiagnosticCopied'));
     } catch (error) {
       console.error('Failed to copy diagnostic information:', error);
@@ -434,7 +428,7 @@ export function AboutWindow() {
               <button
                 type="button"
                 aria-label={t('settings.aboutIssuesTooltip')}
-                onClick={() => openUrl(`${REPO_URL}/issues`).catch(console.error)}
+                onClick={() => openUrl(ISSUES_URL).catch(console.error)}
                 className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <BugIcon size={15} />
