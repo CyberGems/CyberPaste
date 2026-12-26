@@ -1266,7 +1266,7 @@
     "openError": "Não foi possível abrir a configuração rápida."
   },
   "githubStar": {
-    "idle": "Adicionar uma estrela no GitHub",
+    "idle": "Dar uma estrela no GitHub",
     "busy": "Adicionando estrela…",
     "starred": "Estrela adicionada, obrigado",
     "opened": "Conclua a estrela no GitHub",
