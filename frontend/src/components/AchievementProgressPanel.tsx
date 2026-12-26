@@ -125,7 +125,7 @@ export function AchievementProgressPanel({
     <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
       <section className="space-y-3">
         <div>
-          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
             <Trophy size={14} /> {t('settings.achievementsSection')}
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -197,8 +197,8 @@ export function AchievementProgressPanel({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 sm:self-center">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-warning">
+                <div className="flex items-center gap-3 rounded-xl border border-warning/25 bg-warning/5 px-4 py-2.5 sm:self-center">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning">
                     <Flame size={18} />
                   </div>
                   <div className="text-left">
@@ -228,15 +228,15 @@ export function AchievementProgressPanel({
               value: Number(progress.totals.copies || 0),
               icon: Copy,
               color: 'text-info',
-              bg: 'bg-cyan-500/10 border-cyan-500/20',
+              bg: 'bg-info/10 border-info/20',
             },
             {
               key: 'searches',
               label: t('settings.progressSearches'),
               value: Number(progress.totals.searches || 0),
               icon: Search,
-              color: 'text-info',
-              bg: 'bg-indigo-500/10 border-indigo-500/20',
+              color: 'text-primary',
+              bg: 'bg-primary/10 border-primary/20',
             },
             {
               key: 'folders',
@@ -244,7 +244,7 @@ export function AchievementProgressPanel({
               value: Number(progress.totals.folders_created || 0),
               icon: FolderPlus,
               color: 'text-warning',
-              bg: 'bg-amber-500/10 border-amber-500/20',
+              bg: 'bg-warning/10 border-warning/20',
             },
             {
               key: 'pins',
@@ -252,7 +252,7 @@ export function AchievementProgressPanel({
               value: Number(progress.totals.pins || 0),
               icon: Pin,
               color: 'text-destructive',
-              bg: 'bg-rose-500/10 border-rose-500/20',
+              bg: 'bg-destructive/10 border-destructive/20',
             },
             {
               key: 'ai_actions',
@@ -260,7 +260,7 @@ export function AchievementProgressPanel({
               value: Number(progress.totals.ai_actions || 0),
               icon: Sparkles,
               color: 'text-success',
-              bg: 'bg-emerald-500/10 border-emerald-500/20',
+              bg: 'bg-success/10 border-success/20',
             },
           ];
 
@@ -304,9 +304,9 @@ export function AchievementProgressPanel({
               label: t('clipType.text'),
               count: Number(progress.totals.captured_text || 0),
               icon: FileText,
-              color: 'text-sky-400',
-              bg: 'bg-sky-500/10 border-sky-500/20',
-              bar: 'bg-sky-400',
+              color: 'text-info',
+              bg: 'bg-info/10 border-info/20',
+              bar: 'bg-info',
             },
             {
               type: 'code',
@@ -314,8 +314,8 @@ export function AchievementProgressPanel({
               count: Number(progress.totals.captured_code || 0),
               icon: Code,
               color: 'text-primary',
-              bg: 'bg-purple-500/10 border-purple-500/20',
-              bar: 'bg-purple-400',
+              bg: 'bg-primary/10 border-primary/20',
+              bar: 'bg-primary',
             },
             {
               type: 'image',
@@ -323,8 +323,8 @@ export function AchievementProgressPanel({
               count: Number(progress.totals.captured_image || 0),
               icon: ImageIcon,
               color: 'text-success',
-              bg: 'bg-emerald-500/10 border-emerald-500/20',
-              bar: 'bg-emerald-400',
+              bg: 'bg-success/10 border-success/20',
+              bar: 'bg-success',
             },
             {
               type: 'url',
@@ -332,8 +332,8 @@ export function AchievementProgressPanel({
               count: Number(progress.totals.captured_url || 0),
               icon: Link,
               color: 'text-info',
-              bg: 'bg-cyan-500/10 border-cyan-500/20',
-              bar: 'bg-cyan-400',
+              bg: 'bg-info/10 border-info/20',
+              bar: 'bg-info',
             },
             {
               type: 'file',
@@ -341,8 +341,8 @@ export function AchievementProgressPanel({
               count: Number(progress.totals.captured_file || 0),
               icon: LucideFile,
               color: 'text-warning',
-              bg: 'bg-amber-500/10 border-amber-500/20',
-              bar: 'bg-amber-400',
+              bg: 'bg-warning/10 border-warning/20',
+              bar: 'bg-warning',
             },
           ];
 
@@ -351,7 +351,7 @@ export function AchievementProgressPanel({
           return (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[13px] font-semibold text-primary/80">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-primary/80">
                   {t('settings.progressTypeBreakdown')}
                 </h3>
                 {totalCaptured > 0 && (
@@ -380,7 +380,7 @@ export function AchievementProgressPanel({
                           >
                             <Icon size={14} />
                           </div>
-                          <span className="font-mono text-[10px] font-semibold tabular-nums text-muted-foreground/75">
+                          <span className="font-mono text-[11px] font-semibold tabular-nums text-muted-foreground/75">
                             {pct}%
                           </span>
                         </div>
@@ -407,7 +407,7 @@ export function AchievementProgressPanel({
         })()}
 
       <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
           <Award size={14} /> {t('settings.achievementsList')}
         </h3>
         {loading ? (
@@ -456,16 +456,16 @@ export function AchievementProgressPanel({
                       </p>
                     </div>
                     {achievement.unlocked && (
-                      <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold tracking-wide text-success">
+                      <span className="flex-shrink-0 rounded-full bg-success/15 px-2 py-1 text-[11px] font-semibold tracking-wide text-success">
                         {t('settings.achievementUnlocked')}
                       </span>
                     )}
                   </div>
                   <div className="mt-3 flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
                       <div
                         className={`h-full rounded-full transition-all ${
-                          achievement.unlocked ? 'bg-emerald-400' : 'bg-primary'
+                          achievement.unlocked ? 'bg-success' : 'bg-primary'
                         }`}
                         style={{ width: `${percentage}%` }}
                       />
@@ -476,7 +476,7 @@ export function AchievementProgressPanel({
                     </span>
                   </div>
                   {achievement.unlocked && achievement.unlocked_at && (
-                    <p className="mt-2 text-[10px] text-success/80">
+                    <p className="mt-2 text-[11px] text-success/80">
                       {t('settings.achievementUnlockedOn', {
                         date: formatDate(achievement.unlocked_at, locale),
                       })}
@@ -490,7 +490,7 @@ export function AchievementProgressPanel({
       </section>
 
       <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-primary/80">
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
           <ShieldCheck size={14} /> {t('settings.achievementsControls')}
         </h3>
         <div className="space-y-3 rounded-xl border border-border bg-card p-4">

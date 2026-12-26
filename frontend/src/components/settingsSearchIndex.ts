@@ -66,6 +66,12 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   },
   {
     tab: 'general',
+    labelKey: 'settings.tintTitle',
+    descKey: 'settings.tintDesc',
+    sectionKey: 'settings.appearanceSection',
+  },
+  {
+    tab: 'general',
     labelKey: 'settings.startupWithWindows',
     descKey: 'settings.startupWithWindowsDesc',
     sectionKey: 'settings.appearanceSection',
@@ -485,6 +491,37 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     labelKey: 'common.databaseSize',
     descKey: 'settings.databaseSizeDesc',
     sectionKey: 'settings.systemDebug',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.dataDirectory',
+    sectionKey: 'settings.systemDebug',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.clearHistory',
+    sectionKey: 'settings.dataManagement',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.loadDemoClips',
+    sectionKey: 'settings.dataManagement',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.exportBackup',
+    sectionKey: 'settings.backupRestore',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.importBackup',
+    sectionKey: 'settings.backupRestore',
+  },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.autoBackupNow',
+    descKey: 'settings.autoBackupNowDesc',
+    sectionKey: 'settings.backupRestore',
   },
   // Achievements (mounted in search mode like the other tabs)
   {
