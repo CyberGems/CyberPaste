@@ -182,6 +182,8 @@ for (const fragment of [
   "const helpItemClass = clsx(itemClass, 'whitespace-nowrap');",
   'w-max min-w-56',
   'const moreRect = moreMenu.getBoundingClientRect();',
+  'requestAnimationFrame(updateHelpPosition)',
+  'window.setTimeout(updateHelpPosition, 120)',
   'const margin = 8;',
   'const gap = 6;',
   'if (spaceLeft >= width) left = moreRect.left - gap - width;',

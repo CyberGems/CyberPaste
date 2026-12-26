@@ -150,8 +150,16 @@ export function TitleBarMenu({
     };
 
     updateHelpPosition();
+    // The More menu can settle its own position in the same commit; re-measure
+    // after paint so the flyout follows it with the standard gap and margin.
+    const frame = requestAnimationFrame(updateHelpPosition);
+    const settle = window.setTimeout(updateHelpPosition, 120);
     window.addEventListener('resize', updateHelpPosition);
-    return () => window.removeEventListener('resize', updateHelpPosition);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      window.removeEventListener('resize', updateHelpPosition);
+    };
   }, [helpOpen, open, i18n.language]);
 
   useEffect(() => {
