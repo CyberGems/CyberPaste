@@ -534,6 +534,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
       if (!normLabel) continue;
       let label =
         labelSpans.find((el) => inRegion(el) && norm(el.textContent) === normLabel) ?? null;
+      if (!label && normLabel === norm(t(SETTINGS_TAB_LABEL_KEYS[entry.tab]))) {
+        // Tab-level entry (e.g. Achievements): the search heading itself is
+        // the row that anchors the whole tab panel below it.
+        label = tabHeader;
+      }
       if (!label) {
         // Fallback for rows whose title is not a text-sm/font-medium span
         // (switch subtitles, section headings): any leaf element in the
@@ -554,8 +559,9 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
         // follows the search heading, never the whole content area.
         row = (label.nextElementSibling as HTMLElement | null) ?? row;
       } else if (/^H[2-4]$/.test(label.tagName)) {
-        // Section entries: reveal the section the heading belongs to.
-        row = label.parentElement ?? row;
+        // Section entries: reveal the whole section (heading and body), even
+        // when SettingsSection wraps the heading in its own header container.
+        row = label.closest<HTMLElement>('section') ?? label.parentElement ?? row;
       }
       if (entry.revealCard) {
         // Section-level features (App Lock): reveal the whole card so its
