@@ -342,7 +342,7 @@ const EXPECTED_LABELS = {
     about: 'Acerca de CyberPaste...',
   },
   de: {
-    shortcuts: 'Tastenkürzel',
+    shortcuts: 'Tastaturkürzel',
     docs: 'Online-Dokumentation',
     faq: 'FAQ',
     changelog: 'Änderungsprotokoll',
@@ -390,7 +390,7 @@ const EXPECTED_LABELS = {
     changelog: 'Registro de alterações',
     reportIssue: 'Relatar um problema',
     copyDiagnostics: 'Copiar informações de diagnóstico',
-    star: 'Adicionar uma estrela no GitHub',
+    star: 'Dar uma estrela no GitHub',
     website: 'Site oficial',
     donate: 'Doar',
     pin: 'Manter visível na bandeja do sistema...',
