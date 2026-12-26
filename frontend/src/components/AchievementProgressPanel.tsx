@@ -23,6 +23,7 @@ import {
 import { clsx } from 'clsx';
 import { Settings, ProgressData } from '../types';
 import { Switch } from './ui/Switch';
+import { SettingsCard, SettingsRow, SettingsSection } from './settings/SettingsPrimitives';
 
 interface AchievementProgressPanelProps {
   settings: Settings;
@@ -123,30 +124,28 @@ export function AchievementProgressPanel({
 
   return (
     <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
-      <section className="space-y-3">
-        <div>
-          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
+      <SettingsSection
+        title={
+          <>
             <Trophy size={14} /> {t('settings.achievementsSection')}
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {t('settings.achievementsSectionDesc')}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
+          </>
+        }
+        description={t('settings.achievementsSectionDesc')}
+      >
+        <SettingsCard className="border-primary/20 bg-primary/[0.06] p-4">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-success" />
             <div>
               <p className="text-sm font-medium text-foreground">
                 {t('settings.achievementsLocalOnly')}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
                 {t('settings.achievementsLocalOnlyDesc')}
               </p>
             </div>
           </div>
-        </div>
-      </section>
+        </SettingsCard>
+      </SettingsSection>
 
       <section className="space-y-3">
         {progress && (
@@ -168,7 +167,7 @@ export function AchievementProgressPanel({
           const totalDays = getDaysSince(firstUsedAt);
 
           return (
-            <div className="rounded-xl border border-border bg-card p-4">
+            <SettingsCard className="p-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
@@ -214,7 +213,7 @@ export function AchievementProgressPanel({
                   </div>
                 </div>
               </div>
-            </div>
+            </SettingsCard>
           );
         })()}
       </section>
@@ -406,16 +405,19 @@ export function AchievementProgressPanel({
           );
         })()}
 
-      <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
-          <Award size={14} /> {t('settings.achievementsList')}
-        </h3>
+      <SettingsSection
+        title={
+          <>
+            <Award size={14} /> {t('settings.achievementsList')}
+          </>
+        }
+      >
         {loading ? (
-          <div className="rounded-xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
+          <SettingsCard className="p-6 text-center text-xs text-muted-foreground">
             {t('settings.achievementsLoading')}
-          </div>
+          </SettingsCard>
         ) : !progress ? (
-          <div className="rounded-xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
+          <SettingsCard className="p-6 text-center text-xs text-muted-foreground">
             {t('settings.achievementsUnavailable')}
             <div className="mt-3">
               <button
@@ -429,7 +431,7 @@ export function AchievementProgressPanel({
                 {t('settings.achievementsRetry')}
               </button>
             </div>
-          </div>
+          </SettingsCard>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {progress.achievements.map((achievement) => {
@@ -487,43 +489,40 @@ export function AchievementProgressPanel({
             })}
           </div>
         )}
-      </section>
+      </SettingsSection>
 
-      <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
-          <ShieldCheck size={14} /> {t('settings.achievementsControls')}
-        </h3>
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-            <div>
-              <p className="text-sm font-medium">{t('settings.enableAchievements')}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {t('settings.enableAchievementsDesc')}
-              </p>
-            </div>
+      <SettingsSection
+        title={
+          <>
+            <ShieldCheck size={14} /> {t('settings.achievementsControls')}
+          </>
+        }
+      >
+        <SettingsCard divided>
+          <SettingsRow
+            title={t('settings.enableAchievements')}
+            description={t('settings.enableAchievementsDesc')}
+          >
             <Switch
               checked={settings.achievements_enabled ?? true}
               onChange={(val) => onUpdate('achievements_enabled', val)}
               aria-label={t('settings.enableAchievements')}
             />
-          </div>
+          </SettingsRow>
 
-          <div className="flex items-center justify-between gap-4 rounded-[4px] border border-border bg-secondary p-3">
-            <div>
-              <p className="text-sm font-medium">{t('settings.achievementNotifications')}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {t('settings.achievementNotificationsDesc')}
-              </p>
-            </div>
+          <SettingsRow
+            title={t('settings.achievementNotifications')}
+            description={t('settings.achievementNotificationsDesc')}
+          >
             <Switch
               checked={settings.achievement_notifications_enabled ?? true}
               onChange={(val) => onUpdate('achievement_notifications_enabled', val)}
               aria-label={t('settings.achievementNotifications')}
             />
-          </div>
+          </SettingsRow>
 
-          <div className="flex flex-col gap-3 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-relaxed text-muted-foreground">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11.5px] leading-relaxed text-muted-foreground">
               {t('settings.resetProgressDesc')}
             </p>
             <button
@@ -534,8 +533,8 @@ export function AchievementProgressPanel({
               {t('settings.resetProgress')}
             </button>
           </div>
-        </div>
-      </section>
+        </SettingsCard>
+      </SettingsSection>
     </div>
   );
 }
