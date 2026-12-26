@@ -365,7 +365,7 @@ const EXPECTED_LABELS = {
     star: 'Ajouter une étoile sur GitHub',
     website: 'Site officiel',
     donate: 'Faire un don',
-    pin: 'Rester visible dans la zone de notification...',
+    pin: 'Garder visible dans la zone de notification...',
     updates: 'Rechercher des mises à jour...',
     about: 'À propos de CyberPaste...',
   },

@@ -157,7 +157,7 @@
     "checkUpdates": "Rechercher des mises à jour...",
     "suite": "Plus de CyberGems",
     "suiteMore": "Plus de détails en ligne...",
-    "pinTrayIcon": "Rester visible dans la zone de notification...",
+    "pinTrayIcon": "Garder visible dans la zone de notification...",
     "pauseNotifications": "Suspendre les notifications",
     "resumeNotifications": "Reprendre les notifications",
     "pausedUntil": "Suspendues jusqu'à {{time}}",
