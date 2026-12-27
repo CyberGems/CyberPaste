@@ -1146,7 +1146,8 @@
     "preparing": "Preparando el espacio de trabajo…",
     "windowSettings": "Configuración",
     "windowViewer": "Visor",
-    "windowAbout": "Acerca de"
+    "windowAbout": "Acerca de",
+    "windowMain": "CyberPaste"
   },
   "export": {
     "saveAs": "Guardar como...",

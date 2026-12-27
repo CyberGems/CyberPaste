@@ -125,19 +125,34 @@ if (APP === 'CyberPaste') {
     'utf8'
   );
   const preloaderEntry = fs.readFileSync('frontend/src/preloader.tsx', 'utf8');
-  const preloaderOpen = commandSource.slice(
-    commandSource.indexOf('fn show_window_preloader('),
-    commandSource.indexOf('pub fn dismiss_window_preloader')
+  const preloaderBuilder = commandSource.slice(
+    commandSource.indexOf('fn create_window_preloader_window('),
+    commandSource.indexOf('fn show_window_preloader(')
+  );
+  const preloaderLifecycle = commandSource.slice(
+    commandSource.indexOf('fn close_window_preloader('),
+    commandSource.indexOf('/// Called by Settings, About and the Viewer')
   );
   if (
-    !/WebviewWindowBuilder::new\(\s*app,\s*"preloader"/.test(preloaderOpen) ||
-    !preloaderOpen.includes('.decorations(false)') ||
-    !preloaderOpen.includes('.transparent(true)') ||
-    !preloaderOpen.includes('.skip_taskbar(true)') ||
-    !preloaderOpen.includes('.always_on_top(true)') ||
-    !preloaderOpen.includes('.focusable(false)') ||
-    !preloaderOpen.includes('.focused(false)') ||
-    !commandSource.includes('pub fn dismiss_window_preloader') ||
+    !/WebviewWindowBuilder::new\(\s*app,\s*"preloader"/.test(preloaderBuilder) ||
+    !preloaderBuilder.includes('.decorations(false)') ||
+    !preloaderBuilder.includes('.transparent(true)') ||
+    !preloaderBuilder.includes('.skip_taskbar(true)') ||
+    !preloaderBuilder.includes('.always_on_top(true)') ||
+    !preloaderBuilder.includes('.focusable(false)') ||
+    !preloaderBuilder.includes('.focused(false)') ||
+    !preloaderLifecycle.includes('let _ = win.hide();') ||
+    !preloaderLifecycle.includes('window_preloader_ready') ||
+    !preloaderLifecycle.includes('window_preloader_mounted') ||
+    !preloaderLifecycle.includes('preloader-update') ||
+    !commandSource.includes('pub async fn warm_window_preloader') ||
+    !commandSource.includes('pub async fn show_startup_window_preloader') ||
+    !commandSource.includes('async fn wait_for_window_preloader_show') ||
+    !nativeSource.includes('commands::warm_window_preloader') ||
+    !nativeSource.includes('commands::show_startup_window_preloader') ||
+    !nativeSource.includes('commands::window_preloader_mounted') ||
+    !nativeSource.includes('commands::window_preloader_ready') ||
+    (nativeSource.match(/hide_window_preloader_before_main_shows\(&window\);/g) ?? []).length < 3 ||
     !preloaderEntry.includes('applyThemeToDocument(') ||
     !preloaderEntry.includes("classList.add('preloader-window')")
   ) {
@@ -146,13 +161,33 @@ if (APP === 'CyberPaste') {
   if (
     !preloaderComponent.includes("t('preloader.starting'") ||
     !preloaderComponent.includes("t('preloader.preparing'") ||
+    !preloaderComponent.includes("t('preloader.windowMain')") ||
     !preloaderComponent.includes("t('preloader.windowSettings')") ||
     !preloaderComponent.includes("t('preloader.windowViewer')") ||
     !preloaderComponent.includes("t('preloader.windowAbout')") ||
     !preloaderComponent.includes('brand-wordmark') ||
-    !preloaderComponent.includes('BrandIcon')
+    !preloaderComponent.includes('BrandIcon') ||
+    !preloaderComponent.includes('flushSync') ||
+    !preloaderComponent.includes('window_preloader_ready') ||
+    !preloaderComponent.includes('window_preloader_mounted')
   ) {
     problems.push('the window preloader must use the branded footer and localized copy');
+  }
+  const preloaderKeys = [
+    'starting',
+    'preparing',
+    'windowMain',
+    'windowSettings',
+    'windowViewer',
+    'windowAbout',
+  ];
+  for (const language of LANGUAGE_CODES) {
+    const translated = JSON.parse(
+      fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')
+    ).preloader;
+    if (!translated || preloaderKeys.some((key) => !translated[key])) {
+      problems.push(`window preloader translations incomplete: ${language}`);
+    }
   }
   for (const [file, target] of [
     ['SettingsWindow.tsx', 'settings'],

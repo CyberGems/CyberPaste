@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
 import { Image as ImageIcon, Info, Settings as SettingsIcon } from 'lucide-react';
 import { BrandIcon } from '../components/BrandIcon';
-import { useLanguage } from '../hooks/useLanguage';
-import { useTheme } from '../hooks/useTheme';
+import i18n from '../i18n/config';
+import { resolveLanguage, useLanguage } from '../hooks/useLanguage';
+import { applyThemeToDocument, useTheme } from '../hooks/useTheme';
 
-export type PreloaderTarget = 'settings' | 'about' | 'image_viewer';
+export type PreloaderTarget = 'main' | 'settings' | 'about' | 'image_viewer';
 
 export interface PreloaderParams {
   target: PreloaderTarget;
@@ -16,7 +19,11 @@ export interface PreloaderParams {
   version: string;
 }
 
-const TARGETS: readonly PreloaderTarget[] = ['settings', 'about', 'image_viewer'];
+export interface PreloaderUpdate extends PreloaderParams {
+  generation: number;
+}
+
+const TARGETS: readonly PreloaderTarget[] = ['main', 'settings', 'about', 'image_viewer'];
 
 function normalizeTarget(value: string | null): PreloaderTarget {
   return TARGETS.includes(value as PreloaderTarget) ? (value as PreloaderTarget) : 'settings';
@@ -39,6 +46,16 @@ const TARGET_ICONS = {
   image_viewer: ImageIcon,
 };
 
+function paramsFromUpdate(payload: PreloaderUpdate): PreloaderParams {
+  return {
+    target: normalizeTarget(payload.target),
+    theme: payload.theme || 'cyberpaste',
+    tint: payload.tint || 'cyan',
+    language: payload.language || 'auto',
+    version: payload.version || '',
+  };
+}
+
 export function PreloaderWindow({ initial }: { initial: PreloaderParams }) {
   const [params, setParams] = useState(initial);
   const { t } = useTranslation();
@@ -49,14 +66,21 @@ export function PreloaderWindow({ initial }: { initial: PreloaderParams }) {
   useEffect(() => {
     let disposed = false;
     let unlisten: (() => void) | null = null;
-    listen<PreloaderParams>('preloader-update', (event) => {
-      setParams({
-        target: normalizeTarget(event.payload.target),
-        theme: event.payload.theme || 'cyberpaste',
-        tint: event.payload.tint || 'cyan',
-        language: event.payload.language || 'auto',
-        version: event.payload.version || '',
-      });
+    const applyUpdate = async (payload: PreloaderUpdate) => {
+      const next = paramsFromUpdate(payload);
+      // Apply the theme and language before the window is revealed so the
+      // card never flashes the previous face or wording.
+      applyThemeToDocument(next.theme, next.tint);
+      const language = resolveLanguage(next.language);
+      document.documentElement.lang = language;
+      if (i18n.language !== language) {
+        await i18n.changeLanguage(language).catch(console.error);
+      }
+      flushSync(() => setParams(next));
+      invoke('window_preloader_ready', { generation: payload.generation }).catch(console.error);
+    };
+    listen<PreloaderUpdate>('preloader-update', (event) => {
+      void applyUpdate(event.payload);
     })
       .then((stop) => {
         if (disposed) {
@@ -64,6 +88,9 @@ export function PreloaderWindow({ initial }: { initial: PreloaderParams }) {
           return;
         }
         unlisten = stop;
+        // Tell Rust the listener is live so a warm window can receive its
+        // pending update and be revealed right away.
+        invoke('window_preloader_mounted').catch(console.error);
       })
       .catch(console.error);
     return () => {
@@ -72,13 +99,15 @@ export function PreloaderWindow({ initial }: { initial: PreloaderParams }) {
     };
   }, []);
 
-  const Icon = TARGET_ICONS[params.target];
+  const TargetIcon = params.target === 'main' ? null : TARGET_ICONS[params.target];
   const windowName =
-    params.target === 'about'
-      ? t('preloader.windowAbout')
-      : params.target === 'image_viewer'
-        ? t('preloader.windowViewer')
-        : t('preloader.windowSettings');
+    params.target === 'main'
+      ? t('preloader.windowMain')
+      : params.target === 'about'
+        ? t('preloader.windowAbout')
+        : params.target === 'image_viewer'
+          ? t('preloader.windowViewer')
+          : t('preloader.windowSettings');
   const title = t('preloader.starting', { window: windowName });
   const body = t('preloader.preparing');
 
@@ -95,7 +124,11 @@ export function PreloaderWindow({ initial }: { initial: PreloaderParams }) {
       >
         <div className="flex items-start gap-3.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center text-primary">
-            <Icon size={38} strokeWidth={1.4} aria-hidden="true" />
+            {TargetIcon ? (
+              <TargetIcon size={38} strokeWidth={1.4} aria-hidden="true" />
+            ) : (
+              <BrandIcon className="h-10 w-10" />
+            )}
           </div>
           <div className="min-w-0 pt-0.5">
             <div className="truncate text-[15px] font-semibold leading-tight text-foreground">

@@ -1122,7 +1122,8 @@
     "preparing": "Arbeitsbereich wird vorbereitet…",
     "windowSettings": "Einstellungen",
     "windowViewer": "Viewer",
-    "windowAbout": "Über"
+    "windowAbout": "Über",
+    "windowMain": "CyberPaste"
   },
   "export": {
     "saveAs": "Speichern unter...",

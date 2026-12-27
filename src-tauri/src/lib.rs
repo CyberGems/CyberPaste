@@ -914,6 +914,24 @@ pub fn run_app() {
                 }
                 crate::app_lock::init(&manager.get());
             }
+            // Startup preloader card: paints while the hidden main window boots,
+            // then the main reveal hides it. The same hidden window stays warm
+            // for Settings, About and the Viewer.
+            {
+                let app_preload = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    if !MAIN_WINDOW_SHOW_PENDING.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(60)).await;
+                    if MAIN_WINDOW_READY.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    if let Err(e) = commands::show_startup_window_preloader(app_preload).await {
+                        log::warn!("startup.preloader: {e}");
+                    }
+                });
+            }
             crate::app_lock::start_session_lock_watcher(app.handle().clone());
             // Repair transparent windows if their alpha is lost on wake from sleep.
             crate::power_resume::start_power_resume_listener(app.handle().clone());
@@ -1052,14 +1070,18 @@ pub fn run_app() {
                 });
             }
 
-            // Pre-create the tray menu webview (hidden) so the first right-click opens instantly
-            // instead of paying the WebView2 creation cost (~300-800ms).
+            // Pre-create the tray menu and window preloader webviews (hidden) so the
+            // first right-click and the first secondary window open instantly instead
+            // of paying the WebView2 creation cost (~300-800ms).
             {
                 let app_warm = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
-                    if let Err(e) = commands::warm_tray_menu(app_warm).await {
+                    if let Err(e) = commands::warm_tray_menu(app_warm.clone()).await {
                         log::error!("warm_tray_menu failed: {e}");
+                    }
+                    if let Err(e) = commands::warm_window_preloader(app_warm).await {
+                        log::warn!("warm_window_preloader failed: {e}");
                     }
                 });
             }
@@ -1320,6 +1342,8 @@ pub fn run_app() {
             commands::open_settings,
             commands::open_about,
             commands::dismiss_window_preloader,
+            commands::window_preloader_mounted,
+            commands::window_preloader_ready,
             commands::simulate_ctrl_v,
             commands::show_toast,
             commands::hide_toast,
@@ -1667,6 +1691,13 @@ fn prepare_main_window_show(window: &tauri::WebviewWindow) -> bool {
     prepared
 }
 
+/// Hide the startup preloader card the moment the main window is about to show.
+fn hide_window_preloader_before_main_shows(window: &tauri::WebviewWindow) {
+    if window.label() == "main" {
+        crate::commands::dismiss_window_preloader_for(window.app_handle(), "main");
+    }
+}
+
 pub fn animate_window_show(window: &tauri::WebviewWindow) {
     // Safety guard to ensure IS_ANIMATING is always reset even on panic
     struct AnimationGuard;
@@ -1858,6 +1889,7 @@ pub fn animate_window_show(window: &tauri::WebviewWindow) {
                     window.theme().unwrap_or(tauri::Theme::Light)
                 };
                 crate::apply_window_effect(&window, &mica_effect, &current_theme, round_corners);
+                hide_window_preloader_before_main_shows(&window);
                 let _ = window.show();
                 let _ = window.unminimize();
                 force_window_foreground(&window);
@@ -1898,6 +1930,7 @@ pub fn animate_window_show(window: &tauri::WebviewWindow) {
                     window.theme().unwrap_or(tauri::Theme::Light)
                 };
                 crate::apply_window_effect(&window, &mica_effect, &current_theme, false);
+                hide_window_preloader_before_main_shows(&window);
                 let _ = window.show();
                 let _ = window.unminimize();
                 force_window_foreground(&window);
@@ -1920,6 +1953,7 @@ pub fn animate_window_show(window: &tauri::WebviewWindow) {
                 window.theme().unwrap_or(tauri::Theme::Light)
             };
             crate::apply_window_effect(&window, &mica_effect, &current_theme, round_corners);
+            hide_window_preloader_before_main_shows(&window);
             let _ = window.show();
             let _ = window.unminimize();
             let _ = window.set_always_on_top(true);
