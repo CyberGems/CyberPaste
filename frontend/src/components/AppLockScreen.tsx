@@ -215,56 +215,65 @@ export function AppLockScreen({
             <label className="sr-only" htmlFor="app-lock-recovery">
               {t('appLock.recoveryKey')}
             </label>
-            <input
-              id="app-lock-recovery"
-              ref={inputRef}
-              type="text"
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              value={recoveryKey}
-              disabled={busy || lockedOut}
-              onChange={(e) => {
-                setRecoveryKey(formatRecoveryKeyInput(e.target.value));
-                setError('');
-              }}
-              placeholder={t('appLock.recoveryKeyPlaceholder')}
-              className="no-drag w-full select-text rounded-lg border border-border bg-input px-3 py-2.5 text-center font-mono text-sm tracking-wide text-foreground placeholder:font-sans placeholder:tracking-normal placeholder:text-muted-foreground focus:border-ring focus:outline-none"
-            />
+            <div className="lock-field">
+              <input
+                id="app-lock-recovery"
+                ref={inputRef}
+                type="text"
+                autoFocus
+                autoComplete="off"
+                spellCheck={false}
+                value={recoveryKey}
+                disabled={busy || lockedOut}
+                onChange={(e) => {
+                  setRecoveryKey(formatRecoveryKeyInput(e.target.value));
+                  setError('');
+                }}
+                placeholder={t('appLock.recoveryKeyPlaceholder')}
+                className="no-drag w-full select-text px-3 py-2.5 text-center font-mono text-sm tracking-wide text-foreground placeholder:font-sans placeholder:tracking-normal"
+              />
+              <span className="lock-underline" aria-hidden="true" />
+            </div>
             <p className="mt-3 text-center text-[11px] text-muted-foreground">
               {t('appLock.setNewSecret')}
             </p>
-            <input
-              type={showSecret ? 'text' : 'password'}
-              inputMode={isPin ? 'numeric' : 'text'}
-              autoComplete="off"
-              spellCheck={false}
-              value={newSecret}
-              disabled={busy || lockedOut}
-              onChange={(e) => {
-                const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
-                setNewSecret(next);
-                setError('');
-              }}
-              placeholder={isPin ? t('appLock.pinPlaceholder') : t('appLock.passwordPlaceholder')}
-              className="no-drag mt-2 w-full select-text rounded-lg border border-border bg-input px-3 py-2 text-center text-sm text-foreground focus:border-ring focus:outline-none"
-            />
-            <input
-              type={showSecret ? 'text' : 'password'}
-              autoComplete="off"
-              spellCheck={false}
-              value={newConfirm}
-              disabled={busy || lockedOut}
-              onChange={(e) => {
-                const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
-                setNewConfirm(next);
-                setError('');
-              }}
-              placeholder={t('settings.appLockConfirmSecret')}
-              aria-invalid={secretMismatch}
-              aria-describedby={secretMismatch ? 'app-lock-recovery-mismatch' : undefined}
-              className={`no-drag mt-2 w-full select-text rounded-lg border border-border bg-input px-3 py-2 text-center text-sm text-foreground focus:border-ring focus:outline-none ${secretMismatch ? 'border-destructive' : ''}`}
-            />
+            <div className="lock-field mt-2">
+              <input
+                type={showSecret ? 'text' : 'password'}
+                inputMode={isPin ? 'numeric' : 'text'}
+                autoComplete="off"
+                spellCheck={false}
+                value={newSecret}
+                disabled={busy || lockedOut}
+                onChange={(e) => {
+                  const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
+                  setNewSecret(next);
+                  setError('');
+                }}
+                placeholder={isPin ? t('appLock.pinPlaceholder') : t('appLock.passwordPlaceholder')}
+                className="no-drag w-full select-text px-3 py-2 text-center text-sm text-foreground"
+              />
+              <span className="lock-underline" aria-hidden="true" />
+            </div>
+            <div className={`lock-field mt-2 ${secretMismatch ? 'has-error' : ''}`}>
+              <input
+                type={showSecret ? 'text' : 'password'}
+                autoComplete="off"
+                spellCheck={false}
+                value={newConfirm}
+                disabled={busy || lockedOut}
+                onChange={(e) => {
+                  const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
+                  setNewConfirm(next);
+                  setError('');
+                }}
+                placeholder={t('settings.appLockConfirmSecret')}
+                aria-invalid={secretMismatch}
+                aria-describedby={secretMismatch ? 'app-lock-recovery-mismatch' : undefined}
+                className="no-drag w-full select-text px-3 py-2 text-center text-sm text-foreground"
+              />
+              <span className="lock-underline" aria-hidden="true" />
+            </div>
 
             {secretMismatch && (
               <p
@@ -324,7 +333,7 @@ export function AppLockScreen({
             <label className="sr-only" htmlFor="app-lock-secret">
               {isPin ? t('appLock.pin') : t('appLock.password')}
             </label>
-            <div className="relative">
+            <div className="lock-field">
               <input
                 id="app-lock-secret"
                 ref={inputRef}
@@ -343,7 +352,7 @@ export function AppLockScreen({
                   setError('');
                 }}
                 placeholder={isPin ? t('appLock.pinPlaceholder') : t('appLock.passwordPlaceholder')}
-                className="no-drag w-full select-text rounded-lg border border-border bg-input py-2.5 pl-3 pr-10 text-center text-sm tracking-[0.18em] text-foreground placeholder:tracking-normal placeholder:text-muted-foreground focus:border-ring focus:outline-none [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
+                className="no-drag w-full select-text py-2.5 pl-3 pr-10 text-center text-sm tracking-[0.18em] text-foreground placeholder:tracking-normal [&::-ms-clear]:hidden [&::-ms-reveal]:hidden"
               />
               <button
                 type="button"
@@ -354,6 +363,7 @@ export function AppLockScreen({
               >
                 {showSecret ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
+              <span className="lock-underline" aria-hidden="true" />
             </div>
 
             {lockedOut ? (
