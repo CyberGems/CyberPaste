@@ -458,7 +458,10 @@ function App() {
         await nextFrame();
         if (cancelled) return;
         await invoke('main_window_ready');
-        if (!cancelled) mainWindowReadyRef.current = true;
+        if (!cancelled) {
+          mainWindowReadyRef.current = true;
+          document.documentElement.dataset.mainWindowReadyAt = String(Date.now());
+        }
       } catch (error) {
         if (cancelled) return;
         console.error('Failed to reveal the main window:', error);
