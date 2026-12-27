@@ -123,7 +123,7 @@ export function AchievementProgressPanel({
     : [];
 
   return (
-    <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
+    <div className="space-y-8 duration-500 animate-in fade-in slide-in-from-bottom-4">
       <SettingsSection
         title={
           <>
@@ -131,9 +131,7 @@ export function AchievementProgressPanel({
           </>
         }
         description={t('settings.achievementsSectionDesc')}
-      />
-
-      <section className="space-y-3">
+      >
         {progress && (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {summary.map(({ label, value, icon: Icon, color }) => (
@@ -202,84 +200,84 @@ export function AchievementProgressPanel({
             </SettingsCard>
           );
         })()}
-      </section>
 
-      {progress &&
-        (() => {
-          const actionItems = [
-            {
-              key: 'copies',
-              label: t('settings.progressCopies'),
-              value: Number(progress.totals.copies || 0),
-              icon: Copy,
-              color: 'text-info',
-              bg: 'bg-info/10 border-info/20',
-            },
-            {
-              key: 'searches',
-              label: t('settings.progressSearches'),
-              value: Number(progress.totals.searches || 0),
-              icon: Search,
-              color: 'text-primary',
-              bg: 'bg-primary/10 border-primary/20',
-            },
-            {
-              key: 'folders',
-              label: t('settings.progressFolders'),
-              value: Number(progress.totals.folders_created || 0),
-              icon: FolderPlus,
-              color: 'text-warning',
-              bg: 'bg-warning/10 border-warning/20',
-            },
-            {
-              key: 'pins',
-              label: t('settings.progressPins'),
-              value: Number(progress.totals.pins || 0),
-              icon: Pin,
-              color: 'text-destructive',
-              bg: 'bg-destructive/10 border-destructive/20',
-            },
-            {
-              key: 'ai_actions',
-              label: t('settings.progressAiActions'),
-              value: Number(progress.totals.ai_actions || 0),
-              icon: Sparkles,
-              color: 'text-success',
-              bg: 'bg-success/10 border-success/20',
-            },
-          ];
+        {progress &&
+          (() => {
+            const actionItems = [
+              {
+                key: 'copies',
+                label: t('settings.progressCopies'),
+                value: Number(progress.totals.copies || 0),
+                icon: Copy,
+                color: 'text-info',
+                bg: 'bg-info/10 border-info/20',
+              },
+              {
+                key: 'searches',
+                label: t('settings.progressSearches'),
+                value: Number(progress.totals.searches || 0),
+                icon: Search,
+                color: 'text-primary',
+                bg: 'bg-primary/10 border-primary/20',
+              },
+              {
+                key: 'folders',
+                label: t('settings.progressFolders'),
+                value: Number(progress.totals.folders_created || 0),
+                icon: FolderPlus,
+                color: 'text-warning',
+                bg: 'bg-warning/10 border-warning/20',
+              },
+              {
+                key: 'pins',
+                label: t('settings.progressPins'),
+                value: Number(progress.totals.pins || 0),
+                icon: Pin,
+                color: 'text-destructive',
+                bg: 'bg-destructive/10 border-destructive/20',
+              },
+              {
+                key: 'ai_actions',
+                label: t('settings.progressAiActions'),
+                value: Number(progress.totals.ai_actions || 0),
+                icon: Sparkles,
+                color: 'text-success',
+                bg: 'bg-success/10 border-success/20',
+              },
+            ];
 
-          return (
-            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-              {actionItems.map(({ key, label, value, icon: Icon, color, bg }) => (
-                <div
-                  key={key}
-                  className="flex flex-col justify-between rounded-xl border border-border/70 bg-card/75 p-3.5 transition-all hover:border-border hover:bg-card"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div
-                      className={clsx(
-                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border',
-                        bg,
-                        color
-                      )}
-                    >
-                      <Icon size={14} />
+            return (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                {actionItems.map(({ key, label, value, icon: Icon, color, bg }) => (
+                  <div
+                    key={key}
+                    className="flex flex-col justify-between rounded-xl border border-border/70 bg-card/75 p-3.5 transition-all hover:border-border hover:bg-card"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className={clsx(
+                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border',
+                          bg,
+                          color
+                        )}
+                      >
+                        <Icon size={14} />
+                      </div>
+                    </div>
+                    <div className="mt-2.5">
+                      <p className="font-mono text-xl font-bold tabular-nums text-foreground">
+                        {formatNumber(value, locale)}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground/80">
+                        {label}
+                      </p>
                     </div>
                   </div>
-                  <div className="mt-2.5">
-                    <p className="font-mono text-xl font-bold tabular-nums text-foreground">
-                      {formatNumber(value, locale)}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground/80">
-                      {label}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </section>
-          );
-        })()}
+                ))}
+              </div>
+            );
+          })()}
+      </SettingsSection>
 
       {progress &&
         (() => {
@@ -334,18 +332,16 @@ export function AchievementProgressPanel({
           const totalCaptured = typeItems.reduce((acc, item) => acc + item.count, 0);
 
           return (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-primary/80">
-                  {t('settings.progressTypeBreakdown')}
-                </h3>
-                {totalCaptured > 0 && (
+            <SettingsSection
+              title={t('settings.progressTypeBreakdown')}
+              action={
+                totalCaptured > 0 ? (
                   <span className="font-mono text-[11px] text-muted-foreground/80">
                     {t('settings.progressTotalCaptured', { count: totalCaptured })}
                   </span>
-                )}
-              </div>
-
+                ) : undefined
+              }
+            >
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                 {typeItems.map(({ type, label, count, icon: Icon, color, bg, bar }) => {
                   const pct = totalCaptured > 0 ? Math.round((count / totalCaptured) * 100) : 0;
@@ -387,7 +383,7 @@ export function AchievementProgressPanel({
                   );
                 })}
               </div>
-            </section>
+            </SettingsSection>
           );
         })()}
 
