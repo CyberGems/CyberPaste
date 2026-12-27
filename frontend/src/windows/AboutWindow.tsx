@@ -106,6 +106,7 @@ export function AboutWindow() {
       win
         .show()
         .then(() => {
+          invoke('dismiss_window_preloader', { target: 'about' }).catch(console.error);
           if (!handedOffUpdate.current) return win.setFocus();
         })
         .catch(console.error);

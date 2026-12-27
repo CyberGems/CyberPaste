@@ -1141,6 +1141,13 @@
     "wordsCount_other": "{{count}} parole",
     "wordsCount_many": "{{count}} parole"
   },
+  "preloader": {
+    "starting": "Avvio di {{window}}…",
+    "preparing": "Preparazione dello spazio di lavoro…",
+    "windowSettings": "Impostazioni",
+    "windowViewer": "Visualizzatore",
+    "windowAbout": "Informazioni"
+  },
   "export": {
     "saveAs": "Salva come...",
     "dialogTitle": "Salva contenuto di CyberPaste",

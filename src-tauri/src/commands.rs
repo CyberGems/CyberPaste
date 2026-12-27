@@ -5797,15 +5797,25 @@ pub async fn open_image_viewer(app: AppHandle, clip_id: String) -> Result<(), St
         builder = builder.center();
     }
 
-    let webview_create_guard = crate::WEBVIEW_CREATE_LOCK
-        .lock()
-        .map_err(|_| "WebView creation lock poisoned".to_string())?;
+    show_window_preloader(&app, "image_viewer", viewer_monitor.as_ref(), &settings);
+
+    let webview_create_guard = match crate::WEBVIEW_CREATE_LOCK.lock() {
+        Ok(guard) => guard,
+        Err(_) => {
+            close_window_preloader(&app, Some("image_viewer"), None);
+            return Err("WebView creation lock poisoned".to_string());
+        }
+    };
     let result = builder.build();
     drop(webview_create_guard);
-    let _win = result.map_err(|e| {
-        log::error!("Failed to build image-viewer window: {}", e);
-        e.to_string()
-    })?;
+    let _win = match result {
+        Ok(win) => win,
+        Err(e) => {
+            close_window_preloader(&app, Some("image_viewer"), None);
+            log::error!("Failed to build image-viewer window: {}", e);
+            return Err(e.to_string());
+        }
+    };
 
     // For new windows the frontend will call show() after the theme is
     // applied, so we only need to hide the main window here.  The reuse
@@ -6024,6 +6034,157 @@ static TRAY_MENU_PENDING_SHOW: std::sync::atomic::AtomicBool =
 /// when the event was sent. Unclaimed requests expire.
 static PENDING_ABOUT_UPDATE_CHECK_MS: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(0);
+
+/// Logical size of the floating window preloader card (PreloaderWindow.tsx).
+const WINDOW_PRELOADER_WIDTH: f64 = 340.0;
+const WINDOW_PRELOADER_HEIGHT: f64 = 164.0;
+
+/// Payload broadcast to an already-open preloader when another window starts.
+#[derive(Clone, serde::Serialize)]
+struct WindowPreloaderUpdate {
+    target: String,
+    theme: String,
+    tint: String,
+    language: String,
+    version: String,
+}
+
+/// (generation, target window label) of the preloader currently on screen.
+static WINDOW_PRELOADER_STATE: std::sync::Mutex<Option<(u64, String)>> =
+    std::sync::Mutex::new(None);
+static WINDOW_PRELOADER_GEN: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+fn encode_query_value(value: &str) -> String {
+    let mut encoded = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                encoded.push(byte as char)
+            }
+            _ => encoded.push_str(&format!("%{:02X}", byte)),
+        }
+    }
+    encoded
+}
+
+/// Close the preloader window when it belongs to `target` and/or `generation`.
+/// Passing `None` matches any preloader (used for failure cleanup and timeouts).
+fn close_window_preloader(app: &AppHandle, target: Option<&str>, generation: Option<u64>) {
+    if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+        let matches = state.as_ref().map_or(false, |(current_gen, current_target)| {
+            generation.map_or(true, |gen| gen == *current_gen)
+                && target.map_or(true, |name| name == current_target)
+        });
+        if !matches {
+            return;
+        }
+        *state = None;
+    }
+    if let Some(win) = app.get_webview_window("preloader") {
+        let _ = win.close();
+    }
+}
+
+fn schedule_window_preloader_timeout(app: &AppHandle, generation: u64) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(15)).await;
+        close_window_preloader(&app, None, Some(generation));
+    });
+}
+
+/// Show the CyberSnap-style floating preloader card centered on `monitor` while a
+/// secondary window (Settings, About, Viewer) boots. It never takes focus or the
+/// taskbar slot; the target window dismisses it right after its first show().
+fn show_window_preloader(
+    app: &AppHandle,
+    target: &str,
+    monitor: Option<&tauri::Monitor>,
+    settings: &AppSettings,
+) {
+    let update = WindowPreloaderUpdate {
+        target: target.to_string(),
+        theme: crate::normalize_theme(&settings.theme).to_string(),
+        tint: settings.tint.clone(),
+        language: settings.language.clone(),
+        version: app.package_info().version.to_string(),
+    };
+    let generation = WINDOW_PRELOADER_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+
+    if let Some(win) = app.get_webview_window("preloader") {
+        let _ = win.emit("preloader-update", &update);
+        if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+            *state = Some((generation, target.to_string()));
+        }
+        schedule_window_preloader_timeout(app, generation);
+        return;
+    }
+
+    let url = format!(
+        "preloader.html?target={}&theme={}&tint={}&lang={}&version={}",
+        encode_query_value(&update.target),
+        encode_query_value(&update.theme),
+        encode_query_value(&update.tint),
+        encode_query_value(&update.language),
+        encode_query_value(&update.version),
+    );
+
+    let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
+        app,
+        "preloader",
+        tauri::WebviewUrl::App(url.into()),
+    ))
+    .title("CyberPaste")
+    .inner_size(WINDOW_PRELOADER_WIDTH, WINDOW_PRELOADER_HEIGHT)
+    .resizable(false)
+    .maximizable(false)
+    .minimizable(false)
+    .decorations(false)
+    .transparent(true)
+    .shadow(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .focusable(false)
+    .focused(false)
+    .visible(true);
+
+    if let Some(monitor) = monitor {
+        let (x, y) =
+            crate::logical_center_on_monitor(monitor, WINDOW_PRELOADER_WIDTH, WINDOW_PRELOADER_HEIGHT);
+        builder = builder.position(x, y);
+    } else {
+        builder = builder.center();
+    }
+
+    let result = match crate::WEBVIEW_CREATE_LOCK.lock() {
+        Ok(_webview_create_guard) => builder.build(),
+        Err(_) => {
+            log::error!("WebView creation lock poisoned while opening the window preloader");
+            return;
+        }
+    };
+
+    match result {
+        Ok(win) => {
+            crate::suppress_window_border(&win);
+            ensure_toast_noactivate(&win);
+            if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+                *state = Some((generation, target.to_string()));
+            }
+            schedule_window_preloader_timeout(app, generation);
+        }
+        Err(error) => {
+            log::warn!("Failed to create the window preloader: {}", error);
+        }
+    }
+}
+
+/// Called by Settings, About and the Viewer once their window has been shown.
+#[tauri::command]
+pub fn dismiss_window_preloader(app: AppHandle, target: String) {
+    close_window_preloader(&app, Some(&target), None);
+}
 
 /// Logical width of the menu card (MENU_WIDTH in TrayMenuWindow.tsx).
 const TRAY_MENU_WIDTH: f64 = 268.0;
@@ -6703,12 +6864,26 @@ fn open_about_window(app: &AppHandle) {
         builder = builder.center();
     }
 
+    let splash_monitor = saved_pos
+        .and_then(|(x, y)| {
+            reference_window
+                .as_ref()
+                .and_then(|win| crate::monitor_for_logical_point(win, x, y))
+        })
+        .or_else(|| reference_window.as_ref().and_then(crate::get_monitor_at_cursor));
+    show_window_preloader(app, "about", splash_monitor.as_ref(), &settings);
+
     if let Ok(_webview_create_guard) = crate::WEBVIEW_CREATE_LOCK.lock() {
-        if let Ok(win) = builder.build() {
-            crate::suppress_window_border(&win);
+        match builder.build() {
+            Ok(win) => crate::suppress_window_border(&win),
+            Err(error) => {
+                log::error!("Failed to build the About window: {}", error);
+                close_window_preloader(app, Some("about"), None);
+            }
         }
     } else {
         log::error!("WebView creation lock poisoned while opening About");
+        close_window_preloader(app, Some("about"), None);
     }
 }
 
@@ -6794,12 +6969,19 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
         builder = builder.center();
     }
 
+    show_window_preloader(app, "settings", invocation_monitor.as_ref(), &settings);
+
     if let Ok(_webview_create_guard) = crate::WEBVIEW_CREATE_LOCK.lock() {
-        if let Ok(win) = builder.build() {
-            crate::suppress_window_border(&win);
+        match builder.build() {
+            Ok(win) => crate::suppress_window_border(&win),
+            Err(error) => {
+                log::error!("Failed to build the Settings window: {}", error);
+                close_window_preloader(app, Some("settings"), None);
+            }
         }
     } else {
         log::error!("WebView creation lock poisoned while opening Settings");
+        close_window_preloader(app, Some("settings"), None);
     }
 
     if let Some(t) = tab {

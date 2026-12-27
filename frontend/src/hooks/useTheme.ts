@@ -16,24 +16,35 @@ const resolveTheme = (theme: string): 'cyberpaste' | 'dark' | 'light' => {
   return getSystemIsDark() ? 'cyberpaste' : 'light';
 };
 
+/**
+ * Apply a stored theme and tint to the document. Exported so a window entry
+ * (the window preloader) can paint the right face on its first frame instead
+ * of waiting for the hook effect after mount.
+ */
+export function applyThemeToDocument(
+  theme: string,
+  tint?: string
+): 'cyberpaste' | 'dark' | 'light' {
+  const root = window.document.documentElement;
+  const resolved = resolveTheme(theme);
+  root.classList.remove(...THEME_CLASSES);
+  root.classList.add(resolved);
+  // Apply the active accent tint across every resolved face (`cyberpaste`,
+  // `dark` Gray, and `light`) so secondary windows stay in sync.
+  for (const name of TINT_VAR_NAMES) root.style.removeProperty(name);
+  const vars = tintVars(tint, resolved);
+  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+  return resolved;
+}
+
 export function useTheme(theme: string, tint?: string) {
   const [effectiveTheme, setEffectiveTheme] = useState<'cyberpaste' | 'dark' | 'light'>(() =>
     resolveTheme(theme)
   );
 
   useEffect(() => {
-    const root = window.document.documentElement;
-
     const applyTheme = (t: string) => {
-      const resolved = resolveTheme(t);
-      root.classList.remove(...THEME_CLASSES);
-      root.classList.add(resolved);
-      // Apply the active accent tint across every resolved face (`cyberpaste`,
-      // `dark` Gray, and `light`) so secondary windows stay in sync.
-      for (const name of TINT_VAR_NAMES) root.style.removeProperty(name);
-      const vars = tintVars(tint, resolved);
-      for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
-      setEffectiveTheme(resolved);
+      setEffectiveTheme(applyThemeToDocument(t, tint));
     };
 
     applyTheme(theme);

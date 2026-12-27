@@ -1117,6 +1117,13 @@
     "wordsCount_one": "{{count}} Wort",
     "wordsCount_other": "{{count}} Wörter"
   },
+  "preloader": {
+    "starting": "{{window}} wird gestartet…",
+    "preparing": "Arbeitsbereich wird vorbereitet…",
+    "windowSettings": "Einstellungen",
+    "windowViewer": "Viewer",
+    "windowAbout": "Über"
+  },
   "export": {
     "saveAs": "Speichern unter...",
     "dialogTitle": "CyberPaste-Inhalt speichern",

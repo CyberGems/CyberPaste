@@ -59,6 +59,7 @@ export function SettingsWindow() {
         win
           .show()
           .then(() => {
+            invoke('dismiss_window_preloader', { target: 'settings' }).catch(console.error);
             win.setFocus().catch(console.error);
           })
           .catch(console.error);

@@ -120,6 +120,50 @@ if (APP === 'CyberPaste') {
       'the settings window must enforce a minimum size and clamp the saved size to the monitor'
     );
   }
+  const preloaderComponent = fs.readFileSync(
+    'frontend/src/windows/PreloaderWindow.tsx',
+    'utf8'
+  );
+  const preloaderEntry = fs.readFileSync('frontend/src/preloader.tsx', 'utf8');
+  const preloaderOpen = commandSource.slice(
+    commandSource.indexOf('fn show_window_preloader('),
+    commandSource.indexOf('pub fn dismiss_window_preloader')
+  );
+  if (
+    !/WebviewWindowBuilder::new\(\s*app,\s*"preloader"/.test(preloaderOpen) ||
+    !preloaderOpen.includes('.decorations(false)') ||
+    !preloaderOpen.includes('.transparent(true)') ||
+    !preloaderOpen.includes('.skip_taskbar(true)') ||
+    !preloaderOpen.includes('.always_on_top(true)') ||
+    !preloaderOpen.includes('.focusable(false)') ||
+    !preloaderOpen.includes('.focused(false)') ||
+    !commandSource.includes('pub fn dismiss_window_preloader') ||
+    !preloaderEntry.includes('applyThemeToDocument(') ||
+    !preloaderEntry.includes("classList.add('preloader-window')")
+  ) {
+    problems.push('the window preloader must be a themed borderless card that never activates');
+  }
+  if (
+    !preloaderComponent.includes("t('preloader.starting'") ||
+    !preloaderComponent.includes("t('preloader.preparing'") ||
+    !preloaderComponent.includes("t('preloader.windowSettings')") ||
+    !preloaderComponent.includes("t('preloader.windowViewer')") ||
+    !preloaderComponent.includes("t('preloader.windowAbout')") ||
+    !preloaderComponent.includes('brand-wordmark') ||
+    !preloaderComponent.includes('BrandIcon')
+  ) {
+    problems.push('the window preloader must use the branded footer and localized copy');
+  }
+  for (const [file, target] of [
+    ['SettingsWindow.tsx', 'settings'],
+    ['AboutWindow.tsx', 'about'],
+    ['ImageViewerWindow.tsx', 'image_viewer'],
+  ]) {
+    const source = fs.readFileSync(path.join('frontend/src/windows', file), 'utf8');
+    if (!source.includes(`dismiss_window_preloader', { target: '${target}' }`)) {
+      problems.push(`${file} must dismiss the window preloader once its window is visible`);
+    }
+  }
   const achievementUi = fs.readFileSync(
     'frontend/src/components/AchievementProgressPanel.tsx',
     'utf8'
