@@ -315,8 +315,7 @@ if (APP === 'CyberPaste') {
   }
   const settingsPanelSource = fs.readFileSync('frontend/src/components/SettingsPanel.tsx', 'utf8');
   const tabOrderStart = settingsPanelSource.indexOf('const TAB_ORDER: Tab[] = [');
-  const tabOrderEnd =
-    tabOrderStart < 0 ? -1 : settingsPanelSource.indexOf('];', tabOrderStart);
+  const tabOrderEnd = tabOrderStart < 0 ? -1 : settingsPanelSource.indexOf('];', tabOrderStart);
   const tabOrder =
     tabOrderStart < 0 || tabOrderEnd < 0
       ? []
@@ -353,6 +352,30 @@ if (APP === 'CyberPaste') {
     !settingsPanelSource.includes('aria-labelledby={`settings-tab-${tab}`}')
   ) {
     problems.push('settings tabs must render one tabpanel per tab (APG pattern)');
+  }
+  const achievementsHelpKeys = [
+    'settings.achievementsLocalOnly',
+    'settings.achievementsLocalOnlyDesc',
+  ];
+  if (
+    !settingsPanelSource.includes("tab === 'achievements'") ||
+    !settingsPanelSource.includes("t('settings.achievementsLocalOnly')") ||
+    !settingsPanelSource.includes("t('settings.achievementsLocalOnlyDesc')") ||
+    !settingsPanelSource.includes('<HelpCircle') ||
+    !settingsPanelSource.includes('aria-label={headerHelp.title}')
+  ) {
+    problems.push('achievements header help must expose its accessible button and tooltip keys');
+  }
+  for (const language of LANGUAGE_CODES) {
+    const catalog = JSON.parse(
+      fs.readFileSync(`frontend/src/i18n/locales/${language}.json`, 'utf8')
+    );
+    for (const key of achievementsHelpKeys) {
+      const value = key.split('.').reduce((node, part) => node?.[part], catalog);
+      if (typeof value !== 'string' || !value.trim()) {
+        problems.push(`achievements header help translation missing: ${language} ${key}`);
+      }
+    }
   }
 }
 
