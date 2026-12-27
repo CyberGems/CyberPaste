@@ -246,7 +246,9 @@ export function AppLockScreen({
                 value={newSecret}
                 disabled={busy || lockedOut}
                 onChange={(e) => {
-                  const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
+                  const next = isPin
+                    ? e.target.value.replace(/\D/g, '').slice(0, 8)
+                    : e.target.value;
                   setNewSecret(next);
                   setError('');
                 }}
@@ -263,7 +265,9 @@ export function AppLockScreen({
                 value={newConfirm}
                 disabled={busy || lockedOut}
                 onChange={(e) => {
-                  const next = isPin ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value;
+                  const next = isPin
+                    ? e.target.value.replace(/\D/g, '').slice(0, 8)
+                    : e.target.value;
                   setNewConfirm(next);
                   setError('');
                 }}
