@@ -5797,7 +5797,8 @@ pub async fn open_image_viewer(app: AppHandle, clip_id: String) -> Result<(), St
         builder = builder.center();
     }
 
-    show_window_preloader(&app, "image_viewer", viewer_monitor.as_ref(), &settings);
+    let preloader_generation = show_window_preloader(&app, "image_viewer", viewer_monitor.as_ref(), &settings);
+    wait_for_window_preloader_show(preloader_generation).await;
 
     let webview_create_guard = match crate::WEBVIEW_CREATE_LOCK.lock() {
         Ok(guard) => guard,
@@ -6039,9 +6040,10 @@ static PENDING_ABOUT_UPDATE_CHECK_MS: std::sync::atomic::AtomicU64 =
 const WINDOW_PRELOADER_WIDTH: f64 = 340.0;
 const WINDOW_PRELOADER_HEIGHT: f64 = 164.0;
 
-/// Payload broadcast to an already-open preloader when another window starts.
+/// Payload sent to the preloader window with the target and face to paint.
 #[derive(Clone, serde::Serialize)]
 struct WindowPreloaderUpdate {
+    generation: u64,
     target: String,
     theme: String,
     tint: String,
@@ -6049,11 +6051,24 @@ struct WindowPreloaderUpdate {
     version: String,
 }
 
-/// (generation, target window label) of the preloader currently on screen.
+/// (generation, target window label) of the preloader currently owned or on screen.
 static WINDOW_PRELOADER_STATE: std::sync::Mutex<Option<(u64, String)>> =
     std::sync::Mutex::new(None);
 static WINDOW_PRELOADER_GEN: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(0);
+/// Latest update payload, re-sent if the preloader listener mounts after the trigger.
+static WINDOW_PRELOADER_UPDATE: std::sync::Mutex<Option<WindowPreloaderUpdate>> =
+    std::sync::Mutex::new(None);
+/// Generation waiting to be shown (0 = none). Set by `show_window_preloader`,
+/// cleared when the preloader acknowledges the update or the fallback fires.
+static WINDOW_PRELOADER_PENDING_SHOW: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+/// Generation whose update still needs to be emitted once the listener mounts.
+static WINDOW_PRELOADER_PENDING_EMIT: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+/// True once the preloader page has mounted and attached its update listener.
+static WINDOW_PRELOADER_MOUNTED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 
 fn encode_query_value(value: &str) -> String {
     let mut encoded = String::with_capacity(value.len());
@@ -6068,8 +6083,9 @@ fn encode_query_value(value: &str) -> String {
     encoded
 }
 
-/// Close the preloader window when it belongs to `target` and/or `generation`.
+/// Hide the preloader window when it belongs to `target` and/or `generation`.
 /// Passing `None` matches any preloader (used for failure cleanup and timeouts).
+/// The webview stays alive (hidden) so the next window reveals it instantly.
 fn close_window_preloader(app: &AppHandle, target: Option<&str>, generation: Option<u64>) {
     if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
         let matches = state.as_ref().map_or(false, |(current_gen, current_target)| {
@@ -6081,53 +6097,73 @@ fn close_window_preloader(app: &AppHandle, target: Option<&str>, generation: Opt
         }
         *state = None;
     }
+    WINDOW_PRELOADER_PENDING_SHOW.store(0, Ordering::SeqCst);
+    WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
     if let Some(win) = app.get_webview_window("preloader") {
-        let _ = win.close();
+        let _ = win.hide();
     }
 }
 
-fn schedule_window_preloader_timeout(app: &AppHandle, generation: u64) {
+/// Dismiss the preloader from Rust code (the main window reveal path).
+pub(crate) fn dismiss_window_preloader_for(app: &AppHandle, target: &str) {
+    close_window_preloader(app, Some(target), None);
+}
+
+fn schedule_window_preloader_timeout(app: &AppHandle, generation: u64, timeout_secs: u64) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(std::time::Duration::from_secs(15)).await;
+        tokio::time::sleep(std::time::Duration::from_secs(timeout_secs)).await;
         close_window_preloader(&app, None, Some(generation));
     });
 }
 
-/// Show the CyberSnap-style floating preloader card centered on `monitor` while a
-/// secondary window (Settings, About, Viewer) boots. It never takes focus or the
-/// taskbar slot; the target window dismisses it right after its first show().
-fn show_window_preloader(
-    app: &AppHandle,
-    target: &str,
-    monitor: Option<&tauri::Monitor>,
-    settings: &AppSettings,
-) {
-    let update = WindowPreloaderUpdate {
-        target: target.to_string(),
-        theme: crate::normalize_theme(&settings.theme).to_string(),
-        tint: settings.tint.clone(),
-        language: settings.language.clone(),
-        version: app.package_info().version.to_string(),
-    };
-    let generation = WINDOW_PRELOADER_GEN.fetch_add(1, Ordering::SeqCst) + 1;
-
-    if let Some(win) = app.get_webview_window("preloader") {
-        let _ = win.emit("preloader-update", &update);
-        if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
-            *state = Some((generation, target.to_string()));
-        }
-        schedule_window_preloader_timeout(app, generation);
+fn reveal_window_preloader_if_pending(app: &AppHandle, generation: u64) {
+    if WINDOW_PRELOADER_PENDING_SHOW
+        .compare_exchange(generation, 0, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
         return;
     }
+    if let Some(win) = app.get_webview_window("preloader") {
+        let _ = win.show();
+    }
+}
 
+fn schedule_window_preloader_fallback(app: &AppHandle, generation: u64, delay_ms: u64) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+        reveal_window_preloader_if_pending(&app, generation);
+    });
+}
+
+fn position_window_preloader(win: &tauri::WebviewWindow, monitor: Option<&tauri::Monitor>) {
+    if let Some(monitor) = monitor {
+        let (x, y) =
+            crate::logical_center_on_monitor(monitor, WINDOW_PRELOADER_WIDTH, WINDOW_PRELOADER_HEIGHT);
+        let _ = win.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+    } else {
+        let _ = win.center();
+    }
+}
+
+fn create_window_preloader_window(
+    app: &AppHandle,
+    target: &str,
+    theme: &str,
+    tint: &str,
+    language: &str,
+    version: &str,
+    visible: bool,
+    monitor: Option<&tauri::Monitor>,
+) -> Result<tauri::WebviewWindow, String> {
     let url = format!(
         "preloader.html?target={}&theme={}&tint={}&lang={}&version={}",
-        encode_query_value(&update.target),
-        encode_query_value(&update.theme),
-        encode_query_value(&update.tint),
-        encode_query_value(&update.language),
-        encode_query_value(&update.version),
+        encode_query_value(target),
+        encode_query_value(theme),
+        encode_query_value(tint),
+        encode_query_value(language),
+        encode_query_value(version),
     );
 
     let mut builder = crate::apply_test_webview2_args(tauri::WebviewWindowBuilder::new(
@@ -6147,11 +6183,14 @@ fn show_window_preloader(
     .skip_taskbar(true)
     .focusable(false)
     .focused(false)
-    .visible(true);
+    .visible(visible);
 
     if let Some(monitor) = monitor {
-        let (x, y) =
-            crate::logical_center_on_monitor(monitor, WINDOW_PRELOADER_WIDTH, WINDOW_PRELOADER_HEIGHT);
+        let (x, y) = crate::logical_center_on_monitor(
+            monitor,
+            WINDOW_PRELOADER_WIDTH,
+            WINDOW_PRELOADER_HEIGHT,
+        );
         builder = builder.position(x, y);
     } else {
         builder = builder.center();
@@ -6160,24 +6199,190 @@ fn show_window_preloader(
     let result = match crate::WEBVIEW_CREATE_LOCK.lock() {
         Ok(_webview_create_guard) => builder.build(),
         Err(_) => {
-            log::error!("WebView creation lock poisoned while opening the window preloader");
-            return;
+            return Err(
+                "WebView creation lock poisoned while opening the window preloader".to_string(),
+            )
         }
     };
+    let win = result.map_err(|error| format!("Failed to create the window preloader: {}", error))?;
+    crate::suppress_window_border(&win);
+    ensure_toast_noactivate(&win);
+    Ok(win)
+}
 
-    match result {
-        Ok(win) => {
-            crate::suppress_window_border(&win);
-            ensure_toast_noactivate(&win);
-            if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
-                *state = Some((generation, target.to_string()));
+/// Show the CyberSnap-style floating preloader card centered on `monitor` while a
+/// window (main, Settings, About, Viewer) boots. It never takes focus or the
+/// taskbar slot; the target window dismisses it right after its first show().
+///
+/// A warmed preloader window is updated in place: Rust sends the payload, the
+/// page commits it synchronously and acknowledges, and only then is the window
+/// revealed. That keeps the path from click to visible card to a few frames.
+fn show_window_preloader(
+    app: &AppHandle,
+    target: &str,
+    monitor: Option<&tauri::Monitor>,
+    settings: &AppSettings,
+) -> u64 {
+    let generation = WINDOW_PRELOADER_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let update = WindowPreloaderUpdate {
+        generation,
+        target: target.to_string(),
+        theme: crate::normalize_theme(&settings.theme).to_string(),
+        tint: settings.tint.clone(),
+        language: settings.language.clone(),
+        version: app.package_info().version.to_string(),
+    };
+    if let Ok(mut slot) = WINDOW_PRELOADER_UPDATE.lock() {
+        *slot = Some(update.clone());
+    }
+    if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+        *state = Some((generation, target.to_string()));
+    }
+
+    if let Some(win) = app.get_webview_window("preloader") {
+        position_window_preloader(&win, monitor);
+        WINDOW_PRELOADER_PENDING_SHOW.store(generation, Ordering::SeqCst);
+        if WINDOW_PRELOADER_MOUNTED.load(Ordering::SeqCst) {
+            WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
+            let _ = win.emit("preloader-update", &update);
+            schedule_window_preloader_fallback(app, generation, 160);
+        } else {
+            // The page is still mounting; it asks for the pending update in
+            // `window_preloader_mounted` right after attaching its listener.
+            WINDOW_PRELOADER_PENDING_EMIT.store(generation, Ordering::SeqCst);
+            schedule_window_preloader_fallback(app, generation, 1200);
+        }
+        schedule_window_preloader_timeout(
+            app,
+            generation,
+            if target == "main" { 45 } else { 15 },
+        );
+        return generation;
+    }
+
+    // Cold path (the preloader was never warmed): create it visible with the
+    // target/theme already in the URL so it paints while the webview boots.
+    WINDOW_PRELOADER_MOUNTED.store(false, Ordering::SeqCst);
+    WINDOW_PRELOADER_PENDING_SHOW.store(0, Ordering::SeqCst);
+    WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
+    match create_window_preloader_window(
+        app,
+        &update.target,
+        &update.theme,
+        &update.tint,
+        &update.language,
+        &update.version,
+        true,
+        monitor,
+    ) {
+        Ok(_win) => {
+            schedule_window_preloader_timeout(
+                app,
+                generation,
+                if target == "main" { 45 } else { 15 },
+            );
+            if target == "main" {
+                // The main window may have become visible while the preloader
+                // webview was being created; hide it right away in that case.
+                let main_visible = app
+                    .get_webview_window("main")
+                    .map_or(false, |main| main.is_visible().unwrap_or(false));
+                if main_visible {
+                    close_window_preloader(app, Some("main"), None);
+                }
             }
-            schedule_window_preloader_timeout(app, generation);
         }
         Err(error) => {
-            log::warn!("Failed to create the window preloader: {}", error);
+            log::warn!("{}", error);
+            if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+                *state = None;
+            }
         }
     }
+    generation
+}
+
+/// Give the event loop a brief chance to deliver the preloader update and run
+/// `window_preloader_ready` before the synchronous target window build occupies
+/// it. Without this yield the card only appears with the target window.
+async fn wait_for_window_preloader_show(generation: u64) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(120);
+    while WINDOW_PRELOADER_PENDING_SHOW.load(Ordering::SeqCst) == generation
+        && std::time::Instant::now() < deadline
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(2)).await;
+    }
+}
+
+/// Pre-create the preloader window (hidden) so Settings, About and the Viewer
+/// reveal their card without paying the WebView2 creation cost on click.
+pub async fn warm_window_preloader(app: AppHandle) -> Result<(), String> {
+    if app.get_webview_window("preloader").is_some() {
+        return Ok(());
+    }
+    let manager = app.state::<Arc<SettingsManager>>();
+    let settings = manager.get();
+    let version = app.package_info().version.to_string();
+    let theme = crate::normalize_theme(&settings.theme).to_string();
+    WINDOW_PRELOADER_MOUNTED.store(false, Ordering::SeqCst);
+    WINDOW_PRELOADER_PENDING_SHOW.store(0, Ordering::SeqCst);
+    WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
+    create_window_preloader_window(
+        &app,
+        "settings",
+        &theme,
+        &settings.tint,
+        &settings.language,
+        &version,
+        false,
+        None,
+    )?;
+    Ok(())
+}
+
+/// Show the preloader card while the main window boots on a cold launch.
+pub async fn show_startup_window_preloader(app: AppHandle) -> Result<(), String> {
+    if app.get_webview_window("preloader").is_some() {
+        return Ok(());
+    }
+    let main = app.get_webview_window("main");
+    if main
+        .as_ref()
+        .map_or(true, |win| win.is_visible().unwrap_or(false))
+    {
+        return Ok(());
+    }
+    let manager = app.state::<Arc<SettingsManager>>();
+    let settings = manager.get();
+    let monitor = main.as_ref().and_then(crate::get_monitor_at_cursor);
+    show_window_preloader(&app, "main", monitor.as_ref(), &settings);
+    Ok(())
+}
+
+/// Called by the preloader page once its update listener is attached.
+#[tauri::command]
+pub fn window_preloader_mounted(app: AppHandle) {
+    WINDOW_PRELOADER_MOUNTED.store(true, Ordering::SeqCst);
+    let pending_emit = WINDOW_PRELOADER_PENDING_EMIT.swap(0, Ordering::SeqCst);
+    if pending_emit == 0 || pending_emit != WINDOW_PRELOADER_PENDING_SHOW.load(Ordering::SeqCst) {
+        return;
+    }
+    let update = WINDOW_PRELOADER_UPDATE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.clone());
+    if let (Some(update), Some(win)) = (update, app.get_webview_window("preloader")) {
+        if update.generation == pending_emit {
+            let _ = win.emit("preloader-update", &update);
+            schedule_window_preloader_fallback(&app, pending_emit, 160);
+        }
+    }
+}
+
+/// Called by the preloader page after it committed the update synchronously.
+#[tauri::command]
+pub fn window_preloader_ready(app: AppHandle, generation: u64) {
+    reveal_window_preloader_if_pending(&app, generation);
 }
 
 /// Called by Settings, About and the Viewer once their window has been shown.
@@ -6787,13 +6992,13 @@ pub async fn open_settings(app: AppHandle, tab: Option<String>) -> Result<(), St
         }
         return Err(crate::app_lock::ERR_LOCKED.into());
     }
-    open_settings_window(&app, tab.as_deref());
+    open_settings_window(&app, tab.as_deref()).await;
     Ok(())
 }
 
 #[tauri::command]
 pub async fn open_about(app: AppHandle) -> Result<(), String> {
-    open_about_window(&app);
+    open_about_window(&app).await;
     Ok(())
 }
 
@@ -6809,7 +7014,7 @@ pub fn consume_about_update_check() -> bool {
     tray_menu_now_ms().saturating_sub(requested_at) < 30_000
 }
 
-fn open_about_window(app: &AppHandle) {
+async fn open_about_window(app: &AppHandle) {
     if let Some(about_win) = app.get_webview_window("about") {
         crate::suppress_window_border(&about_win);
         let _ = about_win.unminimize();
@@ -6871,7 +7076,8 @@ fn open_about_window(app: &AppHandle) {
                 .and_then(|win| crate::monitor_for_logical_point(win, x, y))
         })
         .or_else(|| reference_window.as_ref().and_then(crate::get_monitor_at_cursor));
-    show_window_preloader(app, "about", splash_monitor.as_ref(), &settings);
+    let preloader_generation = show_window_preloader(app, "about", splash_monitor.as_ref(), &settings);
+    wait_for_window_preloader_show(preloader_generation).await;
 
     if let Ok(_webview_create_guard) = crate::WEBVIEW_CREATE_LOCK.lock() {
         match builder.build() {
@@ -6887,7 +7093,7 @@ fn open_about_window(app: &AppHandle) {
     }
 }
 
-fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
+async fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
     if let Some(settings_win) = app.get_webview_window("settings") {
         crate::suppress_window_border(&settings_win);
         let _ = settings_win.unminimize();
@@ -6969,7 +7175,8 @@ fn open_settings_window(app: &AppHandle, tab: Option<&str>) {
         builder = builder.center();
     }
 
-    show_window_preloader(app, "settings", invocation_monitor.as_ref(), &settings);
+    let preloader_generation = show_window_preloader(app, "settings", invocation_monitor.as_ref(), &settings);
+    wait_for_window_preloader_show(preloader_generation).await;
 
     if let Ok(_webview_create_guard) = crate::WEBVIEW_CREATE_LOCK.lock() {
         match builder.build() {
@@ -7032,10 +7239,10 @@ pub async fn tray_menu_action(
                     crate::position_window_at_bottom(&win);
                 }
             } else {
-                open_settings_window(&app, None);
+                open_settings_window(&app, None).await;
             }
         }
-        "about" => open_about_window(&app),
+        "about" => open_about_window(&app).await,
         "shortcuts" => {
             if !crate::onboarding::capture_allowed(&app) {
                 crate::onboarding::request_open(&app);
@@ -7052,7 +7259,7 @@ pub async fn tray_menu_action(
         }
         "check_updates" => {
             PENDING_ABOUT_UPDATE_CHECK_MS.store(tray_menu_now_ms(), Ordering::SeqCst);
-            open_about_window(&app);
+            open_about_window(&app).await;
             let _ = app.emit_to("about", "about-check-updates", ());
         }
         "lock" => {

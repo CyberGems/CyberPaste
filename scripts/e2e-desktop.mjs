@@ -35,6 +35,7 @@ import {
   webview2BrowserArgs,
 } from './lib/cdp.mjs';
 import { checkHelpMenus } from './lib/help-e2e.mjs';
+import { checkWindowPreloader } from './lib/preloader-e2e.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // A fixed port can already be taken on a shared runner, and WebView2 then stays
@@ -230,7 +231,7 @@ function readClips(profile) {
   try {
     return db
       .prepare(
-        'SELECT id, clip_type, text_preview, content_hash FROM clips WHERE is_deleted = 0 ORDER BY id'
+        'SELECT id, uuid, clip_type, text_preview, content_hash FROM clips WHERE is_deleted = 0 ORDER BY id'
       )
       .all();
   } catch (error) {
@@ -433,6 +434,13 @@ async function main() {
 
     const after = readClips(profile).find((clip) => (clip.text_preview || '') === TEXT);
     assert(after, 'The clip row must still exist after the restart');
+
+    // The preloader card for Settings, About and the Viewer: warmed before the
+    // trigger, shown with the right title and hidden once the window appears.
+    await checkWindowPreloader({ session, port, clipId: after.uuid });
+    console.log(
+      'E2E PASS: window preloader appears for Settings, About and Viewer and hides after reveal'
+    );
 
     // The Help submenu standard in both surfaces, in every shipped language
     // and theme: fixed order, no clipped label, side placement, no overlap.
