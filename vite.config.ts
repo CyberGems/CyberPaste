@@ -28,6 +28,10 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'frontend/index.html'),
+        preloader: path.resolve(__dirname, 'frontend/preloader.html'),
+      },
       output: {
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined

@@ -24,6 +24,25 @@
   animation: subtle-gradient 8s ease infinite;
 }
 
+@keyframes window-preloader-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(312.5%);
+  }
+}
+.window-preloader-bar {
+  animation: window-preloader-slide 1.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .window-preloader-bar {
+    left: 34%;
+    transform: none;
+    animation: none;
+  }
+}
+
 @keyframes clip-pin-flash {
   0% {
     opacity: 1;
@@ -567,6 +586,13 @@
   html.toast-window,
   html.toast-window body,
   html.toast-window #root {
+    background: transparent !important;
+  }
+
+  /* Window preloader: only the rounded splash card paints on the transparent shell. */
+  html.preloader-window,
+  html.preloader-window body,
+  html.preloader-window #root {
     background: transparent !important;
   }
 

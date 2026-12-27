@@ -1319,6 +1319,7 @@ pub fn run_app() {
             commands::play_clipboard_sound,
             commands::open_settings,
             commands::open_about,
+            commands::dismiss_window_preloader,
             commands::simulate_ctrl_v,
             commands::show_toast,
             commands::hide_toast,

@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Default capabilities for the six app windows. The opener scope covers only the hosts the app itself links to, so a compromised renderer cannot open arbitrary URLs.",
+  "description": "Default capabilities for the seven app windows. The opener scope covers only the hosts the app itself links to, so a compromised renderer cannot open arbitrary URLs.",
   "windows": [
     "main",
     "toast",
@@ -8,7 +8,8 @@
     "tray_menu",
     "about",
     "settings",
-    "onboarding"
+    "onboarding",
+    "preloader"
   ],
   "permissions": [
     "core:default",

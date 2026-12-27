@@ -365,6 +365,7 @@ export function ImageViewerWindow() {
           if (!hasRevealedRef.current) {
             hasRevealedRef.current = true;
             appWindow.show().catch(() => {});
+            invoke('dismiss_window_preloader', { target: 'image_viewer' }).catch(() => {});
           }
         });
     },
@@ -451,6 +452,7 @@ export function ImageViewerWindow() {
             appWindow
               .show()
               .then(() => {
+                invoke('dismiss_window_preloader', { target: 'image_viewer' }).catch(() => {});
                 if (s.viewer_window_maximized) {
                   appWindow.maximize().catch(() => {});
                 }
@@ -469,7 +471,10 @@ export function ImageViewerWindow() {
           document.documentElement.classList.add('viewer-window');
           appWindow
             .show()
-            .then(() => appWindow.setFocus().catch(() => {}))
+            .then(() => {
+              invoke('dismiss_window_preloader', { target: 'image_viewer' }).catch(() => {});
+              appWindow.setFocus().catch(() => {});
+            })
             .catch(() => {});
         }
       });
