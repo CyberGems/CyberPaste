@@ -437,9 +437,12 @@ async function main() {
 
     // The preloader card for Settings, About and the Viewer: warmed before the
     // trigger, shown with the right title and hidden once the window appears.
-    await checkWindowPreloader({ session, port, clipId: after.uuid });
+    const preloaderTimings = await checkWindowPreloader({ session, port, clipId: after.uuid });
+    const timingSummary = Object.entries(preloaderTimings)
+      .map(([label, ms]) => `${label} ${ms}ms`)
+      .join(', ');
     console.log(
-      'E2E PASS: window preloader appears for Settings, About and Viewer and hides after reveal'
+      `E2E PASS: window preloader appears for Settings, About and Viewer and hides after reveal (${timingSummary})`
     );
 
     // The Help submenu standard in both surfaces, in every shipped language

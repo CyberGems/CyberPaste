@@ -133,6 +133,10 @@ if (APP === 'CyberPaste') {
     commandSource.indexOf('fn close_window_preloader('),
     commandSource.indexOf('/// Called by Settings, About and the Viewer')
   );
+  const mainReadyWarm = nativeSource.slice(
+    nativeSource.indexOf('pub(crate) fn mark_main_window_ready('),
+    nativeSource.indexOf('/// Place a compact window inside the monitor work area')
+  );
   if (
     !/WebviewWindowBuilder::new\(\s*app,\s*"preloader"/.test(preloaderBuilder) ||
     !preloaderBuilder.includes('.decorations(false)') ||
@@ -149,6 +153,7 @@ if (APP === 'CyberPaste') {
     !commandSource.includes('pub async fn show_startup_window_preloader') ||
     !commandSource.includes('async fn wait_for_window_preloader_show') ||
     !nativeSource.includes('commands::warm_window_preloader') ||
+    !mainReadyWarm.includes('commands::warm_window_preloader') ||
     !nativeSource.includes('commands::show_startup_window_preloader') ||
     !nativeSource.includes('commands::window_preloader_mounted') ||
     !nativeSource.includes('commands::window_preloader_ready') ||
