@@ -7,6 +7,13 @@
 import { attach, baseUrl, endpoint, waitFor } from './cdp.mjs';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// The reveal path is a warm IPC ack, so the card DOM must update right after
+// the trigger. Locally it commits in ~35-55 ms; the 300 ms budget leaves room
+// for a loaded Windows runner while still catching the old cold-create path.
+// Native visibility is checked separately because building the target webview
+// briefly blocks the Rust event loop that answers `is_visible`.
+const PRELOADER_SHOW_BUDGET_MS = 300;
+const PRELOADER_NATIVE_WAIT_MS = 5000;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -14,12 +21,15 @@ function assert(condition, message) {
 
 export async function checkWindowPreloader({ session, port, clipId }) {
   const base = baseUrl(port);
-  const isVisible = (label) =>
-    session
+  let pre = null;
+  const isVisible = (label) => {
+    const target = label === 'preloader' && pre ? pre : session;
+    return target
       .evaluate(
         `window.__TAURI_INTERNALS__.invoke('plugin:window|is_visible', { label: ${JSON.stringify(label)} })`
       )
       .catch(() => null);
+  };
 
   // The preloader webview is created hidden shortly after app start, so its
   // target must already exist before the first trigger.
@@ -40,7 +50,7 @@ export async function checkWindowPreloader({ session, port, clipId }) {
     `startup preloader target should be main: ${preloaderTarget?.url ?? 'missing'}`
   );
 
-  const pre = await attach(base, (target) => target.url.includes('preloader.html'), {
+  pre = await attach(base, (target) => target.url.includes('preloader.html'), {
     timeoutMs: 10000,
     message: 'No preloader WebView target appeared',
   });
@@ -107,14 +117,38 @@ export async function checkWindowPreloader({ session, port, clipId }) {
     },
   ];
 
+  const waitForCard = async (title, timeoutMs) => {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      const current = await pre
+        .evaluate(`document.querySelector('[role="status"] div.truncate')?.textContent ?? null`)
+        .catch(() => null);
+      if (current === title) return true;
+      await delay(15);
+    }
+    return false;
+  };
+
+  const timings = {};
   try {
     for (const item of cases) {
       const started = Date.now();
       await item.trigger();
-      const visible = await waitUntilVisible('preloader', true, 1500);
-      const elapsed = Date.now() - started;
-      assert(visible, `the preloader should appear for ${item.label} within 1500ms`);
-      assert(elapsed < 1500, `the preloader for ${item.label} took ${elapsed}ms`);
+      const cardShown = await waitForCard(item.title, PRELOADER_SHOW_BUDGET_MS);
+      const cardElapsed = Date.now() - started;
+      timings[item.label] = cardElapsed;
+      assert(
+        cardShown,
+        `the preloader card should show for ${item.label} within ${PRELOADER_SHOW_BUDGET_MS}ms`
+      );
+      assert(
+        cardElapsed <= PRELOADER_SHOW_BUDGET_MS,
+        `the preloader card for ${item.label} took ${cardElapsed}ms (budget ${PRELOADER_SHOW_BUDGET_MS}ms)`
+      );
+      assert(
+        await waitUntilVisible('preloader', true, PRELOADER_NATIVE_WAIT_MS),
+        `the preloader window should become visible for ${item.label}`
+      );
 
       const info = await preloaderInfo();
       assert(
@@ -180,4 +214,5 @@ export async function checkWindowPreloader({ session, port, clipId }) {
       .catch(() => {});
     await waitUntilVisible('main', true, 5000);
   }
+  return timings;
 }

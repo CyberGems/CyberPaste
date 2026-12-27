@@ -1070,18 +1070,15 @@ pub fn run_app() {
                 });
             }
 
-            // Pre-create the tray menu and window preloader webviews (hidden) so the
-            // first right-click and the first secondary window open instantly instead
-            // of paying the WebView2 creation cost (~300-800ms).
+            // Pre-create the tray menu webview (hidden) so the first right-click
+            // opens instantly instead of paying the WebView2 creation cost
+            // (~300-800ms). The preloader warms as soon as the main UI is ready.
             {
                 let app_warm = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
-                    if let Err(e) = commands::warm_tray_menu(app_warm.clone()).await {
+                    if let Err(e) = commands::warm_tray_menu(app_warm).await {
                         log::error!("warm_tray_menu failed: {e}");
-                    }
-                    if let Err(e) = commands::warm_window_preloader(app_warm).await {
-                        log::warn!("warm_window_preloader failed: {e}");
                     }
                 });
             }
@@ -1414,6 +1411,14 @@ pub(crate) fn mark_main_window_ready(window: &tauri::WebviewWindow) {
         log::info!("Main window UI ready; showing the window.");
         position_window_at_bottom(window);
     }
+    // Warm the preloader right after the main UI is ready instead of waiting
+    // for the tray-menu timer, so an early first click still uses the warm path.
+    let app_warm = window.app_handle().clone();
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = crate::commands::warm_window_preloader(app_warm).await {
+            log::warn!("warm_window_preloader failed: {e}");
+        }
+    });
 }
 
 /// Place a compact window inside the monitor work area (taskbar on any edge)
