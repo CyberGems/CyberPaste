@@ -335,6 +335,19 @@ async function captureShortcutsView(lang, outDir, manifest, webpOut, session, ca
     `!!document.querySelector('[data-shortcuts-sheet="true"]')`,
     'the keyboard shortcuts sheet'
   );
+  // The sheet enters with a 200ms fade/zoom-in animation; wait for the panel to
+  // settle at full opacity and scale, or the capture lands mid-flight and the
+  // clip grid shows through the panel.
+  await waitForDocument(
+    session,
+    `(() => {
+      const dialog = document.querySelector('[data-shortcuts-sheet="true"]');
+      if (!dialog) return false;
+      const styles = getComputedStyle(dialog);
+      return styles.opacity === '1' && styles.transform === 'none';
+    })()`,
+    'the keyboard shortcuts sheet to finish opening'
+  );
   await assertScene(
     session,
     (title, placeholder) => {
