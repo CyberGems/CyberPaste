@@ -101,62 +101,57 @@ export function NotificationsTab() {
           />
         </SettingsRow>
 
-        <div className="p-4">
-          <SettingsRow
-            title={t('settings.quietHoursTitle')}
-            description={t('settings.quietHoursDesc')}
-            icon={<Clock size={20} />}
-            className={clsx('p-0', !(settings.toast_enabled ?? true) && 'opacity-50')}
-          >
-            <Switch
-              checked={Boolean(settings.quiet_hours_enabled && (settings.toast_enabled ?? true))}
-              disabled={!(settings.toast_enabled ?? true)}
-              onCheckedChange={(checked) => updateSetting('quiet_hours_enabled', checked)}
-              ariaLabel={t('settings.quietHoursTitle')}
-            />
-          </SettingsRow>
+        <SettingsRow
+          title={t('settings.quietHoursTitle')}
+          description={t('settings.quietHoursDesc')}
+          icon={<Clock size={20} />}
+          className={clsx(!(settings.toast_enabled ?? true) && 'opacity-50')}
+        >
+          <Switch
+            checked={Boolean(settings.quiet_hours_enabled && (settings.toast_enabled ?? true))}
+            disabled={!(settings.toast_enabled ?? true)}
+            onCheckedChange={(checked) => updateSetting('quiet_hours_enabled', checked)}
+            ariaLabel={t('settings.quietHoursTitle')}
+          />
+        </SettingsRow>
 
-          <div
-            className={clsx(
-              'mt-4 flex flex-col gap-4 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between',
-              (!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled) && 'opacity-50'
-            )}
-          >
-            <div className="flex gap-3">
-              <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-              <div>
-                <span className="block text-sm font-medium">
-                  {t('settings.quietHoursSchedule')}
-                </span>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t('settings.quietHoursScheduleDesc')}
-                </p>
-              </div>
+        <SettingsRow
+          title={t('settings.quietHoursSchedule')}
+          description={t('settings.quietHoursScheduleDesc')}
+          icon={<Clock size={20} />}
+          className={clsx(
+            'flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between',
+            (!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled) && 'opacity-50'
+          )}
+          controlClassName="w-full sm:w-auto"
+        >
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+            <span className="text-[11.5px] text-muted-foreground">
+              {t('settings.quietHoursFrom')}
+            </span>
+            <div className="w-[92px]">
+              <Select
+                aria-label={t('settings.quietHoursFrom')}
+                value={settings.quiet_hours_start || '22:00'}
+                onChange={(value) => updateSetting('quiet_hours_start', value)}
+                options={QUIET_HOURS_TIME_OPTIONS}
+                disabled={!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled}
+              />
             </div>
-            <div className="flex flex-shrink-0 items-center gap-2">
-              <span className="text-xs text-muted-foreground">{t('settings.quietHoursFrom')}</span>
-              <div className="w-[92px]">
-                <Select
-                  aria-label={t('settings.quietHoursFrom')}
-                  value={settings.quiet_hours_start || '22:00'}
-                  onChange={(value) => updateSetting('quiet_hours_start', value)}
-                  options={QUIET_HOURS_TIME_OPTIONS}
-                  disabled={!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled}
-                />
-              </div>
-              <span className="text-xs text-muted-foreground">{t('settings.quietHoursTo')}</span>
-              <div className="w-[92px]">
-                <Select
-                  aria-label={t('settings.quietHoursTo')}
-                  value={settings.quiet_hours_end || '07:00'}
-                  onChange={(value) => updateSetting('quiet_hours_end', value)}
-                  options={QUIET_HOURS_TIME_OPTIONS}
-                  disabled={!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled}
-                />
-              </div>
+            <span className="text-[11.5px] text-muted-foreground">
+              {t('settings.quietHoursTo')}
+            </span>
+            <div className="w-[92px]">
+              <Select
+                aria-label={t('settings.quietHoursTo')}
+                value={settings.quiet_hours_end || '07:00'}
+                onChange={(value) => updateSetting('quiet_hours_end', value)}
+                options={QUIET_HOURS_TIME_OPTIONS}
+                disabled={!(settings.toast_enabled ?? true) || !settings.quiet_hours_enabled}
+              />
             </div>
           </div>
-        </div>
+        </SettingsRow>
 
         <SettingsRow
           title={t('settings.toastClickAction')}

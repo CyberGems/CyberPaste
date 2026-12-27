@@ -242,21 +242,20 @@ export function ClipboardTab() {
           </SettingsRow>
 
           {/* External image editor */}
-          <div className="space-y-3 p-4">
-            <label className="block">
-              <span className="text-[13px] font-medium">{t('settings.externalImageEditor')}</span>
-              <p className="text-xs text-muted-foreground">
-                {t('settings.externalImageEditorDesc')}
-              </p>
-            </label>
-            <div className="flex items-center gap-2">
+          <SettingsRow
+            title={t('settings.externalImageEditor')}
+            description={t('settings.externalImageEditorDesc')}
+            className="flex-col items-stretch gap-3"
+            controlClassName="w-full"
+          >
+            <div className="flex w-full items-center gap-2">
               <input
                 type="text"
                 value={settings.image_editor_path || ''}
                 aria-label={t('settings.externalImageEditor')}
                 onChange={(e) => updateSetting('image_editor_path', e.target.value)}
                 placeholder={t('settings.externalViewerPlaceholder')}
-                className="flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-0 flex-1 rounded-[4px] border border-border bg-input px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <button
                 onClick={async () => {
@@ -268,12 +267,12 @@ export function ClipboardTab() {
                     if (path) updateSetting('image_editor_path', path);
                   } catch (e) {}
                 }}
-                className="rounded-[4px] bg-accent px-3 py-2 text-sm font-medium transition-all hover:bg-accent/80"
+                className="shrink-0 rounded-[4px] bg-accent px-3 py-2 text-sm font-medium transition-all hover:bg-accent/80"
               >
                 {t('common.browse')}
               </button>
             </div>
-          </div>
+          </SettingsRow>
         </SettingsCard>
       </SettingsSection>
     </>
