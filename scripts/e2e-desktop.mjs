@@ -27,6 +27,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   attach,
   baseUrl,
+  endpoint,
   isMainTarget,
   killAppUnder,
   pickFreePort,
@@ -47,6 +48,9 @@ let port = requestedPort;
 const EXE = path.join(root, 'src-tauri', 'target', 'debug', 'CyberPaste.exe');
 const PROFILE_PREFIX = 'cyberpaste-desktop-e2e-';
 const keepProfile = process.argv.includes('--keep-profile');
+// The preloader warm-up builds a hidden WebView2 after main_window_ready.
+// Locally that takes ~230-360 ms; 1500 ms leaves margin for a loaded runner.
+const PRELOADER_WARM_BUDGET_MS = 1500;
 
 /** Reserves a free loopback port and releases it for the app to bind. */
 async function pickPort() {
@@ -163,7 +167,7 @@ function seedSettings(profile, extra = {}) {
   return settings;
 }
 
-function startApp(profile) {
+function startApp(profile, args = []) {
   if (!fs.existsSync(EXE)) {
     throw new Error(
       `CyberPaste.exe not found at ${EXE}. Build it first: cargo build --manifest-path src-tauri/Cargo.toml`
@@ -192,7 +196,7 @@ function startApp(profile) {
       return text ? `App output:\n${text}` : 'App output: (nothing)';
     },
   };
-  const child = spawn(EXE, [], {
+  const child = spawn(EXE, args, {
     cwd: root,
     env,
     detached: false,
@@ -458,6 +462,18 @@ async function main() {
     console.log(
       'E2E PASS: isolated profile, real clipboard capture, SQLite row, card click and restore after restart'
     );
+
+    await exitThroughRequest(session);
+    assert(
+      await waitForExit(pid),
+      'The app process should exit after the final quit request'
+    );
+    session.close();
+    session = null;
+    pid = null;
+
+    const warmElapsed = await checkPreloaderWarmAfterReady();
+    console.log(`E2E PASS: preloader target warmed ${warmElapsed}ms after main_window_ready`);
   } finally {
     if (session) session.close();
     // Wait for the process to leave before removing the profile: Windows keeps
@@ -469,7 +485,83 @@ async function main() {
   }
 }
 
-/** Removes the profile, retrying while Windows still holds a handle. */
+/**
+ * Launches the app with `--autostart`, where no startup preloader is created,
+ * and verifies that the preloader target appears shortly after the main UI
+ * reports main_window_ready instead of waiting for the old tray-menu timer.
+ */
+async function checkPreloaderWarmAfterReady() {
+  const profile = createProfile();
+  let pid = null;
+  let session = null;
+  try {
+    seedSettings(profile);
+    const launch = startApp(profile, ['--autostart']);
+    pid = launch.pid;
+    const base = baseUrl(port);
+    await waitForPort(base, {
+      timeoutMs: 60000,
+      pollMs: 20,
+      failureDetail: () => launch.output(),
+    });
+    session = await attach(base, isMainTarget, {
+      timeoutMs: 30000,
+      pollMs: 20,
+      message: 'No main WebView target appeared for the preloader warm-up check',
+    });
+
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const started = Date.now();
+    let readyAt = null;
+    let preloaderUrl = null;
+    let observedAt = null;
+    while (Date.now() - started < 15000) {
+      if (!readyAt) {
+        const value = await session
+          .evaluate(`document.documentElement.dataset.mainWindowReadyAt ?? null`)
+          .catch(() => null);
+        if (value) readyAt = Number(value);
+      }
+      if (!preloaderUrl) {
+        const targets = await endpoint(base, '/json/list').catch(() => []);
+        const target = targets.find(
+          (item) => item.type === 'page' && item.url.includes('preloader.html')
+        );
+        if (target) {
+          preloaderUrl = target.url;
+          observedAt = Date.now();
+        }
+      }
+      if (preloaderUrl && !readyAt) {
+        throw new Error('The preloader was warmed before main_window_ready');
+      }
+      if (readyAt && preloaderUrl) break;
+      await delay(20);
+    }
+
+    assert(readyAt && Number.isFinite(readyAt), 'The main window never reported main_window_ready');
+    assert(preloaderUrl, 'The warmed preloader target never appeared after main_window_ready');
+    assert(
+      new URL(preloaderUrl).searchParams.get('target') === 'settings',
+      `the warm preloader should start with the settings face: ${preloaderUrl}`
+    );
+    const warmElapsed = observedAt - readyAt;
+    assert(
+      warmElapsed <= PRELOADER_WARM_BUDGET_MS,
+      `the preloader target took ${warmElapsed}ms after main_window_ready (budget ${PRELOADER_WARM_BUDGET_MS}ms)`
+    );
+    return warmElapsed;
+  } finally {
+    if (session) session.close();
+    killApp();
+    if (pid) await waitForExit(pid).catch(() => {});
+    await removeProfile(profile);
+  }
+}
+
+/**
+ * Removes the profile, retrying while Windows still holds a handle.
+ */
 async function removeProfile(profile) {
   if (keepProfile) {
     console.log(`Profile kept at ${profile}`);

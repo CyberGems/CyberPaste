@@ -79,6 +79,23 @@ export async function checkWindowPreloader({ session, port, clipId }) {
     return false;
   };
 
+  const waitForPreloaderBeforeTarget = async (targetLabel, timeoutMs) => {
+    const probe = `(() => {
+      const invoke = window.__TAURI_INTERNALS__.invoke;
+      return Promise.all([
+        invoke('plugin:window|is_visible', { label: 'preloader' }).catch(() => null),
+        invoke('plugin:window|is_visible', { label: ${JSON.stringify(targetLabel)} }).catch(() => null),
+      ]).then(([preloader, target]) => ({ preloader, target }));
+    })()`;
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      const state = await pre.evaluate(probe).catch(() => null);
+      if (state?.preloader === true && state?.target !== true) return true;
+      await delay(15);
+    }
+    return false;
+  };
+
   assert(
     await waitUntilVisible('preloader', false, 8000),
     'the preloader should start hidden after the main window shows'
@@ -146,8 +163,8 @@ export async function checkWindowPreloader({ session, port, clipId }) {
         `the preloader card for ${item.label} took ${cardElapsed}ms (budget ${PRELOADER_SHOW_BUDGET_MS}ms)`
       );
       assert(
-        await waitUntilVisible('preloader', true, PRELOADER_NATIVE_WAIT_MS),
-        `the preloader window should become visible for ${item.label}`
+        await waitForPreloaderBeforeTarget(item.label, PRELOADER_NATIVE_WAIT_MS),
+        `the preloader should be visible for ${item.label} before its window appears`
       );
 
       const info = await preloaderInfo();
