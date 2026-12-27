@@ -6147,6 +6147,9 @@ fn position_window_preloader(win: &tauri::WebviewWindow, monitor: Option<&tauri:
     }
 }
 
+/// Builds the preloader window. Callers must hold `WEBVIEW_CREATE_LOCK` from
+/// the existence check through this call so warm-up and an early trigger cannot
+/// build two windows with the same label.
 fn create_window_preloader_window(
     app: &AppHandle,
     target: &str,
@@ -6196,18 +6199,43 @@ fn create_window_preloader_window(
         builder = builder.center();
     }
 
-    let result = match crate::WEBVIEW_CREATE_LOCK.lock() {
-        Ok(_webview_create_guard) => builder.build(),
-        Err(_) => {
-            return Err(
-                "WebView creation lock poisoned while opening the window preloader".to_string(),
-            )
-        }
-    };
-    let win = result.map_err(|error| format!("Failed to create the window preloader: {}", error))?;
+    let win = builder
+        .build()
+        .map_err(|error| format!("Failed to create the window preloader: {}", error))?;
     crate::suppress_window_border(&win);
     ensure_toast_noactivate(&win);
     Ok(win)
+}
+
+/// Arms an existing (warm) preloader window for `generation`: position it,
+/// deliver the update (or queue it until the page mounts), and schedule the
+/// reveal fallback and timeout.
+fn arm_window_preloader(
+    app: &AppHandle,
+    win: &tauri::WebviewWindow,
+    target: &str,
+    monitor: Option<&tauri::Monitor>,
+    generation: u64,
+    update: &WindowPreloaderUpdate,
+) -> u64 {
+    position_window_preloader(win, monitor);
+    WINDOW_PRELOADER_PENDING_SHOW.store(generation, Ordering::SeqCst);
+    if WINDOW_PRELOADER_MOUNTED.load(Ordering::SeqCst) {
+        WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
+        let _ = win.emit("preloader-update", update);
+        schedule_window_preloader_fallback(app, generation, 160);
+    } else {
+        // The page is still mounting; it asks for the pending update in
+        // `window_preloader_mounted` right after attaching its listener.
+        WINDOW_PRELOADER_PENDING_EMIT.store(generation, Ordering::SeqCst);
+        schedule_window_preloader_fallback(app, generation, 1200);
+    }
+    schedule_window_preloader_timeout(
+        app,
+        generation,
+        if target == "main" { 45 } else { 15 },
+    );
+    generation
 }
 
 /// Show the CyberSnap-style floating preloader card centered on `monitor` while a
@@ -6240,32 +6268,30 @@ fn show_window_preloader(
     }
 
     if let Some(win) = app.get_webview_window("preloader") {
-        position_window_preloader(&win, monitor);
-        WINDOW_PRELOADER_PENDING_SHOW.store(generation, Ordering::SeqCst);
-        if WINDOW_PRELOADER_MOUNTED.load(Ordering::SeqCst) {
-            WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
-            let _ = win.emit("preloader-update", &update);
-            schedule_window_preloader_fallback(app, generation, 160);
-        } else {
-            // The page is still mounting; it asks for the pending update in
-            // `window_preloader_mounted` right after attaching its listener.
-            WINDOW_PRELOADER_PENDING_EMIT.store(generation, Ordering::SeqCst);
-            schedule_window_preloader_fallback(app, generation, 1200);
-        }
-        schedule_window_preloader_timeout(
-            app,
-            generation,
-            if target == "main" { 45 } else { 15 },
-        );
-        return generation;
+        return arm_window_preloader(app, &win, target, monitor, generation, &update);
     }
 
-    // Cold path (the preloader was never warmed): create it visible with the
-    // target/theme already in the URL so it paints while the webview boots.
+    // Cold path (the preloader was never warmed) or a trigger that raced the
+    // warm-up build. Serialize with warm_window_preloader so a window created
+    // while we wait is reused instead of building a duplicate label.
+    let create_guard = match crate::WEBVIEW_CREATE_LOCK.lock() {
+        Ok(guard) => guard,
+        Err(_) => {
+            log::warn!("WebView creation lock poisoned while opening the window preloader");
+            if let Ok(mut state) = WINDOW_PRELOADER_STATE.lock() {
+                *state = None;
+            }
+            return generation;
+        }
+    };
+    if let Some(win) = app.get_webview_window("preloader") {
+        drop(create_guard);
+        return arm_window_preloader(app, &win, target, monitor, generation, &update);
+    }
     WINDOW_PRELOADER_MOUNTED.store(false, Ordering::SeqCst);
     WINDOW_PRELOADER_PENDING_SHOW.store(0, Ordering::SeqCst);
     WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
-    match create_window_preloader_window(
+    let result = create_window_preloader_window(
         app,
         &update.target,
         &update.theme,
@@ -6274,7 +6300,9 @@ fn show_window_preloader(
         &update.version,
         true,
         monitor,
-    ) {
+    );
+    drop(create_guard);
+    match result {
         Ok(_win) => {
             schedule_window_preloader_timeout(
                 app,
@@ -6324,6 +6352,12 @@ pub async fn warm_window_preloader(app: AppHandle) -> Result<(), String> {
     let settings = manager.get();
     let version = app.package_info().version.to_string();
     let theme = crate::normalize_theme(&settings.theme).to_string();
+    let create_guard = crate::WEBVIEW_CREATE_LOCK.lock().map_err(|_| {
+        "WebView creation lock poisoned while warming the window preloader".to_string()
+    })?;
+    if app.get_webview_window("preloader").is_some() {
+        return Ok(());
+    }
     WINDOW_PRELOADER_MOUNTED.store(false, Ordering::SeqCst);
     WINDOW_PRELOADER_PENDING_SHOW.store(0, Ordering::SeqCst);
     WINDOW_PRELOADER_PENDING_EMIT.store(0, Ordering::SeqCst);
@@ -6337,6 +6371,7 @@ pub async fn warm_window_preloader(app: AppHandle) -> Result<(), String> {
         false,
         None,
     )?;
+    drop(create_guard);
     Ok(())
 }
 

@@ -49,8 +49,9 @@ const EXE = path.join(root, 'src-tauri', 'target', 'debug', 'CyberPaste.exe');
 const PROFILE_PREFIX = 'cyberpaste-desktop-e2e-';
 const keepProfile = process.argv.includes('--keep-profile');
 // The preloader warm-up builds a hidden WebView2 after main_window_ready.
-// Locally that takes ~230-360 ms; 1500 ms leaves margin for a loaded runner.
-const PRELOADER_WARM_BUDGET_MS = 1500;
+// Locally that takes ~190-360 ms and in CI 70-100 ms; 750 ms keeps margin
+// while still catching a regression back to the old 1200 ms tray timer.
+const PRELOADER_WARM_BUDGET_MS = 750;
 
 /** Reserves a free loopback port and releases it for the app to bind. */
 async function pickPort() {
@@ -473,7 +474,9 @@ async function main() {
     pid = null;
 
     const warmElapsed = await checkPreloaderWarmAfterReady();
-    console.log(`E2E PASS: preloader target warmed ${warmElapsed}ms after main_window_ready`);
+    console.log(
+      `E2E PASS: preloader target warmed ${warmElapsed}ms after main_window_ready and showed before an early Settings trigger`
+    );
   } finally {
     if (session) session.close();
     // Wait for the process to leave before removing the profile: Windows keeps
@@ -494,6 +497,7 @@ async function checkPreloaderWarmAfterReady() {
   const profile = createProfile();
   let pid = null;
   let session = null;
+  let pre = null;
   try {
     seedSettings(profile);
     const launch = startApp(profile, ['--autostart']);
@@ -515,12 +519,21 @@ async function checkPreloaderWarmAfterReady() {
     let readyAt = null;
     let preloaderUrl = null;
     let observedAt = null;
+    let triggered = false;
     while (Date.now() - started < 15000) {
       if (!readyAt) {
         const value = await session
           .evaluate(`document.documentElement.dataset.mainWindowReadyAt ?? null`)
           .catch(() => null);
         if (value) readyAt = Number(value);
+      }
+      if (readyAt && !triggered) {
+        triggered = true;
+        // Trigger Settings right away, while the preloader is still warming,
+        // so the pending update path (`window_preloader_mounted`) is exercised.
+        await session
+          .evaluate(`window.__TAURI_INTERNALS__.invoke('open_settings')`, false)
+          .catch(() => {});
       }
       if (!preloaderUrl) {
         const targets = await endpoint(base, '/json/list').catch(() => []);
@@ -550,8 +563,65 @@ async function checkPreloaderWarmAfterReady() {
       warmElapsed <= PRELOADER_WARM_BUDGET_MS,
       `the preloader target took ${warmElapsed}ms after main_window_ready (budget ${PRELOADER_WARM_BUDGET_MS}ms)`
     );
+
+    pre = await attach(base, (target) => target.url.includes('preloader.html'), {
+      timeoutMs: 5000,
+      pollMs: 20,
+      message: 'No preloader WebView target appeared for the early Settings trigger',
+    });
+    const earlyState = () =>
+      pre
+        .evaluate(`(() => {
+          const invoke = window.__TAURI_INTERNALS__.invoke;
+          return Promise.all([
+            invoke('plugin:window|is_visible', { label: 'preloader' }).catch(() => null),
+            invoke('plugin:window|is_visible', { label: 'settings' }).catch(() => null),
+          ]).then(([preloader, settings]) => ({
+            preloader,
+            settings,
+            title: document.querySelector('[role="status"] div.truncate')?.textContent ?? null,
+          }));
+        })()`)
+        .catch(() => null);
+    const earlyStarted = Date.now();
+    let sawEarlyCard = false;
+    while (Date.now() - earlyStarted < 5000) {
+      const state = await earlyState();
+      if (
+        state?.title === 'Starting Settings…' &&
+        state.preloader === true &&
+        state.settings !== true
+      ) {
+        sawEarlyCard = true;
+        break;
+      }
+      await delay(20);
+    }
+    assert(
+      sawEarlyCard,
+      'the preloader should show the Settings card before the early-triggered Settings window'
+    );
+
+    const settleStarted = Date.now();
+    let settled = false;
+    while (Date.now() - settleStarted < 15000) {
+      const state = await earlyState();
+      if (state?.settings === true && state?.preloader !== true) {
+        settled = true;
+        break;
+      }
+      await delay(20);
+    }
+    assert(settled, 'the early-triggered Settings window should replace the preloader');
+
+    await session
+      .evaluate(
+        `window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: 'settings' }).catch(() => {})`
+      )
+      .catch(() => {});
     return warmElapsed;
   } finally {
+    if (pre) pre.close();
     if (session) session.close();
     killApp();
     if (pid) await waitForExit(pid).catch(() => {});
