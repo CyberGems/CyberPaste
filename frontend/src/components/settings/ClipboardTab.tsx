@@ -20,24 +20,18 @@ export function ClipboardTab() {
   const { t } = useTranslation();
   return (
     <>
-      {/* Limits & Storage */}
-      <section className="space-y-4">
-        <div className="space-y-2">
-          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
-            {t('settings.clipboardLimitsSection', {})}
-          </h3>
-          <p className="mt-1 text-[11.5px] text-muted-foreground">
-            {t('settings.clipboardLimitsSectionDesc')}
-          </p>
-        </div>
-        <div className="space-y-4 rounded-xl border border-border bg-card p-4">
-          {/* History limit slider */}
-          <div className="space-y-3">
-            <label className="block">
-              <span className="text-[13px] font-medium">{t('settings.historyLimit')}</span>
-              <p className="text-xs text-muted-foreground">{t('settings.historyLimitDesc')}</p>
-            </label>
-            <div className="flex items-center gap-4 rounded-xl border border-border/40 bg-accent/10 p-3">
+      <SettingsSection
+        title={t('settings.clipboardLimitsSection', {})}
+        description={t('settings.clipboardLimitsSectionDesc')}
+      >
+        <SettingsCard divided>
+          <SettingsRow
+            title={t('settings.historyLimit')}
+            description={t('settings.historyLimitDesc')}
+            className="flex-col items-stretch gap-3"
+            controlClassName="w-full"
+          >
+            <div className="flex w-full items-center gap-4 rounded-xl border border-border/40 bg-accent/10 p-3">
               <input
                 type="range"
                 min="50"
@@ -52,50 +46,46 @@ export function ClipboardTab() {
                 {settings.max_items || 300}
               </span>
             </div>
-          </div>
-          {/* Auto delete */}
-          <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-secondary p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 pr-4">
-              <span className="text-[13px] font-medium">{t('settings.autoDeleteHistory')}</span>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">
-                {t('settings.autoDeleteHistoryDesc')}
-              </p>
-            </div>
-            <div className="w-full flex-shrink-0 sm:w-[180px]">
-              <Select
-                aria-label={t('settings.autoDeleteHistory')}
-                value={String(settings.auto_delete_days ?? 0)}
-                onChange={(value) => updateSetting('auto_delete_days', parseInt(value, 10))}
-                options={(() => {
-                  const currentValStr = String(settings.auto_delete_days ?? 0);
-                  const baseOptions = AUTO_DELETE_DAYS_OPTIONS.map((opt) => ({
-                    value: opt.value,
-                    label: t(opt.labelKey),
-                  }));
-                  if (AUTO_DELETE_DAYS_OPTIONS.some((o) => o.value === currentValStr)) {
-                    return baseOptions;
-                  }
-                  return [
-                    ...baseOptions,
-                    {
-                      value: currentValStr,
-                      label: t('settings.autoDeleteCustomDays', {
-                        days: settings.auto_delete_days,
-                      }),
-                    },
-                  ];
-                })()}
-              />
-            </div>
-          </div>
-          {/* Text limit */}
-          <div className="space-y-3">
-            <label className="block">
-              <span className="text-[13px] font-medium">{t('settings.clipboardTextLimit')}</span>
-              <p className="text-xs text-muted-foreground">
-                {t('settings.clipboardTextLimitDesc')}
-              </p>
-            </label>
+          </SettingsRow>
+
+          <SettingsRow
+            title={t('settings.autoDeleteHistory')}
+            description={t('settings.autoDeleteHistoryDesc')}
+            className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
+            controlClassName="w-full sm:w-[180px]"
+          >
+            <Select
+              aria-label={t('settings.autoDeleteHistory')}
+              value={String(settings.auto_delete_days ?? 0)}
+              onChange={(value) => updateSetting('auto_delete_days', parseInt(value, 10))}
+              options={(() => {
+                const currentValStr = String(settings.auto_delete_days ?? 0);
+                const baseOptions = AUTO_DELETE_DAYS_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: t(opt.labelKey),
+                }));
+                if (AUTO_DELETE_DAYS_OPTIONS.some((o) => o.value === currentValStr)) {
+                  return baseOptions;
+                }
+                return [
+                  ...baseOptions,
+                  {
+                    value: currentValStr,
+                    label: t('settings.autoDeleteCustomDays', {
+                      days: settings.auto_delete_days,
+                    }),
+                  },
+                ];
+              })()}
+            />
+          </SettingsRow>
+
+          <SettingsRow
+            title={t('settings.clipboardTextLimit')}
+            description={t('settings.clipboardTextLimitDesc')}
+            className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between"
+            controlClassName="w-full sm:w-[180px]"
+          >
             <Select
               aria-label={t('settings.clipboardTextLimit')}
               value={String(
@@ -111,17 +101,15 @@ export function ClipboardTab() {
                 value: String(size),
                 label: t('settings.clipboardTextLimitOption', { size }),
               }))}
-              className="sm:max-w-[180px]"
             />
-          </div>
-          {/* Image limit */}
-          <div className="space-y-3">
-            <label className="block">
-              <span className="text-[13px] font-medium">{t('settings.clipboardImageLimit')}</span>
-              <p className="text-xs text-muted-foreground">
-                {t('settings.clipboardImageLimitDesc')}
-              </p>
-            </label>
+          </SettingsRow>
+
+          <SettingsRow
+            title={t('settings.clipboardImageLimit')}
+            description={t('settings.clipboardImageLimitDesc')}
+            className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between"
+            controlClassName="w-full sm:w-[180px]"
+          >
             <Select
               aria-label={t('settings.clipboardImageLimit')}
               value={String(
@@ -137,15 +125,15 @@ export function ClipboardTab() {
                 value: String(size),
                 label: t('settings.clipboardImageLimitOption', { size }),
               }))}
-              className="sm:max-w-[180px]"
             />
-          </div>
-          {/* Storage quota */}
-          <div className="space-y-3">
-            <label className="block">
-              <span className="text-[13px] font-medium">{t('settings.storageQuota')}</span>
-              <p className="text-xs text-muted-foreground">{t('settings.storageQuotaDesc')}</p>
-            </label>
+          </SettingsRow>
+
+          <SettingsRow
+            title={t('settings.storageQuota')}
+            description={t('settings.storageQuotaDesc')}
+            className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between"
+            controlClassName="w-full sm:w-[180px]"
+          >
             <Select
               aria-label={t('settings.storageQuota')}
               value={String(
@@ -161,11 +149,10 @@ export function ClipboardTab() {
                 value: String(size),
                 label: t('settings.storageQuotaOption', { size }),
               }))}
-              className="sm:max-w-[180px]"
             />
-          </div>
-        </div>
-      </section>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
 
       {/* Behavior & Pasting */}
       <SettingsSection

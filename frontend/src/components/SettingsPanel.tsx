@@ -17,6 +17,7 @@ import {
   Bell,
   Shield,
   Trophy,
+  HelpCircle,
 } from 'lucide-react';
 import {
   Fragment,
@@ -153,6 +154,13 @@ function SettingsTabPanel({
   const { t } = useTranslation();
   if (searchMode) return <>{children}</>;
   if (tab !== activeTab) return null;
+  const headerHelp =
+    tab === 'achievements'
+      ? {
+          title: t('settings.achievementsLocalOnly'),
+          description: t('settings.achievementsLocalOnlyDesc'),
+        }
+      : null;
   return (
     <div
       role="tabpanel"
@@ -162,10 +170,33 @@ function SettingsTabPanel({
       className="space-y-8"
     >
       <header className="space-y-1.5 border-b border-border pb-3">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-primary">
-          {TAB_ICONS[tab]}
-          {t(SETTINGS_TAB_LABEL_KEYS[tab])}
-        </h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold text-primary">
+            {TAB_ICONS[tab]}
+            {t(SETTINGS_TAB_LABEL_KEYS[tab])}
+          </h2>
+          {headerHelp && (
+            <Tooltip
+              label={
+                <span className="block max-w-[260px] whitespace-normal text-left">
+                  <span className="block font-semibold">{headerHelp.title}</span>
+                  <span className="mt-1 block font-normal leading-relaxed opacity-80">
+                    {headerHelp.description}
+                  </span>
+                </span>
+              }
+              placement="bottom"
+            >
+              <button
+                type="button"
+                aria-label={headerHelp.title}
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <HelpCircle size={14} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          )}
+        </div>
         <p className="text-[13px] leading-relaxed text-muted-foreground">
           {t(SETTINGS_TAB_DESCRIPTION_KEYS[tab])}
         </p>
