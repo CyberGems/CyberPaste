@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge';
 interface SettingsSectionProps {
   title: ReactNode;
   description?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }
 

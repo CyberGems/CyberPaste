@@ -131,21 +131,7 @@ export function AchievementProgressPanel({
           </>
         }
         description={t('settings.achievementsSectionDesc')}
-      >
-        <SettingsCard className="border-primary/20 bg-primary/[0.06] p-4">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-success" />
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                {t('settings.achievementsLocalOnly')}
-              </p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-                {t('settings.achievementsLocalOnlyDesc')}
-              </p>
-            </div>
-          </div>
-        </SettingsCard>
-      </SettingsSection>
+      />
 
       <section className="space-y-3">
         {progress && (

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { BellOff, Clock, Layout, Monitor, Send } from 'lucide-react';
 import { clsx } from 'clsx';
+import { systemToast } from '../../utils/toast';
 import Tooltip from '../Tooltip';
 import { Select } from '../ui/Select';
 import { Switch } from '../ui/Switch';
@@ -195,210 +196,183 @@ export function NotificationsTab() {
 
       <SettingsCard divided>
         {/* Row 1: Posición de notificación */}
-        <div className="flex items-start justify-between gap-4 p-4">
-          <div className="flex gap-3">
-            <Layout className="mt-0.5 h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-            <div>
-              <span className="block text-[13px] font-medium text-foreground">
-                {t('settings.toastPositionTitle')}
-              </span>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('settings.toastPositionDesc')}
-              </p>
-            </div>
-          </div>
-          <div className="flex-shrink-0">
-            <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
-              <div
-                role="radiogroup"
-                aria-label={t('settings.toastPositionTitle')}
-                onKeyDown={handleToastPositionKeyDown}
-                className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1"
-              >
-                {[
-                  {
-                    value: 'top-left',
-                    label: t('settings.posTopLeft'),
-                    dotClass: 'top-0.5 left-0.5',
-                    row: 0,
-                    col: 0,
-                  },
-                  {
-                    value: 'top-center',
-                    label: t('settings.posTopCenter'),
-                    dotClass: 'top-0.5 left-1/2 -translate-x-1/2',
-                    row: 0,
-                    col: 1,
-                  },
-                  {
-                    value: 'top-right',
-                    label: t('settings.posTopRight'),
-                    dotClass: 'top-0.5 right-0.5',
-                    row: 0,
-                    col: 2,
-                  },
-                  {
-                    value: 'center-left',
-                    label: t('settings.posCenterLeft'),
-                    dotClass: 'top-1/2 -translate-y-1/2 left-0.5',
-                    row: 1,
-                    col: 0,
-                  },
-                  {
-                    value: 'center',
-                    label: '',
-                    isCenter: true,
-                    row: 1,
-                    col: 1,
-                  },
-                  {
-                    value: 'center-right',
-                    label: t('settings.posCenterRight'),
-                    dotClass: 'top-1/2 -translate-y-1/2 right-0.5',
-                    row: 1,
-                    col: 2,
-                  },
-                  {
-                    value: 'bottom-left',
-                    label: t('settings.posBottomLeft'),
-                    dotClass: 'bottom-0.5 left-0.5',
-                    row: 2,
-                    col: 0,
-                  },
-                  {
-                    value: 'bottom-center',
-                    label: t('settings.posBottomCenter'),
-                    dotClass: 'bottom-0.5 left-1/2 -translate-x-1/2',
-                    row: 2,
-                    col: 1,
-                  },
-                  {
-                    value: 'bottom-right',
-                    label: t('settings.posBottomRight'),
-                    dotClass: 'bottom-0.5 right-0.5',
-                    row: 2,
-                    col: 2,
-                  },
-                ].map((pos, idx) => {
-                  if (pos.isCenter) {
-                    return (
-                      <div
-                        key={idx}
-                        aria-hidden="true"
-                        className="pointer-events-none flex items-center justify-center opacity-20"
-                      >
-                        <div className="h-1.5 w-1.5 rounded-[2px] bg-muted-foreground/30" />
-                      </div>
-                    );
-                  }
-                  const activePosition = settings.toast_position || 'bottom-right';
-                  const isActive = activePosition === pos.value;
+        <SettingsRow
+          title={t('settings.toastPositionTitle')}
+          description={t('settings.toastPositionDesc')}
+          icon={<Layout size={20} />}
+          className="items-start"
+        >
+          <div className="flex h-[80px] w-[130px] flex-col justify-between rounded-lg border border-border bg-secondary/80 p-1.5 darkface:bg-secondary/40">
+            <div
+              role="radiogroup"
+              aria-label={t('settings.toastPositionTitle')}
+              onKeyDown={handleToastPositionKeyDown}
+              className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1"
+            >
+              {[
+                {
+                  value: 'top-left',
+                  label: t('settings.posTopLeft'),
+                  dotClass: 'top-0.5 left-0.5',
+                  row: 0,
+                  col: 0,
+                },
+                {
+                  value: 'top-center',
+                  label: t('settings.posTopCenter'),
+                  dotClass: 'top-0.5 left-1/2 -translate-x-1/2',
+                  row: 0,
+                  col: 1,
+                },
+                {
+                  value: 'top-right',
+                  label: t('settings.posTopRight'),
+                  dotClass: 'top-0.5 right-0.5',
+                  row: 0,
+                  col: 2,
+                },
+                {
+                  value: 'center-left',
+                  label: t('settings.posCenterLeft'),
+                  dotClass: 'top-1/2 -translate-y-1/2 left-0.5',
+                  row: 1,
+                  col: 0,
+                },
+                {
+                  value: 'center',
+                  label: '',
+                  isCenter: true,
+                  row: 1,
+                  col: 1,
+                },
+                {
+                  value: 'center-right',
+                  label: t('settings.posCenterRight'),
+                  dotClass: 'top-1/2 -translate-y-1/2 right-0.5',
+                  row: 1,
+                  col: 2,
+                },
+                {
+                  value: 'bottom-left',
+                  label: t('settings.posBottomLeft'),
+                  dotClass: 'bottom-0.5 left-0.5',
+                  row: 2,
+                  col: 0,
+                },
+                {
+                  value: 'bottom-center',
+                  label: t('settings.posBottomCenter'),
+                  dotClass: 'bottom-0.5 left-1/2 -translate-x-1/2',
+                  row: 2,
+                  col: 1,
+                },
+                {
+                  value: 'bottom-right',
+                  label: t('settings.posBottomRight'),
+                  dotClass: 'bottom-0.5 right-0.5',
+                  row: 2,
+                  col: 2,
+                },
+              ].map((pos, idx) => {
+                if (pos.isCenter) {
                   return (
-                    <Tooltip key={pos.value} label={pos.label} placement="top">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={isActive}
-                        aria-label={pos.label}
-                        tabIndex={isActive ? 0 : -1}
-                        data-row={pos.row}
-                        data-col={pos.col}
-                        onClick={() => updateSetting('toast_position', pos.value)}
-                        className={`relative rounded-[4px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
-                      >
-                        <span
-                          className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-muted-foreground/40'}`}
-                        />
-                      </button>
-                    </Tooltip>
+                    <div
+                      key={idx}
+                      aria-hidden="true"
+                      className="pointer-events-none flex items-center justify-center opacity-20"
+                    >
+                      <div className="h-1.5 w-1.5 rounded-[2px] bg-muted-foreground/30" />
+                    </div>
                   );
-                })}
-              </div>
+                }
+                const activePosition = settings.toast_position || 'bottom-right';
+                const isActive = activePosition === pos.value;
+                return (
+                  <Tooltip key={pos.value} label={pos.label} placement="top">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      aria-label={pos.label}
+                      tabIndex={isActive ? 0 : -1}
+                      data-row={pos.row}
+                      data-col={pos.col}
+                      onClick={() => updateSetting('toast_position', pos.value)}
+                      className={`relative rounded-[4px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? 'border border-primary bg-primary/10' : 'border border-transparent'}`}
+                    >
+                      <span
+                        className={`absolute h-2 w-2 rounded-[2px] transition-colors ${pos.dotClass} ${isActive ? 'bg-primary shadow-[0_0_8px_var(--primary)]' : 'bg-muted-foreground/40'}`}
+                      />
+                    </button>
+                  </Tooltip>
+                );
+              })}
             </div>
           </div>
-        </div>
+        </SettingsRow>
 
         {/* Row 2: Monitor de notificación */}
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-3">
-            <Monitor className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-            <div>
-              <span className="block text-[13px] font-medium text-foreground">
-                {t('settings.toastMonitorTitle')}
-              </span>
-              <p className="mt-1 text-xs text-muted-foreground">{t('settings.toastMonitorDesc')}</p>
-            </div>
-          </div>
-          <div className="w-[180px] flex-shrink-0">
-            <Select
-              aria-label={t('settings.toastMonitorTitle')}
-              value={settings.toast_monitor || 'primary'}
-              onChange={(val) => updateSetting('toast_monitor', val)}
-              options={[
-                { value: 'primary', label: t('settings.toastMonitorPrimary') },
-                ...monitorList.map((m) => ({
-                  value: m.index.toString(),
-                  label: m.name,
-                })),
-              ]}
-            />
-          </div>
-        </div>
+        <SettingsRow
+          title={t('settings.toastMonitorTitle')}
+          description={t('settings.toastMonitorDesc')}
+          icon={<Monitor size={20} />}
+          className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
+          controlClassName="w-full sm:w-[180px]"
+        >
+          <Select
+            aria-label={t('settings.toastMonitorTitle')}
+            value={settings.toast_monitor || 'primary'}
+            onChange={(val) => updateSetting('toast_monitor', val)}
+            options={[
+              { value: 'primary', label: t('settings.toastMonitorPrimary') },
+              ...monitorList.map((m) => ({
+                value: m.index.toString(),
+                label: m.name,
+              })),
+            ]}
+          />
+        </SettingsRow>
 
         {/* Row 3: Duración de notificación */}
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-3">
-            <Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-            <div>
-              <span className="block text-[13px] font-medium text-foreground">
-                {t('settings.toastDurationTitle')}
-              </span>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('settings.toastDurationDesc')}
-              </p>
-            </div>
-          </div>
-          <div className="w-[180px] flex-shrink-0">
-            <Select
-              aria-label={t('settings.toastDurationTitle')}
-              value={(settings.toast_duration || 3000).toString()}
-              onChange={(val) => updateSetting('toast_duration', parseInt(val))}
-              options={[
-                { value: '1500', label: t('settings.durationShort') },
-                { value: '3000', label: t('settings.durationNormal') },
-                { value: '5000', label: t('settings.durationLong') },
-                { value: '8000', label: t('settings.durationVeryLong') },
-              ]}
-            />
-          </div>
-        </div>
+        <SettingsRow
+          title={t('settings.toastDurationTitle')}
+          description={t('settings.toastDurationDesc')}
+          icon={<Clock size={20} />}
+          className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
+          controlClassName="w-full sm:w-[180px]"
+        >
+          <Select
+            aria-label={t('settings.toastDurationTitle')}
+            value={(settings.toast_duration || 3000).toString()}
+            onChange={(val) => updateSetting('toast_duration', parseInt(val))}
+            options={[
+              { value: '1500', label: t('settings.durationShort') },
+              { value: '3000', label: t('settings.durationNormal') },
+              { value: '5000', label: t('settings.durationLong') },
+              { value: '8000', label: t('settings.durationVeryLong') },
+            ]}
+          />
+        </SettingsRow>
 
         {/* Row 4: Probar notificación */}
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-3">
-            <Send className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
-            <div>
-              <span className="block text-[13px] font-medium text-foreground">
-                {t('settings.testNotificationTitle')}
-              </span>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('settings.testNotificationDesc')}
-              </p>
-            </div>
-          </div>
+        <SettingsRow
+          title={t('settings.testNotificationTitle')}
+          description={t('settings.testNotificationDesc')}
+          icon={<Send size={20} />}
+          className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
+          controlClassName="w-full sm:w-auto"
+        >
           <button
             onClick={() => {
-              import('../../utils/toast').then((m) =>
-                m.systemToast.success(t('settings.testToastMsg'), {
-                  bypassQuietHours: true,
-                })
-              );
+              systemToast.success(t('settings.testToastMsg'), {
+                bypassQuietHours: true,
+              });
             }}
             className="btn btn-primary shrink-0 self-start rounded-[4px] border border-border px-5 py-1.5 text-xs font-semibold sm:self-auto"
           >
             {t('settings.testToast')}
           </button>
-        </div>
+        </SettingsRow>
       </SettingsCard>
     </section>
   );
