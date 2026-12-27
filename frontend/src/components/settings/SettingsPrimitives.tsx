@@ -4,20 +4,37 @@ import { twMerge } from 'tailwind-merge';
 interface SettingsSectionProps {
   title: ReactNode;
   description?: ReactNode;
+  action?: ReactNode;
   children?: ReactNode;
   className?: string;
 }
 
 /** A titled block of settings with the shared heading and spacing rhythm. */
-export function SettingsSection({ title, description, children, className }: SettingsSectionProps) {
+export function SettingsSection({
+  title,
+  description,
+  action,
+  children,
+  className,
+}: SettingsSectionProps) {
+  const heading = (
+    <div className="space-y-2">
+      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
+        {title}
+      </h3>
+      {description ? <p className="text-[11.5px] text-muted-foreground">{description}</p> : null}
+    </div>
+  );
   return (
     <section className={twMerge('space-y-4', className)}>
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary/80">
-          {title}
-        </h3>
-        {description ? <p className="text-[11.5px] text-muted-foreground">{description}</p> : null}
-      </div>
+      {action ? (
+        <div className="flex items-start justify-between gap-3">
+          {heading}
+          <div className="shrink-0 pt-0.5">{action}</div>
+        </div>
+      ) : (
+        heading
+      )}
       {children}
     </section>
   );
