@@ -29,6 +29,7 @@ import {
   TITLEBAR_ICON_BUTTON,
 } from './ui/titlebarButtons';
 import type { SourceAppItem } from '../types';
+import { formatNumber } from '../utils/numberFormat';
 
 export type FullTypeFilter = 'all' | 'text' | 'code' | 'image' | 'url' | 'file';
 
@@ -90,7 +91,7 @@ export const TypeFilterChipRow: React.FC<TypeFilterChipRowProps> = ({
   onToggleEmojiMode,
   emojiHotkey = TITLEBAR_HOTKEYS.emoji,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isActive = value !== 'all';
 
   return (
@@ -135,7 +136,7 @@ export const TypeFilterChipRow: React.FC<TypeFilterChipRowProps> = ({
                         selected ? 'font-semibold opacity-75' : 'opacity-45'
                       )}
                     >
-                      {count}
+                      {formatNumber(count, i18n.language)}
                     </span>
                   )}
                 </span>

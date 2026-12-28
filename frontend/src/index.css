@@ -883,32 +883,30 @@
   .custom-scrollbar::-webkit-scrollbar,
   .scrollbar-thin::-webkit-scrollbar {
     display: block;
-    width: 5px;
-    height: 5px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-button,
-  .scrollbar-thin::-webkit-scrollbar-button {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
+    width: 13px;
+    height: 13px;
   }
   .custom-scrollbar::-webkit-scrollbar-track,
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
-    margin: 4px 0;
+    margin: 2px 0;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb,
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.22);
+    border: 4.5px solid transparent;
+    background-clip: content-box;
     border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover,
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.32);
+    border-width: 3.5px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:active,
   .scrollbar-thin::-webkit-scrollbar-thumb:active {
     background: rgba(var(--primary-rgb, 0, 240, 255), 0.55);
+    border-width: 3px;
   }
   .light .custom-scrollbar::-webkit-scrollbar-thumb,
   .light .scrollbar-thin::-webkit-scrollbar-thumb {
@@ -926,27 +924,26 @@
   /* Slim scrollbar for tray submenus */
   .tray-scrollbar::-webkit-scrollbar {
     display: block;
-    width: 4px;
-    height: 4px;
-  }
-  .tray-scrollbar::-webkit-scrollbar-button {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
+    width: 13px;
+    height: 13px;
   }
   .tray-scrollbar::-webkit-scrollbar-track {
     background: transparent;
-    margin: 6px 0;
+    margin: 2px 0;
   }
   .tray-scrollbar::-webkit-scrollbar-thumb {
     background: rgba(var(--primary-rgb), 0.3);
+    border: 4.5px solid transparent;
+    background-clip: content-box;
     border-radius: 9999px;
   }
   .tray-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(var(--primary-rgb), 0.6);
+    border-width: 3.5px;
   }
   .tray-scrollbar::-webkit-scrollbar-thumb:active {
     background: rgba(var(--primary-rgb), 0.85);
+    border-width: 3px;
   }
   .light .tray-scrollbar::-webkit-scrollbar-thumb {
     background: rgba(var(--primary-rgb), 0.4);
@@ -966,32 +963,30 @@
   .full-mode-scrollbar::-webkit-scrollbar,
   .compact-mode-scrollbar::-webkit-scrollbar {
     display: block;
-    width: 5px;
-    height: 5px;
-  }
-  .full-mode-scrollbar::-webkit-scrollbar-button,
-  .compact-mode-scrollbar::-webkit-scrollbar-button {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
+    width: 13px;
+    height: 13px;
   }
   .full-mode-scrollbar::-webkit-scrollbar-track,
   .compact-mode-scrollbar::-webkit-scrollbar-track {
     background: transparent;
-    margin: 4px 0;
+    margin: 2px 0;
   }
   .full-mode-scrollbar::-webkit-scrollbar-thumb,
   .compact-mode-scrollbar::-webkit-scrollbar-thumb {
+    border: 4.5px solid transparent;
+    background-clip: content-box;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.22);
   }
   .full-mode-scrollbar::-webkit-scrollbar-thumb:hover,
   .compact-mode-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.32);
+    border-width: 3.5px;
   }
   .full-mode-scrollbar::-webkit-scrollbar-thumb:active,
   .compact-mode-scrollbar::-webkit-scrollbar-thumb:active {
     background: rgba(var(--primary-rgb, 0, 240, 255), 0.55);
+    border-width: 3px;
   }
   .full-mode-scrollbar::-webkit-scrollbar:horizontal,
   .compact-mode-scrollbar::-webkit-scrollbar:horizontal {
@@ -1009,6 +1004,140 @@
   .light .full-mode-scrollbar::-webkit-scrollbar-thumb:active,
   .light .compact-mode-scrollbar::-webkit-scrollbar-thumb:active {
     background: rgba(var(--primary-rgb, 11, 106, 132), 0.6);
+  }
+
+  /* Slim scrollbar without chevrons for textareas and small fields */
+  .scrollbar-plain::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-plain::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .scrollbar-plain::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 2px 0;
+  }
+  .scrollbar-plain::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+  .scrollbar-plain::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.32);
+    border-width: 1.5px;
+  }
+  .scrollbar-plain::-webkit-scrollbar-thumb:active {
+    background: rgba(var(--primary-rgb, 0, 240, 255), 0.55);
+  }
+  .light .scrollbar-plain::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .light .scrollbar-plain::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.32);
+  }
+  .light .scrollbar-plain::-webkit-scrollbar-thumb:active {
+    background: rgba(var(--primary-rgb, 11, 106, 132), 0.6);
+  }
+
+  /* ── Elegant chevron ends on the app scrollbars ─────────────────── */
+  .custom-scrollbar::-webkit-scrollbar-button,
+  .scrollbar-thin::-webkit-scrollbar-button,
+  .tray-scrollbar::-webkit-scrollbar-button,
+  .full-mode-scrollbar::-webkit-scrollbar-button,
+  .compact-mode-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:single-button,
+  .scrollbar-thin::-webkit-scrollbar-button:single-button,
+  .tray-scrollbar::-webkit-scrollbar-button:single-button,
+  .full-mode-scrollbar::-webkit-scrollbar-button:single-button,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 13px;
+    height: 13px;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 10px 10px;
+    border-radius: 9999px;
+    transition: background-color 120ms ease-out;
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .scrollbar-thin::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .tray-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .full-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M0.8%206.9%205%202.7l4.2%204.2z'%20fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .scrollbar-thin::-webkit-scrollbar-button:single-button:vertical:increment,
+  .tray-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .full-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M0.8%203.1%205%207.3l4.2-4.2z'%20fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .scrollbar-thin::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .tray-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .full-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M6.9%200.8%202.7%205l4.2%204.2z'%20fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .scrollbar-thin::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .tray-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .full-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M3.1%200.8%207.3%205%203.1%209.2z'%20fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
+  }
+  .custom-scrollbar::-webkit-scrollbar-button:hover,
+  .scrollbar-thin::-webkit-scrollbar-button:hover,
+  .tray-scrollbar::-webkit-scrollbar-button:hover,
+  .full-mode-scrollbar::-webkit-scrollbar-button:hover,
+  .compact-mode-scrollbar::-webkit-scrollbar-button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .light .custom-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .light .scrollbar-thin::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .light .tray-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .light .full-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+  .light .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M0.8%206.9%205%202.7l4.2%204.2z'%20fill='rgba(0,0,0,0.45)'/%3E%3C/svg%3E");
+  }
+  .light .custom-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .light .scrollbar-thin::-webkit-scrollbar-button:single-button:vertical:increment,
+  .light .tray-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .light .full-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+  .light .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M0.8%203.1%205%207.3l4.2-4.2z'%20fill='rgba(0,0,0,0.45)'/%3E%3C/svg%3E");
+  }
+  .light .custom-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .light .scrollbar-thin::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .light .tray-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .light .full-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+  .light .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M6.9%200.8%202.7%205l4.2%204.2z'%20fill='rgba(0,0,0,0.45)'/%3E%3C/svg%3E");
+  }
+  .light .custom-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .light .scrollbar-thin::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .light .tray-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .light .full-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+  .light .compact-mode-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2010%2010'%3E%3Cpath%20d='M3.1%200.8%207.3%205%203.1%209.2z'%20fill='rgba(0,0,0,0.45)'/%3E%3C/svg%3E");
+  }
+  .light .custom-scrollbar::-webkit-scrollbar-button:hover,
+  .light .scrollbar-thin::-webkit-scrollbar-button:hover,
+  .light .tray-scrollbar::-webkit-scrollbar-button:hover,
+  .light .full-mode-scrollbar::-webkit-scrollbar-button:hover,
+  .light .compact-mode-scrollbar::-webkit-scrollbar-button:hover {
+    background-color: rgba(0, 0, 0, 0.06);
   }
 
   .pause-all-animations *,

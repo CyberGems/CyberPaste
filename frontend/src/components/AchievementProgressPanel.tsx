@@ -24,15 +24,12 @@ import { clsx } from 'clsx';
 import { Settings, ProgressData } from '../types';
 import { Switch } from './ui/Switch';
 import { SettingsCard, SettingsRow, SettingsSection } from './settings/SettingsPrimitives';
+import { formatNumber } from '../utils/numberFormat';
 
 interface AchievementProgressPanelProps {
   settings: Settings;
   onUpdate: (key: keyof Settings, value: unknown) => void;
   onRequestReset: () => void;
-}
-
-function formatNumber(value: number, locale: string) {
-  return new Intl.NumberFormat(locale || undefined).format(value);
 }
 
 function formatDate(value: string | null, locale: string) {

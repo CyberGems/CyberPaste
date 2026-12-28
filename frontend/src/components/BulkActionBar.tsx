@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FolderItem } from '../types';
 import Tooltip from './Tooltip';
 import { IconMap } from './CompactView';
+import { formatNumber } from '../utils/numberFormat';
 
 interface BulkActionBarProps {
   count: number;
@@ -24,7 +25,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   onMoveToFolder,
   onClear,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showFolderMenu, setShowFolderMenu] = useState(false);
   const folderMenuRef = useRef<HTMLDivElement>(null);
 
@@ -64,8 +65,8 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
               placement="top"
             >
               <div className="flex cursor-default items-center gap-1.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded bg-primary/20 font-mono text-xs font-bold text-primary">
-                  {count}
+                <span className="flex h-6 min-w-6 items-center justify-center rounded bg-primary/20 px-1 font-mono text-xs font-bold text-primary">
+                  {formatNumber(count, i18n.language)}
                 </span>
                 <span className="text-xs font-medium text-foreground/70">
                   {t('bulk.selected', { count })}
@@ -130,7 +131,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
                         />
                         <span className="flex-1 truncate">{f.name}</span>
                         <span className="flex-shrink-0 text-[10px] tabular-nums text-muted-foreground/60">
-                          ({f.item_count})
+                          ({formatNumber(f.item_count, i18n.language)})
                         </span>
                       </button>
                     );

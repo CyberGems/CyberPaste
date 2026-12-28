@@ -44,6 +44,8 @@ import { ContextMenu } from '../components/ContextMenu';
 import Tooltip from '../components/Tooltip';
 import { TitleBarMenu } from '../components/TitleBarMenu';
 import { exportClip, exportFilterLabels, isExportCancelled } from '../utils/export';
+import { formatNumber } from '../utils/numberFormat';
+import { formatBytes } from '../utils/formatBytes';
 import { TINT_VAR_NAMES, tintVars } from '../lib/tints';
 
 const MIN_ZOOM = 0.05;
@@ -116,13 +118,6 @@ function getImageSrc(clip: ClipboardItem): string {
   }
   const mime = mimeFromPath(clip.image_path) || detectMimeFromBase64(clip.content);
   return `data:${mime};base64,${clip.content}`;
-}
-
-function formatBytes(bytes: number): string {
-  if (!bytes || bytes <= 0) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function getRelativeTime(dateStr: string, lang: string) {
@@ -1019,9 +1014,13 @@ export function ImageViewerWindow() {
   const friendlyDate = clip ? getRelativeTime(clip.created_at, i18n.language) : '';
   const imageSrc = clip && clip.clip_type === 'image' ? getImageSrc(clip) : '';
   const zoomPercent = Math.round(scale * 100);
-  const sizeLabel = clip ? formatBytes(imageMeta.sizeBytes || clip.content_length) : '';
+  const sizeLabel = clip
+    ? formatBytes(imageMeta.sizeBytes || clip.content_length, i18n.language)
+    : '';
   const dimsLabel =
-    imageMeta.width && imageMeta.height ? `${imageMeta.width}×${imageMeta.height}` : '';
+    imageMeta.width && imageMeta.height
+      ? `${formatNumber(imageMeta.width, i18n.language)}×${formatNumber(imageMeta.height, i18n.language)}`
+      : '';
 
   const isImageClip = clip?.clip_type === 'image';
   const isCodeClip = clip?.clip_type === 'code';
@@ -1886,13 +1885,17 @@ export function ImageViewerWindow() {
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('viewer.linesLabel', 'Líneas')}
                       </span>
-                      <span className="font-bold text-foreground">{textStats.lines}</span>
+                      <span className="font-bold text-foreground">
+                        {formatNumber(textStats.lines, i18n.language)}
+                      </span>
                     </div>
                     <div className="flex flex-col gap-1 rounded-xl border border-border/50 bg-muted/30 p-3">
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('viewer.wordsLabel', 'Palabras')}
                       </span>
-                      <span className="font-bold text-foreground">{textStats.words}</span>
+                      <span className="font-bold text-foreground">
+                        {formatNumber(textStats.words, i18n.language)}
+                      </span>
                     </div>
                   </div>
 
@@ -1901,14 +1904,16 @@ export function ImageViewerWindow() {
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('viewer.charsLabel', 'Caracteres')}
                       </span>
-                      <span className="font-bold text-foreground">{textStats.chars}</span>
+                      <span className="font-bold text-foreground">
+                        {formatNumber(textStats.chars, i18n.language)}
+                      </span>
                     </div>
                     <div className="flex flex-col gap-1 rounded-xl border border-border/50 bg-muted/30 p-3">
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('viewer.sizeLabel', 'Tamaño')}
                       </span>
                       <span className="font-bold text-foreground">
-                        {sizeLabel || `${textStats.chars} B`}
+                        {sizeLabel || `${formatNumber(textStats.chars, i18n.language)} B`}
                       </span>
                     </div>
                   </div>
@@ -2041,7 +2046,9 @@ export function ImageViewerWindow() {
                   {t('viewer.wordsCount', { count: textStats.words })}
                 </span>
                 <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
-                <span className="shrink-0 tabular-nums">{sizeLabel || `${textStats.chars} B`}</span>
+                <span className="shrink-0 tabular-nums">
+                  {sizeLabel || `${formatNumber(textStats.chars, i18n.language)} B`}
+                </span>
                 <span className={`shrink-0 ${'text-muted-foreground'}`}>·</span>
                 <span className={`shrink-0 font-medium tabular-nums ${'text-primary'}`}>
                   {fontSize}px{wrapLines ? ` · ${t('viewer.toggleWrap')}` : ''}

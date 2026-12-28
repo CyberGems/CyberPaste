@@ -70,6 +70,7 @@ import { ClipDropBanner, type ClipDropNotice } from './components/ClipDropBanner
 import { exportClip, exportFilterLabels, isExportCancelled } from './utils/export';
 import { IS_PORTABLE_BUILD } from './utils/build';
 import { isDuplicateClipError } from './utils/errors';
+import { formatNumber } from './utils/numberFormat';
 import { LAYOUT } from './constants';
 import { generateDemoClips } from './debug/demoData';
 import {
@@ -3764,7 +3765,8 @@ function App() {
           const error = JSON.parse(e) as { code?: string; limit_bytes?: number };
           if (error.code === 'content_limit_exceeded' && error.limit_bytes) {
             const megabytes = error.limit_bytes / (1024 * 1024);
-            const limit = `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)} MB`;
+            const value = Number.isInteger(megabytes) ? megabytes : Number(megabytes.toFixed(1));
+            const limit = `${formatNumber(value, i18n.language)} MB`;
             message = t('toasts.contentLimitExceeded', { limit });
           }
         } catch {

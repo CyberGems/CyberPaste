@@ -164,7 +164,7 @@ export const OcrResultModal: React.FC<OcrResultModalProps> = ({
                 onSave(editedText);
               }
             }}
-            className="scrollbar-thin h-40 w-full resize-none rounded-lg border border-border bg-background/50 p-2.5 font-mono text-xs leading-relaxed transition-all focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20 sm:h-64 sm:rounded-xl sm:p-3"
+            className="scrollbar-plain h-40 w-full resize-none rounded-lg border border-border bg-background/50 p-2.5 font-mono text-xs leading-relaxed transition-all focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/20 sm:h-64 sm:rounded-xl sm:p-3"
             spellCheck={false}
             autoFocus
           />

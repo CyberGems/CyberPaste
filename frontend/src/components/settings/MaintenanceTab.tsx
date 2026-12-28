@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { emit } from '@tauri-apps/api/event';
 import { Eye, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react';
 import { isImportCancelled } from '../../utils/errors';
+import { formatBytes } from '../../utils/formatBytes';
 import { isExportCancelled } from '../../utils/export';
 import { toast } from '../../utils/toast';
 import Tooltip from '../Tooltip';
@@ -11,15 +12,6 @@ import { Switch } from '../ui/Switch';
 import { DEFAULT_STORAGE_QUOTA_BYTES } from './constants';
 import { SettingsCard, SettingsRow, SettingsSection } from './SettingsPrimitives';
 import { useSettingsTabs } from './SettingsTabsContext';
-
-function formatDbSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes >= 1024 * 1024 * 1024) {
-    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export function MaintenanceTab() {
   const {
@@ -36,7 +28,8 @@ export function MaintenanceTab() {
     confirmClearHistory,
     openConfirm,
   } = useSettingsTabs();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const formatDbSize = (bytes: number) => formatBytes(bytes, i18n.language) || '0 B';
   return (
     <div className="space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-4">
       <SettingsSection title={t('settings.systemDebug')}>

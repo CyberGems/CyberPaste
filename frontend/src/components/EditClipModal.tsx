@@ -10,6 +10,7 @@ import { EscGlyph, useDialogFocusTrap, useModalKeys } from './ModalActions';
 import { ConfirmDialog } from './ConfirmDialog';
 import { toast } from '../utils/toast';
 import { exportFilterLabels, isExportCancelled, saveTextToFile } from '../utils/export';
+import { formatNumber } from '../utils/numberFormat';
 
 interface EditClipModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
   const [wordWrap, setWordWrap] = useState(true);
   const [copied, setCopied] = useState(false);
   const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -338,7 +339,7 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
               wrap={wordWrap ? 'soft' : 'off'}
               spellCheck={false}
               autoFocus
-              className="custom-scrollbar min-h-0 flex-1 resize-none bg-transparent p-2.5 font-mono text-xs leading-[20px] text-foreground transition-all placeholder:text-muted-foreground/40 focus:outline-none sm:p-3 sm:text-[13px] sm:leading-[22px]"
+              className="scrollbar-plain min-h-0 flex-1 resize-none bg-transparent p-2.5 font-mono text-xs leading-[20px] text-foreground transition-all placeholder:text-muted-foreground/40 focus:outline-none sm:p-3 sm:text-[13px] sm:leading-[22px]"
               placeholder={t('common.typeHere')}
             />
           </div>
@@ -347,19 +348,20 @@ export const EditClipModal: React.FC<EditClipModalProps> = ({
           <div className="flex flex-shrink-0 select-none items-center justify-between border-t border-border/50 bg-muted/50 px-2.5 py-1 font-mono text-[10px] text-muted-foreground/75 sm:px-3 sm:py-1.5 sm:text-[11px]">
             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden text-ellipsis whitespace-nowrap sm:gap-2.5">
               <span className="shrink-0 font-semibold text-primary/90">
-                {t('editor.line')} {cursorPos.line}, {t('editor.col')} {cursorPos.col}
+                {t('editor.line')} {formatNumber(cursorPos.line, i18n.language)}, {t('editor.col')}{' '}
+                {formatNumber(cursorPos.col, i18n.language)}
               </span>
               <span className="shrink-0 text-muted-foreground/40">•</span>
               <span className="shrink-0">
-                {lines.length} {t('editor.lines')}
+                {formatNumber(lines.length, i18n.language)} {t('editor.lines')}
               </span>
               <span className="shrink-0 text-muted-foreground/40">•</span>
               <span className="shrink-0">
-                {editedContent.length} {t('editor.chars')}
+                {formatNumber(editedContent.length, i18n.language)} {t('editor.chars')}
               </span>
               <span className="hidden shrink-0 text-muted-foreground/40 sm:inline">•</span>
               <span className="hidden shrink-0 sm:inline">
-                {wordCount} {t('editor.words')}
+                {formatNumber(wordCount, i18n.language)} {t('editor.words')}
               </span>
             </div>
             <div className="hidden shrink-0 items-center gap-2 text-muted-foreground/60 sm:flex">

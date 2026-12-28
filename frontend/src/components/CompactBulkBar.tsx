@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FolderItem } from '../types';
 import Tooltip from './Tooltip';
 import { IconMap } from './CompactView';
+import { formatNumber } from '../utils/numberFormat';
 
 interface CompactBulkBarProps {
   count: number;
@@ -24,7 +25,7 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
   onMoveToFolder,
   onClear,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showFolderMenu, setShowFolderMenu] = useState(false);
   const folderMenuRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +65,7 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
               placement="top"
             >
               <span className="flex h-5 min-w-[20px] cursor-default items-center justify-center rounded bg-primary/20 px-1 font-mono text-[10px] font-bold text-primary">
-                {count}
+                {formatNumber(count, i18n.language)}
               </span>
             </Tooltip>
 
@@ -121,7 +122,7 @@ export const CompactBulkBar: React.FC<CompactBulkBarProps> = ({
                         />
                         <span className="flex-1 truncate">{f.name}</span>
                         <span className="flex-shrink-0 text-[10px] tabular-nums text-muted-foreground/60">
-                          ({f.item_count})
+                          ({formatNumber(f.item_count, i18n.language)})
                         </span>
                       </button>
                     );

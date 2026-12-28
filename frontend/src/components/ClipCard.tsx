@@ -6,6 +6,7 @@ import { convertFileSrc } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
 import { LAYOUT } from '../constants';
 import { cardText } from '../utils/cardPreview';
+import { formatNumber } from '../utils/numberFormat';
 import { cardClickAction } from '../utils/cardInteraction';
 import {
   Check,
@@ -369,6 +370,9 @@ export const ClipCard = memo(
             role="option"
             aria-selected={isSelected}
             onFocus={(e) => {
+              // Focus on the bulk check (or another inner control) must not be
+              // treated as focusing the card, or it would arm the keyboard peek.
+              if (e.target !== e.currentTarget) return;
               setIsFocused(true);
               setHovered(true);
               onCardFocus?.(clip, e.currentTarget);
@@ -696,7 +700,7 @@ export const ClipCard = memo(
                 onCancelPeek?.();
               }}
               className={clsx(
-                'z-10 flex h-8 items-center justify-center px-2.5 py-1',
+                'z-10 flex h-10 items-center justify-center px-2.5 py-1',
                 clip.clip_type === 'image'
                   ? 'absolute bottom-0 left-0 right-0 bg-gradient-to-t from-card/95 via-card/80 to-transparent'
                   : clsx(
@@ -762,10 +766,10 @@ export const ClipCard = memo(
                       onCopy?.(clip.id);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm transition-colors duration-150 hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.copy')}
                   >
-                    <Copy size={12} className="opacity-80" />
+                    <Copy size={12} className="shrink-0" />
                     <span>{t('common.copy')}</span>
                   </button>
                   <button
@@ -792,10 +796,10 @@ export const ClipCard = memo(
                       onPaste(clip.id, true);
                     }}
                     onDoubleClick={(e) => e.stopPropagation()}
-                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm backdrop-blur-md transition-all hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-foreground/85 shadow-sm transition-colors duration-150 hover:border-primary/60 hover:bg-primary/15 hover:text-primary active:scale-95 darkface:border-white/10 darkface:bg-muted/40"
                     aria-label={t('common.paste')}
                   >
-                    <ClipboardPaste size={12} className="opacity-80" />
+                    <ClipboardPaste size={12} className="shrink-0" />
                     <span>{t('common.paste')}</span>
                   </button>
                 </div>
@@ -813,15 +817,15 @@ export const ClipCard = memo(
                       <div className="flex items-center gap-1.5">
                         <span className="flex items-center gap-0.5">
                           <MoveHorizontal size={10} className="text-muted-foreground/60" />
-                          <span>{imageMetadata.width}</span>
+                          <span>{formatNumber(imageMetadata.width, i18n.language)}</span>
                         </span>
                         <span className="text-[8px] opacity-40">×</span>
                         <span className="flex items-center gap-0.5">
                           <MoveVertical size={10} className="text-muted-foreground/60" />
-                          <span>{imageMetadata.height}</span>
+                          <span>{formatNumber(imageMetadata.height, i18n.language)}</span>
                         </span>
                         <span className="ml-1 opacity-40">•</span>
-                        <span>{imageMetadata.sizeKb}KB</span>
+                        <span>{formatNumber(imageMetadata.sizeKb, i18n.language)}KB</span>
                       </div>
                       {/* Quick OCR shortcut in rest state */}
                       {hasOcr && onRunOcr && (
@@ -854,7 +858,7 @@ export const ClipCard = memo(
               {showTypeIcon && (
                 <div
                   className={clsx(
-                    'absolute bottom-[6px] right-2.5 flex items-center transition-opacity',
+                    'absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity',
                     showHover ? 'opacity-100' : 'opacity-70'
                   )}
                 >

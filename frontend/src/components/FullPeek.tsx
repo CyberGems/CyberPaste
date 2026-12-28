@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardItem } from '../types';
+import { formatNumber } from '../utils/numberFormat';
 
 interface FullPeekProps {
   clip: ClipboardItem | null;
@@ -19,7 +20,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   resolveImageSrc,
   onClose,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const visible = Boolean(clip && anchorRect);
 
   useEffect(() => {
@@ -116,11 +117,11 @@ export const FullPeek: React.FC<FullPeekProps> = ({
   const infoLabel = (() => {
     if (clip.clip_type === 'image') {
       if (imageMeta) {
-        const sizeKB = imageMeta.size_bytes ? (imageMeta.size_bytes / 1024).toFixed(1) : '0';
+        const sizeKB = imageMeta.size_bytes ? Number((imageMeta.size_bytes / 1024).toFixed(1)) : 0;
         return t('clipList.imageSize', {
-          width: imageMeta.width || 0,
-          height: imageMeta.height || 0,
-          size: sizeKB,
+          width: formatNumber(imageMeta.width || 0, i18n.language),
+          height: formatNumber(imageMeta.height || 0, i18n.language),
+          size: formatNumber(sizeKB, i18n.language),
         });
       }
       return t('common.image');
@@ -209,7 +210,7 @@ export const FullPeek: React.FC<FullPeekProps> = ({
                   {textToShow ? (
                     <pre
                       className={clsx(
-                        'select-text whitespace-pre-wrap break-words text-[11.5px] leading-relaxed text-foreground/95',
+                        'select-text whitespace-pre-wrap break-words text-[15px] leading-relaxed text-foreground/95',
                         clip.clip_type === 'text' || clip.clip_type === 'rtf'
                           ? 'clip-text-font font-medium'
                           : 'font-mono'
