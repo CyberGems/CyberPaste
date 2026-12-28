@@ -9,6 +9,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
 import { BrandIcon } from '../components/BrandIcon';
 import Tooltip from '../components/Tooltip';
+import { formatNumber } from '../utils/numberFormat';
 
 /**
  * Welcome toast title. Localized through the catalog: `{{version}}` carries the
@@ -66,10 +67,11 @@ interface ToastPayload {
   image_height?: number | null;
 }
 
-function formatLimitBytes(bytes: number | null | undefined): string {
+function formatLimitBytes(bytes: number | null | undefined, locale?: string): string {
   if (!bytes) return '';
   const megabytes = bytes / (1024 * 1024);
-  return `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)} MB`;
+  const value = Number.isInteger(megabytes) ? megabytes : Number(megabytes.toFixed(1));
+  return `${formatNumber(value, locale)} MB`;
 }
 
 function getClipTitle(
@@ -350,17 +352,19 @@ export function ToastWindow() {
   const displayMessage = (() => {
     if (!toast) return '';
     if (toast.clip_type === 'content_limit') {
-      return t('toasts.contentLimitExceeded', { limit: formatLimitBytes(toast.limit_bytes) });
+      return t('toasts.contentLimitExceeded', {
+        limit: formatLimitBytes(toast.limit_bytes, settings?.language),
+      });
     }
     if (toast.clip_type === 'image_limit') {
       return toast.limit_reason === 'pixel_count'
         ? t('toasts.imagePixelLimitExceeded', {
-            width: toast.image_width ?? 0,
-            height: toast.image_height ?? 0,
+            width: formatNumber(toast.image_width ?? 0, settings?.language),
+            height: formatNumber(toast.image_height ?? 0, settings?.language),
           })
         : t('toasts.imageLimitExceeded', {
-            size: formatLimitBytes(toast.content_bytes),
-            limit: formatLimitBytes(toast.limit_bytes),
+            size: formatLimitBytes(toast.content_bytes, settings?.language),
+            limit: formatLimitBytes(toast.limit_bytes, settings?.language),
           });
     }
     if (toast.clip_type === 'storage_quota') {

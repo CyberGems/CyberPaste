@@ -116,7 +116,7 @@ export function PromptEditor({
             placeholder={placeholder}
             aria-label={label}
             rows={3}
-            className="min-h-[72px] w-full resize-y rounded-lg border border-border bg-input px-2.5 py-2 font-mono text-[12px] leading-relaxed text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="scrollbar-plain min-h-[72px] w-full resize-y rounded-lg border border-border bg-input px-2.5 py-2 font-mono text-[12px] leading-relaxed text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {isCustom && (
             <button

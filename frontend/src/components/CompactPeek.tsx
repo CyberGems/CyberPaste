@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardItem } from '../types';
+import { formatNumber } from '../utils/numberFormat';
 
 interface CompactPeekProps {
   clip: ClipboardItem | null;
@@ -25,7 +26,7 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
   resolveImageSrc,
   onClose,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const visible = Boolean(clip && anchorRect);
 
   useEffect(() => {
@@ -102,11 +103,11 @@ export const CompactPeek: React.FC<CompactPeekProps> = ({
   const infoLabel = (() => {
     if (clip.clip_type === 'image') {
       if (imageMeta) {
-        const sizeKB = imageMeta.size_bytes ? (imageMeta.size_bytes / 1024).toFixed(1) : '0';
+        const sizeKB = imageMeta.size_bytes ? Number((imageMeta.size_bytes / 1024).toFixed(1)) : 0;
         return t('clipList.imageSize', {
-          width: imageMeta.width || 0,
-          height: imageMeta.height || 0,
-          size: sizeKB,
+          width: formatNumber(imageMeta.width || 0, i18n.language),
+          height: formatNumber(imageMeta.height || 0, i18n.language),
+          size: formatNumber(sizeKB, i18n.language),
         });
       }
       return t('common.image');

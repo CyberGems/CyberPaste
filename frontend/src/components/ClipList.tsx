@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMe
 import { Grid, GridImperativeAPI, CellComponentProps } from 'react-window';
 import { invoke } from '@tauri-apps/api/core';
 import { createPeekReentryGate, dismissPeekOnMove, keepsPeekOpen } from '../utils/peekInteraction';
+import { isPreviewPeekTarget } from '../utils/peekTarget';
 import { textOverflowsCard } from '../utils/fullPeek';
 import { listen } from '@tauri-apps/api/event';
 import { ClipCard } from './ClipCard';
@@ -337,17 +338,9 @@ export const ClipList: React.FC<ClipListProps> = ({
       if (!fullPeekEnabled || !!draggingClipId) return;
 
       const target = e.target as HTMLElement;
-      // Solo activar peek si el cursor está en el área central (clip-card-content)
-      // Nunca activar en el header, footer ni botones
-      if (
-        !target.closest('[data-el="clip-card-content"]') ||
-        target.closest('[data-el="clip-card-header"]') ||
-        target.closest('[data-el="clip-card-footer"]') ||
-        target.closest('button') ||
-        target.closest('[data-el="clip-card-hover-actions"]')
-      ) {
-        return;
-      }
+      // Solo activar peek si el cursor está en el área del preview
+      // Nunca activar en el header, footer ni controles internos
+      if (!isPreviewPeekTarget(target)) return;
 
       notePeekPointer(e.screenX, e.screenY);
       if (!peekArmedRef.current) return;
@@ -376,15 +369,7 @@ export const ClipList: React.FC<ClipListProps> = ({
         const checkX = peekOriginMousePosRef.current?.x ?? startX;
         const checkY = peekOriginMousePosRef.current?.y ?? startY;
         const elUnderPoint = document.elementFromPoint(checkX, checkY);
-        if (
-          !elUnderPoint ||
-          !cardEl.contains(elUnderPoint) ||
-          !elUnderPoint.closest('[data-el="clip-card-content"]') ||
-          elUnderPoint.closest('[data-el="clip-card-header"]') ||
-          elUnderPoint.closest('[data-el="clip-card-footer"]') ||
-          elUnderPoint.closest('button') ||
-          elUnderPoint.closest('[data-el="clip-card-hover-actions"]')
-        ) {
+        if (!elUnderPoint || !cardEl.contains(elUnderPoint) || !isPreviewPeekTarget(elUnderPoint)) {
           return;
         }
         let fullClip = clip;
@@ -426,13 +411,7 @@ export const ClipList: React.FC<ClipListProps> = ({
   const handleCardMouseMove = useCallback(
     (e: React.MouseEvent, clip?: ClipboardItem) => {
       const target = e.target as HTMLElement;
-      const isOverNonContent = Boolean(
-        target.closest('button') ||
-        target.closest('[data-el="clip-card-hover-actions"]') ||
-        target.closest('[data-el="clip-card-header"]') ||
-        target.closest('[data-el="clip-card-footer"]') ||
-        !target.closest('[data-el="clip-card-content"]')
-      );
+      const isOverNonContent = !isPreviewPeekTarget(target);
 
       if (isOverNonContent) {
         handleCancelPeek();
@@ -466,63 +445,13 @@ export const ClipList: React.FC<ClipListProps> = ({
     peekTimerRef.current = null;
   }, []);
 
-  // Keyboard peek: same eligibility and delay as the hover peek, armed by
-  // focus instead of the pointer. It closes on blur via onCardBlur.
-  const armPeekForCardFocus = useCallback(
-    (clip: ClipboardItem, anchorEl: HTMLElement) => {
-      if (!fullPeekEnabled || draggingClipId || searchHistoryOpenRef.current) return;
-      const isTextType = ['text', 'code', 'url', 'rtf'].includes(clip.clip_type);
-      if (clip.clip_type === 'file') {
-        const label = (clip.preview || clip.content || '').trim();
-        if (label.length <= 50 && !/[\r\n]/.test(label)) return;
-      }
-      const cardEl = (anchorEl.closest('[data-clip-id]') as HTMLElement | null) || anchorEl;
-      const contentEl = cardEl.querySelector<HTMLElement>('[data-el="clip-card-content"]');
-      if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
-      const request = ++peekRequestRef.current;
-      peekTimerRef.current = setTimeout(async () => {
-        if (!cardEl.isConnected || cardEl.getAttribute('data-clip-id') !== clip.id) return;
-        let fullClip = clip;
-        if (isTextType) {
-          try {
-            if (
-              !clip.content &&
-              (clip.content_length ?? 0) > Array.from(clip.preview || '').length
-            ) {
-              fullClip = await invoke<ClipboardItem>('get_clip', { clipId: clip.id });
-            }
-            if (request !== peekRequestRef.current) return;
-            if (
-              contentEl &&
-              !textOverflowsCard(contentEl, fullClip.content || fullClip.preview || '')
-            )
-              return;
-          } catch (error) {
-            console.warn('Full peek content unavailable:', error);
-            return;
-          }
-        }
-        if (request !== peekRequestRef.current) return;
-        peekTimerRef.current = null;
-        peekReentry.shown(clip.id, () =>
-          cardEl.isConnected && cardEl.getAttribute('data-clip-id') === clip.id
-            ? cardEl.getBoundingClientRect()
-            : null
-        );
-        const rect = cardEl.getBoundingClientRect();
-        setPeekClip(fullClip);
-        setPeekAnchor({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
-      }, 750);
-    },
-    [fullPeekEnabled, draggingClipId, peekReentry]
-  );
-
+  // Focus/selection only selects the card. The peek opens from pointer hover
+  // over the preview area, never from focus.
   const handleCardFocus = useCallback(
-    (clip: ClipboardItem, el: HTMLElement) => {
+    (clip: ClipboardItem) => {
       onClipClick?.(clip.id, { ctrlKey: false, metaKey: false, shiftKey: false });
-      armPeekForCardFocus(clip, el);
     },
-    [onClipClick, armPeekForCardFocus]
+    [onClipClick]
   );
 
   // Arrow-key navigation moves the selection; when focus already lives on a
@@ -737,7 +666,6 @@ export const ClipList: React.FC<ClipListProps> = ({
       onCardMouseMove: handleCardMouseMove,
       onCardMouseLeave: handleCardMouseLeave,
       onCardFocus: handleCardFocus,
-      onCardBlur: handleCancelPeek,
       onCancelPeek: handleCancelPeek,
       onFilterByApp,
       onFilterByType,

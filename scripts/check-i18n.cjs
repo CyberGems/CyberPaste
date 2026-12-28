@@ -86,7 +86,7 @@ function flattenValues(value, prefix = '', acc = new Map()) {
   return acc;
 }
 
-const PLACEHOLDER_RE = /\{\{?\s*([a-zA-Z0-9_.]+)\s*\}?\}/g;
+const PLACEHOLDER_RE = /\{\{?\s*([a-zA-Z0-9_.]+)(?:\s*,[^{}]*)?\s*\}?\}/g;
 
 function placeholders(value) {
   return [...String(value).matchAll(PLACEHOLDER_RE)]
@@ -866,7 +866,7 @@ function checkUncountedFamilies() {
   const file = path.join(localesDir, `${DEFAULT_LOCALE}.json`);
   const values = flattenValues(JSON.parse(fs.readFileSync(file, 'utf8')));
   const keys = [...values.keys()];
-  const counted = /\{\{\s*count\s*\}\}/;
+  const counted = /\{\{\s*count(?:\s*,[^}]*)?\s*\}\}/;
 
   // Bases that already carry a family, so the base itself no longer needs one.
   // `pluralBase` returns group 1; replacing the match with '' would drop the key.

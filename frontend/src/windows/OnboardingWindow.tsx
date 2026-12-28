@@ -410,7 +410,7 @@ export function OnboardingWindow() {
             </span>
           </nav>
           <fieldset
-            className="onboarding-content"
+            className="onboarding-content custom-scrollbar"
             disabled={busy}
             key={draft.step}
             aria-label={titles[draft.step]}

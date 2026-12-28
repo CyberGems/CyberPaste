@@ -1,4 +1,5 @@
 import { BrandIcon, BrandWordmark } from './BrandIcon';
+import { formatNumber } from '../utils/numberFormat';
 import { ClipDropIndicator } from './ClipDropIndicator';
 import React, {
   lazy,
@@ -3291,15 +3292,15 @@ const ClipRow = memo(function ClipRow({
                       <span className="flex items-center gap-1.5 whitespace-nowrap text-[10px] opacity-40">
                         <span className="flex items-center gap-0.5">
                           <MoveHorizontal size={9} />
-                          {w}
+                          {formatNumber(w, i18n.language)}
                         </span>
                         <span className="opacity-50">×</span>
                         <span className="flex items-center gap-0.5">
                           <MoveVertical size={9} />
-                          {h}
+                          {formatNumber(h, i18n.language)}
                         </span>
                         <span className="opacity-50">•</span>
-                        <span>{kb}KB</span>
+                        <span>{formatNumber(kb, i18n.language)}KB</span>
                       </span>
                     );
                   }

@@ -120,10 +120,7 @@ if (APP === 'CyberPaste') {
       'the settings window must enforce a minimum size and clamp the saved size to the monitor'
     );
   }
-  const preloaderComponent = fs.readFileSync(
-    'frontend/src/windows/PreloaderWindow.tsx',
-    'utf8'
-  );
+  const preloaderComponent = fs.readFileSync('frontend/src/windows/PreloaderWindow.tsx', 'utf8');
   const preloaderEntry = fs.readFileSync('frontend/src/preloader.tsx', 'utf8');
   const preloaderBuilder = commandSource.slice(
     commandSource.indexOf('fn create_window_preloader_window('),
@@ -562,6 +559,7 @@ execFileSync(process.execPath, ['scripts/check-search-history-focus.mjs'], { std
 execFileSync(process.execPath, ['scripts/check-peek-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-peek-content.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-peek-lifecycle.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-peek-target.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-card-preview.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-card-interaction.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-clipboard-image-intent.mjs'], { stdio: 'inherit' });
@@ -703,7 +701,10 @@ if (APP === 'CyberPaste') {
   // CYBERPASTE_GUI_CHECKS=1; the static guards above always run.
   if (process.env.CYBERPASTE_GUI_CHECKS) {
     execFileSync(process.execPath, ['scripts/check-titlebar-overflow.mjs'], { stdio: 'inherit' });
+    execFileSync(process.execPath, ['scripts/check-peek-cdp.mjs'], { stdio: 'inherit' });
   } else {
-    console.log('Skipping GUI titlebar-overflow check (set CYBERPASTE_GUI_CHECKS=1 to run it).');
+    console.log(
+      'Skipping GUI checks (titlebar overflow, peek over CDP; set CYBERPASTE_GUI_CHECKS=1 to run them).'
+    );
   }
 }

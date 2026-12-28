@@ -21,14 +21,9 @@ import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { ClipboardItem, FolderItem } from '../types';
 import { resolveImageSrc } from '../utils/image';
+import { formatBytes } from '../utils/formatBytes';
 import { dateFnsLocale } from '../i18n/languages';
 import Tooltip from './Tooltip';
-
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / 1024 / 1024).toFixed(2)} MB`;
-}
 
 const PREVIEW_ZOOM_MAX = 3;
 const PREVIEW_ZOOM_STEP = 0.25;
@@ -540,7 +535,7 @@ export const ClipDetailPanel: React.FC<ClipDetailPanelProps> = ({
                   label={t('detailPanel.size')}
                   value={
                     <span className="font-mono text-xs text-foreground/90 darkface:text-white/90">
-                      {formatBytes(clip.content_length)}
+                      {formatBytes(clip.content_length, i18n.language) || '0 B'}
                     </span>
                   }
                 />

@@ -151,7 +151,6 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
   animation: onboarding-step-in 170ms ease-out;
   padding: 3px 5px 8px;
   margin: -3px -5px -8px;
