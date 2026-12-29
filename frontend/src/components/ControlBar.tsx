@@ -724,7 +724,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               style={{
                 background:
                   'linear-gradient(90deg, transparent, rgba(var(--primary-rgb),0.025), transparent)',
-                animation: isWindowActive ? 'hud-scan 10s ease-in-out infinite alternate' : 'none',
+                animation: isWindowActive ? 'hud-scan 20s ease-in-out infinite alternate' : 'none',
               }}
             />
           </div>

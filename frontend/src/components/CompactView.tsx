@@ -1744,7 +1744,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 background:
                   'linear-gradient(90deg, transparent, rgba(var(--primary-rgb),0.025), transparent)',
                 animation: isWindowActive
-                  ? 'compact-scan 6.5s ease-in-out infinite alternate'
+                  ? 'compact-scan 13s ease-in-out infinite alternate'
                   : 'none',
               }}
             />
