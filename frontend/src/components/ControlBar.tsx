@@ -1,6 +1,7 @@
 // HMR Force Reload
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { BrandIcon, BrandWordmark } from './BrandIcon';
+import { TitlebarSweep } from './ui/TitlebarSweep';
 import {
   Search,
   Plus,
@@ -712,23 +713,12 @@ export const ControlBar: React.FC<ControlBarProps> = ({
         ref={titleBarRef}
         data-el="full-titlebar"
         className={clsx(
-          'relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border bg-card/65 px-3 backdrop-blur-sm',
+          'relative flex h-11 shrink-0 select-none items-center justify-between overflow-hidden border-b border-border px-3',
           titlebarNarrow && 'titlebar-narrow'
         )}
       >
         <HudKeyframes />
-        {titleBarAnimationEnabled && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div
-              className="absolute inset-y-0 w-[25%]"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent, rgba(var(--primary-rgb),0.025), transparent)',
-                animation: isWindowActive ? 'hud-scan 20s ease-in-out infinite alternate' : 'none',
-              }}
-            />
-          </div>
-        )}
+        {titleBarAnimationEnabled && <TitlebarSweep active={isWindowActive} />}
 
         <div ref={titleBarLeadingRef} className="z-10 flex shrink-0 items-center gap-2">
           <Tooltip
@@ -1207,10 +1197,6 @@ export const ControlBar: React.FC<ControlBarProps> = ({
 /* ── Inject HUD keyframes (rendered once via React) ────────────────── */
 const HudKeyframes = () => (
   <style>{`
-    @keyframes hud-scan {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(400%); }
-    }
     @keyframes hud-hint-fade {
       0%   { opacity: 0; transform: translateY(4px); }
       100% { opacity: 1; transform: translateY(0); }

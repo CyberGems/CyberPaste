@@ -1,4 +1,5 @@
 import { BrandIcon, BrandWordmark } from './BrandIcon';
+import { TitlebarSweep } from './ui/TitlebarSweep';
 import { formatNumber } from '../utils/numberFormat';
 import { ClipDropIndicator } from './ClipDropIndicator';
 import React, {
@@ -1720,12 +1721,6 @@ export const CompactView: React.FC<CompactViewProps> = ({
       )}
       style={{ border: '1px solid rgba(var(--primary-rgb), 0.15)' }}
     >
-      <style>{`
-        @keyframes compact-scan {
-          0%   { transform: translateX(-100%); }
-          100% { transform: translateX(400%); }
-        }
-      `}</style>
       {/* Header */}
       <div
         ref={titlebarRef}
@@ -1735,21 +1730,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
           titlebarNarrow && 'titlebar-narrow'
         )}
       >
-        {/* Scan-line sweep (CSS-only, GPU-composited) - 50% opacity of full view */}
-        {titleBarAnimationEnabled && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div
-              className="absolute inset-y-0 w-[25%]"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent, rgba(var(--primary-rgb),0.025), transparent)',
-                animation: isWindowActive
-                  ? 'compact-scan 13s ease-in-out infinite alternate'
-                  : 'none',
-              }}
-            />
-          </div>
-        )}
+        {titleBarAnimationEnabled && <TitlebarSweep active={isWindowActive} />}
         <div
           data-tauri-drag-region
           className="flex min-w-0 flex-1 cursor-move items-center gap-2 self-stretch"
