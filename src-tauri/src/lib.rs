@@ -1346,6 +1346,7 @@ pub fn run_app() {
             commands::hide_toast,
             commands::click_toast,
             commands::set_toast_position,
+            commands::get_monitors,
             commands::toast_ready,
             commands::open_image_viewer,
             commands::open_image_in_system_viewer,

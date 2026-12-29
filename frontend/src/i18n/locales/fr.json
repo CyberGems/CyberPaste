@@ -616,6 +616,8 @@
     "toastMonitor": "Moniteur",
     "toastMonitorActive": "Moniteur actif",
     "toastMonitorPrimary": "Moniteur principal",
+    "toastMonitorFallback": "Moniteur {{number}}",
+    "toastMonitorSingleDesc": "Un seul moniteur détecté. Cette option s'active lorsque plusieurs moniteurs sont connectés.",
     "toastPosition": "Position",
     "toastPositionDesc": "Choisir l'emplacement de la notification à l'écran",
     "posBottomRight": "En bas à droite",

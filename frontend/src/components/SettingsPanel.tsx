@@ -40,7 +40,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
-import { getCurrentWindow, availableMonitors } from '@tauri-apps/api/window';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { getVersion } from '@tauri-apps/api/app';
 import { toast } from '../utils/toast';
 import { isBackupInProgress } from '../utils/errors';
@@ -56,6 +56,7 @@ import {
   SettingsTabsContext,
   type AutoBackupStatus,
   type ConfirmRequest,
+  type MonitorChoice,
   type StorageUsage,
 } from './settings/SettingsTabsContext';
 import { GeneralTab } from './settings/GeneralTab';
@@ -301,7 +302,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   const [recoveryKeyModal, setRecoveryKeyModal] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [appVersion, setAppVersion] = useState('');
-  const [monitorList, setMonitorList] = useState<{ name: string; index: number }[]>([]);
+  const [monitorList, setMonitorList] = useState<MonitorChoice[]>([]);
+  const [monitorsLoaded, setMonitorsLoaded] = useState(false);
   const [dataDirectory, setDataDirectory] = useState<string | null>(null);
   const [autoBackupStatus, setAutoBackupStatus] = useState<{
     state: AutoBackupStatus;
@@ -312,16 +314,27 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   useEffect(() => {
     getVersion().then(setAppVersion);
     invoke<string>('get_data_dir_path').then(setDataDirectory).catch(console.error);
-    availableMonitors()
-      .then((monitors: any[]) => {
-        setMonitorList(
-          monitors.map((m: any, i: number) => ({
-            name: m.name || `Monitor ${i + 1}`,
-            index: i + 1,
-          }))
-        );
-      })
-      .catch(console.error);
+    let disposed = false;
+    const refreshMonitors = () => {
+      invoke<MonitorChoice[]>('get_monitors')
+        .then((monitors) => {
+          if (!disposed) {
+            setMonitorList(monitors);
+          }
+        })
+        .catch(console.error)
+        .finally(() => {
+          if (!disposed) {
+            setMonitorsLoaded(true);
+          }
+        });
+    };
+    refreshMonitors();
+    const unlistenMonitorFocus = getCurrentWindow().onFocusChanged(({ payload: focused }) => {
+      if (focused) {
+        refreshMonitors();
+      }
+    });
 
     // Initial pause state
     invoke<boolean>('is_clipboard_monitoring_paused').then(setIsPaused).catch(console.error);
@@ -331,6 +344,11 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
         setLockMode(s.mode === 'password' ? 'password' : 'pin');
       })
       .catch(console.error);
+
+    return () => {
+      disposed = true;
+      unlistenMonitorFocus.then((f) => f());
+    };
   }, []);
 
   useEffect(() => {
@@ -1267,6 +1285,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
         isCustomModel,
         setIsCustomModel,
         monitorList,
+        monitorsLoaded,
         storageUsage,
         dbSizeBytes,
         dataDirectory,

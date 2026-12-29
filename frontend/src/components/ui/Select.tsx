@@ -157,14 +157,14 @@ export function Select({
           isOpen && 'border-ring'
         )}
       >
-        <span className={clsx(!selectedOption && 'text-muted-foreground')}>
+        <span className={clsx('min-w-0 truncate', !selectedOption && 'text-muted-foreground')}>
           {selectedOption ? selectedOption.label : placeholder || t('common.select')}
         </span>
         <ChevronDown
           size={12}
           aria-hidden="true"
           className={clsx(
-            'ml-2 text-muted-foreground opacity-50 transition-transform duration-200',
+            'ml-2 shrink-0 text-muted-foreground opacity-50 transition-transform duration-200',
             isOpen && 'rotate-180'
           )}
         />

@@ -16,6 +16,14 @@ export interface ConfirmRequest {
   action: () => void | Promise<void>;
 }
 
+export interface MonitorChoice {
+  index: number;
+  friendly_name: string | null;
+  width: number;
+  height: number;
+  is_primary: boolean;
+}
+
 export interface SettingsTabsContextValue {
   settings: Settings;
   initialSettings: Settings;
@@ -87,7 +95,8 @@ export interface SettingsTabsContextValue {
   isCustomModel: boolean;
   setIsCustomModel: Dispatch<SetStateAction<boolean>>;
   // Notifications
-  monitorList: { name: string; index: number }[];
+  monitorList: MonitorChoice[];
+  monitorsLoaded: boolean;
   // Maintenance
   storageUsage: StorageUsage | null;
   dbSizeBytes: number | null;

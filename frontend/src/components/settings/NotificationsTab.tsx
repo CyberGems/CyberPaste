@@ -12,8 +12,25 @@ import { SettingsCard, SettingsRow, SettingsSection } from './SettingsPrimitives
 import { useSettingsTabs } from './SettingsTabsContext';
 
 export function NotificationsTab() {
-  const { settings, updateSetting, monitorList } = useSettingsTabs();
+  const { settings, updateSetting, monitorList, monitorsLoaded } = useSettingsTabs();
   const { t, i18n } = useTranslation();
+  const isSingleMonitor = monitorsLoaded && monitorList.length <= 1;
+  const monitorOptions = [
+    { value: 'active', label: t('settings.toastMonitorActive') },
+    { value: 'primary', label: t('settings.toastMonitorPrimary') },
+    ...monitorList.map((m) => ({
+      value: m.index.toString(),
+      label: m.friendly_name
+        ? `${m.index} · ${m.friendly_name}`
+        : m.width > 0 && m.height > 0
+          ? `${t('settings.toastMonitorFallback', { number: m.index })} (${m.width}×${m.height})`
+          : t('settings.toastMonitorFallback', { number: m.index }),
+    })),
+  ];
+  const savedMonitor = settings.toast_monitor || 'active';
+  const displayMonitor = monitorOptions.some((opt) => opt.value === savedMonitor)
+    ? savedMonitor
+    : 'active';
   return (
     <>
       <SettingsSection title={t('settings.toasts')} description={t('settings.toastsDesc')}>
@@ -299,23 +316,24 @@ export function NotificationsTab() {
           {/* Row 2: Monitor de notificación */}
           <SettingsRow
             title={t('settings.toastMonitorTitle')}
-            description={t('settings.toastMonitorDesc')}
+            description={
+              isSingleMonitor
+                ? t('settings.toastMonitorSingleDesc')
+                : t('settings.toastMonitorDesc')
+            }
             icon={<Monitor size={20} />}
-            className="flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between"
-            controlClassName="w-full sm:w-[180px]"
+            className={clsx(
+              'flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between',
+              isSingleMonitor && 'opacity-50'
+            )}
+            controlClassName="w-full sm:w-[220px]"
           >
             <Select
               aria-label={t('settings.toastMonitorTitle')}
-              value={settings.toast_monitor || 'active'}
+              value={displayMonitor}
               onChange={(val) => updateSetting('toast_monitor', val)}
-              options={[
-                { value: 'active', label: t('settings.toastMonitorActive') },
-                { value: 'primary', label: t('settings.toastMonitorPrimary') },
-                ...monitorList.map((m) => ({
-                  value: m.index.toString(),
-                  label: m.name,
-                })),
-              ]}
+              disabled={isSingleMonitor}
+              options={monitorOptions}
             />
           </SettingsRow>
 
