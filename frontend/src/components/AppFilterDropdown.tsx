@@ -226,16 +226,17 @@ export const AppFilterDropdown: React.FC<AppFilterDropdownProps> = ({
         >
           {apps.length > 5 && (
             <div className="border-b border-border/50 px-2 pb-1.5 pt-1">
-              <div className="relative flex items-center">
-                <Search size={11} className="absolute left-2 text-muted-foreground/60" />
+              <div className="search-field search-field--popover flex h-6 items-center rounded">
+                <Search size={11} className="search-icon ml-2" aria-hidden="true" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder={t('compact.searchApps', {})}
-                  className="h-6 w-full rounded border border-border/60 bg-background/50 pl-6 pr-2 text-[10px] text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent pl-1.5 pr-2 text-[10px] text-foreground"
                 />
+                <span className="search-underline" aria-hidden="true" />
               </div>
             </div>
           )}

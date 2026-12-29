@@ -1406,11 +1406,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
             <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-3.5">
               {/* Settings search — sticky so it stays visible while scrolling tabs */}
               <div className="sticky top-0 z-20 bg-background pb-2 pt-0.5">
-                <div className="relative">
-                  <Search
-                    size={13}
-                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
-                  />
+                <div className="search-field flex items-center">
+                  <Search size={13} className="search-icon ml-2.5" aria-hidden="true" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -1420,7 +1417,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                     placeholder={t('settings.searchPlaceholder')}
                     spellCheck={false}
                     aria-label={t('settings.searchPlaceholder')}
-                    className="w-full rounded-lg border border-border bg-input py-1.5 pl-8 pr-7 text-[12px] text-foreground transition-all placeholder:text-muted-foreground/70 focus:border-primary/50 focus:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-w-0 flex-1 bg-transparent py-1.5 pl-2 pr-7 text-[12px] text-foreground"
                   />
                   {settingsQuery && (
                     <button
@@ -1436,6 +1433,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
                       <X size={11} />
                     </button>
                   )}
+                  <span className="search-underline" aria-hidden="true" />
                 </div>
                 {settingsQuery && (
                   <p role="status" className="mt-1 px-1 text-[11px] text-muted-foreground/70">

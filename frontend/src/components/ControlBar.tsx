@@ -1097,8 +1097,9 @@ export const ControlBar: React.FC<ControlBarProps> = ({
             <div className="absolute inset-0 z-10 flex items-center duration-300 animate-in fade-in zoom-in-95">
               <div
                 ref={searchBarRef}
-                className="flex h-8 flex-1 items-center gap-2 rounded-lg border border-primary/30 bg-popover px-4 shadow-[0_0_25px_rgba(var(--primary-rgb),0.15)] backdrop-blur-md"
+                className="search-field search-field--popover flex h-8 flex-1 items-center gap-2 rounded-lg px-4 backdrop-blur-md"
               >
+                <Search size={14} className="search-icon" aria-hidden="true" />
                 <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                   <input
                     autoFocus
@@ -1115,7 +1116,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="min-w-0 flex-1 bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
+                    className="min-w-0 flex-1 py-1 text-sm"
                     value={searchQuery}
                     onChange={handleChange}
                     onContextMenu={onContextMenu}
@@ -1162,6 +1163,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                   placement="bottom"
                 >
                   <button
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
                       e.stopPropagation();
                       onSearchClick();
@@ -1171,6 +1173,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                     <X size={14} />
                   </button>
                 </Tooltip>
+                <span className="search-underline" aria-hidden="true" />
               </div>
             </div>
           )}
