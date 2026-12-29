@@ -604,6 +604,7 @@
     "toastClickActionSystemViewer": "Im System-Viewer öffnen",
     "toastClickActionTogglePin": "Clip anheften / lösen",
     "toastMonitor": "Monitor",
+    "toastMonitorActive": "Aktiver Monitor",
     "toastMonitorPrimary": "Hauptmonitor",
     "toastPosition": "Position",
     "toastPositionDesc": "Die Platzierung der Benachrichtigung auf dem Bildschirm wählen",

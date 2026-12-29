@@ -604,6 +604,7 @@
     "toastClickActionSystemViewer": "Open in system viewer",
     "toastClickActionTogglePin": "Pin / Unpin clip",
     "toastMonitor": "Monitor",
+    "toastMonitorActive": "Active Monitor",
     "toastMonitorPrimary": "Primary Monitor",
     "toastPosition": "Position",
     "toastPositionDesc": "Select toast notification placement on the screen",

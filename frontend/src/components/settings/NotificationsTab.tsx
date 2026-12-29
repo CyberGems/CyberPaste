@@ -306,9 +306,10 @@ export function NotificationsTab() {
           >
             <Select
               aria-label={t('settings.toastMonitorTitle')}
-              value={settings.toast_monitor || 'primary'}
+              value={settings.toast_monitor || 'active'}
               onChange={(val) => updateSetting('toast_monitor', val)}
               options={[
+                { value: 'active', label: t('settings.toastMonitorActive') },
                 { value: 'primary', label: t('settings.toastMonitorPrimary') },
                 ...monitorList.map((m) => ({
                   value: m.index.toString(),

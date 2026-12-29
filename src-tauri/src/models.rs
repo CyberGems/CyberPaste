@@ -296,7 +296,7 @@ impl Default for AppSettings {
             duplicate_toast_enabled: true,
             notifications_pause_until: None,
             notifications_pause_permanent: false,
-            toast_monitor: "primary".to_string(),
+            toast_monitor: "active".to_string(),
             toast_click_action: "close".to_string(),
             quiet_hours_enabled: false,
             quiet_hours_start: default_quiet_hours_start(),
@@ -572,5 +572,22 @@ mod tests {
         let legacy_settings: AppSettings =
             serde_json::from_str("{}").expect("legacy settings use current defaults");
         assert!(legacy_settings.reset_view_on_paste);
+    }
+
+    #[test]
+    fn toast_monitor_defaults_to_active_and_preserves_explicit_values() {
+        assert_eq!(AppSettings::default().toast_monitor, "active");
+
+        let missing: AppSettings =
+            serde_json::from_str("{}").expect("missing toast_monitor uses default");
+        assert_eq!(missing.toast_monitor, "active");
+
+        let primary: AppSettings = serde_json::from_str(r#"{"toast_monitor":"primary"}"#)
+            .expect("explicit primary toast_monitor is preserved");
+        assert_eq!(primary.toast_monitor, "primary");
+
+        let indexed: AppSettings = serde_json::from_str(r#"{"toast_monitor":"2"}"#)
+            .expect("explicit indexed toast_monitor is preserved");
+        assert_eq!(indexed.toast_monitor, "2");
     }
 }

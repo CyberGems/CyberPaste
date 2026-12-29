@@ -32,6 +32,31 @@ pub enum AnchorSource {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ToastMonitorTarget {
+    Active,
+    Primary,
+    Index(usize),
+}
+
+pub fn parse_toast_monitor_setting(value: &str) -> ToastMonitorTarget {
+    match value {
+        "" | "active" => ToastMonitorTarget::Active,
+        "primary" => ToastMonitorTarget::Primary,
+        other => match other.parse::<usize>() {
+            Ok(idx) if idx >= 1 => ToastMonitorTarget::Index(idx - 1),
+            _ => ToastMonitorTarget::Active,
+        },
+    }
+}
+
+pub fn choose_active_monitor_point(
+    foreground_monitor_center: Option<(i32, i32)>,
+    cursor: Option<(i32, i32)>,
+) -> Option<(i32, i32)> {
+    foreground_monitor_center.or(cursor)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ResolvedTarget {
     pub point: (i32, i32),
     pub monitor_point: (i32, i32),
@@ -190,7 +215,9 @@ mod win32 {
     use std::time::Duration;
     use windows::core::BOOL;
     use windows::Win32::Foundation::{HWND, POINT, RECT};
-    use windows::Win32::Graphics::Gdi::ClientToScreen;
+    use windows::Win32::Graphics::Gdi::{
+        ClientToScreen, GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    };
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
     };
@@ -634,6 +661,55 @@ mod win32 {
 
         choose_compact_anchor(normalized, caret, cursor, fg_center)
     }
+
+    fn foreground_monitor_center(exclude_hwnd: Option<HWND>) -> Option<(i32, i32)> {
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.0.is_null()
+            || exclude_hwnd.is_some_and(|excluded| excluded == hwnd)
+            || unsafe { !IsWindow(Some(hwnd)).as_bool() }
+            || unsafe { !IsWindowVisible(hwnd).as_bool() }
+            || unsafe { IsIconic(hwnd).as_bool() }
+        {
+            return None;
+        }
+        if is_non_app_shell_class(hwnd) {
+            return None;
+        }
+
+        let mut rect = RECT::default();
+        if unsafe { GetWindowRect(hwnd, &mut rect).is_err() } {
+            return None;
+        }
+        if rect.right - rect.left < 40 || rect.bottom - rect.top < 40 {
+            return None;
+        }
+
+        let hmon = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+        if !hmon.is_invalid() {
+            let mut info = MONITORINFO {
+                cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
+            if unsafe { GetMonitorInfoW(hmon, &mut info).as_bool() } {
+                return Some((
+                    (info.rcMonitor.left + info.rcMonitor.right) / 2,
+                    (info.rcMonitor.top + info.rcMonitor.bottom) / 2,
+                ));
+            }
+        }
+
+        Some(((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2))
+    }
+
+    pub fn resolve_active_monitor_point(exclude_hwnd: Option<HWND>) -> Option<(i32, i32)> {
+        let mut cursor_pt = POINT { x: 0, y: 0 };
+        let cursor = if unsafe { GetCursorPos(&mut cursor_pt).is_ok() } {
+            Some((cursor_pt.x, cursor_pt.y))
+        } else {
+            None
+        };
+        choose_active_monitor_point(foreground_monitor_center(exclude_hwnd), cursor)
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -642,6 +718,13 @@ pub fn resolve_window_target(
     initial_fg: Option<windows::Win32::Foundation::HWND>,
 ) -> Option<ResolvedTarget> {
     win32::resolve_target(mode, initial_fg)
+}
+
+#[cfg(target_os = "windows")]
+pub fn resolve_active_monitor_point(
+    exclude_hwnd: Option<windows::Win32::Foundation::HWND>,
+) -> Option<(i32, i32)> {
+    win32::resolve_active_monitor_point(exclude_hwnd)
 }
 
 #[cfg(test)]
@@ -719,5 +802,29 @@ mod tests {
         assert!(validate_caret_rect(100, 100, 102, 700, None).is_none());
         assert!(validate_caret_rect(10, 10, 12, 30, Some((500, 500, 1200, 900))).is_none());
         assert!(validate_caret_rect(600, 600, 600, 622, Some((500, 500, 1200, 900))).is_some());
+    }
+
+    #[test]
+    fn parse_toast_monitor_setting_handles_active_primary_indices_and_invalid() {
+        assert_eq!(parse_toast_monitor_setting("active"), ToastMonitorTarget::Active);
+        assert_eq!(parse_toast_monitor_setting(""), ToastMonitorTarget::Active);
+        assert_eq!(parse_toast_monitor_setting("primary"), ToastMonitorTarget::Primary);
+        assert_eq!(parse_toast_monitor_setting("1"), ToastMonitorTarget::Index(0));
+        assert_eq!(parse_toast_monitor_setting("2"), ToastMonitorTarget::Index(1));
+        assert_eq!(parse_toast_monitor_setting("0"), ToastMonitorTarget::Active);
+        assert_eq!(parse_toast_monitor_setting("unknown"), ToastMonitorTarget::Active);
+    }
+
+    #[test]
+    fn choose_active_monitor_point_prefers_foreground_then_cursor() {
+        assert_eq!(
+            choose_active_monitor_point(Some((960, 540)), Some((2880, 540))),
+            Some((960, 540))
+        );
+        assert_eq!(
+            choose_active_monitor_point(None, Some((2880, 540))),
+            Some((2880, 540))
+        );
+        assert_eq!(choose_active_monitor_point(None, None), None);
     }
 }
