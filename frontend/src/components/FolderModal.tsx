@@ -166,7 +166,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         aria-modal="true"
         aria-labelledby="folder-modal-title"
         tabIndex={-1}
-        className="flex max-h-[calc(100vh-12px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-primary/20 bg-card shadow-[0_0_50px_rgba(var(--primary-rgb),0.15)] duration-300 animate-in zoom-in-95 sm:max-h-[90vh] sm:rounded-2xl"
+        className="flex max-h-[calc(100vh-12px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-primary/20 bg-card shadow-[0_0_20px_rgba(var(--primary-rgb),0.07),0_20px_50px_rgba(0,0,0,0.55)] duration-300 animate-in zoom-in-95 sm:max-h-[90vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

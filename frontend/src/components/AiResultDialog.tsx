@@ -64,7 +64,7 @@ export function AiResultDialog({ isOpen, title, content, onClose }: AiResultDial
         aria-modal="true"
         aria-labelledby="ai-result-dialog-title"
         tabIndex={-1}
-        className="flex h-[80vh] w-[90vw] max-w-2xl flex-col overflow-hidden rounded-2xl border border-primary/30 bg-background/95 shadow-[0_0_30px_rgba(109,40,217,0.15)] backdrop-blur-md"
+        className="flex h-[80vh] w-[90vw] max-w-2xl flex-col overflow-hidden rounded-2xl border border-primary/20 bg-background/95 shadow-[0_0_20px_rgba(var(--primary-rgb),0.07),0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md"
       >
         {/* Top Cyber Accent Line */}
         <div className="h-[2px] w-full bg-gradient-to-r from-cyan-500 via-primary to-purple-600" />
