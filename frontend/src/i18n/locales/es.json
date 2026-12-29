@@ -1374,6 +1374,7 @@
       "delete": "Eliminar los clips seleccionados",
       "undo": "Deshacer la última eliminación",
       "selectAll": "Seleccionar todos los clips o vaciar la selección",
+      "toggleSelect": "Seleccionar o deseleccionar el clip actual",
       "pinClip": "Anclar o desanclar el clip seleccionado",
       "pinWindow": "Anclar o desanclar la ventana",
       "details": "Abrir o cerrar los detalles del clip",

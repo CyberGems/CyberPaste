@@ -3329,9 +3329,13 @@ function App() {
       }
       if (type === 'card') {
         // Right-click selects the clip (Explorer behavior) so header actions
-        // and the Alt+P pin hotkey apply to the right-clicked clip.
-        setSelectedClipId(itemId);
-        setSelectedClipIds(new Set());
+        // and the Alt+P pin hotkey apply to the right-clicked clip. A card
+        // already in a multi-selection keeps the selection so bulk actions
+        // and the Select/Deselect menu entry apply to it.
+        if (!selectedClipIdsRef.current.has(itemId)) {
+          setSelectedClipId(itemId);
+          setSelectedClipIds(new Set());
+        }
       } else {
         document.body.classList.remove('is-dragging');
         document.body.style.cursor = '';
@@ -3549,6 +3553,14 @@ function App() {
         // 3. Organization actions
         opts.push({ label: '', divider: true });
 
+        const inBulkSelection = selectedClipIdsRef.current.has(itemId);
+        opts.push({
+          label: inBulkSelection ? t('common.deselect') : t('common.select'),
+          icon: <CheckSquare size={14} />,
+          shortcut: 'Ctrl+Space',
+          onClick: () => handleClipToggleSelect(itemId),
+        });
+
         opts.push({
           label: t('contextMenu.copyToFolder') || t('contextMenu.moveToFolder'),
           icon: <FolderInput size={14} />,
@@ -3703,6 +3715,7 @@ function App() {
       handleToggleDetailPanel,
       detailPanelOpen,
       handleCopy,
+      handleClipToggleSelect,
       i18n.language,
     ]
   );
@@ -3908,6 +3921,9 @@ function App() {
     onToggleDetailPanel: handleToggleDetailPanel,
     onOpenContextMenu: handleOpenSelectedContextMenu,
     onSelectAll: handleSelectAllClips,
+    onToggleSelect: () => {
+      if (selectedClipId) handleClipToggleSelect(selectedClipId);
+    },
     hasSelection: selectedClipIds.size > 0,
     onClearSelection: handleClearBulkSelection,
     onPasteByIndex: handlePasteByIndex,
@@ -4311,7 +4327,6 @@ function App() {
                       bulkSelectedIds={selectedClipIds}
                       onBulkSelectChange={setSelectedClipIds}
                       onClipClick={handleClipClick}
-                      onToggleBulkSelect={handleClipToggleSelect}
                       onRequestOcr={handleOcrRequest}
                       onColumnsChange={setGridColumns}
                     />

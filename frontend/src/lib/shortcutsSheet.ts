@@ -170,6 +170,11 @@ export const SHORTCUTS_SHEET: ShortcutSheetGroup[] = [
         chords: ['Ctrl+A'],
       },
       {
+        id: 'toggleSelect',
+        labelKey: 'shortcutsSheet.items.toggleSelect',
+        chords: ['Ctrl+Space'],
+      },
+      {
         id: 'pinClip',
         labelKey: 'shortcutsSheet.items.pinClip',
         chords: [TITLEBAR_HOTKEYS.pin],

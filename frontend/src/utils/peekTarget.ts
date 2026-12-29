@@ -5,7 +5,6 @@ const EXCLUDED_SELECTOR = [
   '[data-el="clip-card-header"]',
   '[data-el="clip-card-footer"]',
   '[data-el="clip-card-hover-actions"]',
-  '[data-el="clip-card-bulk-check"]',
   'button',
   'a',
   'input',

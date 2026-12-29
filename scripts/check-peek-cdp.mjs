@@ -3,7 +3,8 @@
  * Runtime regression check for the hover-only Full peek (over CDP).
  *
  * The Full peek must open only when the pointer rests inside the card preview:
- * selecting/focusing a card and clicking its bulk check must never open it.
+ * selecting/focusing a card, clicking its header, or toggling selection with
+ * Ctrl+Space must never open it.
  * The peek text must also stay larger than the card text, and the Copy/Paste
  * hover actions must keep their icons still (no extra opacity/backdrop layer).
  *
@@ -176,6 +177,18 @@ async function main() {
       clickCount: 1,
     });
   };
+  const pressCtrlSpace = async () => {
+    for (const type of ['rawKeyDown', 'keyUp']) {
+      await session.send('Input.dispatchKeyEvent', {
+        type,
+        key: ' ',
+        code: 'Space',
+        windowsVirtualKeyCode: 32,
+        nativeVirtualKeyCode: 32,
+        modifiers: 2,
+      });
+    }
+  };
   const neutral = async () => {
     const point = await evaluate('({ x: Math.round(window.innerWidth / 2), y: 16 })');
     await move(point.x, point.y);
@@ -212,20 +225,17 @@ async function main() {
       for (const card of document.querySelectorAll('[data-el="clip-card"]')) {
         const content = card.querySelector('[data-el="clip-card-content"]');
         const text = card.querySelector('[data-el="clip-card-text"]');
-        const check = card.querySelector('[data-el="clip-card-bulk-check"]');
         const header = card.querySelector('[data-el="clip-card-header"]');
         const wrapper = text ? text.parentElement : null;
-        if (!content || !text || !check || !header || !wrapper) continue;
+        if (!content || !text || !header || !wrapper) continue;
         if (wrapper.scrollHeight <= wrapper.clientHeight + 1) continue;
         const cr = content.getBoundingClientRect();
         const hr = header.getBoundingClientRect();
-        const kr = check.getBoundingClientRect();
         if (cr.top < 80 || cr.bottom > window.innerHeight - 20) continue;
         return {
           id: card.getAttribute('data-clip-id'),
           content: { x: cr.x, y: cr.y, w: cr.width, h: cr.height },
           header: { x: hr.x, y: hr.y, w: hr.width, h: hr.height },
-          check: { x: kr.x + kr.width / 2, y: kr.y + kr.height / 2 },
         };
       }
       return null;
@@ -251,25 +261,62 @@ async function main() {
       fail('Focus/selection opened the peek without pointer hover in the preview');
     else console.log('ok focus/selection with pointer outside the preview: no peek');
 
-    // 2. Clicking the bulk check (pointer on the control, not the preview) must not peek.
-    await move(target.check.x, target.check.y);
-    await delay(150);
-    await click(target.check.x, target.check.y);
+    // 2. Clicking the card header (pointer on a control, not the preview) must
+    //    not peek, and the header icons must stay visible on hover.
+    const headerX = target.header.x + Math.min(60, target.header.w / 2);
+    const headerY = target.header.y + 10;
+    await move(headerX, headerY);
+    await delay(250);
+    const headerIconOpacity = await evaluate(`(() => {
+      const card = document.querySelector('[data-clip-id=${JSON.stringify(target.id)}]');
+      const header = card?.querySelector('[data-el="clip-card-header"]');
+      if (!header) return null;
+      return [...header.querySelectorAll('svg, img')].map((icon) => {
+        let el = icon;
+        let opacity = 1;
+        while (el && el !== header) {
+          opacity = Math.min(opacity, parseFloat(getComputedStyle(el).opacity));
+          el = el.parentElement;
+        }
+        return opacity;
+      });
+    })()`);
+    if (!headerIconOpacity || headerIconOpacity.length === 0) {
+      fail('No header icons found on the card');
+    } else if (headerIconOpacity.some((opacity) => opacity < 1)) {
+      fail(`Header icons are hidden on hover (${headerIconOpacity.join(', ')})`);
+    } else {
+      console.log('ok header icons stay visible on hover');
+    }
+    await click(headerX, headerY);
     await delay(1100);
-    const overCheck = await evaluate(
-      `!!document.elementFromPoint(${target.check.x}, ${target.check.y})?.closest('[data-el="clip-card-bulk-check"]')`
+    const overHeader = await evaluate(
+      `!!document.elementFromPoint(${headerX}, ${headerY})?.closest('[data-el="clip-card-header"]')`
     );
-    const peekAfterCheck = await evaluate(`!!document.querySelector('[data-el="full-peek"]')`);
-    const bulkSelected = await evaluate(
-      `document.querySelectorAll('[data-el="clip-card-bulk-check"] .bg-primary').length`
-    );
-    if (!overCheck) fail('The pointer was not over the bulk check after the click');
-    if (!bulkSelected) fail('The bulk check click did not select the card');
-    if (peekAfterCheck)
-      fail('Clicking the bulk check opened the peek with the pointer on the control');
-    else console.log('ok bulk check click with pointer on the control: no peek');
+    const peekAfterHeader = await evaluate(`!!document.querySelector('[data-el="full-peek"]')`);
+    if (!overHeader) fail('The pointer was not over the card header after the click');
+    if (peekAfterHeader)
+      fail('Clicking the card header opened the peek with the pointer on the control');
+    else console.log('ok card header click with pointer on the control: no peek');
 
-    // 3. Resting the pointer inside the preview opens the peek, with larger text.
+    // 3. Ctrl+Space toggles the current card's selection and shows its small indicator.
+    await neutral();
+    await delay(200);
+    const indicatorSelector = `[data-clip-id=${JSON.stringify(target.id)}] [data-el="clip-card-selected-indicator"]`;
+    await pressCtrlSpace();
+    await delay(300);
+    const selectedByShortcut = await evaluate(`!!document.querySelector('${indicatorSelector}')`);
+    const peekAfterShortcut = await evaluate(`!!document.querySelector('[data-el="full-peek"]')`);
+    if (!selectedByShortcut) fail('Ctrl+Space did not show the selected indicator on the card');
+    else console.log('ok Ctrl+Space selects the current card');
+    if (peekAfterShortcut) fail('Ctrl+Space opened the peek without pointer hover');
+    await pressCtrlSpace();
+    await delay(300);
+    const deselectedByShortcut = await evaluate(`!!document.querySelector('${indicatorSelector}')`);
+    if (deselectedByShortcut) fail('Ctrl+Space did not toggle the selection off');
+    else console.log('ok Ctrl+Space deselects the current card');
+
+    // 4. Resting the pointer inside the preview opens the peek, with larger text.
     await neutral();
     await delay(200);
     const previewX = target.content.x + Math.min(48, target.content.w / 2);
@@ -301,7 +348,7 @@ async function main() {
     if (peekAfterLeave) fail('Moving the pointer off the card did not close the peek');
     else console.log('ok moving the pointer off the card closes the peek');
 
-    // 4. The Copy/Paste hover action icons must not shift or gain a paint layer on hover.
+    // 5. The Copy/Paste hover action icons must not shift or gain a paint layer on hover.
     await neutral();
     await move(target.header.x + Math.min(60, target.header.w / 2), target.header.y + 10);
     await delay(350);

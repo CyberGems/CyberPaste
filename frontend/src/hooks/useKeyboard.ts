@@ -57,6 +57,8 @@ interface KeyboardOptions {
   onOpenContextMenu?: () => void;
   /** Ctrl/Cmd+A — select all clips (bulk selection) */
   onSelectAll?: () => void;
+  /** Ctrl/Cmd+Space — toggle the current clip in the bulk selection */
+  onToggleSelect?: () => void;
   /** Ctrl/Cmd+1..9 — paste clip #N directly (Compact) */
   onPasteByIndex?: (n: number) => void;
   /** Esc pressed while search input is focused and has text */
@@ -400,6 +402,14 @@ export function useKeyboard(options: KeyboardOptions) {
           options.onToggleDetailPanel();
           return;
         }
+      }
+
+      // Ctrl/Cmd+Space — toggle the current clip's bulk selection.
+      if ((e.ctrlKey || e.metaKey) && e.key === ' ' && options.onToggleSelect && !isTyping) {
+        e.preventDefault();
+        e.stopPropagation();
+        options.onToggleSelect();
+        return;
       }
 
       // Space — open the selected clip's action menu (arrows + Enter to choose).
