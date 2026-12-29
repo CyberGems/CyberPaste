@@ -56,6 +56,19 @@ pub fn choose_active_monitor_point(
     foreground_monitor_center.or(cursor)
 }
 
+pub fn clean_monitor_friendly_name(raw: &str) -> Option<String> {
+    let trimmed = raw.trim_matches(|c: char| c == '\0' || c.is_whitespace());
+    let collapsed = trimmed.split_whitespace().collect::<Vec<_>>().join(" ");
+    if collapsed.is_empty() || collapsed.starts_with(r"\\.\") {
+        return None;
+    }
+    let lower = collapsed.to_ascii_lowercase();
+    if lower == "generic pnp monitor" || lower == "generic non-pnp monitor" {
+        return None;
+    }
+    Some(collapsed)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ResolvedTarget {
     pub point: (i32, i32),
@@ -710,6 +723,99 @@ mod win32 {
         };
         choose_active_monitor_point(foreground_monitor_center(exclude_hwnd), cursor)
     }
+
+    fn utf16_cstr_to_string(buf: &[u16]) -> String {
+        let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        String::from_utf16_lossy(&buf[..end])
+    }
+
+    pub fn friendly_monitor_names() -> std::collections::HashMap<String, String> {
+        use std::collections::HashMap;
+        use windows::Win32::Devices::Display::{
+            DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
+            DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+            DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
+            DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME,
+            QDC_ONLY_ACTIVE_PATHS,
+        };
+        use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS};
+
+        let mut names = HashMap::new();
+        let mut paths = Vec::new();
+        let mut path_count: u32 = 0;
+
+        for _ in 0..3 {
+            let mut mode_count: u32 = 0;
+            let status = unsafe {
+                GetDisplayConfigBufferSizes(
+                    QDC_ONLY_ACTIVE_PATHS,
+                    &mut path_count,
+                    &mut mode_count,
+                )
+            };
+            if status != ERROR_SUCCESS || path_count == 0 {
+                return names;
+            }
+            paths = vec![DISPLAYCONFIG_PATH_INFO::default(); path_count as usize];
+            let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); mode_count as usize];
+            let query_status = unsafe {
+                QueryDisplayConfig(
+                    QDC_ONLY_ACTIVE_PATHS,
+                    &mut path_count,
+                    paths.as_mut_ptr(),
+                    &mut mode_count,
+                    modes.as_mut_ptr(),
+                    None,
+                )
+            };
+            if query_status == ERROR_INSUFFICIENT_BUFFER {
+                continue;
+            }
+            if query_status != ERROR_SUCCESS {
+                return names;
+            }
+            break;
+        }
+
+        let valid_count = (path_count as usize).min(paths.len());
+        for path in &paths[..valid_count] {
+            let mut source = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
+                header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                    r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+                    size: std::mem::size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
+                    adapterId: path.sourceInfo.adapterId,
+                    id: path.sourceInfo.id,
+                },
+                ..Default::default()
+            };
+            if unsafe { DisplayConfigGetDeviceInfo(&mut source.header) } != 0 {
+                continue;
+            }
+            let gdi_name = utf16_cstr_to_string(&source.viewGdiDeviceName);
+            if gdi_name.is_empty() {
+                continue;
+            }
+
+            let mut target = DISPLAYCONFIG_TARGET_DEVICE_NAME {
+                header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                    r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+                    size: std::mem::size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32,
+                    adapterId: path.targetInfo.adapterId,
+                    id: path.targetInfo.id,
+                },
+                ..Default::default()
+            };
+            if unsafe { DisplayConfigGetDeviceInfo(&mut target.header) } != 0 {
+                continue;
+            }
+            let raw_friendly = utf16_cstr_to_string(&target.monitorFriendlyDeviceName);
+            if let Some(clean) = clean_monitor_friendly_name(&raw_friendly) {
+                names.insert(gdi_name.to_uppercase(), clean);
+            }
+        }
+
+        names
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -725,6 +831,11 @@ pub fn resolve_active_monitor_point(
     exclude_hwnd: Option<windows::Win32::Foundation::HWND>,
 ) -> Option<(i32, i32)> {
     win32::resolve_active_monitor_point(exclude_hwnd)
+}
+
+#[cfg(target_os = "windows")]
+pub fn windows_friendly_monitor_names() -> std::collections::HashMap<String, String> {
+    win32::friendly_monitor_names()
 }
 
 #[cfg(test)]
@@ -826,5 +937,19 @@ mod tests {
             Some((2880, 540))
         );
         assert_eq!(choose_active_monitor_point(None, None), None);
+    }
+
+    #[test]
+    fn clean_monitor_friendly_name_filters_raw_and_generic_names() {
+        assert_eq!(clean_monitor_friendly_name(""), None);
+        assert_eq!(clean_monitor_friendly_name("  \0  "), None);
+        assert_eq!(clean_monitor_friendly_name(r"\\.\DISPLAY1"), None);
+        assert_eq!(clean_monitor_friendly_name(r"\\.\DISPLAY2"), None);
+        assert_eq!(clean_monitor_friendly_name("Generic PnP Monitor"), None);
+        assert_eq!(clean_monitor_friendly_name("generic non-pnp monitor"), None);
+        assert_eq!(
+            clean_monitor_friendly_name("  DELL   U2723QE \0"),
+            Some("DELL U2723QE".to_string())
+        );
     }
 }

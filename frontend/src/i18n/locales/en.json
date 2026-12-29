@@ -606,6 +606,8 @@
     "toastMonitor": "Monitor",
     "toastMonitorActive": "Active Monitor",
     "toastMonitorPrimary": "Primary Monitor",
+    "toastMonitorFallback": "Monitor {{number}}",
+    "toastMonitorSingleDesc": "Only one display detected. This option unlocks when multiple monitors are connected.",
     "toastPosition": "Position",
     "toastPositionDesc": "Select toast notification placement on the screen",
     "posBottomRight": "Bottom Right",

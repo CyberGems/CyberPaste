@@ -5566,6 +5566,54 @@ pub async fn set_toast_position(app: AppHandle, width: f64, height: f64) -> Resu
     Ok(())
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct MonitorChoice {
+    pub index: usize,
+    pub friendly_name: Option<String>,
+    pub width: u32,
+    pub height: u32,
+    pub is_primary: bool,
+}
+
+#[tauri::command]
+pub fn get_monitors(window: tauri::WebviewWindow) -> Vec<MonitorChoice> {
+    let monitors = window.available_monitors().unwrap_or_default();
+    let primary = window.primary_monitor().ok().flatten();
+    #[cfg(target_os = "windows")]
+    let friendly_map = crate::window_position::windows_friendly_monitor_names();
+
+    monitors
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            #[cfg(target_os = "windows")]
+            let friendly_name = m
+                .name()
+                .and_then(|n| friendly_map.get(&n.to_uppercase()).cloned())
+                .or_else(|| {
+                    m.name()
+                        .and_then(|n| crate::window_position::clean_monitor_friendly_name(n))
+                });
+            #[cfg(not(target_os = "windows"))]
+            let friendly_name = m
+                .name()
+                .and_then(|n| crate::window_position::clean_monitor_friendly_name(n));
+
+            let is_primary = primary.as_ref().is_some_and(|p| {
+                p.position() == m.position() && p.size() == m.size() && p.name() == m.name()
+            });
+
+            MonitorChoice {
+                index: i + 1,
+                friendly_name,
+                width: m.size().width,
+                height: m.size().height,
+                is_primary,
+            }
+        })
+        .collect()
+}
+
 #[cfg(windows)]
 fn toast_extended_styles(existing: isize) -> isize {
     use windows::Win32::UI::WindowsAndMessaging::{WS_EX_NOACTIVATE, WS_EX_TOPMOST};

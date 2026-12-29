@@ -696,31 +696,49 @@ if (APP === 'CyberPaste') {
   }
   console.log('SMOKE PASS CyberPaste windows follow runtime language changes');
 
-  // Toast monitor must default to "active" and capture the active monitor point on dispatch.
+  // Toast monitor must default to "active", capture the active monitor point on dispatch,
+  // load friendly monitor names via get_monitors, and disable the selector on single-monitor setups.
   const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
   const notificationsTabSource = fs.readFileSync(
     'frontend/src/components/settings/NotificationsTab.tsx',
     'utf8'
   );
   const commandsSource = fs.readFileSync('src-tauri/src/commands.rs', 'utf8');
+  const libSourceForMonitors = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
+  const settingsPanelSourceForMonitors = fs.readFileSync(
+    'frontend/src/components/SettingsPanel.tsx',
+    'utf8'
+  );
   const toastMonitorProblems = [];
   if (!modelsSource.includes('toast_monitor: "active".to_string()')) {
     toastMonitorProblems.push('src-tauri/src/models.rs must default toast_monitor to "active"');
   }
   if (
     !notificationsTabSource.includes("settings.toast_monitor || 'active'") ||
-    !notificationsTabSource.includes("t('settings.toastMonitorActive')")
+    !notificationsTabSource.includes("t('settings.toastMonitorActive')") ||
+    !notificationsTabSource.includes('disabled={isSingleMonitor}') ||
+    !notificationsTabSource.includes("t('settings.toastMonitorSingleDesc')") ||
+    !notificationsTabSource.includes("t('settings.toastMonitorFallback'")
   ) {
     toastMonitorProblems.push(
-      'NotificationsTab.tsx must default to active and render settings.toastMonitorActive'
+      'NotificationsTab.tsx must default to active, render friendly/fallback labels, and disable on single-monitor setups'
     );
   }
   if (
     !commandsSource.includes('parse_toast_monitor_setting') ||
-    !commandsSource.includes('TOAST_ACTIVE_MONITOR_POINT')
+    !commandsSource.includes('TOAST_ACTIVE_MONITOR_POINT') ||
+    !commandsSource.includes('pub fn get_monitors(')
   ) {
     toastMonitorProblems.push(
-      'src-tauri/src/commands.rs must use parse_toast_monitor_setting and TOAST_ACTIVE_MONITOR_POINT'
+      'src-tauri/src/commands.rs must use parse_toast_monitor_setting, TOAST_ACTIVE_MONITOR_POINT, and expose get_monitors'
+    );
+  }
+  if (!libSourceForMonitors.includes('commands::get_monitors')) {
+    toastMonitorProblems.push('src-tauri/src/lib.rs must register commands::get_monitors');
+  }
+  if (!settingsPanelSourceForMonitors.includes("invoke<MonitorChoice[]>('get_monitors')")) {
+    toastMonitorProblems.push(
+      "SettingsPanel.tsx must load monitors through invoke<MonitorChoice[]>('get_monitors')"
     );
   }
   if (toastMonitorProblems.length) {
@@ -728,7 +746,7 @@ if (APP === 'CyberPaste') {
     for (const problem of toastMonitorProblems) console.error(` - ${problem}`);
     process.exit(1);
   }
-  console.log('SMOKE PASS toast notifications default to the active monitor');
+  console.log('SMOKE PASS toast notifications default to active monitor with friendly names');
 
   // Runtime GUI regression (scripts/check-titlebar-overflow.mjs) launches a
   // window over CDP, so it never runs in headless CI. Opt in locally with
