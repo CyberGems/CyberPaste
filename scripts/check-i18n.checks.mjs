@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   placeholders,
+  singleBraceTokens,
   pluralBase,
   isExtraPluralForm,
   pluralReference,
@@ -36,6 +37,22 @@ test('placeholders keeps {{double}} and {single} forms, sorted', () => {
 
 test('placeholders ignores prose braces that are not tokens', () => {
   assert.equal(placeholders('use { } carefully'), '');
+});
+
+test('singleBraceTokens flags single-brace interpolation tokens', () => {
+  assert.deepEqual(singleBraceTokens('Press {hotkey} to open this sheet'), ['hotkey']);
+  assert.deepEqual(singleBraceTokens('{b} then {a}'), ['a', 'b']);
+});
+
+test('singleBraceTokens accepts i18next double-brace tokens', () => {
+  assert.deepEqual(singleBraceTokens('Press {{hotkey}} to open this sheet'), []);
+  assert.deepEqual(singleBraceTokens('{{count}} of {{total}}'), []);
+  assert.deepEqual(singleBraceTokens('{{val, number}} ready'), []);
+});
+
+test('singleBraceTokens ignores prose braces that are not tokens', () => {
+  assert.deepEqual(singleBraceTokens('use { } carefully'), []);
+  assert.deepEqual(singleBraceTokens('no tokens'), []);
 });
 
 test('pluralBase returns the base key of a plural form', () => {

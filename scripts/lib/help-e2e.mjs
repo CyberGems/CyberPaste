@@ -413,6 +413,77 @@ async function openMoreHelp(session, tag = 'More Help') {
   return menuHeightBefore;
 }
 
+async function checkMoreHelpHoverPath(session) {
+  const tag = 'More Help hover path';
+  await closeMoreMenus(session);
+  const opened = await session.evaluate(`(() => {
+    const button = [...document.querySelectorAll('button[aria-haspopup="true"]')]
+      .find((candidate) => candidate.getBoundingClientRect().width > 0);
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(opened, `${tag}: More menu button is missing`);
+  await waitFor(
+    () => session.evaluate(`!!document.querySelector('button[data-titlebar-help]')`),
+    `${tag}: More menu Help trigger`
+  );
+  const trigger = await session.evaluate(`(() => {
+    const rect = document.querySelector('button[data-titlebar-help]')?.getBoundingClientRect();
+    return rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : null;
+  })()`);
+  assert(trigger, `${tag}: Help trigger rect is missing`);
+  await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: trigger.x, y: trigger.y });
+  await waitFor(
+    () =>
+      session.evaluate(`(() => {
+        const panel = document.querySelector('[role="menu"][data-titlebar-help]');
+        return !!panel && panel.getBoundingClientRect().width > 0;
+      })()`),
+    `${tag}: Help flyout did not open on hover`
+  );
+  await delay(200);
+  const geometry = await session.evaluate(`(() => {
+    const trigger = document.querySelector('button[data-titlebar-help]');
+    const menu = trigger?.closest('[role="menu"]');
+    const panel = document.querySelector('[role="menu"][data-titlebar-help]');
+    if (!trigger || !menu || !panel) return null;
+    const menuRect = menu.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const gap =
+      panelRect.left >= menuRect.right
+        ? panelRect.left - menuRect.right
+        : menuRect.left - panelRect.right;
+    return {
+      panelTop: panelRect.top,
+      panelLeft: panelRect.left,
+      gap,
+    };
+  })()`);
+  assert(geometry, `${tag}: flyout geometry could not be measured`);
+  assert(
+    geometry.gap >= 1 && geometry.gap <= 3,
+    `${tag}: gap to menu is ${geometry.gap}, expected 1-3px`
+  );
+  // Cross the menu rows diagonally toward the top of the flyout, as a real
+  // cursor does when the flyout shifts to stay inside the viewport.
+  const end = { x: geometry.panelLeft + 12, y: geometry.panelTop + 14 };
+  for (let step = 1; step <= 12; step += 1) {
+    await session.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: trigger.x + ((end.x - trigger.x) * step) / 12,
+      y: trigger.y + ((end.y - trigger.y) * step) / 12,
+    });
+    await delay(20);
+  }
+  await delay(260);
+  const stillOpen = await session.evaluate(
+    `!!document.querySelector('[role="menu"][data-titlebar-help]')`
+  );
+  assert(stillOpen, `${tag}: flyout closed while moving the pointer from Help to the submenu`);
+  await closeMoreMenus(session);
+}
+
 async function showTray(main, port, anchorRatio) {
   const anchor = await main.evaluate(`(() => {
     const dpr = window.devicePixelRatio || 1;
@@ -648,8 +719,8 @@ export async function checkHelpMenus({ session, port, root }) {
             lang,
             checkLang: true,
             margin: 8,
-            gapMin: 5,
-            gapMax: 7,
+            gapMin: 1,
+            gapMax: 3,
             menuHeightBefore,
           },
           `More Help ${theme}/${lang}`
@@ -660,5 +731,6 @@ export async function checkHelpMenus({ session, port, root }) {
     }
   }
 
+  await checkMoreHelpHoverPath(session);
   await checkTrayLeftSide(session, port);
 }

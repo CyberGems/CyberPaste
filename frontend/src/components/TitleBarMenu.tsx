@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   MoreHorizontal,
@@ -86,6 +86,30 @@ export function TitleBarMenu({
   const helpMenuRef = useRef<HTMLDivElement>(null);
   const helpId = useId();
   const helpMenuId = `${helpId}-menu`;
+  const helpCloseTimerRef = useRef<number | null>(null);
+  // A short close delay lets the pointer cross the gap and adjacent menu rows
+  // on its way to the Help flyout without collapsing the submenu.
+  const cancelHelpClose = useCallback(() => {
+    if (helpCloseTimerRef.current !== null) {
+      window.clearTimeout(helpCloseTimerRef.current);
+      helpCloseTimerRef.current = null;
+    }
+  }, []);
+  const closeHelp = useCallback(() => {
+    cancelHelpClose();
+    setHelpOpen(false);
+  }, [cancelHelpClose]);
+  const scheduleHelpClose = useCallback(() => {
+    cancelHelpClose();
+    helpCloseTimerRef.current = window.setTimeout(() => {
+      helpCloseTimerRef.current = null;
+      setHelpOpen(false);
+    }, 180);
+  }, [cancelHelpClose]);
+
+  useEffect(() => {
+    return cancelHelpClose;
+  }, [cancelHelpClose]);
 
   useLayoutEffect(() => {
     if (!open || !wrapRef.current) return;
@@ -129,7 +153,7 @@ export function TitleBarMenu({
       const width = flyout.offsetWidth || 224;
       const naturalHeight = flyout.offsetHeight || 160;
       const margin = 8;
-      const gap = 6;
+      const gap = 2;
       const bottomLimit = window.innerHeight - margin;
       const spaceLeft = moreRect.left - gap - margin;
       const spaceRight = window.innerWidth - moreRect.right - gap - margin;
@@ -170,6 +194,7 @@ export function TitleBarMenu({
 
   useEffect(() => {
     setMenuPointerActive(false);
+    cancelHelpClose();
     if (!open) {
       setHelpOpen(false);
       if (document.body.dataset.titlebarMenuOpen === 'true') {
@@ -188,7 +213,7 @@ export function TitleBarMenu({
       menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [open, cancelHelpClose]);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -268,6 +293,7 @@ export function TitleBarMenu({
   }, [helpOpen, open]);
 
   const closeAnd = (fn: () => void) => {
+    cancelHelpClose();
     setHelpOpen(false);
     setOpen(false);
     fn();
@@ -299,6 +325,7 @@ export function TitleBarMenu({
   };
 
   const showHelp = (focusFirstItem: boolean) => {
+    cancelHelpClose();
     setHelpOpen(true);
     if (focusFirstItem) {
       requestAnimationFrame(() => {
@@ -383,12 +410,16 @@ export function TitleBarMenu({
               role="menu"
               onPointerMove={() => setMenuPointerActive(true)}
               onPointerOver={(event) => {
-                if (!(event.target as Element).closest('[data-titlebar-help]')) setHelpOpen(false);
+                if ((event.target as Element).closest('[data-titlebar-help]')) {
+                  cancelHelpClose();
+                } else {
+                  scheduleHelpClose();
+                }
               }}
               onFocusCapture={(event) => {
-                if (!(event.target as Element).closest('[data-titlebar-help]')) setHelpOpen(false);
+                if (!(event.target as Element).closest('[data-titlebar-help]')) closeHelp();
               }}
-              onScroll={() => setHelpOpen(false)}
+              onScroll={closeHelp}
               onKeyDown={(event) => {
                 if (
                   event.key === 'ArrowRight' &&
@@ -407,7 +438,8 @@ export function TitleBarMenu({
 
                 if (event.key === 'Escape') {
                   event.preventDefault();
-                  if (!helpOpen) setOpen(false);
+                  if (helpOpen) closeHelp();
+                  else setOpen(false);
                   return;
                 }
 
@@ -575,10 +607,7 @@ export function TitleBarMenu({
                       })
                     }
                   >
-                    <Trophy
-                      size={14}
-                      className="shrink-0 text-amber-400 group-hover:drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                    />
+                    <Trophy size={14} className={iconClass} />
                     <span>{t('titleBar.moreMenu.achievements', {})}</span>
                   </button>
                 </>
@@ -610,6 +639,8 @@ export function TitleBarMenu({
                 role="menu"
                 aria-labelledby={`${helpId}-trigger`}
                 data-titlebar-help
+                onPointerEnter={cancelHelpClose}
+                onPointerLeave={scheduleHelpClose}
                 onKeyDown={(event) => {
                   if (event.key === 'ArrowLeft') {
                     event.preventDefault();
