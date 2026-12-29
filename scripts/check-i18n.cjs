@@ -95,6 +95,26 @@ function placeholders(value) {
     .join(',');
 }
 
+/**
+ * Interpolation tokens written with a single pair of braces, like `{name}`.
+ *
+ * i18next only interpolates `{{name}}`; a single-brace token is rendered on
+ * screen as literal text. `placeholders()` accepts both forms on purpose so it
+ * can compare catalogs, which let a single-brace slip shared by all six
+ * locales pass the guard and ship as "{hotkey}" in the shortcuts sheet footer.
+ */
+function singleBraceTokens(value) {
+  return [
+    ...new Set(
+      [
+        ...String(value).matchAll(
+          /(?<!\{)\{\s*([a-zA-Z_][a-zA-Z0-9_.]*)(?:\s*,[^{}]*)?\s*\}(?!\})/g
+        ),
+      ].map((match) => match[1])
+    ),
+  ].sort();
+}
+
 // CLDR plural categories. i18next splits a counted string into `<key>_<category>`
 // files, and the number of categories is a property of the target language, not
 // of English: German needs one/other, Russian needs one/few/many/other, Arabic
@@ -373,6 +393,24 @@ function main() {
         );
       }
       recordFailure('Placeholder mismatches', brokenPlaceholders.length);
+      failed = true;
+    }
+
+    const singleBrace = [...values.entries()]
+      .map(([key, value]) => ({ key, tokens: singleBraceTokens(value) }))
+      .filter((entry) => entry.tokens.length > 0)
+      .sort((a, b) => a.key.localeCompare(b.key));
+    if (singleBrace.length > 0) {
+      console.error(
+        `i18n:check: ${singleBrace.length} single-brace placeholder(s) in ${locale}.json (i18next needs {{double}} braces):`
+      );
+      for (const entry of singleBrace) {
+        const tokens = entry.tokens
+          .map((token) => `{${token}} -> {{${token}}}`)
+          .join(', ');
+        console.error(`  - ${entry.key}: ${tokens}`);
+      }
+      recordFailure('Single-brace placeholders', singleBrace.length);
       failed = true;
     }
 
@@ -973,6 +1011,8 @@ const JSX_TEXT_SKIP = new Set([
   'Esc', 'Ctrl+Z', 'Enter', 'Space',
   // Formats and units that carry no prose.
   'UTF-8', 'HEX', 'ID', 'KB', 'MB', 'GB', 'px',
+  // Fixed dev-build technical token, identical in every language.
+  'Dev',
   // Brand copyright line; the product name is not translated.
   '© 2026 CyberGems'
 ]);
@@ -1144,6 +1184,7 @@ module.exports = {
   SORT_LABELS,
   FIXED_LABELS,
   placeholders,
+  singleBraceTokens,
   pluralBase,
   isExtraPluralForm,
   pluralReference,
