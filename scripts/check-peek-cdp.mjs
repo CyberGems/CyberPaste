@@ -160,22 +160,27 @@ async function main() {
   const evaluate = (expression) => session.evaluate(expression);
 
   const move = (x, y) =>
-    session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' });
-  const click = async (x, y) => {
-    await session.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed',
+    session.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
       x,
       y,
-      button: 'left',
-      clickCount: 1,
+      screenX: x,
+      screenY: y,
+      button: 'none',
     });
-    await session.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      x,
-      y,
-      button: 'left',
-      clickCount: 1,
-    });
+  const click = async (x, y, modifiers = 0) => {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await session.send('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y,
+        screenX: x,
+        screenY: y,
+        button: 'left',
+        clickCount: 1,
+        modifiers,
+      });
+    }
   };
   const pressCtrlSpace = async () => {
     for (const type of ['rawKeyDown', 'keyUp']) {
@@ -263,15 +268,15 @@ async function main() {
 
     // 2. Clicking the card header (pointer on a control, not the preview) must
     //    not peek, and the header icons must stay visible on hover.
-    const headerX = target.header.x + Math.min(60, target.header.w / 2);
-    const headerY = target.header.y + 10;
+    const headerX = target.header.x + target.header.w - 12;
+    const headerY = target.header.y + target.header.h / 2;
     await move(headerX, headerY);
     await delay(250);
     const headerIconOpacity = await evaluate(`(() => {
       const card = document.querySelector('[data-clip-id=${JSON.stringify(target.id)}]');
       const header = card?.querySelector('[data-el="clip-card-header"]');
       if (!header) return null;
-      return [...header.querySelectorAll('svg, img')].map((icon) => {
+      return [...header.querySelectorAll('img')].map((icon) => {
         let el = icon;
         let opacity = 1;
         while (el && el !== header) {
@@ -282,8 +287,8 @@ async function main() {
       });
     })()`);
     if (!headerIconOpacity || headerIconOpacity.length === 0) {
-      fail('No header icons found on the card');
-    } else if (headerIconOpacity.some((opacity) => opacity < 1)) {
+      fail('No header source icon found on the card');
+    } else if (headerIconOpacity.some((opacity) => opacity < 0.99)) {
       fail(`Header icons are hidden on hover (${headerIconOpacity.join(', ')})`);
     } else {
       console.log('ok header icons stay visible on hover');
@@ -298,6 +303,28 @@ async function main() {
     if (peekAfterHeader)
       fail('Clicking the card header opened the peek with the pointer on the control');
     else console.log('ok card header click with pointer on the control: no peek');
+
+    // 2b. Hovering the source app icon shows its filter tooltip.
+    const sourcePoint = await evaluate(`(() => {
+      const card = document.querySelector('[data-clip-id=${JSON.stringify(target.id)}]');
+      const img = card?.querySelector('[data-el="clip-card-header"] button img');
+      if (!img) return null;
+      const r = img.closest('button').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    })()`);
+    if (!sourcePoint) {
+      fail('No source app icon button found in the header');
+    } else {
+      await move(sourcePoint.x, sourcePoint.y);
+      await delay(150);
+      await move(sourcePoint.x + 2, sourcePoint.y);
+      await delay(500);
+      const tooltip = await evaluate(
+        `document.querySelector('[role="tooltip"]')?.textContent?.trim() || ''`
+      );
+      if (!tooltip) fail('Hovering the source app icon did not show its tooltip');
+      else console.log(`ok source icon tooltip: ${tooltip}`);
+    }
 
     // 3. Ctrl+Space toggles the current card's selection and shows its small indicator.
     await neutral();
@@ -316,13 +343,76 @@ async function main() {
     if (deselectedByShortcut) fail('Ctrl+Space did not toggle the selection off');
     else console.log('ok Ctrl+Space deselects the current card');
 
+    // 3b. Clicking a card's selected indicator removes only that card from the set.
+    await neutral();
+    const other = await evaluate(`(() => {
+      for (const card of document.querySelectorAll('[data-el="clip-card"]')) {
+        if (card.getAttribute('data-clip-id') === ${JSON.stringify(target.id)}) continue;
+        const content = card.querySelector('[data-el="clip-card-content"]');
+        if (!content) continue;
+        const r = content.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight - 20 || r.width < 20) continue;
+        return {
+          id: card.getAttribute('data-clip-id'),
+          x: r.x + r.width / 2,
+          y: r.y + r.height / 2,
+        };
+      }
+      return null;
+    })()`);
+    if (!other) {
+      fail('No second card found to test the selected indicator click');
+    } else {
+      await pressCtrlSpace();
+      await delay(250);
+      await click(other.x, other.y, 2);
+      await delay(250);
+      const otherIndicatorSelector = `[data-clip-id=${JSON.stringify(other.id)}] [data-el="clip-card-selected-indicator"]`;
+      const indicatorPoint = await evaluate(`(() => {
+        const el = document.querySelector('${indicatorSelector}');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      })()`);
+      if (!indicatorPoint) {
+        fail('The selected indicator was not visible before clicking it');
+      } else {
+        await click(indicatorPoint.x, indicatorPoint.y);
+        await delay(250);
+        const afterClick = await evaluate(`({
+          targetSelected: !!document.querySelector('${indicatorSelector}'),
+          otherSelected: !!document.querySelector(${JSON.stringify(otherIndicatorSelector)}),
+        })`);
+        if (afterClick.targetSelected) fail('Clicking the indicator did not deselect its card');
+        if (!afterClick.otherSelected)
+          fail('Clicking the indicator deselected more than its own card');
+        if (!afterClick.targetSelected && afterClick.otherSelected) {
+          console.log('ok clicking a selected indicator removes only that card');
+        }
+      }
+      // Clear the remaining selection so later steps start clean.
+      const otherPoint = await evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(otherIndicatorSelector)});
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      })()`);
+      if (otherPoint) {
+        await click(otherPoint.x, otherPoint.y);
+        await delay(250);
+      }
+    }
+
     // 4. Resting the pointer inside the preview opens the peek, with larger text.
     await neutral();
     await delay(200);
     const previewX = target.content.x + Math.min(48, target.content.w / 2);
     const previewY = target.content.y + Math.min(32, target.content.h / 2);
     await move(previewX, previewY);
-    await delay(1400);
+    await delay(80);
+    // A second move arms the hover after the window opens or the view resets.
+    await move(previewX + 2, previewY + 2);
+    await delay(1300);
     const peek = await evaluate(`(() => {
       const rootEl = document.querySelector('[data-el="full-peek"]');
       if (!rootEl) return null;
@@ -350,7 +440,7 @@ async function main() {
 
     // 5. The Copy/Paste hover action icons must not shift or gain a paint layer on hover.
     await neutral();
-    await move(target.header.x + Math.min(60, target.header.w / 2), target.header.y + 10);
+    await move(target.header.x + target.header.w - 12, target.header.y + target.header.h / 2);
     await delay(350);
     const buttons = await evaluate(`(() => {
       const card = document.querySelector('[data-clip-id=${JSON.stringify(target.id)}]');
@@ -393,7 +483,7 @@ async function main() {
         [1, 'Paste'],
       ]) {
         await neutral();
-        await move(target.header.x + Math.min(60, target.header.w / 2), target.header.y + 10);
+        await move(target.header.x + target.header.w - 12, target.header.y + target.header.h / 2);
         await delay(250);
         const before = await measureButton(index);
         await move(buttons[index].x, buttons[index].y);

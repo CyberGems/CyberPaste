@@ -1350,6 +1350,8 @@
       "undo": "Letztes Löschen rückgängig machen",
       "selectAll": "Alle Clips auswählen oder Auswahl aufheben",
       "toggleSelect": "Aktuellen Clip auswählen oder abwählen",
+      "selectToggleClick": "Clip zur Auswahl hinzufügen oder daraus entfernen",
+      "selectRangeClick": "Eine Reihe von Clips auswählen",
       "pinClip": "Ausgewählten Clip anheften oder lösen",
       "pinWindow": "Fenster anheften oder lösen",
       "details": "Clip-Details öffnen oder schließen",

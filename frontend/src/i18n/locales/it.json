@@ -1375,6 +1375,8 @@
       "undo": "Annulla l’ultima eliminazione",
       "selectAll": "Seleziona tutti gli appunti o svuota la selezione",
       "toggleSelect": "Seleziona o deseleziona l’appunto attuale",
+      "selectToggleClick": "Aggiungi o rimuovi un appunto dalla selezione",
+      "selectRangeClick": "Seleziona un intervallo di appunti",
       "pinClip": "Fissa o sblocca l’appunto selezionato",
       "pinWindow": "Fissa o sblocca la finestra",
       "details": "Apri o chiudi i dettagli dell’appunto",

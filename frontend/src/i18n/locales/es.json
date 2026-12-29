@@ -1375,6 +1375,8 @@
       "undo": "Deshacer la última eliminación",
       "selectAll": "Seleccionar todos los clips o vaciar la selección",
       "toggleSelect": "Seleccionar o deseleccionar el clip actual",
+      "selectToggleClick": "Añadir o quitar un clip de la selección",
+      "selectRangeClick": "Seleccionar un rango de clips",
       "pinClip": "Anclar o desanclar el clip seleccionado",
       "pinWindow": "Anclar o desanclar la ventana",
       "details": "Abrir o cerrar los detalles del clip",
