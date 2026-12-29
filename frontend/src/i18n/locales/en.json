@@ -1350,6 +1350,8 @@
       "undo": "Undo the last deletion",
       "selectAll": "Select all clips, or clear the selection",
       "toggleSelect": "Select or deselect the current clip",
+      "selectToggleClick": "Add or remove a clip from the selection",
+      "selectRangeClick": "Select a range of clips",
       "pinClip": "Pin or unpin the selected clip",
       "pinWindow": "Pin or unpin the window",
       "details": "Open or close clip details",

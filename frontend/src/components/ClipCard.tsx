@@ -65,6 +65,7 @@ interface ClipCardProps {
     clipId: string,
     e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
   ) => void;
+  onToggleSelect?: (clipId: string) => void;
   onCardFocus?: (clip: ClipboardItem, el: HTMLElement) => void;
   onCardBlur?: () => void;
   onRunOcr?: (clipId: string) => void;
@@ -100,6 +101,7 @@ export const ClipCard = memo(
       isDragging,
       isBulkSelected = false,
       onCardClick,
+      onToggleSelect,
       onCardFocus,
       onCardBlur,
       onRunOcr,
@@ -373,7 +375,9 @@ export const ClipCard = memo(
               if (e.target !== e.currentTarget) return;
               setIsFocused(true);
               setHovered(true);
-              onCardFocus?.(clip, e.currentTarget);
+              // A pointer click focuses the card before its click handler runs;
+              // let that handler keep Ctrl/Shift selection instead of resetting it.
+              if (e.currentTarget.matches(':focus-visible')) onCardFocus?.(clip, e.currentTarget);
             }}
             onBlur={(e) => {
               if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
@@ -499,13 +503,31 @@ export const ClipCard = memo(
               )}
             >
               {isBulkSelected && (
-                <span
-                  data-el="clip-card-selected-indicator"
-                  aria-hidden="true"
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground"
-                >
-                  <Check size={10} strokeWidth={3} />
-                </span>
+                <Tooltip label={t('common.deselect')} placement="top">
+                  <button
+                    type="button"
+                    data-el="clip-card-selected-indicator"
+                    onMouseEnter={(e) => {
+                      e.stopPropagation();
+                      setIsOverActions(true);
+                      onCancelPeek?.();
+                    }}
+                    onMouseMove={(e) => {
+                      e.stopPropagation();
+                      setIsOverActions(true);
+                      onCancelPeek?.();
+                    }}
+                    onMouseLeave={() => setIsOverActions(false)}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSelect?.(clip.id);
+                    }}
+                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-primary text-primary-foreground transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+                  >
+                    <Check size={10} strokeWidth={3} />
+                  </button>
+                </Tooltip>
               )}
               {clipIndex === 1 && (
                 <div>
@@ -530,6 +552,17 @@ export const ClipCard = memo(
                   >
                     <button
                       type="button"
+                      onMouseEnter={(e) => {
+                        e.stopPropagation();
+                        setIsOverActions(true);
+                        onCancelPeek?.();
+                      }}
+                      onMouseMove={(e) => {
+                        e.stopPropagation();
+                        setIsOverActions(true);
+                        onCancelPeek?.();
+                      }}
+                      onMouseLeave={() => setIsOverActions(false)}
                       onClick={(e) => {
                         if (clip.source_app && onFilterByApp) {
                           e.stopPropagation();
@@ -537,10 +570,10 @@ export const ClipCard = memo(
                         }
                       }}
                       className={clsx(
-                        'flex min-h-[32px] min-w-[32px] items-center justify-center rounded-sm border border-border bg-muted/40 p-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'flex min-h-[32px] min-w-[32px] items-center justify-center rounded p-0.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         clip.source_app &&
                           onFilterByApp &&
-                          'cursor-pointer hover:border-primary/50 hover:bg-primary/10'
+                          'cursor-pointer hover:scale-110 active:scale-95'
                       )}
                     >
                       <img

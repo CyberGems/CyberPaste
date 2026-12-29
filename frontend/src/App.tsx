@@ -4327,6 +4327,7 @@ function App() {
                       bulkSelectedIds={selectedClipIds}
                       onBulkSelectChange={setSelectedClipIds}
                       onClipClick={handleClipClick}
+                      onToggleSelect={handleClipToggleSelect}
                       onRequestOcr={handleOcrRequest}
                       onColumnsChange={setGridColumns}
                     />

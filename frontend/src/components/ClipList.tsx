@@ -56,6 +56,7 @@ interface ClipListProps {
   bulkSelectedIds?: Set<string>;
   onBulkSelectChange?: (ids: Set<string>) => void;
   onClipClick?: (id: string, e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>) => void;
+  onToggleSelect?: (id: string) => void;
   onRequestOcr?: (id: string) => void;
   onColumnsChange?: (columns: number) => void;
   onFilterByApp?: (app: string) => void;
@@ -79,6 +80,7 @@ type ClipGridCellProps = {
   selectedClipId: string | null;
   bulkSelectedIds?: Set<string>;
   onClipClick?: (id: string, e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>) => void;
+  onToggleSelect?: (id: string) => void;
   onPaste: (id: string, forcePaste?: boolean) => void;
   onCopy?: (id: string) => void;
   onDragStart: (clipId: string, startX: number, startY: number) => void;
@@ -119,6 +121,7 @@ function ClipGridCell({
   selectedClipId,
   bulkSelectedIds,
   onClipClick,
+  onToggleSelect,
   onPaste,
   onCopy,
   onDragStart,
@@ -173,6 +176,7 @@ function ClipGridCell({
         isSelected={selectedClipId === clip.id && !bulkSelectedIds?.size}
         isBulkSelected={bulkSelectedIds?.has(clip.id)}
         onCardClick={onClipClick}
+        onToggleSelect={onToggleSelect}
         onPaste={onPaste}
         onCopy={onCopy}
         onDragStart={onDragStart}
@@ -243,6 +247,7 @@ export const ClipList: React.FC<ClipListProps> = ({
   bulkSelectedIds,
   onBulkSelectChange,
   onClipClick,
+  onToggleSelect,
   onRequestOcr,
   onColumnsChange,
 }) => {
@@ -639,6 +644,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       selectedClipId,
       bulkSelectedIds,
       onClipClick,
+      onToggleSelect,
       onPaste,
       onCopy,
       onDragStart,
@@ -673,6 +679,7 @@ export const ClipList: React.FC<ClipListProps> = ({
       selectedClipId,
       bulkSelectedIds,
       onClipClick,
+      onToggleSelect,
       onPaste,
       onCopy,
       onDragStart,

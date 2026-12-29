@@ -1375,6 +1375,8 @@
       "undo": "Desfazer a última exclusão",
       "selectAll": "Selecionar todos os recortes ou limpar a seleção",
       "toggleSelect": "Selecionar ou desmarcar o recorte atual",
+      "selectToggleClick": "Adicionar ou remover um recorte da seleção",
+      "selectRangeClick": "Selecionar um intervalo de recortes",
       "pinClip": "Fixar ou desfixar o recorte selecionado",
       "pinWindow": "Fixar ou desfixar a janela",
       "details": "Abrir ou fechar os detalhes do recorte",

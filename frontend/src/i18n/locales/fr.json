@@ -1375,6 +1375,8 @@
       "undo": "Annuler la dernière suppression",
       "selectAll": "Sélectionner tous les extraits ou vider la sélection",
       "toggleSelect": "Sélectionner ou désélectionner l’extrait actuel",
+      "selectToggleClick": "Ajouter ou retirer un extrait de la sélection",
+      "selectRangeClick": "Sélectionner une plage d’extraits",
       "pinClip": "Épingler ou désépingler l’extrait sélectionné",
       "pinWindow": "Épingler ou désépingler la fenêtre",
       "details": "Ouvrir ou fermer les détails de l’extrait",
