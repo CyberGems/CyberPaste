@@ -4963,7 +4963,25 @@ pub struct ToastPayload {
 
 static PENDING_TOAST: Lazy<Mutex<Option<ToastPayload>>> =
     Lazy::new(|| Mutex::new(None));
+static TOAST_ACTIVE_MONITOR_POINT: Lazy<Mutex<Option<(i32, i32)>>> =
+    Lazy::new(|| Mutex::new(None));
 static TOAST_ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn capture_toast_active_monitor_point(app: &AppHandle) -> Option<(i32, i32)> {
+    #[cfg(windows)]
+    {
+        let toast_hwnd = app
+            .get_webview_window("toast")
+            .and_then(|w| w.hwnd().ok())
+            .map(|h| windows::Win32::Foundation::HWND(h.0 as _));
+        crate::window_position::resolve_active_monitor_point(toast_hwnd)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        None
+    }
+}
 static WELCOME_TOAST_ACTIVE: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 static WELCOME_TOAST_HANDOFF_ACTIVE: std::sync::atomic::AtomicBool =
@@ -5241,6 +5259,7 @@ async fn dispatch_toast(app: AppHandle, payload: ToastPayload) -> Result<(), Str
         remember_welcome_toast_foreground(&app);
     }
 
+    *TOAST_ACTIVE_MONITOR_POINT.lock() = capture_toast_active_monitor_point(&app);
     {
         let mut lock = PENDING_TOAST.lock();
         *lock = Some(payload.clone());
@@ -5307,6 +5326,7 @@ pub fn force_hide_toast(app: &AppHandle) {
     }
     TOAST_ACTIVE.store(false, std::sync::atomic::Ordering::SeqCst);
     *PENDING_TOAST.lock() = None;
+    *TOAST_ACTIVE_MONITOR_POINT.lock() = None;
     if let Some(win) = app.get_webview_window("toast") {
         if welcome_handoff {
             hide_toast_window_with_foreground_restore(app, &win);
@@ -5441,20 +5461,45 @@ pub async fn set_toast_position(app: AppHandle, width: f64, height: f64) -> Resu
         let monitor_setting = manager.get().toast_monitor;
 
         let available_monitors = win.available_monitors().unwrap_or_default();
-        let monitor = if monitor_setting == "primary" {
-            win.primary_monitor()
+        let monitor = match crate::window_position::parse_toast_monitor_setting(&monitor_setting) {
+            crate::window_position::ToastMonitorTarget::Active => {
+                let active_point = (*TOAST_ACTIVE_MONITOR_POINT.lock())
+                    .or_else(|| capture_toast_active_monitor_point(&app));
+                #[cfg(windows)]
+                {
+                    if let Some((x, y)) = active_point {
+                        crate::get_monitor_at_point(
+                            &win,
+                            windows::Win32::Foundation::POINT { x, y },
+                        )
+                        .or_else(|| win.primary_monitor().ok().flatten())
+                        .or_else(|| win.current_monitor().ok().flatten())
+                    } else {
+                        win.primary_monitor()
+                            .ok()
+                            .flatten()
+                            .or_else(|| win.current_monitor().ok().flatten())
+                    }
+                }
+                #[cfg(not(windows))]
+                {
+                    let _ = active_point;
+                    win.current_monitor()
+                        .ok()
+                        .flatten()
+                        .or_else(|| win.primary_monitor().ok().flatten())
+                }
+            }
+            crate::window_position::ToastMonitorTarget::Primary => win
+                .primary_monitor()
                 .ok()
                 .flatten()
-                .or_else(|| win.current_monitor().ok().flatten())
-        } else if let Ok(idx) = monitor_setting.parse::<usize>() {
-            // "1" -> index 0, "2" -> index 1, etc.
-            let zero_idx = idx.saturating_sub(1);
-            available_monitors
+                .or_else(|| win.current_monitor().ok().flatten()),
+            crate::window_position::ToastMonitorTarget::Index(zero_idx) => available_monitors
                 .get(zero_idx)
                 .cloned()
                 .or_else(|| win.primary_monitor().ok().flatten())
-        } else {
-            win.primary_monitor().ok().flatten()
+                .or_else(|| win.current_monitor().ok().flatten()),
         };
 
         if let Some(monitor) = monitor {

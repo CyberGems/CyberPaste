@@ -696,6 +696,40 @@ if (APP === 'CyberPaste') {
   }
   console.log('SMOKE PASS CyberPaste windows follow runtime language changes');
 
+  // Toast monitor must default to "active" and capture the active monitor point on dispatch.
+  const modelsSource = fs.readFileSync('src-tauri/src/models.rs', 'utf8');
+  const notificationsTabSource = fs.readFileSync(
+    'frontend/src/components/settings/NotificationsTab.tsx',
+    'utf8'
+  );
+  const commandsSource = fs.readFileSync('src-tauri/src/commands.rs', 'utf8');
+  const toastMonitorProblems = [];
+  if (!modelsSource.includes('toast_monitor: "active".to_string()')) {
+    toastMonitorProblems.push('src-tauri/src/models.rs must default toast_monitor to "active"');
+  }
+  if (
+    !notificationsTabSource.includes("settings.toast_monitor || 'active'") ||
+    !notificationsTabSource.includes("t('settings.toastMonitorActive')")
+  ) {
+    toastMonitorProblems.push(
+      'NotificationsTab.tsx must default to active and render settings.toastMonitorActive'
+    );
+  }
+  if (
+    !commandsSource.includes('parse_toast_monitor_setting') ||
+    !commandsSource.includes('TOAST_ACTIVE_MONITOR_POINT')
+  ) {
+    toastMonitorProblems.push(
+      'src-tauri/src/commands.rs must use parse_toast_monitor_setting and TOAST_ACTIVE_MONITOR_POINT'
+    );
+  }
+  if (toastMonitorProblems.length) {
+    console.error('SMOKE FAIL toast active monitor:');
+    for (const problem of toastMonitorProblems) console.error(` - ${problem}`);
+    process.exit(1);
+  }
+  console.log('SMOKE PASS toast notifications default to the active monitor');
+
   // Runtime GUI regression (scripts/check-titlebar-overflow.mjs) launches a
   // window over CDP, so it never runs in headless CI. Opt in locally with
   // CYBERPASTE_GUI_CHECKS=1; the static guards above always run.

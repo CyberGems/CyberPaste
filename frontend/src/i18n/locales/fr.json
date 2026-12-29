@@ -614,6 +614,7 @@
     "toastClickActionSystemViewer": "Ouvrir dans le visualiseur système",
     "toastClickActionTogglePin": "Épingler / détacher le clip",
     "toastMonitor": "Moniteur",
+    "toastMonitorActive": "Moniteur actif",
     "toastMonitorPrimary": "Moniteur principal",
     "toastPosition": "Position",
     "toastPositionDesc": "Choisir l'emplacement de la notification à l'écran",
