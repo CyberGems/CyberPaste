@@ -633,6 +633,11 @@ export function TrayMenuWindow() {
                   </span>
                 </span>
               </span>
+              {import.meta.env.DEV && (
+                <span className="rounded border border-[#ffb74d]/40 px-[5px] py-[1px] text-[11px] font-semibold leading-tight text-[#ffb74d]">
+                  Dev
+                </span>
+              )}
               {state?.update_available ? (
                 <span
                   className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"

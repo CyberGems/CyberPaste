@@ -1,5 +1,6 @@
 #![allow(non_snake_case)] // crate name CyberPaste is intentional
 
+mod dev_tray_badge;
 mod github_star;
 mod github_star_cli;
 mod card_preview;
@@ -979,6 +980,8 @@ pub fn run_app() {
                 include_bytes!("../icons/tray.png")
             };
             let icon = Image::from_bytes(icon_data).expect("Failed to load icon");
+            #[cfg(debug_assertions)]
+            let icon = dev_tray_badge::apply(icon);
 
             let tray_builder = TrayIconBuilder::with_id("main")
                 .icon(icon)
@@ -2523,6 +2526,8 @@ pub fn update_tray_icon(tray: &TrayIcon, theme: &tauri::Theme) {
         _ => include_bytes!("../icons/tray.png"),
     };
     if let Ok(icon) = Image::from_bytes(icon_data) {
+        #[cfg(debug_assertions)]
+        let icon = dev_tray_badge::apply(icon);
         let _ = tray.set_icon(Some(icon));
     }
 }
