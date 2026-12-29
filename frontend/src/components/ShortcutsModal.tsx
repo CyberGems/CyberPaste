@@ -169,36 +169,37 @@ export function ShortcutsModal({ isOpen, onClose, hotkey, viewModeHotkey }: Shor
           </Tooltip>
         </div>
 
-        <div
-          className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5 sm:px-5"
-          role="search"
-        >
-          <Search size={14} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <input
-            ref={searchInputRef}
-            type="search"
-            value={query}
-            onChange={handleChange}
-            onContextMenu={onContextMenu}
-            placeholder={t('shortcutsSheet.searchPlaceholder')}
-            aria-label={t('shortcutsSheet.searchLabel')}
-            autoComplete="off"
-            spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                searchInputRef.current?.focus();
-              }}
-              aria-label={t('shortcutsSheet.clearSearch')}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <X size={13} />
-            </button>
-          )}
+        <div className="flex shrink-0 border-b border-border px-4 py-2.5 sm:px-5" role="search">
+          <div className="search-field flex min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-1.5">
+            <Search size={14} className="search-icon" aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={handleChange}
+              onContextMenu={onContextMenu}
+              placeholder={t('shortcutsSheet.searchPlaceholder')}
+              aria-label={t('shortcutsSheet.searchLabel')}
+              autoComplete="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground"
+            />
+            {query && (
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setQuery('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label={t('shortcutsSheet.clearSearch')}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <X size={13} />
+              </button>
+            )}
+            <span className="search-underline" aria-hidden="true" />
+          </div>
         </div>
 
         <div className="custom-scrollbar flex-1 overflow-y-auto px-4 py-3 sm:px-5">

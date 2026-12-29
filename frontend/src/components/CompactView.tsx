@@ -2164,12 +2164,9 @@ export const CompactView: React.FC<CompactViewProps> = ({
               <div className="flex items-center gap-1.5">
                 <div
                   ref={searchBarRef}
-                  className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background"
+                  className="search-field group relative flex min-w-0 flex-1 items-center rounded-lg"
                 >
-                  <Search
-                    className="ml-2.5 shrink-0 text-muted-foreground/60 transition-all group-focus-within:text-primary group-focus-within:opacity-100"
-                    size={14}
-                  />
+                  <Search className="search-icon ml-2.5" size={14} />
                   <input
                     type="text"
                     name="cyberpaste-search"
@@ -2223,10 +2220,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                         }
                       }
                     }}
-                    className={cn(
-                      'min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70',
-                      isEmojiMode && 'pr-8'
-                    )}
+                    className={cn('min-w-0 flex-1 px-2 py-1.5 text-sm', isEmojiMode && 'pr-8')}
                   />
                   {!isEmojiMode && (
                     <label
@@ -2245,6 +2239,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   {searchQuery && (
                     <Tooltip label={t('common.clearSearch') || 'Clear search'} placement="bottom">
                       <button
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => onSearchChange('')}
                         className="absolute right-2 top-1/2 flex min-h-[32px] min-w-[32px] -translate-y-1/2 items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       >
@@ -2261,6 +2256,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                     onSelect={onSelectSearchHistory}
                     onClear={onClearSearchHistory}
                   />
+                  <span className="search-underline" aria-hidden="true" />
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   {onTogglePeek && (
@@ -2458,12 +2454,9 @@ export const CompactView: React.FC<CompactViewProps> = ({
             <div className="flex items-center gap-1.5">
               <div
                 ref={searchBarRef}
-                className="group relative flex min-w-0 flex-1 items-center rounded-lg border border-border bg-input transition-all focus-within:border-primary/50 focus-within:bg-background"
+                className="search-field group relative flex min-w-0 flex-1 items-center rounded-lg"
               >
-                <Search
-                  className="ml-2.5 shrink-0 text-muted-foreground/60 transition-all group-focus-within:text-primary group-focus-within:opacity-100"
-                  size={14}
-                />
+                <Search className="search-icon ml-2.5" size={14} />
                 <input
                   type="text"
                   name="cyberpaste-search"
@@ -2517,10 +2510,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                       }
                     }
                   }}
-                  className={cn(
-                    'min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70',
-                    isEmojiMode && 'pr-8'
-                  )}
+                  className={cn('min-w-0 flex-1 px-2 py-1.5 text-sm', isEmojiMode && 'pr-8')}
                 />
                 {!isEmojiMode && (
                   <label
@@ -2539,6 +2529,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                 {searchQuery && (
                   <Tooltip label={t('common.clearSearch') || 'Clear search'} placement="bottom">
                     <button
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={() => onSearchChange('')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
@@ -2555,6 +2546,7 @@ export const CompactView: React.FC<CompactViewProps> = ({
                   onSelect={onSelectSearchHistory}
                   onClear={onClearSearchHistory}
                 />
+                <span className="search-underline" aria-hidden="true" />
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {onTogglePeek && (
