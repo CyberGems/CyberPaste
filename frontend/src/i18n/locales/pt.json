@@ -1340,7 +1340,7 @@
     "clearSearch": "Limpar pesquisa",
     "noResults": "Nenhum atalho corresponde à pesquisa.",
     "notSet": "Não definido",
-    "footerHint": "Pressione {hotkey} para abrir esta folha a qualquer momento.",
+    "footerHint": "Pressione {{hotkey}} para abrir esta folha a qualquer momento.",
     "groups": {
       "general": "Geral",
       "global": "Atalhos globais",

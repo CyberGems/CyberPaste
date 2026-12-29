@@ -1315,7 +1315,7 @@
     "clearSearch": "Suche löschen",
     "noResults": "Keine Tastaturkürzel entsprechen Ihrer Suche.",
     "notSet": "Nicht festgelegt",
-    "footerHint": "Drücken Sie {hotkey}, um dieses Blatt jederzeit zu öffnen.",
+    "footerHint": "Drücken Sie {{hotkey}}, um dieses Blatt jederzeit zu öffnen.",
     "groups": {
       "general": "Allgemein",
       "global": "Globale Hotkeys",

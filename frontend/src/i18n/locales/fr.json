@@ -1340,7 +1340,7 @@
     "clearSearch": "Effacer la recherche",
     "noResults": "Aucun raccourci ne correspond à votre recherche.",
     "notSet": "Non défini",
-    "footerHint": "Appuyez sur {hotkey} pour ouvrir cette feuille à tout moment.",
+    "footerHint": "Appuyez sur {{hotkey}} pour ouvrir cette feuille à tout moment.",
     "groups": {
       "general": "Général",
       "global": "Raccourcis globaux",

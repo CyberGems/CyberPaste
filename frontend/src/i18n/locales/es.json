@@ -1340,7 +1340,7 @@
     "clearSearch": "Borrar búsqueda",
     "noResults": "Ningún atajo coincide con la búsqueda.",
     "notSet": "Sin asignar",
-    "footerHint": "Pulsa {hotkey} para abrir esta hoja en cualquier momento.",
+    "footerHint": "Pulsa {{hotkey}} para abrir esta hoja en cualquier momento.",
     "groups": {
       "general": "General",
       "global": "Atajos globales",

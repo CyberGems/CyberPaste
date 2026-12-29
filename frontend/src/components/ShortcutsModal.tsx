@@ -138,7 +138,7 @@ export function ShortcutsModal({ isOpen, onClose, hotkey, viewModeHotkey }: Shor
         aria-describedby={subtitleId}
         tabIndex={-1}
         data-shortcuts-sheet="true"
-        className="flex max-h-[calc(100vh-16px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-primary/30 bg-card text-foreground shadow-[0_0_45px_rgba(var(--primary-rgb),0.14),0_20px_50px_rgba(0,0,0,0.55)] outline-none duration-200 animate-in zoom-in-95 sm:rounded-2xl"
+        className="flex max-h-[calc(100vh-16px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-primary/20 bg-card text-foreground shadow-[0_0_20px_rgba(var(--primary-rgb),0.07),0_20px_50px_rgba(0,0,0,0.55)] outline-none duration-200 animate-in zoom-in-95 sm:rounded-2xl"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-muted/40 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
