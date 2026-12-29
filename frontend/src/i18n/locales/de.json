@@ -1349,6 +1349,7 @@
       "delete": "Ausgewählte Clips löschen",
       "undo": "Letztes Löschen rückgängig machen",
       "selectAll": "Alle Clips auswählen oder Auswahl aufheben",
+      "toggleSelect": "Aktuellen Clip auswählen oder abwählen",
       "pinClip": "Ausgewählten Clip anheften oder lösen",
       "pinWindow": "Fenster anheften oder lösen",
       "details": "Clip-Details öffnen oder schließen",

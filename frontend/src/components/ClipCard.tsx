@@ -61,7 +61,6 @@ interface ClipCardProps {
   isDragging?: boolean;
   onPreview?: (clipId: string) => void;
   isBulkSelected?: boolean;
-  onToggleBulkSelect?: (clipId: string) => void;
   onCardClick?: (
     clipId: string,
     e: Pick<React.MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>
@@ -100,7 +99,6 @@ export const ClipCard = memo(
       clipIndex,
       isDragging,
       isBulkSelected = false,
-      onToggleBulkSelect,
       onCardClick,
       onCardFocus,
       onCardBlur,
@@ -370,8 +368,8 @@ export const ClipCard = memo(
             role="option"
             aria-selected={isSelected}
             onFocus={(e) => {
-              // Focus on the bulk check (or another inner control) must not be
-              // treated as focusing the card, or it would arm the keyboard peek.
+              // Focus on an inner control must not be treated as focusing the
+              // card, or it would arm the keyboard peek.
               if (e.target !== e.currentTarget) return;
               setIsFocused(true);
               setHovered(true);
@@ -487,38 +485,6 @@ export const ClipCard = memo(
               <div className="clip-pin-flash pointer-events-none absolute inset-0 z-30 rounded-2xl bg-primary/30 shadow-[inset_0_0_0_2px_rgba(var(--primary-rgb),0.7),0_0_22px_rgba(var(--primary-rgb),0.4)]" />
             )}
 
-            {onToggleBulkSelect && (
-              <Tooltip
-                label={isBulkSelected ? t('common.deselect') : t('common.select')}
-                placement="top"
-              >
-                <button
-                  data-el="clip-card-bulk-check"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onToggleBulkSelect(clip.id);
-                  }}
-                  className="absolute left-0 top-0 z-20 flex h-8 w-8 items-center justify-center transition-all"
-                  aria-label={isBulkSelected ? t('common.deselect') : t('common.select')}
-                >
-                  <div
-                    className={clsx(
-                      'flex h-4 w-4 items-center justify-center rounded border transition-all',
-                      isBulkSelected
-                        ? 'border-primary bg-primary text-primary-foreground opacity-100'
-                        : showHover
-                          ? 'border-border bg-popover/85 text-muted-foreground opacity-75 hover:border-primary'
-                          : 'opacity-0 group-focus-within:opacity-100'
-                    )}
-                  >
-                    {isBulkSelected && <Check size={10} strokeWidth={3} />}
-                  </div>
-                </button>
-              </Tooltip>
-            )}
-
             <div
               data-el="clip-card-header"
               onMouseEnter={() => {
@@ -532,15 +498,17 @@ export const ClipCard = memo(
                 cardFormat === 'panoramic' ? 'py-1.5' : 'py-2'
               )}
             >
-              {clipIndex === 1 && (
-                <div
-                  className={clsx(
-                    'transition-opacity duration-150',
-                    onToggleBulkSelect && (showHover || isBulkSelected)
-                      ? 'pointer-events-none opacity-0'
-                      : 'opacity-100'
-                  )}
+              {isBulkSelected && (
+                <span
+                  data-el="clip-card-selected-indicator"
+                  aria-hidden="true"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground"
                 >
+                  <Check size={10} strokeWidth={3} />
+                </span>
+              )}
+              {clipIndex === 1 && (
+                <div>
                   <Tooltip label={t('common.latest')} placement="top">
                     <span className="flex items-center text-cyan-400 opacity-90">
                       <Zap size={11} className="fill-cyan-400/20" />
@@ -549,14 +517,7 @@ export const ClipCard = memo(
                 </div>
               )}
               {showSourceIcon && clip.source_icon && (
-                <div
-                  className={clsx(
-                    'transition-opacity duration-150',
-                    onToggleBulkSelect && clipIndex !== 1 && (showHover || isBulkSelected)
-                      ? 'pointer-events-none opacity-0'
-                      : 'opacity-100'
-                  )}
-                >
+                <div>
                   <Tooltip
                     label={
                       clip.source_app

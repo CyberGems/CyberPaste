@@ -25,6 +25,7 @@ const INVENTORY = [
   { chord: 'Ctrl+,', scope: 'open Settings window', source: keyboard, anchors: [`settings: 'Ctrl+,'`, `options.settingsHotkey`] },
   { chord: 'Arrows/Home/End', scope: 'card list navigation', source: keyboard, anchors: [`options.onNavigateNext({ shiftKey: e.shiftKey })`, `options.onNavigateFirst({ shiftKey: e.shiftKey })`] },
   { chord: 'Ctrl+A', scope: 'select all clips', source: keyboard, anchors: [`e.key.toLowerCase() === 'a' && options.onSelectAll`] },
+  { chord: 'Ctrl+Space', scope: 'toggle current clip selection', source: keyboard, anchors: [`e.key === ' ' && options.onToggleSelect`] },
   { chord: 'Ctrl+C', scope: 'copy selected clip', source: keyboard, anchors: [`(e.key === 'c' || e.key === 'C') && options.onCopy`] },
   { chord: 'Enter', scope: 'paste selected clip', source: keyboard, anchors: [`e.key === 'Enter' && options.onPaste`] },
   { chord: 'Shift+F10', scope: 'open context menu from keyboard', source: keyboard, anchors: [`e.key === 'F10' && e.shiftKey`] },

@@ -1349,6 +1349,7 @@
       "delete": "Delete the selected clips",
       "undo": "Undo the last deletion",
       "selectAll": "Select all clips, or clear the selection",
+      "toggleSelect": "Select or deselect the current clip",
       "pinClip": "Pin or unpin the selected clip",
       "pinWindow": "Pin or unpin the window",
       "details": "Open or close clip details",
