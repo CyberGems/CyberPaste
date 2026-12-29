@@ -1340,7 +1340,7 @@
     "clearSearch": "Cancella ricerca",
     "noResults": "Nessuna scorciatoia corrisponde alla ricerca.",
     "notSet": "Non impostata",
-    "footerHint": "Premi {hotkey} per aprire questo pannello in qualsiasi momento.",
+    "footerHint": "Premi {{hotkey}} per aprire questo pannello in qualsiasi momento.",
     "groups": {
       "general": "Generale",
       "global": "Tasti di scelta globali",
