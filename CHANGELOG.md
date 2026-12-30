@@ -2,6 +2,46 @@
 
 All notable changes to CyberPaste are documented here.
 
+## [1.37.0] - 2026-12-30
+
+### 🇺🇸 English
+
+- **Instant window preloader**: Show a branded loading card at once when Settings, About or the image viewer opens, prepared in advance so those windows no longer show an empty frame.
+- **Toasts on the active monitor**: Send toast notifications to the monitor where you work by default, show friendly monitor names and disable the selector on single-monitor setups.
+- **Safer view-mode shortcut**: Switch between Full and Compact with Shift+M by default, migrate profiles saved with Ctrl+M and ignore the chord while you type in a field.
+- **Ctrl+Space card selection**: Toggle the current card in the bulk selection with Ctrl+Space, show a selected indicator on cards and clear a card from it.
+- **Ten accent tints and refined Settings**: Complete the ten-tint palette with round tooltipped swatches, paint theme cards with the live tint, normalize labels and align titles, spacing and theme tokens, with a unified settings layout, a minimum window size, fuller search and the Quick setup name.
+- **Consistent search highlight**: Apply the same highlight to every search field, including the lock screen credential fields.
+- **Cleaner previews and numbers**: Show card previews only on hover with larger text, format counts for your language and rename the source app label to Origin.
+- **Tray and Help menus**: Match the tray header to CyberLauncher, standardize Help menus across the tray, More and About, fix the About footer links and left-side flyouts, align shortcut labels and keep the pin tip readable.
+- **Adaptive branding and tray catalog**: Follow the suite adaptive branding, sync the official PNG icon, keep tray icons neutral until hover and load the suite catalog from suite.json with a diamond fallback.
+- **Calmer motion and surfaces**: Unify and slow the titlebar sweep, keep Full and Compact scrollbars thin until hover, soften the modal and shortcuts-sheet glow and fix the shortcuts hotkey placeholder.
+- **Update notifications on by default**: Enable update notifications in Settings from the start.
+- **Reachable Help flyout and neutral Achievements icon**: Keep the More Help flyout open beside the menu and neutralize the Achievements icon colour in Settings.
+- **Scoped renderer capabilities**: Set a content security policy, limit the URL opener to the app hosts and name every window in the capability instead of granting all of them.
+- **Safer Open with**: Validate the editor and target file in Open with, open them through ShellExecuteW without a command shell and gate it with the app lock.
+- **Hardened releases**: Replace the long-lived release token with the scoped GitHub token, verify the updater signature before publishing, pin every release action, attest build provenance and publish an SBOM.
+- **Updated documentation and captures**: Document the ten-tint standard, the Gray theme and the shortcuts sheet in both READMEs, group bilingual highlights in update notices, refresh the gallery captures in dark and light themes and publish the captures manifest.
+
+### 🇪🇸 Español
+
+- **Precarga instantánea de ventanas**: Muestra una tarjeta de carga con la marca al abrir Ajustes, Acerca de o el visor de imágenes, preparada de antemano para que esas ventanas no muestren un fotograma vacío.
+- **Avisos en el monitor activo**: Envía las notificaciones toast al monitor donde trabajas por defecto, muestra nombres claros de monitor y desactiva el selector en equipos con un solo monitor.
+- **Atajo de vista más seguro**: Alterna entre Pantalla Completa y Compacto con Shift+M por defecto, migra los perfiles guardados con Ctrl+M e ignora el atajo mientras escribes en un campo.
+- **Selección de tarjetas con Ctrl+Space**: Marca o desmarca la tarjeta actual en la selección múltiple con Ctrl+Space, muestra un indicador en las tarjetas seleccionadas y quita la marca desde él.
+- **Diez tintes de acento y Ajustes refinados**: Completa la paleta de diez tintes con muestras redondas y tooltip, pinta las tarjetas de tema con el tinte activo, normaliza las etiquetas y alinea títulos, espaciado y tokens de tema, con un diseño unificado de Ajustes, tamaño mínimo de ventana, búsqueda más completa y el nombre Configuración rápida.
+- **Resaltado de búsqueda coherente**: Aplica el mismo resaltado a todos los campos de búsqueda, incluidos los campos de credenciales de la pantalla de bloqueo.
+- **Vistas previas y cifras más claras**: Muestra la vista previa de las tarjetas solo al pasar el cursor y con texto más grande, formatea las cifras según tu idioma y renombra la etiqueta de app de origen a Origen.
+- **Menús de bandeja y Ayuda**: Iguala la cabecera de la bandeja con CyberLauncher, estandariza los menús de Ayuda en bandeja, Más y Acerca de, corrige los enlaces del pie de Acerca de y los submenús abiertos a la izquierda, alinea las etiquetas de atajos y mejora la legibilidad de la guía de fijación.
+- **Marca adaptable y catálogo de bandeja**: Sigue la marca adaptable de la suite, sincroniza el icono PNG oficial, mantiene los iconos de bandeja neutros hasta el hover y carga el catálogo de la suite desde suite.json con un rombo de reserva.
+- **Movimiento y superficies más calmados**: Unifica y ralentiza el barrido de la barra de título, deja los scrollbars de Pantalla Completa y Compacto finos hasta el hover, suaviza el brillo de modales y de la hoja de atajos y corrige el marcador de atajo.
+- **Avisos de actualización activados por defecto**: Activa las notificaciones de actualización en Ajustes desde el primer uso.
+- **Submenú de Ayuda accesible e icono de Logros neutro**: Mantiene abierto el submenú Más Ayuda junto al menú y neutraliza el color del icono de Logros en Ajustes.
+- **Capacidades del renderizador acotadas**: Define una política de seguridad de contenido, limita el abridor de URL a los hosts de la app y nombra cada ventana en la capacidad en lugar de concedérselas todas.
+- **Abrir con más seguro**: Valida el editor y el archivo de destino en Abrir con, los abre mediante ShellExecuteW sin consola de comandos y lo protege con el bloqueo de la app.
+- **Publicación reforzada**: Sustituye el token de publicación de larga duración por el token de GitHub con alcance limitado, verifica la firma del actualizador antes de publicar, fija cada acción del flujo de publicación, certifica la procedencia de la compilación y publica un SBOM.
+- **Documentación y capturas renovadas**: Documenta el estándar de diez tintes, el tema Gris y la hoja de atajos en ambos README, agrupa los destacados bilingües en los avisos de actualización, renueva las capturas de la galería en temas claro y oscuro y publica el manifiesto de capturas.
+
 ## [1.36.0] - 2026-12-18
 
 ### 🇺🇸 English
