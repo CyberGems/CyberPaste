@@ -1019,10 +1019,10 @@
   }
   .full-mode-scrollbar::-webkit-scrollbar-thumb,
   .compact-mode-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
     border: 4.5px solid transparent;
     background-clip: content-box;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.22);
   }
   .full-mode-scrollbar::-webkit-scrollbar-thumb:hover,
   .compact-mode-scrollbar::-webkit-scrollbar-thumb:hover {
