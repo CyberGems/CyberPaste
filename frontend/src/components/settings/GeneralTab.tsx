@@ -4,6 +4,7 @@ import { Languages, Palette, Pin, RotateCcw, Sparkles, Volume2, X } from 'lucide
 import { clsx } from 'clsx';
 import { AUTO_LANGUAGE, LANGUAGES } from '../../i18n/languages';
 import { TINTS, getTint } from '../../lib/tints';
+import { TITLEBAR_HOTKEYS } from '../../hooks/useKeyboard';
 import { IS_PORTABLE_BUILD } from '../../utils/build';
 import { toast } from '../../utils/toast';
 import { resolveLanguage } from '../../hooks/useLanguage';
@@ -518,7 +519,7 @@ export function GeneralTab() {
                   >
                     {settings.view_mode_hotkey === ''
                       ? t('common.none')
-                      : settings.view_mode_hotkey || 'Ctrl+M'}
+                      : settings.view_mode_hotkey || TITLEBAR_HOTKEYS.mode}
                   </span>
                   <span
                     className={clsx(
@@ -545,7 +546,7 @@ export function GeneralTab() {
                   <button
                     type="button"
                     disabled={
-                      settings.view_mode_hotkey === 'Ctrl+M' ||
+                      settings.view_mode_hotkey === TITLEBAR_HOTKEYS.mode ||
                       settings.view_mode_hotkey === undefined
                     }
                     onClick={() => handleRestoreHotkey('view_mode_hotkey')}

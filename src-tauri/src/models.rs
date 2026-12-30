@@ -49,6 +49,9 @@ pub struct AppSettings {
     pub auto_delete_days: i64,
     #[serde(default)]
     pub auto_delete_migrated: bool,
+    /// Old profiles stored the previous default (Ctrl+M); migrate once to Shift+M.
+    #[serde(default)]
+    pub view_mode_hotkey_migrated: bool,
     pub hotkey: String,
     pub view_mode_hotkey: String,
     pub auto_paste: bool,
@@ -246,8 +249,9 @@ impl Default for AppSettings {
             storage_quota_bytes: crate::content_limits::default_storage_quota_bytes(),
             auto_delete_days: 0,
             auto_delete_migrated: true,
+            view_mode_hotkey_migrated: true,
             hotkey: "Ctrl+Shift+V".to_string(),
-            view_mode_hotkey: "Ctrl+M".to_string(),
+            view_mode_hotkey: "Shift+M".to_string(),
             auto_paste: true,
             single_click_paste: true,
             ignore_ghost_clips: false,

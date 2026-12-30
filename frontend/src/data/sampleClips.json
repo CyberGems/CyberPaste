@@ -36,7 +36,7 @@
   "locales": {
     "en": {
       "welcomeTitle": "Welcome to CyberPaste",
-      "welcome": "Welcome to CyberPaste\n\nCopy something, then press {hotkey} to find it here.\n\n• Type to search your clips.\n• Enter: paste the selected clip.\n• Ctrl+Enter: copy as plain text.\n• Ctrl+M: switch between Compact and Full.\n• Alt+P: pin or unpin a clip.\n\nThese sample clips are yours to explore, edit or delete.",
+      "welcome": "Welcome to CyberPaste\n\nCopy something, then press {hotkey} to find it here.\n\n• Type to search your clips.\n• Enter: paste the selected clip.\n• Ctrl+Enter: copy as plain text.\n• Shift+M: switch between Compact and Full.\n• Alt+P: pin or unpin a clip.\n\nThese sample clips are yours to explore, edit or delete.",
       "imageTitle": "Fragments, collected",
       "codeTitle": "// A clip ready to reuse",
       "notesTitle": "Ideas for your next project",
@@ -44,7 +44,7 @@
     },
     "es": {
       "welcomeTitle": "Te damos la bienvenida a CyberPaste",
-      "welcome": "Te damos la bienvenida a CyberPaste\n\nCopia algo y presiona {hotkey} para encontrarlo aquí.\n\n• Escribe para buscar tus clips.\n• Enter: pega el clip seleccionado.\n• Ctrl+Enter: copia como texto plano.\n• Ctrl+M: alterna entre Compacto y Completo.\n• Alt+P: fija o desfija un clip.\n\nEstos clips de ejemplo son tuyos: puedes explorarlos, editarlos o eliminarlos.",
+      "welcome": "Te damos la bienvenida a CyberPaste\n\nCopia algo y presiona {hotkey} para encontrarlo aquí.\n\n• Escribe para buscar tus clips.\n• Enter: pega el clip seleccionado.\n• Ctrl+Enter: copia como texto plano.\n• Shift+M: alterna entre Compacto y Completo.\n• Alt+P: fija o desfija un clip.\n\nEstos clips de ejemplo son tuyos: puedes explorarlos, editarlos o eliminarlos.",
       "imageTitle": "Fragmentos que conectan",
       "codeTitle": "// Un clip listo para reutilizar",
       "notesTitle": "Ideas para tu próximo proyecto",
@@ -52,7 +52,7 @@
     },
     "de": {
       "welcomeTitle": "Willkommen bei CyberPaste",
-      "welcome": "Willkommen bei CyberPaste\n\nKopiere etwas und drücke {hotkey}, um es hier zu finden.\n\n• Tippe, um deine Clips zu durchsuchen.\n• Enter: ausgewählten Clip einfügen.\n• Ctrl+Enter: als reinen Text kopieren.\n• Ctrl+M: zwischen Kompakt und Vollansicht wechseln.\n• Alt+P: Clip anheften oder lösen.\n\nDu kannst diese Beispiel-Clips erkunden, bearbeiten oder löschen.",
+      "welcome": "Willkommen bei CyberPaste\n\nKopiere etwas und drücke {hotkey}, um es hier zu finden.\n\n• Tippe, um deine Clips zu durchsuchen.\n• Enter: ausgewählten Clip einfügen.\n• Ctrl+Enter: als reinen Text kopieren.\n• Shift+M: zwischen Kompakt und Vollansicht wechseln.\n• Alt+P: Clip anheften oder lösen.\n\nDu kannst diese Beispiel-Clips erkunden, bearbeiten oder löschen.",
       "imageTitle": "Gesammelte Fragmente",
       "codeTitle": "// Ein Clip zur Wiederverwendung",
       "notesTitle": "Ideen für dein nächstes Projekt",
@@ -60,7 +60,7 @@
     },
     "fr": {
       "welcomeTitle": "Bienvenue dans CyberPaste",
-      "welcome": "Bienvenue dans CyberPaste\n\nCopiez quelque chose, puis appuyez sur {hotkey} pour le retrouver ici.\n\n• Tapez pour rechercher vos clips.\n• Enter : coller le clip sélectionné.\n• Ctrl+Enter : copier en texte brut.\n• Ctrl+M : alterner entre Compact et Complet.\n• Alt+P : épingler ou détacher un clip.\n\nVous pouvez explorer, modifier ou supprimer ces exemples.",
+      "welcome": "Bienvenue dans CyberPaste\n\nCopiez quelque chose, puis appuyez sur {hotkey} pour le retrouver ici.\n\n• Tapez pour rechercher vos clips.\n• Enter : coller le clip sélectionné.\n• Ctrl+Enter : copier en texte brut.\n• Shift+M : alterner entre Compact et Complet.\n• Alt+P : épingler ou détacher un clip.\n\nVous pouvez explorer, modifier ou supprimer ces exemples.",
       "imageTitle": "Fragments réunis",
       "codeTitle": "// Un clip prêt à réutiliser",
       "notesTitle": "Idées pour votre prochain projet",
@@ -68,7 +68,7 @@
     },
     "it": {
       "welcomeTitle": "Ti diamo il benvenuto in CyberPaste",
-      "welcome": "Ti diamo il benvenuto in CyberPaste\n\nCopia qualcosa e premi {hotkey} per ritrovarlo qui.\n\n• Digita per cercare tra i clip.\n• Invio: incolla il clip selezionato.\n• Ctrl+Invio: copia come testo semplice.\n• Ctrl+M: passa tra Compact e Completo.\n• Alt+P: fissa o sblocca un clip.\n\nQuesti clip di esempio sono tuoi: puoi esplorarli, modificarli o eliminarli.",
+      "welcome": "Ti diamo il benvenuto in CyberPaste\n\nCopia qualcosa e premi {hotkey} per ritrovarlo qui.\n\n• Digita per cercare tra i clip.\n• Invio: incolla il clip selezionato.\n• Ctrl+Invio: copia come testo semplice.\n• Shift+M: passa tra Compact e Completo.\n• Alt+P: fissa o sblocca un clip.\n\nQuesti clip di esempio sono tuoi: puoi esplorarli, modificarli o eliminarli.",
       "imageTitle": "Frammenti raccolti",
       "codeTitle": "// Un clip pronto da riusare",
       "notesTitle": "Idee per il tuo prossimo progetto",
@@ -76,7 +76,7 @@
     },
     "pt": {
       "welcomeTitle": "Boas-vindas ao CyberPaste",
-      "welcome": "Boas-vindas ao CyberPaste\n\nCopie algo e pressione {hotkey} para encontrá-lo aqui.\n\n• Digite para pesquisar seus clipes.\n• Enter: cola o clipe selecionado.\n• Ctrl+Enter: copia como texto simples.\n• Ctrl+M: alterna entre Compacto e Completo.\n• Alt+P: fixa ou desafixa um clipe.\n\nEstes clipes de exemplo são seus: explore, edite ou exclua como quiser.",
+      "welcome": "Boas-vindas ao CyberPaste\n\nCopie algo e pressione {hotkey} para encontrá-lo aqui.\n\n• Digite para pesquisar seus clipes.\n• Enter: cola o clipe selecionado.\n• Ctrl+Enter: copia como texto simples.\n• Shift+M: alterna entre Compacto e Completo.\n• Alt+P: fixa ou desafixa um clipe.\n\nEstes clipes de exemplo são seus: explore, edite ou exclua como quiser.",
       "imageTitle": "Fragmentos reunidos",
       "codeTitle": "// Um clipe pronto para reutilizar",
       "notesTitle": "Ideias para o seu próximo projeto",

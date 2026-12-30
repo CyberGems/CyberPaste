@@ -31,6 +31,7 @@ import {
   type ComponentType,
 } from 'react';
 import { useTheme } from '../hooks/useTheme';
+import { DEFAULT_SHOW_HIDE_HOTKEY, DEFAULT_TOGGLE_VIEW_HOTKEY } from '../lib/shortcutsSheet';
 import {
   matchSettings,
   normalizeForSearch,
@@ -1213,7 +1214,8 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   };
 
   const handleRestoreHotkey = (target: 'hotkey' | 'view_mode_hotkey') => {
-    const defaultValue = target === 'hotkey' ? 'Ctrl+Shift+V' : 'Ctrl+M';
+    const defaultValue =
+      target === 'hotkey' ? DEFAULT_SHOW_HIDE_HOTKEY : DEFAULT_TOGGLE_VIEW_HOTKEY;
     updateSetting(target, defaultValue);
   };
 
