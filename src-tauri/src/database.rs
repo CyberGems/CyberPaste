@@ -941,7 +941,7 @@ mod tests {
         let db = Database::new(path.to_str().unwrap()).await;
         db.migrate().await.unwrap();
 
-        db.initialize_sample_clips("en", "Ctrl+Shift+V").await.unwrap();
+        db.initialize_sample_clips("en", "Alt+Shift+P").await.unwrap();
 
         let clip_types: Vec<String> =
             sqlx::query_scalar("SELECT clip_type FROM clips ORDER BY sort_order")
@@ -1033,7 +1033,7 @@ mod tests {
         let path = std::env::temp_dir().join(format!("cyberpaste-seed-{}.db", uuid::Uuid::new_v4()));
         let db = Database::new(path.to_str().unwrap()).await;
         db.migrate().await.unwrap();
-        db.initialize_sample_clips("en", "Ctrl+Shift+V").await.unwrap();
+        db.initialize_sample_clips("en", "Alt+Shift+P").await.unwrap();
         sqlx::query("DELETE FROM clips").execute(&db.pool).await.unwrap();
         sqlx::query(
             "INSERT INTO clips (uuid, clip_type, content, content_hash)
@@ -1046,7 +1046,7 @@ mod tests {
 
         let reopened = Database::new(path.to_str().unwrap()).await;
         reopened.migrate().await.unwrap();
-        reopened.initialize_sample_clips("es", "Ctrl+Shift+V").await.unwrap();
+        reopened.initialize_sample_clips("es", "Alt+Shift+P").await.unwrap();
         let clips: Vec<(String, String)> =
             sqlx::query_as("SELECT uuid, CAST(content AS TEXT) FROM clips")
                 .fetch_all(&reopened.pool)

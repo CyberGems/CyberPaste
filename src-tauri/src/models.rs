@@ -250,7 +250,7 @@ impl Default for AppSettings {
             auto_delete_days: 0,
             auto_delete_migrated: true,
             view_mode_hotkey_migrated: true,
-            hotkey: "Ctrl+Shift+V".to_string(),
+            hotkey: "Alt+Shift+P".to_string(),
             view_mode_hotkey: "Shift+M".to_string(),
             auto_paste: true,
             single_click_paste: true,

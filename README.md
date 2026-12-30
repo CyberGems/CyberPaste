@@ -144,7 +144,7 @@ Most clipboard managers either send your data to the cloud or are too basic to b
 - **Privacy Exceptions** — Ignore sensitive apps (password managers, banking tools) by process name or full executable path
 
 ### 🖥️ Desktop Integration
-- **Global Hotkey** — Toggle the clipboard window (default: `Ctrl+Shift+V`)
+- **Global Hotkey** — Toggle the clipboard window (default: `Alt+Shift+P`)
 - **Multi-Display Aware**: General settings share Smart, Cursor or Caret positioning across both views; Full uses that choice to select the monitor
 - **Modular Window Ecosystem** — Separate optimized windows for Main Clipboard, System Tray Menu, Multi-tab Settings, Image Viewer & OCR, and Toast Notifications
 - **Animated Tray Branding** — CyberPaste and CyberGems marks brighten together on hover, with a subtle zoom on both icons
@@ -223,7 +223,7 @@ To revisit it, use **Settings → General → Quick setup → Show quick setup**
 CyberPaste records everything you copy and keeps it on your PC: no account, no cloud.
 
 1. Copy anything as usual; CyberPaste saves it automatically.
-2. Press `Ctrl+Shift+V` to open your clipboard history.
+2. Press `Alt+Shift+P` to open your clipboard history.
 3. Search or scroll to the clip you need, then click to paste it back.
 
 Use `Shift+M` to switch between Full and COMPACT view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
@@ -327,7 +327,7 @@ Open the in-app shortcuts sheet with `Ctrl+/`, from **More → Help → Keyboard
 
 | Key | Action |
 |---|---|
-| `Ctrl+Shift+V` | Toggle clipboard window (customizable) |
+| `Alt+Shift+P` | Toggle clipboard window (customizable) |
 | `Shift+M` | Toggle Full / COMPACT view mode (customizable) |
 
 ### Window

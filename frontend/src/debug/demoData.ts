@@ -2,7 +2,7 @@ import { ClipboardItem } from '../types';
 import catalog from '../data/sampleClips.json';
 import sampleImage from '../assets/sample-collection.png';
 
-export function generateDemoClips(language = 'en', hotkey = 'Ctrl+Shift+V'): ClipboardItem[] {
+export function generateDemoClips(language = 'en', hotkey = 'Alt+Shift+P'): ClipboardItem[] {
   const locale =
     catalog.locales[language.split(/[-_]/)[0] as keyof typeof catalog.locales] ||
     catalog.locales.en;

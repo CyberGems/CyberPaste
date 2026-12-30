@@ -2711,8 +2711,8 @@ mod tray_tooltip_tests {
     #[test]
     fn tray_tooltip_uses_the_suite_format() {
         assert_eq!(
-            format_tray_tooltip(Some("Alt+Shift+V")),
-            "CyberPaste · Alt+Shift+V"
+            format_tray_tooltip(Some("Alt+Shift+P")),
+            "CyberPaste · Alt+Shift+P"
         );
     }
 

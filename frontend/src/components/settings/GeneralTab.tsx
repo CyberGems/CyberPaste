@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { AUTO_LANGUAGE, LANGUAGES } from '../../i18n/languages';
 import { TINTS, getTint } from '../../lib/tints';
 import { TITLEBAR_HOTKEYS } from '../../hooks/useKeyboard';
+import { DEFAULT_SHOW_HIDE_HOTKEY } from '../../lib/shortcutsSheet';
 import { IS_PORTABLE_BUILD } from '../../utils/build';
 import { toast } from '../../utils/toast';
 import { resolveLanguage } from '../../hooks/useLanguage';
@@ -461,7 +462,7 @@ export function GeneralTab() {
                 <Tooltip label={t('settings.restoreDefaultHotkey')} placement="top">
                   <button
                     type="button"
-                    disabled={settings.hotkey === 'Ctrl+Shift+V'}
+                    disabled={settings.hotkey === DEFAULT_SHOW_HIDE_HOTKEY}
                     onClick={() => handleRestoreHotkey('hotkey')}
                     className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[4px] bg-accent text-foreground transition-all hover:bg-accent/80 hover:text-primary disabled:pointer-events-none disabled:opacity-30"
                   >

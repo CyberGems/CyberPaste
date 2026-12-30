@@ -36,7 +36,7 @@ export interface ResolvedShortcutSheetGroup {
 }
 
 /** Default values matching `AppSettings::default()` in src-tauri/src/models.rs. */
-export const DEFAULT_SHOW_HIDE_HOTKEY = 'Ctrl+Shift+V';
+export const DEFAULT_SHOW_HIDE_HOTKEY = 'Alt+Shift+P';
 export const DEFAULT_TOGGLE_VIEW_HOTKEY = TITLEBAR_HOTKEYS.mode;
 
 export const OPEN_SHORTCUTS_CHORD = TITLEBAR_HOTKEYS.shortcuts;

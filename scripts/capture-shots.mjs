@@ -167,7 +167,7 @@ function baseSettings(lang, extra = {}) {
     theme: 'cyberpaste',
     tint: 'cyan',
     view_mode: 'full',
-    hotkey: 'Alt+Shift+V',
+    hotkey: 'Alt+Shift+P',
     startup_with_windows: false,
     auto_check_updates: false,
     hide_on_blur: false,
@@ -595,8 +595,8 @@ async function buildSeedBackup(lang, currentSettings, { extraSidebarFolders = fa
       key: `cp-${lang}-12`,
       type: 'text',
       text: isEs
-        ? 'Atajos rápidos diarios:\n• Alt+Shift+V: abrir historial\n• Shift+M: cambiar entre Full y COMPACT\n• Ctrl+F: buscar al instante\n• Alt+E: selector de emojis'
-        : 'Daily quick shortcuts:\n• Alt+Shift+V: open clipboard history\n• Shift+M: switch Full and COMPACT\n• Ctrl+F: instant search\n• Alt+E: emoji picker',
+        ? 'Atajos rápidos diarios:\n• Alt+Shift+P: abrir historial\n• Shift+M: cambiar entre Full y COMPACT\n• Ctrl+F: buscar al instante\n• Alt+E: selector de emojis'
+        : 'Daily quick shortcuts:\n• Alt+Shift+P: open clipboard history\n• Shift+M: switch Full and COMPACT\n• Ctrl+F: instant search\n• Alt+E: emoji picker',
       preview: isEs ? 'Atajos rápidos diarios' : 'Daily quick shortcuts',
       folderId: null,
       app: 'CyberNotes',
@@ -626,8 +626,8 @@ async function buildSeedBackup(lang, currentSettings, { extraSidebarFolders = fa
       key: `cp-${lang}-21`,
       type: 'code',
       text: isEs
-        ? '{\n  "theme": "cyberpaste",\n  "tint": "cyan",\n  "auto_backup_enabled": true,\n  "hotkey": "Alt+Shift+V"\n}'
-        : '{\n  "theme": "cyberpaste",\n  "tint": "cyan",\n  "auto_backup_enabled": true,\n  "hotkey": "Alt+Shift+V"\n}',
+        ? '{\n  "theme": "cyberpaste",\n  "tint": "cyan",\n  "auto_backup_enabled": true,\n  "hotkey": "Alt+Shift+P"\n}'
+        : '{\n  "theme": "cyberpaste",\n  "tint": "cyan",\n  "auto_backup_enabled": true,\n  "hotkey": "Alt+Shift+P"\n}',
       preview: '"theme": "cyberpaste", "tint": "cyan"',
       folderId: null,
       app: 'Visual Studio Code',
@@ -870,7 +870,7 @@ async function seedRichProfile(lang) {
     theme: 'cyberpaste',
     tint: 'cyan',
     view_mode: 'full',
-    hotkey: 'Alt+Shift+V',
+    hotkey: 'Alt+Shift+P',
     achievement_notifications_enabled: false,
     full_detail_panel_open: true,
     compact_window_width: COMPACT_WINDOW.width,
@@ -1318,7 +1318,7 @@ async function captureTrayView(lang, outDir, manifest, host) {
   const sharp = (await import('sharp')).default;
   await host.evaluate(`(async () => {
     const settings = await window.__TAURI__.core.invoke('get_settings');
-    settings.hotkey = 'Alt+Shift+V';
+    settings.hotkey = 'Alt+Shift+P';
     try { await window.__TAURI__.core.invoke('save_settings', { settings }); }
     catch { await window.__TAURI__.core.invoke('save_settings', settings); }
     return true;

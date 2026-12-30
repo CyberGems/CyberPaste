@@ -156,7 +156,7 @@ export function useKeyboard(options: KeyboardOptions) {
         return;
       }
 
-      // Helper to check if event matches a hotkey string like "Ctrl+Shift+V"
+      // Helper to check if event matches a hotkey string like "Alt+Shift+P"
       const matchesHotkey = (hotkey: string) => {
         const parts = hotkey.split('+');
         const key = parts.pop()?.toLowerCase();
