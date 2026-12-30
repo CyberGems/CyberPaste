@@ -523,6 +523,12 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     descKey: 'settings.autoBackupNowDesc',
     sectionKey: 'settings.backupRestore',
   },
+  {
+    tab: 'maintenance',
+    labelKey: 'settings.autoBackupListTitle',
+    descKey: 'settings.autoBackupListDesc',
+    sectionKey: 'settings.backupRestore',
+  },
   // Achievements (mounted in search mode like the other tabs)
   {
     tab: 'achievements',

@@ -208,6 +208,14 @@ export interface AppLockKeyResult {
   recovery_key: string;
 }
 
+/** One managed automatic backup file found in the configured backup folder. */
+export interface AutomaticBackupEntry {
+  file_name: string;
+  /** Local timestamp parsed from the file name, `YYYY-MM-DDTHH:MM:SS`. */
+  created_at: string;
+  size_bytes: number;
+}
+
 export type ClipType = 'text' | 'image' | 'rtf' | 'file' | 'url' | 'code';
 
 export const CLIP_TYPE_LABELS: Record<ClipType, string> = {

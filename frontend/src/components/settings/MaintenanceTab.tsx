@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { emit } from '@tauri-apps/api/event';
-import { Eye, FolderOpen, HardDrive, Plus, Trash2 } from 'lucide-react';
+import { Eye, FolderOpen, HardDrive, History, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { isImportCancelled } from '../../utils/errors';
+import { formatBackupDate } from '../../utils/backup';
 import { formatBytes } from '../../utils/formatBytes';
 import { isExportCancelled } from '../../utils/export';
 import { toast } from '../../utils/toast';
@@ -21,10 +22,14 @@ export function MaintenanceTab() {
     dbSizeBytes,
     defaultAutoBackupFolder,
     autoBackupStatus,
+    autoBackups,
+    autoBackupsStatus,
     openDataDir,
     selectAutoBackupFolder,
     openAutomaticBackupFolder,
     handleRunAutomaticBackup,
+    refreshAutoBackups,
+    requestRestoreAutoBackup,
     confirmClearHistory,
     openConfirm,
   } = useSettingsTabs();
@@ -281,6 +286,78 @@ export function MaintenanceTab() {
                 )}
               </div>
             )}
+          </div>
+
+          <div className="p-4">
+            <SettingsRow
+              title={t('settings.autoBackupListTitle')}
+              description={t('settings.autoBackupListDesc')}
+              icon={<History className="h-5 w-5 text-primary/80" />}
+              className="flex-col items-stretch gap-3 p-0 sm:flex-row sm:items-center sm:justify-between"
+              controlClassName="gap-2"
+            >
+              <Tooltip label={t('settings.autoBackupRefresh')} placement="top">
+                <button
+                  type="button"
+                  onClick={refreshAutoBackups}
+                  aria-label={t('settings.autoBackupRefresh')}
+                  disabled={autoBackupsStatus === 'loading'}
+                  className="btn rounded-[4px] border border-border bg-input p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:cursor-wait disabled:opacity-60"
+                >
+                  <RefreshCw
+                    size={14}
+                    className={autoBackupsStatus === 'loading' ? 'animate-spin' : undefined}
+                  />
+                </button>
+              </Tooltip>
+            </SettingsRow>
+
+            <div className="mt-3">
+              {autoBackupsStatus === 'error' ? (
+                <p
+                  role="alert"
+                  className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {t('settings.autoBackupListError')}
+                </p>
+              ) : autoBackupsStatus === 'loading' && autoBackups.length === 0 ? (
+                <p role="status" className="text-xs text-muted-foreground">
+                  {t('settings.autoBackupListLoading')}
+                </p>
+              ) : autoBackups.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{t('settings.autoBackupListEmpty')}</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {autoBackups.map((entry) => (
+                    <li
+                      key={entry.file_name}
+                      className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-input/40 px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-xs font-medium tabular-nums text-foreground">
+                          {formatBackupDate(entry.created_at, i18n.language)}
+                        </span>
+                        <span className="block break-all font-mono text-[11px] text-muted-foreground">
+                          {entry.file_name}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                          {formatBytes(entry.size_bytes, i18n.language) || '0 B'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => requestRestoreAutoBackup(entry)}
+                          className="btn rounded-[4px] border border-warning/25 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning hover:bg-warning/20"
+                        >
+                          {t('settings.autoBackupRestore')}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </SettingsCard>
       </SettingsSection>

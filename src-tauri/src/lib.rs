@@ -1323,6 +1323,8 @@ pub fn run_app() {
             commands::export_backup,
             commands::run_automatic_backup_now,
             commands::open_automatic_backup_folder,
+            commands::list_automatic_backups,
+            commands::restore_automatic_backup,
             commands::import_backup,
             commands::export_backup_to_file,
             commands::import_backup_from_file,
