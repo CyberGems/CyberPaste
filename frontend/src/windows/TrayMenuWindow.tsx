@@ -103,7 +103,7 @@ type TrayAction =
   | 'resume_notifications';
 type TrayFlyoutId = 'help' | 'suite' | 'pauseNotifications';
 
-/** Card width: room for label + Ctrl+Shift+V without clipping */
+/** Card width: room for label + Alt+Shift+P without clipping */
 const MENU_WIDTH = 268;
 /** Help flyout width: room for the longest localized Help label without clipping */
 const FLYOUT_WIDTH = 360;

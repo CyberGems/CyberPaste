@@ -144,7 +144,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 - **Excepciones de privacidad**: ignora apps sensibles (gestores de contraseñas, herramientas bancarias) por nombre de proceso o por ruta completa del ejecutable
 
 ### 🖥️ Integración con escritorio
-- **Atajo global**: alterna la ventana del portapapeles (predeterminado: `Ctrl+Shift+V`)
+- **Atajo global**: alterna la ventana del portapapeles (predeterminado: `Alt+Shift+P`)
 - **Consciente de múltiples pantallas**: General comparte la posición Inteligente, Cursor o Caret entre ambas vistas; Completo usa esa opción para elegir el monitor
 - **Ecosistema de ventanas modulares**: ventanas optimizadas y separadas para el Portapapeles principal, el menú de la bandeja del sistema, Configuración con varias pestañas, el Visor de imágenes y OCR, y las notificaciones emergentes
 - **Marca animada en la bandeja**: las marcas CyberPaste y CyberGems se iluminan juntas al pasar el cursor, con un zoom sutil en ambos iconos
@@ -223,7 +223,7 @@ Para volver a verla, usa **Configuración → General → Configuración rápida
 CyberPaste guarda todo lo que copias y lo conserva en tu PC: sin cuenta y sin nube.
 
 1. Copia cualquier cosa como siempre. CyberPaste la guarda automáticamente.
-2. Pulsa `Ctrl+Shift+V` para abrir tu historial del portapapeles.
+2. Pulsa `Alt+Shift+P` para abrir tu historial del portapapeles.
 3. Búscalo o desplázate y haz clic para volver a pegarlo.
 
 Usa `Shift+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Puedes personalizar el atajo global en Configuración. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
@@ -327,7 +327,7 @@ Abre la hoja de atajos integrada con `Ctrl+/`, desde **Más → Ayuda → Atajos
 
 | Tecla | Acción |
 |---|---|
-| `Ctrl+Shift+V` | Alternar la ventana del portapapeles (personalizable) |
+| `Alt+Shift+P` | Alternar la ventana del portapapeles (personalizable) |
 | `Shift+M` | Alternar el modo de vista Completo / COMPACT (personalizable) |
 
 ### Ventana

@@ -127,7 +127,7 @@ function pendingSettings(extra = {}) {
     startup_with_windows: false,
     auto_check_updates: false,
     hide_on_blur: false,
-    hotkey: 'Ctrl+Shift+V',
+    hotkey: 'Alt+Shift+P',
     view_mode_hotkey: 'Shift+M',
     auto_paste: false,
     compact_window_width: 640,
