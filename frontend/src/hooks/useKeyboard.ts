@@ -281,9 +281,7 @@ export function useKeyboard(options: KeyboardOptions) {
       // A printable chord like Shift+M must not fire while typing in a field.
       if (options.onToggleMode) {
         const toggleModeChord =
-          options.toggleModeHotkey === undefined
-            ? TITLEBAR_HOTKEYS.mode
-            : options.toggleModeHotkey;
+          options.toggleModeHotkey === undefined ? TITLEBAR_HOTKEYS.mode : options.toggleModeHotkey;
         if (toggleModeChord && !isTyping && matchesHotkey(toggleModeChord)) {
           e.preventDefault();
           e.stopPropagation();
