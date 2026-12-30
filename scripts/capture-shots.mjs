@@ -208,6 +208,15 @@ async function waitForDocument(session, expression, what, timeoutMs = 20000) {
   }
 }
 
+async function clearHoverAndFocus(session) {
+  await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: -10, y: -10 }).catch(() => {});
+  await session.evaluate(`(() => {
+    const el = document.activeElement;
+    if (el && typeof el.blur === 'function') el.blur();
+  })()`).catch(() => {});
+  await new Promise((r) => setTimeout(r, 200));
+}
+
 async function captureWindow(session, file, canvasColor) {
   const sharp = (await import('sharp')).default;
   const { data } = await session.send('Page.captureScreenshot', { format: 'png' });
@@ -956,6 +965,7 @@ async function captureFullView(lang, outDir, manifest, view, canvasColor, sessio
     console.log(`Pixel-lock OK for ${view}-${lang}: maxDelta=${Math.max(dx, dy, dw, dh).toFixed(3)}px`);
   }
 
+  await clearHoverAndFocus(session);
   const file = path.join(outDir, `${view}-${lang}.png`);
   const bytes = await captureWindow(session, file, canvasColor);
   manifest.push({ file: `${view}-${lang}.png`, lang, view, bytes });
@@ -984,6 +994,7 @@ async function captureCompactView(lang, outDir, manifest, session) {
     'compact clip rows',
     [8]
   );
+  await clearHoverAndFocus(session);
   const file = path.join(outDir, `compact-${lang}.png`);
   const bytes = await captureWindow(session, file, CANVAS_DARK);
   manifest.push({ file: `compact-${lang}.png`, lang, view: 'compact', bytes });
@@ -1102,6 +1113,7 @@ async function captureCompactSidebarView(lang, outDir, manifest, session) {
     [8, 7]
   );
 
+  await clearHoverAndFocus(session);
   const file = path.join(outDir, `compact-sidebar-${lang}.png`);
   const bytes = await captureWindow(session, file, CANVAS_DARK);
   manifest.push({ file: `compact-sidebar-${lang}.png`, lang, view: 'compact-sidebar', bytes });
@@ -1292,6 +1304,7 @@ async function captureSettingsView(lang, outDir, manifest, host) {
     'settings General tab'
   );
 
+  await clearHoverAndFocus(settingsWin);
   const file = path.join(outDir, `settings-${lang}.png`);
   const bytes = await captureWindow(settingsWin, file, CANVAS_DARK);
   manifest.push({ file: `settings-${lang}.png`, lang, view: 'settings', bytes });
