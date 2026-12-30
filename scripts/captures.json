@@ -117,7 +117,7 @@
         "taskbarTheme": "dark"
       },
       "featured": {
-        "preset": "single",
+        "preset": "compact",
         "split": false,
         "mainSrc": "CyberPaste/docs/screenshots/compact-{lang}.png"
       },
