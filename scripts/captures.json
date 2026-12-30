@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberPaste",
+  "slug": "cyberpaste",
+  "harness": {
+    "stack": "Tauri · React · Rust",
+    "publishMode": "publish-helper",
+    "defaultCommand": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+    "profileIsolation": "Portable debug build over CDP (port 9231) using a throwaway data/ directory beside CyberPaste.exe seeded via real import_backup; never touches %APPDATA%.",
+    "backdrop": {
+      "default": "#0d0f17",
+      "gray": "#141619",
+      "light": "#dfe2ea"
+    },
+    "technicalNotes": [
+      "Transparent Tauri windows must be flattened over the exact native host backdrop color (#0d0f17 Dark, #dfe2ea Light) before saving.",
+      "Full mode resizes to 1520x876 via the debug-only debug_set_window_size command so EN/ES and Dark/Light pairs stay pixel-locked.",
+      "Keep the tray flyout alignment assertion intact in scripts/capture-shots.mjs; check-captures-standard.cjs validates it against origin/main.",
+      "Raw 640x460 docs/screenshots/compact-{lang}.png feeds both the README and the maximized-duo featured mockup via featured.secondarySrc so no desktop wallpaper nests inside the laptop screen."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERPASTE_RICH_FULL_GRID",
+      "date": "2026-12-29",
+      "scope": "main",
+      "rule": "Seed 12+ realistic localized CyberGems clips in Main clipboard (folder_id: null) across Text, Code, Image, URL, and File with 3 colorful custom folders and 3 pinned clips via real import_backup, never the sparse 5-clip onboarding grid.",
+      "reason": "The previous 5-clip onboarding seed left a half-empty dark void across the bottom of the Full mode grid and landing card preview.",
+      "enforcedBy": "scripts/capture-shots.mjs buildSeedBackup + card count assertions"
+    },
+    {
+      "id": "CYBERPASTE_NO_ORION_VIEWER",
+      "date": "2026-12-29",
+      "scope": "clip-detail",
+      "rule": "Replace PROJECT ORION sample diagrams and OCR text in clip-detail with localized CyberGems Studio artwork and matching cached ocr_text.",
+      "reason": "Published clip-detail pairs still showed retired Project Orion branding.",
+      "enforcedBy": "scripts/capture-shots.mjs SVG card generator + OCR text assertion"
+    },
+    {
+      "id": "CYBERPASTE_NO_BAKED_TRAY_POSTER",
+      "date": "2026-12-29",
+      "scope": "tray-menu",
+      "rule": "Do not bake titles, subtitles, gridlines, or radial glow onto tray-menu; emit a trimmed transparent popup and stage with desktop-floating bottom-aligned above the taskbar while keeping the flyout alignment assertion.",
+      "reason": "Baked GDI+/SVG poster chrome wasted canvas area and clashed with the desktop-framed gallery standard.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTrayView + captures.mjs stage"
+    },
+    {
+      "id": "CYBERPASTE_DESKTOP_FRAMED_SECONDARY",
+      "date": "2026-12-29",
+      "scope": "app",
+      "rule": "Stage compact, clip-detail, tray-menu, and settings as 1600x900 desktop scenes over CyberGems wallpapers while keeping raw unframed compact-{lang}.png in docs/screenshots/ for READMEs and the featured laptop mockup.",
+      "reason": "Matches the Stardock-style desktop-framed gallery standard without nesting a wallpaper inside the laptop mockup.",
+      "enforcedBy": "captures.json framing + featured.secondarySrc"
+    },
+    {
+      "id": "CYBERPASTE_COMPACT_PRIMARY_CARD",
+      "date": "2026-12-29",
+      "scope": "compact",
+      "rule": "Use COMPACT mode (compact-{lang}.webp) as the primary/representative app screenshot on _Website (landing card and app hero), placing Full mode Dark and Light in the gallery.",
+      "reason": "COMPACT is CyberPaste's default mode and reads cleanly on the website landing card.",
+      "enforcedBy": "_Website/src/data/apps/cyberpaste.json screenshot/gallery"
+    },
+    {
+      "id": "CYBERPASTE_FULL_15_CLIPS_NO_TOAST_TASKBAR",
+      "date": "2026-12-29",
+      "scope": "main",
+      "rule": "Seed 15 clips in Main clipboard (folder_id: null) to fill all 5x3 grid slots with zero empty gap, disable achievement_notifications_enabled to suppress the First paste toast, and stage main and main-light via desktop-maximized with the Windows 11 taskbar.",
+      "reason": "Avoids empty bottom space from the toast banner and makes maximized Full mode match real Windows desktop usage.",
+      "enforcedBy": "scripts/capture-shots.mjs seed/assertions + captures.json desktop-maximized"
+    },
+    {
+      "id": "CYBERPASTE_VIEWER_NO_OCR_OVERLAP",
+      "date": "2026-12-29",
+      "scope": "clip-detail",
+      "rule": "Zoom out and pan the ImageViewer image left beside the open OCR drawer using the viewer's own zoom/pan controls so the entire diagram is visible with zero overlap behind the drawer.",
+      "reason": "Overlapping the right side of the sample diagram behind the OCR panel cropped key content.",
+      "enforcedBy": "scripts/capture-shots.mjs captureClipDetailView bounds assertion"
+    },
+    {
+      "id": "CYBERPASTE_NO_DEV_BADGE_TRAY",
+      "date": "2026-12-29",
+      "scope": "tray-menu",
+      "rule": "Capture against the production frontend bundle (vite build embedded into cargo build --features portable) so import.meta.env.DEV is false and the Dev badge does not appear in the tray header.",
+      "reason": "Installed builds never render the Dev badge.",
+      "enforcedBy": "scripts/capture-shots.mjs production build + tray Dev badge assertion"
+    },
+    {
+      "id": "CYBERPASTE_COMPACT_VERTICAL_SIDEBAR",
+      "date": "2026-12-29",
+      "scope": "compact-sidebar",
+      "rule": "Showcase COMPACT mode with the expanded left vertical folder sidebar (compact_folder_layout: 'vertical', compact_sidebar_collapsed: false) at 820x520 populated with 7 colorful custom folders using real IconMap icons and non-zero clip counts, staged over landscape-coast with the Windows 11 taskbar.",
+      "reason": "Highlights CyberPaste's vertical sidebar folder navigation alongside the default horizontal pill tabs.",
+      "enforcedBy": "scripts/capture-shots.mjs captureCompactSidebarView assertions"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Main (Full Mode)",
+        "es": "Principal (Full)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-maximized",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "maximized-duo",
+        "split": true,
+        "mainSrc": "CyberPaste/docs/screenshots/main-{lang}.png",
+        "lightSrc": "CyberPaste/docs/screenshots/main-light-{lang}.png",
+        "secondarySrc": "CyberPaste/docs/screenshots/compact-{lang}.png",
+        "secondaryView": "compact"
+      },
+      "seed": "15 localized CyberGems clips in Main clipboard (folder_id: null) filling all 5x3 slots across Text, Code, Image, URL, and File, plus 3 colorful custom folders (2 clips each) and 3 pinned clips imported via import_backup with achievement toasts disabled",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Build production frontend (npm run build) and portable debug binary (cargo build --features portable).",
+        "Seed the 21-clip CyberGems backup (15 in Main clipboard) via import_backup with achievement_notifications_enabled: false.",
+        "Resize to 1520x814, assert >= 12 visible clip cards and zero Achievement toast, save raw main-{lang}.png for README/featured, and stage with desktop-maximized dark taskbar to 1600x900."
+      ],
+      "scene": [
+        "Full mode grid completely filled with 15 varied clips (5x3), 3 colorful custom folders, populated Details column, and Windows 11 dark taskbar."
+      ],
+      "mustSee": [
+        "All 15 grid slots filled cleanly with no empty bottom gap or Achievement toast.",
+        "Windows 11 dark taskbar along the bottom edge.",
+        "All clip content, folder names, and UI labels in the target language."
+      ],
+      "mustNotSee": [
+        "Sparse grid, empty bottom void, or Achievement unlocked banner.",
+        "Project Orion branding, version strings, or private desktop paths."
+      ],
+      "assertions": [
+        "at least 12 visible clip cards",
+        "zero Achievement unlocked toast",
+        "anchored first card rect recorded for Dark/Light pixel lock"
+      ]
+    },
+    "main-light": {
+      "label": {
+        "en": "Main (Full Mode, Light)",
+        "es": "Principal (Full, Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-maximized",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Identical session, selection, scroll position, and 21-clip CyberGems backup as main, switched to Light theme",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-light-{lang}.png",
+      "recipe": [
+        "Switch the active main session to Light theme without changing scroll, selection, or clip order.",
+        "Assert < 0.5px bounding-rect delta on the first clip card against main for the diagonal featured split.",
+        "Flatten over #dfe2ea, save raw main-light-{lang}.png for README/featured, and stage with desktop-maximized light taskbar to 1600x900."
+      ],
+      "scene": [
+        "Identical 15-clip (5x3) grid, colorful folders, and Details column in Light theme with Windows 11 light taskbar."
+      ],
+      "mustSee": [
+        "All 15 slots filled cleanly with Windows 11 light taskbar.",
+        "Pixel-lock delta < 0.5px against main."
+      ],
+      "mustNotSee": [
+        "Misaligned layout relative to main.",
+        "Leftover dark chrome or washed-out contrast."
+      ],
+      "assertions": [
+        "pixel-lock delta < 0.5px against main first card"
+      ]
+    },
+    "compact": {
+      "label": {
+        "en": "COMPACT Mode",
+        "es": "Modo COMPACT"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true
+      },
+      "seed": "Rich 12-clip Main clipboard + 3 colorful folders toggled from Full into 640x460 COMPACT mode",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "compact-{lang}.png",
+      "recipe": [
+        "Switch the active session back to cyberpaste Dark theme and invoke toggle_view_mode.",
+        "Assert at least 8 rows render in [data-el=\"compact-clip-list\"] and save raw 640x460 compact-{lang}.png (also copied to CyberPaste/docs/screenshots/).",
+        "Stage onto wave-cobalt desktop (1600x900) via scripts/captures.mjs stage."
+      ],
+      "scene": [
+        "Floating 640x460 COMPACT list packed with localized clips, thumbnails, pinned badges, and colorful folder pills over wave-cobalt with taskbar."
+      ],
+      "mustSee": [
+        "At least 8 visible rows filling the list cleanly.",
+        "Mode badge displays COMPACT in all languages."
+      ],
+      "mustNotSee": [
+        "Empty lower void from a sparse 5-clip list.",
+        "Translated COMPACT mode label or clipped rows."
+      ],
+      "assertions": [
+        "at least 8 visible compact rows"
+      ]
+    },
+    "compact-sidebar": {
+      "label": {
+        "en": "COMPACT Mode (Vertical Sidebar)",
+        "es": "Modo COMPACT (Barra lateral vertical)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true
+      },
+      "seed": "15 localized CyberGems clips in Main clipboard plus 7 colorful custom folders with distinct icons and non-zero counts in 820x520 COMPACT vertical-sidebar layout",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "compact-sidebar-{lang}.png",
+      "recipe": [
+        "Seed the extended backup with 7 colorful custom folders using valid IconMap icons and non-zero clip counts.",
+        "Set compact_folder_layout to 'vertical' and compact_sidebar_collapsed to false, resize to 820x520, and park the pointer at (2, 2).",
+        "Assert >= 8 clip rows, >= 7 vertically stacked folder buttons with width >= 100px, and COMPACT badge; save raw PNG and stage onto landscape-coast (1600x900) with taskbar."
+      ],
+      "scene": [
+        "Floating 820x520 COMPACT window with the expanded left vertical folder sidebar (Clipboard + 7 colorful folders with live counts) and dense clip list over landscape-coast with taskbar."
+      ],
+      "mustSee": [
+        "Expanded left vertical folder sidebar with distinct colorful icons and non-zero clip counts.",
+        "At least 8 visible clip rows with thumbnails.",
+        "Mode badge displays COMPACT in all languages."
+      ],
+      "mustNotSee": [
+        "Horizontal top folder tabs or a collapsed 16px sidebar rail.",
+        "Stray hover tooltips, clipped icons, or empty lower void.",
+        "Project Orion branding or password-manager entries."
+      ],
+      "assertions": [
+        "at least 8 visible compact rows",
+        "at least 7 vertically stacked folder items with width >= 100px",
+        "COMPACT mode badge visible"
+      ]
+    },
+    "clip-detail": {
+      "label": {
+        "en": "Image Viewer / OCR",
+        "es": "Visor de imágenes / OCR"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true
+      },
+      "seed": "CyberGems Studio clipboard engine diagram PNG (960x540) with matching localized ocr_text metadata",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "clip-detail-{lang}.png",
+      "recipe": [
+        "Invoke open_image_viewer with the seeded CyberGems Studio diagram clip UUID.",
+        "Wait for the image to decode, click the ScanText OCR drawer toggle, and assert the drawer shows CYBERGEMS STUDIO and zero ORION text.",
+        "Save raw viewer PNG and stage onto landscape-aurora desktop (1600x900)."
+      ],
+      "scene": [
+        "Standalone Image Viewer showing the CyberGems Studio architecture card with zoom controls and open OCR side drawer matching the target language."
+      ],
+      "mustSee": [
+        "Localized CyberGems Studio diagram and matching OCR drawer text.",
+        "Crisp toolbar icons and metadata footer."
+      ],
+      "mustNotSee": [
+        "PROJECT ORION, Orion Engine, or mixed EN/ES OCR text.",
+        "Diagram cropped or hidden behind the right OCR drawer.",
+        "Empty image canvas or closed OCR drawer."
+      ],
+      "assertions": [
+        "image naturalWidth > 0",
+        "entire image fits cleanly left of OCR drawer (>= 12px margin)",
+        "OCR drawer contains CYBERGEMS STUDIO and excludes ORION"
+      ]
+    },
+    "tray-menu": {
+      "label": {
+        "en": "System Tray Menu",
+        "es": "Menú del tray"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Real transparent tray menu anchored left of center with Pause Notifications flyout aligned to its trigger row on the right",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "tray-menu-{lang}.png",
+      "recipe": [
+        "Invoke debug_show_tray_menu on the left half so the submenu opens on the right.",
+        "Open the Pause Notifications flyout and assert alignment within 2px of its trigger row.",
+        "Capture with omitBackground: true, trim transparent margin only (zero baked text/grid/glow), and stage via desktop-floating bottom-aligned above the taskbar."
+      ],
+      "scene": [
+        "Main tray popup on the left and Pause Notifications submenu on the right floating above the taskbar over landscape-dusk with tray icon visible."
+      ],
+      "mustSee": [
+        "Flyout opens to the right and aligns top-edge with its trigger row.",
+        "Localized labels matching the target language."
+      ],
+      "mustNotSee": [
+        "Dev badge in the tray header.",
+        "Baked title, subtitle, gridlines, or radial glow poster background.",
+        "Flyout opening on the left or detached from its trigger row."
+      ],
+      "assertions": [
+        "tray flyout alignment within 2px of trigger row",
+        "no Dev badge visible in tray menu"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings",
+        "es": "Configuración"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true
+      },
+      "seed": "Settings window opened directly on the General tab showing language selector, 4 theme preview cards, and 10 accent tint swatches",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Invoke open_settings with tab 'general' in the target language.",
+        "Wait for theme cards and accent swatches to render cleanly and capture flattened over #0d0f17.",
+        "Stage onto wave-ribbon desktop (1600x900) with taskbar."
+      ],
+      "scene": [
+        "Settings window on General tab with search field, sidebar navigation, theme preview cards, and 10 accent tint swatches over wave-ribbon."
+      ],
+      "mustSee": [
+        "Localized tab names, language selector, theme cards, and accent tints.",
+        "Natural compact window proportions with no stretched whitespace."
+      ],
+      "mustNotSee": [
+        "Clipped theme cards or missing accent swatches.",
+        "Mixed EN/ES labels."
+      ]
+    }
+  }
+}
