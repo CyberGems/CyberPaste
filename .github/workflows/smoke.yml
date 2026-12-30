@@ -72,3 +72,5 @@ jobs:
         run: npm run test:e2e:desktop
       - name: Run the onboarding end-to-end test
         run: npm run test:onboarding
+      - name: Run the keyboard end-to-end test
+        run: npm run test:keyboard
