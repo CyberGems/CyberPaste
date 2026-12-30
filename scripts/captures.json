@@ -16,7 +16,7 @@
       "Transparent Tauri windows must be flattened over the exact native host backdrop color (#0d0f17 Dark, #dfe2ea Light) before saving.",
       "Full mode resizes to 1520x876 via the debug-only debug_set_window_size command so EN/ES and Dark/Light pairs stay pixel-locked.",
       "Keep the tray flyout alignment assertion intact in scripts/capture-shots.mjs; check-captures-standard.cjs validates it against origin/main.",
-      "Raw 640x460 docs/screenshots/compact-{lang}.png feeds both the README and the maximized-duo featured mockup via featured.secondarySrc so no desktop wallpaper nests inside the laptop screen."
+      "Raw 640x460 docs/screenshots/compact-{lang}.png feeds both the README and the single-preset featured mockup via featured.mainSrc so no desktop wallpaper nests inside the laptop screen."
     ]
   },
   "learned": [
@@ -56,9 +56,9 @@
       "id": "CYBERPASTE_COMPACT_PRIMARY_CARD",
       "date": "2026-12-29",
       "scope": "compact",
-      "rule": "Use COMPACT mode (compact-{lang}.webp) as the primary/representative app screenshot on _Website (landing card and app hero), placing Full mode Dark and Light in the gallery.",
-      "reason": "COMPACT is CyberPaste's default mode and reads cleanly on the website landing card.",
-      "enforcedBy": "_Website/src/data/apps/cyberpaste.json screenshot/gallery"
+      "rule": "Use COMPACT mode (compact-{lang}.webp) as the primary/representative app screenshot on _Website (landing card and app hero) and inside the README featured laptop mockup (single preset, split: false), placing Full mode Dark and Light in the gallery.",
+      "reason": "COMPACT is CyberPaste's default mode and reads cleanly on the website landing card and README header.",
+      "enforcedBy": "_Website/src/data/apps/cyberpaste.json + _Website/scripts/featured/featured.config.json"
     },
     {
       "id": "CYBERPASTE_FULL_15_CLIPS_NO_TOAST_TASKBAR",
@@ -117,12 +117,9 @@
         "taskbarTheme": "dark"
       },
       "featured": {
-        "preset": "maximized-duo",
-        "split": true,
-        "mainSrc": "CyberPaste/docs/screenshots/main-{lang}.png",
-        "lightSrc": "CyberPaste/docs/screenshots/main-light-{lang}.png",
-        "secondarySrc": "CyberPaste/docs/screenshots/compact-{lang}.png",
-        "secondaryView": "compact"
+        "preset": "single",
+        "split": false,
+        "mainSrc": "CyberPaste/docs/screenshots/compact-{lang}.png"
       },
       "seed": "15 localized CyberGems clips in Main clipboard (folder_id: null) filling all 5x3 slots across Text, Code, Image, URL, and File, plus 3 colorful custom folders (2 clips each) and 3 pinned clips imported via import_backup with achievement toasts disabled",
       "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
