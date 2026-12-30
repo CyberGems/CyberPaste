@@ -5,8 +5,9 @@
 // captured from the real Windows clipboard into SQLite, then every action
 // after seeding is a trusted key event — list arrow/Home/End navigation,
 // Ctrl+A select-all, Ctrl+C copy of the selection proven on the Windows
-// clipboard, Ctrl+F search filter/clear, the Shift+F10 context menu, and
-// the Settings panel Tab trap with Escape opener restore. Mouse input is
+// clipboard, Ctrl+F search filter/clear, the Shift+M view toggle with its
+// typing guard, the Shift+F10 context menu, and the Settings panel Tab trap
+// with Escape opener restore. Mouse input is
 // used only to position focus and to re-select one card after select-all
 // (setup); every asserted action is a key.
 //
@@ -122,7 +123,8 @@ function seedSettings(profile) {
     auto_check_updates: false,
     hide_on_blur: false,
     hotkey: 'disabled',
-    view_mode_hotkey: 'disabled',
+    view_mode_hotkey: 'Shift+M',
+    single_click_paste: false,
     auto_paste: false,
   };
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify(settings, null, 2));
@@ -204,6 +206,7 @@ const KEY = {
   CtrlComma: { key: ',', code: 'Comma', text: ',', windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188, modifiers: 2 },
   Space: { key: ' ', code: 'Space', text: ' ', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 },
   ShiftF10: { key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, nativeVirtualKeyCode: 121, modifiers: 8 },
+  ShiftM: { key: 'M', code: 'KeyM', text: 'M', windowsVirtualKeyCode: 77, nativeVirtualKeyCode: 77, modifiers: 8 },
   Backspace: { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, nativeVirtualKeyCode: 8 },
 };
 
@@ -217,6 +220,15 @@ async function typeText(session, text) {
     const vk = ch.charCodeAt(0);
     await press(session, { key: ch, code: `Key${ch.toUpperCase()}`, text: ch, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
   }
+}
+
+/** View mode shown by the rendered shell, or null while the view swaps. */
+function currentView(session) {
+  return session.evaluate(`(() => {
+    if (document.querySelector('[data-el="compact-clip-list"]')) return 'compact';
+    if (document.querySelector('[data-el="full-titlebar"]')) return 'full';
+    return null;
+  })()`).catch(() => null);
 }
 
 /** DOM-order index of the selected card inner, or -1. */
@@ -432,6 +444,37 @@ async function main() {
     );
     console.log('[keyboard-e2e] Ctrl+F search filtered and cleared back to all cards');
 
+    // Default view-mode hotkey is Shift+M. Typing a capital M in the search
+    // field must insert the letter instead of switching views; with no field
+    // focused, the chord toggles Full and Compact.
+    await press(session, KEY.CtrlF);
+    await waitFor(
+      () => session.evaluate(`document.activeElement?.tagName === 'INPUT'`),
+      'Ctrl+F to focus the search field for the view-toggle check',
+    );
+    await press(session, KEY.ShiftM);
+    await waitFor(
+      () => session.evaluate(`document.activeElement?.value === 'M'`),
+      'Shift+M inside the search field to type a capital M',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    assert((await currentView(session)) === 'full', 'typing M in the search field must not switch views');
+    await press(session, KEY.CtrlA);
+    await press(session, KEY.Backspace);
+    await waitFor(
+      async () => (await session.evaluate(`document.querySelectorAll('[data-el="clip-card"]').length`)) >= 3,
+      'clearing the search after the M key check',
+    );
+    await session.evaluate(`document.activeElement?.blur?.()`);
+    await press(session, KEY.ShiftM);
+    await waitFor(async () => (await currentView(session)) === 'compact', 'Shift+M to switch to Compact');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await session.evaluate(`document.activeElement?.blur?.()`);
+    await press(session, KEY.ShiftM);
+    await waitFor(async () => (await currentView(session)) === 'full', 'Shift+M to switch to Full');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    console.log('[keyboard-e2e] Shift+M toggled Full and Compact and typed M inside the search field');
+
     // Context menu by keyboard: Shift+F10 on the Beta card (found by text,
     // since copying it re-captured it at the top), arrows move the
     // highlighted item, Escape closes and focus lands back on the card.
@@ -546,9 +589,11 @@ async function main() {
     } finally {
       settingsSession.close();
     }
+    // The shared desktop can keep OS activation elsewhere after Settings
+    // closes, so assert the main window stays visible and interactive.
     await waitFor(
-      () => session.evaluate(`document.hasFocus() === true`).catch(() => false),
-      'main window to regain focus after Settings closes',
+      () => session.evaluate(`document.visibilityState === 'visible' && !!document.querySelector('[data-el="app-window"]')`).catch(() => false),
+      'main window to stay visible after Settings closes',
     );
 
     await exitThroughRequest(session);
@@ -565,7 +610,7 @@ async function main() {
       );
     }
     console.log(
-      'KEYBOARD PASS: clipboard seeding, list navigation, Ctrl+A, Ctrl+C copy proof, Ctrl+F search, Shift+F10 menu, Settings window flow',
+      'KEYBOARD PASS: clipboard seeding, list navigation, Ctrl+A, Ctrl+C copy proof, Ctrl+F search, Shift+M view toggle, Shift+F10 menu, Settings window flow',
     );
   } catch (error) {
     if (session) await screenshotOnFailure(session);
