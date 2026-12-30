@@ -4184,6 +4184,33 @@ pub fn open_automatic_backup_folder(app: AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+pub fn list_automatic_backups(
+    app: AppHandle,
+) -> Result<Vec<crate::backup::AutomaticBackupEntry>, String> {
+    let manager = app.state::<Arc<SettingsManager>>();
+    let settings = manager.get();
+    let directory = crate::backup::resolve_backup_dir(&settings);
+    crate::backup::list_automatic_backups(&directory)
+}
+
+#[tauri::command]
+pub async fn restore_automatic_backup(
+    file_name: String,
+    db: tauri::State<'_, Arc<Database>>,
+    app: AppHandle,
+) -> Result<(), String> {
+    crate::app_lock::require_unlocked()?;
+    let manager = app.state::<Arc<SettingsManager>>();
+    let settings = manager.get();
+    let directory = crate::backup::resolve_backup_dir(&settings);
+    let path = crate::backup::resolve_automatic_backup_path(&directory, &file_name)?;
+    let json = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
+    let data: crate::models::BackupData =
+        serde_json::from_str(&json).map_err(|error| error.to_string())?;
+    import_backup(data, db, app).await
+}
+
+#[tauri::command]
 pub async fn import_backup(
     data: crate::models::BackupData,
     db: tauri::State<'_, Arc<Database>>,

@@ -1,4 +1,10 @@
-import { Settings, FolderItem, AppLockStatus, AppLockKeyResult } from '../types';
+import {
+  Settings,
+  FolderItem,
+  AppLockStatus,
+  AppLockKeyResult,
+  AutomaticBackupEntry,
+} from '../types';
 import { AppLockRecoveryKeyDialog } from './AppLockRecoveryKeyDialog';
 import { BrandIcon, BrandWordmark } from './BrandIcon';
 import {
@@ -45,6 +51,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { getVersion } from '@tauri-apps/api/app';
 import { toast } from '../utils/toast';
 import { isBackupInProgress } from '../utils/errors';
+import { formatBackupDate } from '../utils/backup';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useShortcutRecorder } from 'use-shortcut-recorder';
 import { clsx } from 'clsx';
@@ -311,6 +318,27 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
     message: string;
     fileName?: string;
   }>({ state: 'idle', message: '' });
+  const [autoBackups, setAutoBackups] = useState<AutomaticBackupEntry[]>([]);
+  const [autoBackupsStatus, setAutoBackupsStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  );
+
+  const refreshAutoBackups = useCallback(async () => {
+    setAutoBackupsStatus('loading');
+    try {
+      const entries = await invoke<AutomaticBackupEntry[]>('list_automatic_backups');
+      setAutoBackups(entries);
+      setAutoBackupsStatus('ready');
+    } catch (error) {
+      console.error('Failed to list automatic backups:', error);
+      setAutoBackupsStatus('error');
+    }
+  }, []);
+
+  // Reload the list when the window opens and whenever the chosen folder changes.
+  useEffect(() => {
+    void refreshAutoBackups();
+  }, [refreshAutoBackups, settings.auto_backup_folder]);
 
   useEffect(() => {
     getVersion().then(setAppVersion);
@@ -920,6 +948,7 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
         message: t('settings.autoBackupSaved'),
         fileName,
       });
+      void refreshAutoBackups();
     } catch (error) {
       console.error('Automatic backup failed:', error);
       const isAlreadyRunning = isBackupInProgress(error);
@@ -976,6 +1005,28 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
   const openConfirm = useCallback((request: ConfirmRequest) => {
     setConfirmDialog({ isOpen: true, ...request });
   }, []);
+
+  const requestRestoreAutoBackup = useCallback(
+    (entry: AutomaticBackupEntry) => {
+      openConfirm({
+        title: t('settings.autoBackupRestoreTitle'),
+        message: t('settings.autoBackupRestoreMessage', {
+          date: formatBackupDate(entry.created_at, i18n.language),
+        }),
+        action: async () => {
+          const id = toast.loading(t('settings.autoBackupRestoring'));
+          try {
+            await invoke('restore_automatic_backup', { fileName: entry.file_name });
+            toast.success(t('settings.restoreComplete'), { id });
+            setTimeout(() => window.location.reload(), 1500);
+          } catch (error) {
+            toast.error(t('settings.importFailed', { error }), { id });
+          }
+        },
+      });
+    },
+    [i18n.language, openConfirm, t]
+  );
   const loadFolders = async () => {
     try {
       const data = await invoke<FolderItem[]>('get_folders');
@@ -1293,10 +1344,14 @@ export function SettingsPanel({ settings: initialSettings, onClose }: SettingsPa
         dataDirectory,
         defaultAutoBackupFolder,
         autoBackupStatus,
+        autoBackups,
+        autoBackupsStatus,
         openDataDir,
         selectAutoBackupFolder,
         openAutomaticBackupFolder,
         handleRunAutomaticBackup,
+        refreshAutoBackups,
+        requestRestoreAutoBackup,
         confirmClearHistory,
         handleResetAchievementProgress,
       }}

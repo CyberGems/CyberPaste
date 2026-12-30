@@ -1,6 +1,7 @@
 use crate::clipboard;
 use crate::models::{AppSettings, BackupData, Clip, ClipImage, Folder};
 use chrono::{DateTime, Local, NaiveDate, NaiveDateTime};
+use serde::Serialize;
 use sqlx::SqlitePool;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -68,6 +69,15 @@ fn backup_timestamp_from_name(name: &str) -> Option<NaiveDateTime> {
     }
 }
 
+/// One managed automatic backup file in the configured backup folder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AutomaticBackupEntry {
+    pub file_name: String,
+    /// Local timestamp parsed from the managed file name, `YYYY-MM-DDTHH:MM:SS`.
+    pub created_at: String,
+    pub size_bytes: u64,
+}
+
 pub fn is_automatic_backup_file(path: &Path) -> bool {
     path.is_file()
         && path
@@ -75,6 +85,91 @@ pub fn is_automatic_backup_file(path: &Path) -> bool {
             .and_then(|name| name.to_str())
             .and_then(backup_timestamp_from_name)
             .is_some()
+}
+
+/// Collision suffix from a managed name: `0` for the bare name, `n` for ` (n)`.
+fn backup_suffix_order(name: &str) -> u32 {
+    let Some(stem) = name.strip_suffix(".json") else {
+        return 0;
+    };
+    let Some(timestamp) = stem.strip_prefix(BACKUP_PREFIX) else {
+        return 0;
+    };
+    if timestamp.len() < 19 {
+        return 0;
+    }
+    let suffix = &timestamp[19..];
+    if suffix.len() >= 4 && suffix.starts_with(" (") && suffix.ends_with(')') {
+        suffix[2..suffix.len() - 1].parse().unwrap_or(0)
+    } else {
+        0
+    }
+}
+
+/// Managed automatic backups in `directory`, newest first. A missing folder is
+/// an empty list so the settings window can show it before the first backup.
+pub fn list_automatic_backups(directory: &Path) -> Result<Vec<AutomaticBackupEntry>, String> {
+    if !directory.exists() {
+        return Ok(Vec::new());
+    }
+
+    let mut entries = Vec::new();
+    for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
+        let entry = entry.map_err(|error| error.to_string())?;
+        let path = entry.path();
+        let Some(file_name) = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .map(str::to_string)
+        else {
+            continue;
+        };
+        let Some(timestamp) = backup_timestamp_from_name(&file_name) else {
+            continue;
+        };
+        if !is_automatic_backup_file(&path) {
+            continue;
+        }
+        let metadata = entry.metadata().map_err(|error| error.to_string())?;
+        entries.push((
+            timestamp,
+            backup_suffix_order(&file_name),
+            AutomaticBackupEntry {
+                file_name,
+                created_at: timestamp.format("%Y-%m-%dT%H:%M:%S").to_string(),
+                size_bytes: metadata.len(),
+            },
+        ));
+    }
+
+    // Suffixed files (" (1).json") are later than the bare name at the same second.
+    entries.sort_by(|left, right| {
+        right
+            .0
+            .cmp(&left.0)
+            .then_with(|| right.1.cmp(&left.1))
+            .then_with(|| left.2.file_name.cmp(&right.2.file_name))
+    });
+    Ok(entries.into_iter().map(|(_, _, entry)| entry).collect())
+}
+
+/// Resolve a renderer-supplied file name to a managed backup inside `directory`.
+/// Only plain managed file names are accepted, so a compromised renderer cannot
+/// read or restore an arbitrary JSON file from disk.
+pub fn resolve_automatic_backup_path(directory: &Path, file_name: &str) -> Result<PathBuf, String> {
+    if file_name.is_empty()
+        || file_name.contains('/')
+        || file_name.contains('\\')
+        || backup_timestamp_from_name(file_name).is_none()
+    {
+        return Err("Invalid automatic backup file name".to_string());
+    }
+
+    let path = directory.join(file_name);
+    if !is_automatic_backup_file(&path) {
+        return Err("Automatic backup file not found".to_string());
+    }
+    Ok(path)
 }
 
 fn next_backup_path(directory: &Path, now: DateTime<Local>) -> PathBuf {
@@ -396,6 +491,78 @@ mod tests {
             .join("CyberPaste Backup 2026-09-18_07-20-00.json")
             .exists());
         assert!(directory.join("notes.json").exists());
+
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn backup_list_is_newest_first_and_ignores_unrelated_files() {
+        let directory = test_directory();
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(
+            directory.join("CyberPaste Backup 2026-09-17_07-20-00.json"),
+            b"old",
+        )
+        .unwrap();
+        fs::write(
+            directory.join("CyberPaste Backup 2026-09-18_07-20-00.json"),
+            b"newer",
+        )
+        .unwrap();
+        fs::write(
+            directory.join("CyberPaste Backup 2026-09-18_07-20-00 (1).json"),
+            b"later",
+        )
+        .unwrap();
+        fs::write(directory.join("notes.json"), b"ignore").unwrap();
+
+        let entries = list_automatic_backups(&directory).unwrap();
+        let names: Vec<&str> = entries.iter().map(|entry| entry.file_name.as_str()).collect();
+        assert_eq!(
+            names,
+            vec![
+                "CyberPaste Backup 2026-09-18_07-20-00 (1).json",
+                "CyberPaste Backup 2026-09-18_07-20-00.json",
+                "CyberPaste Backup 2026-09-17_07-20-00.json",
+            ]
+        );
+        assert_eq!(entries[0].created_at, "2026-09-18T07:20:00");
+        assert_eq!(entries[0].size_bytes, 5);
+        assert_eq!(entries[2].size_bytes, 3);
+        assert!(list_automatic_backups(&test_directory().join("missing"))
+            .unwrap()
+            .is_empty());
+
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn restore_path_only_accepts_managed_names_inside_the_folder() {
+        let directory = test_directory();
+        fs::create_dir_all(&directory).unwrap();
+        let valid = directory.join("CyberPaste Backup 2026-09-19_07-20-00.json");
+        fs::write(&valid, b"{}").unwrap();
+        fs::write(directory.join("notes.json"), b"{}").unwrap();
+
+        assert_eq!(
+            resolve_automatic_backup_path(&directory, "CyberPaste Backup 2026-09-19_07-20-00.json")
+                .unwrap(),
+            valid
+        );
+        for rejected in [
+            "",
+            "notes.json",
+            "../CyberPaste Backup 2026-09-19_07-20-00.json",
+            "sub/CyberPaste Backup 2026-09-19_07-20-00.json",
+            "CyberPaste Backup 2026-09-19_07-20-00.json/..",
+            "CyberPaste Backup 2026-09-19_07-20-00-123.json",
+            "CyberPaste Backup 2026-09-20_07-20-00.json",
+        ] {
+            assert!(
+                resolve_automatic_backup_path(&directory, rejected).is_err(),
+                "{rejected} should be rejected"
+            );
+        }
 
         fs::remove_dir_all(directory).unwrap();
     }

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { AppLockStatus, FolderItem, Settings } from '../../types';
+import type { AppLockStatus, AutomaticBackupEntry, FolderItem, Settings } from '../../types';
 
 export type AutoBackupStatus = 'idle' | 'working' | 'success' | 'error';
 
@@ -103,10 +103,14 @@ export interface SettingsTabsContextValue {
   dataDirectory: string | null;
   defaultAutoBackupFolder: string;
   autoBackupStatus: { state: AutoBackupStatus; message: string; fileName?: string };
+  autoBackups: AutomaticBackupEntry[];
+  autoBackupsStatus: 'loading' | 'ready' | 'error';
   openDataDir: () => Promise<void>;
   selectAutoBackupFolder: () => Promise<void>;
   openAutomaticBackupFolder: () => Promise<void>;
   handleRunAutomaticBackup: () => Promise<void>;
+  refreshAutoBackups: () => Promise<void>;
+  requestRestoreAutoBackup: (entry: AutomaticBackupEntry) => void;
   confirmClearHistory: () => void;
   // Achievements
   handleResetAchievementProgress: () => void;
