@@ -586,8 +586,8 @@ async function buildSeedBackup(lang, currentSettings, { extraSidebarFolders = fa
       key: `cp-${lang}-12`,
       type: 'text',
       text: isEs
-        ? 'Atajos rápidos diarios:\n• Alt+Shift+V: abrir historial\n• Ctrl+M: cambiar entre Full y COMPACT\n• Ctrl+F: buscar al instante\n• Alt+E: selector de emojis'
-        : 'Daily quick shortcuts:\n• Alt+Shift+V: open clipboard history\n• Ctrl+M: switch Full and COMPACT\n• Ctrl+F: instant search\n• Alt+E: emoji picker',
+        ? 'Atajos rápidos diarios:\n• Alt+Shift+V: abrir historial\n• Shift+M: cambiar entre Full y COMPACT\n• Ctrl+F: buscar al instante\n• Alt+E: selector de emojis'
+        : 'Daily quick shortcuts:\n• Alt+Shift+V: open clipboard history\n• Shift+M: switch Full and COMPACT\n• Ctrl+F: instant search\n• Alt+E: emoji picker',
       preview: isEs ? 'Atajos rápidos diarios' : 'Daily quick shortcuts',
       folderId: null,
       app: 'CyberNotes',
