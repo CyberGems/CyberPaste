@@ -13,7 +13,7 @@ export const TITLEBAR_HOTKEYS = {
   // Windows owns Win+↓ / Win+↑; the constants only feed the tooltips.
   maximize: 'Win+↑',
   restore: 'Win+↓',
-  mode: 'Ctrl+M',
+  mode: 'Shift+M',
   compactLayout: 'Ctrl+L',
   searchHistory: 'Ctrl+H',
   emoji: 'Alt+E',
@@ -71,7 +71,7 @@ interface KeyboardOptions {
   /** Whether there are navigable items in the current view. */
   hasItems?: boolean;
   onToggleMode?: () => void;
-  toggleModeHotkey?: string; // e.g. "Ctrl+M"
+  toggleModeHotkey?: string; // e.g. "Shift+M"
   onStartTypingSearch?: (char: string) => void;
   onUndo?: () => void;
   onTogglePeek?: () => void;
@@ -277,20 +277,17 @@ export function useKeyboard(options: KeyboardOptions) {
         return;
       }
 
-      // Dynamic Toggle Mode Hotkey
-      if (options.onToggleMode && options.toggleModeHotkey) {
-        if (matchesHotkey(options.toggleModeHotkey)) {
+      // Dynamic Toggle Mode Hotkey (default Shift+M; empty string disables it).
+      // A printable chord like Shift+M must not fire while typing in a field.
+      if (options.onToggleMode) {
+        const toggleModeChord =
+          options.toggleModeHotkey === undefined ? TITLEBAR_HOTKEYS.mode : options.toggleModeHotkey;
+        if (toggleModeChord && !isTyping && matchesHotkey(toggleModeChord)) {
           e.preventDefault();
           e.stopPropagation();
           options.onToggleMode();
           return;
         }
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'm' && options.onToggleMode) {
-        // Fallback to Ctrl+M
-        e.preventDefault();
-        e.stopPropagation();
-        options.onToggleMode();
-        return;
       }
 
       if (options.onTogglePeek && options.peekHotkey && matchesHotkey(options.peekHotkey)) {

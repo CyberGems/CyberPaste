@@ -87,7 +87,7 @@ Copia algo, copia tres cosas más y la primera ya no está. CyberPaste guarda un
 <p align="center">
   <img src="./docs/screenshots/compact-es.png" alt="Modo COMPACT de CyberPaste con lista de alta densidad y pestañas de carpetas" width="620" />
 </p>
-<p align="center"><em>Modo COMPACT (<code>Ctrl+M</code>) con lista de alta densidad, miniaturas en línea y navegación entre carpetas.</em></p>
+<p align="center"><em>Modo COMPACT (<code>Shift+M</code>) con lista de alta densidad, miniaturas en línea y navegación entre carpetas.</em></p>
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberpaste#capturas).
 
@@ -120,7 +120,7 @@ La mayoría de los gestores de portapapeles envían tus datos a la nube o son de
 ### 🗂️ Organización
 - **Carpetas**: organiza los clips en carpetas personalizadas con arrastrar y soltar, flechas de navegación horizontal y confirmación de eliminación segura
 - **Favoritos y anclaje**: fija los clips de uso frecuente para que permanezcan arriba
-- **Gestión por lotes**: `Ctrl+Clic` / `Mayús+Clic` para selección múltiple, selección por arrastre (marquesina) y `Ctrl+A` para seleccionar todos los clips visibles; el resaltado sigue solo al conjunto elegido
+- **Gestión por lotes**: `Ctrl+Click` / `Shift+Click` para selección múltiple, selección por arrastre (marquesina) y `Ctrl+A` para seleccionar todos los clips visibles; el resaltado sigue solo al conjunto elegido
 - **Dos modos de vista**: Modo Pantalla Completa (cuadrícula multicolumna que llena el área de trabajo respetando la barra de tareas, formato panorámico, selección múltiple) o Modo COMPACT (lista de alta densidad con vista previa y navegación horizontal de carpetas)
 - **Panel de detalles reactivo**: pulsa `I` para abrir una columna integrada en Pantalla Completa con vista previa, ranura, metadatos, navegación anterior/siguiente, zoom de texto persistente, zoom centrado y paneo de imágenes, además del recuento de clips en selecciones múltiples
 - **Modo Emojis y pegado instantáneo**: panel de emojis dedicado con el conjunto Unicode completo, búsqueda en los seis idiomas de la interfaz, pestañas de categoría, historial de búsqueda independiente y multi-inyección al estar anclado
@@ -226,7 +226,7 @@ CyberPaste guarda todo lo que copias y lo conserva en tu PC: sin cuenta y sin nu
 2. Pulsa `Ctrl+Shift+V` para abrir tu historial del portapapeles.
 3. Búscalo o desplázate y haz clic para volver a pegarlo.
 
-Usa `Ctrl+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Puedes personalizar el atajo global en Configuración. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
+Usa `Shift+M` para alternar entre la vista completa y la compacta, y organiza los clips en carpetas y favoritos. Puedes personalizar el atajo global en Configuración. En Pantalla Completa, pulsa `I` para abrir la columna de detalles integrada; permanece abierta al borrar y recuerda su visibilidad y el zoom del texto.
 
 Los perfiles nuevos empiezan con Detalles abierto. Por defecto, reabrir CyberPaste limpia la búsqueda anterior y vuelve a la vista y carpeta configuradas; cambia **Restablecer vista al pegar** en Configuración para conservar el contexto de navegación.
 
@@ -328,7 +328,7 @@ Abre la hoja de atajos integrada con `Ctrl+/`, desde **Más → Ayuda → Atajos
 | Tecla | Acción |
 |---|---|
 | `Ctrl+Shift+V` | Alternar la ventana del portapapeles (personalizable) |
-| `Ctrl+M` | Alternar el modo de vista Completo / COMPACT (personalizable) |
+| `Shift+M` | Alternar el modo de vista Completo / COMPACT (personalizable) |
 
 ### Ventana
 

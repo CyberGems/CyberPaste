@@ -87,7 +87,7 @@ Copy something, copy three more things, and the first one is already gone. Cyber
 <p align="center">
   <img src="./docs/screenshots/compact-en.png" alt="CyberPaste COMPACT mode showing high-density clipboard list and folder pills" width="620" />
 </p>
-<p align="center"><em>COMPACT mode (<code>Ctrl+M</code>) with a focused high-density list, inline thumbnails and folder navigation.</em></p>
+<p align="center"><em>COMPACT mode (<code>Shift+M</code>) with a focused high-density list, inline thumbnails and folder navigation.</em></p>
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberpaste#screenshots).
 
@@ -226,7 +226,7 @@ CyberPaste records everything you copy and keeps it on your PC: no account, no c
 2. Press `Ctrl+Shift+V` to open your clipboard history.
 3. Search or scroll to the clip you need, then click to paste it back.
 
-Use `Ctrl+M` to switch between Full and COMPACT view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
+Use `Shift+M` to switch between Full and COMPACT view, and organise clips into folders and favourites. You can customize the global shortcut in Settings. In Full mode, press `I` to open the integrated details column; it stays open after deletion and remembers its visibility and text zoom.
 
 New profiles start with Details open. By default, reopening CyberPaste clears the previous search and returns to the configured view and folder; change **Reset view on paste** in Settings to keep your browsing context.
 
@@ -328,7 +328,7 @@ Open the in-app shortcuts sheet with `Ctrl+/`, from **More → Help → Keyboard
 | Key | Action |
 |---|---|
 | `Ctrl+Shift+V` | Toggle clipboard window (customizable) |
-| `Ctrl+M` | Toggle Full / COMPACT view mode (customizable) |
+| `Shift+M` | Toggle Full / COMPACT view mode (customizable) |
 
 ### Window
 

@@ -60,6 +60,15 @@ impl SettingsManager {
             settings.auto_delete_migrated = true;
             needs_save = true;
         }
+        // Auto-migrate the old default view-mode hotkey (Ctrl+M) to Shift+M.
+        // Profiles that already chose another chord keep it.
+        if !settings.view_mode_hotkey_migrated {
+            if settings.view_mode_hotkey == "Ctrl+M" {
+                settings.view_mode_hotkey = "Shift+M".to_string();
+            }
+            settings.view_mode_hotkey_migrated = true;
+            needs_save = true;
+        }
         // Auto-migrate Kimi legacy base URL from .cn to .ai if currently set
         if settings.ai_provider == "kimi" && settings.ai_base_url == "https://api.moonshot.cn/v1" {
             settings.ai_base_url = "https://api.moonshot.ai/v1".to_string();
