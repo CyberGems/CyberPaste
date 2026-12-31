@@ -38,7 +38,7 @@ export function TrayPinAnimation({ iconSrc = '/logo.png' }: TrayPinAnimationProp
   return (
     <div
       aria-hidden="true"
-      className={`tray-pin-anim-stage select-none${iconReady ? ' is-ready' : ''}`}
+      className={`tray-pin-anim-stage select-none${iconReady ? 'is-ready' : ''}`}
     >
       {/* Taskbar overflow flyout */}
       <div className="tray-pin-anim-flyout">
