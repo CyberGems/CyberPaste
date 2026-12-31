@@ -12,8 +12,7 @@ import type { Settings } from '../types';
 type TaskbarEdge = 'bottom' | 'top' | 'left' | 'right';
 
 const CARD_WIDTH = 340;
-/** Transparent bleed around the card for the CSS box-shadow. Must match SHADOW_PAD in tray_pin_tip.rs. */
-const SHADOW_PAD = 36;
+const SHADOW_PAD = 20;
 const TAIL = 10;
 const DEFAULT_PRIMARY_FILL = '#0e7490';
 
@@ -169,7 +168,7 @@ export function TrayPinTipWindow() {
           style={{
             width: CARD_WIDTH,
             boxShadow:
-              '0 8px 32px rgba(0,0,0,0.38), 0 0 14px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.06)',
+              '0 6px 20px rgba(0,0,0,0.28), 0 1px 4px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.06)',
           }}
         >
           <div className="flex items-start gap-2.5">
