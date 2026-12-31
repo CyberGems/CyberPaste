@@ -276,6 +276,63 @@ pub fn get_tray_pin_tip_edge() -> String {
         .unwrap_or_else(|_| "bottom".into())
 }
 
+/// The window keeps 44 px of transparent bleed for the card shadow. Windows
+/// hit-tests the whole window, so the bleed would block the tray icons below
+/// the card. Watch the cursor while the tip is visible: inside the card the
+/// tip takes the mouse, outside clicks pass through to the windows below.
+#[cfg(target_os = "windows")]
+fn start_tray_pin_tip_hover_watch(app: &AppHandle, win: &tauri::WebviewWindow) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use windows::Win32::Foundation::{HWND, POINT, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetCursorPos, GetWindowRect, IsWindow, IsWindowVisible,
+    };
+    static PIN_TIP_HOVER_GEN: AtomicU64 = AtomicU64::new(0);
+    let Ok(hwnd) = win.hwnd() else { return };
+    let hwnd_raw = hwnd.0 as isize;
+    let pad = (44.0 * win.scale_factor().unwrap_or(1.0)).round() as i32;
+    let generation = PIN_TIP_HOVER_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let _ = win.set_ignore_cursor_events(true);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let mut interactive = false;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            if PIN_TIP_HOVER_GEN.load(Ordering::SeqCst) != generation {
+                break;
+            }
+            let hwnd = HWND(hwnd_raw as _);
+            let inside = unsafe {
+                if !IsWindow(Some(hwnd)).as_bool() {
+                    break;
+                }
+                if !IsWindowVisible(hwnd).as_bool() {
+                    continue;
+                }
+                let mut rect = RECT::default();
+                let mut pt = POINT::default();
+                if GetWindowRect(hwnd, &mut rect).is_err() || GetCursorPos(&mut pt).is_err() {
+                    continue;
+                }
+                pt.x >= rect.left + pad
+                    && pt.x <= rect.right - pad
+                    && pt.y >= rect.top + pad
+                    && pt.y <= rect.bottom - pad
+            };
+            if inside == interactive {
+                continue;
+            }
+            interactive = inside;
+            if let Some(tip) = app.get_webview_window("tray_pin_tip") {
+                let _ = tip.set_ignore_cursor_events(!inside);
+            }
+        }
+    });
+}
+
+#[cfg(not(target_os = "windows"))]
+fn start_tray_pin_tip_hover_watch(_app: &AppHandle, _win: &tauri::WebviewWindow) {}
+
 #[tauri::command]
 pub async fn tray_pin_tip_ready(app: AppHandle, width: f64, height: f64) -> Result<(), String> {
     let Some(win) = app.get_webview_window(WINDOW_LABEL) else {
@@ -284,6 +341,7 @@ pub async fn tray_pin_tip_ready(app: AppHandle, width: f64, height: f64) -> Resu
     let (anchor, edge) = resolve_anchor_and_edge(&app);
     apply_geometry(&win, &anchor, edge, width, height);
     PENDING_SHOW.store(false, Ordering::SeqCst);
+    start_tray_pin_tip_hover_watch(&app, &win);
     present(&win, FOCUS_REQUESTED.load(Ordering::SeqCst))?;
     let _ = app.emit("tray-pin-tip-show", TrayPinTipShow { edge });
     Ok(())
