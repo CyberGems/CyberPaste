@@ -471,3 +471,16 @@
     pointer-events: none;
   }
 }
+
+/* Card shadow for the tray pin tip, matching the suite standard. */
+.tray-pin-card {
+  box-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16);
+}
+
+.light .tray-pin-card {
+  box-shadow:
+    0 10px 32px rgba(30, 34, 48, 0.22),
+    0 0 12px rgba(30, 34, 48, 0.08);
+}

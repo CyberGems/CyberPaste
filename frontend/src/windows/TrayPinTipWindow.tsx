@@ -165,7 +165,7 @@ export function TrayPinTipWindow() {
       >
         {tailFirst ? <TipTail edge={edge} /> : null}
         <div
-          className="rounded-xl border border-border bg-background p-4"
+          className="tray-pin-card rounded-xl border border-border bg-background p-4"
           style={{
             width: CARD_WIDTH,
             boxShadow:
