@@ -14,7 +14,7 @@ use tauri::{AppHandle, Emitter, Manager, Position, Size};
 
 const WINDOW_LABEL: &str = "tray_pin_tip";
 /// Logical card width (must match TrayPinTipWindow.tsx).
-const CARD_WIDTH: f64 = 340.0;
+const CARD_WIDTH: f64 = 380.0;
 /// Transparent bleed around the card for CSS box-shadow (must match SHADOW_PAD in TrayPinTipWindow.tsx).
 const SHADOW_PAD: f64 = 44.0;
 /// Speech-bubble tail pointing at the tray.
