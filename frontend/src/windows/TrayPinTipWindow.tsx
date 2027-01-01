@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronUp, X } from 'lucide-react';
+import { Check, ChevronUp, Settings as SettingsIcon, ThumbsUp, X } from 'lucide-react';
 import { BrandIcon } from '../components/BrandIcon';
 import { TrayPinAnimation } from '../components/TrayPinAnimation';
 import { useLanguage } from '../hooks/useLanguage';
@@ -11,7 +11,7 @@ import type { Settings } from '../types';
 
 type TaskbarEdge = 'bottom' | 'top' | 'left' | 'right';
 
-const CARD_WIDTH = 340;
+const CARD_WIDTH = 380;
 /** Transparent bleed around the card for the CSS box-shadow. Must match SHADOW_PAD in tray_pin_tip.rs. */
 const SHADOW_PAD = 44;
 const TAIL = 10;
@@ -236,21 +236,23 @@ export function TrayPinTipWindow() {
             </span>
             {t('trayPinTip.dontShowAgain')}
           </label>
-          <div className="mt-3.5 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => dismiss(true)}
-              className="rounded-md border border-border bg-card px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-accent"
-            >
-              {t('trayPinTip.gotIt')}
-            </button>
+          <div className="mt-3.5 flex flex-nowrap justify-end gap-2">
             <button
               type="button"
               onClick={openSettings}
-              style={{ backgroundColor: primaryFill, borderColor: primaryFill, color: '#ffffff' }}
-              className="rounded-md px-3 py-1.5 text-[12px] font-semibold transition-opacity hover:opacity-90"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-card px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-accent"
             >
+              <SettingsIcon size={12} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
               {t('trayPinTip.openWindowsSettings')}
+            </button>
+            <button
+              type="button"
+              onClick={() => dismiss(true)}
+              style={{ backgroundColor: primaryFill, borderColor: primaryFill, color: '#ffffff' }}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-[12px] font-semibold transition-opacity hover:opacity-90"
+            >
+              <ThumbsUp size={12} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
+              {t('trayPinTip.gotIt')}
             </button>
           </div>
         </div>
