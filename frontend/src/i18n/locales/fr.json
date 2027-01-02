@@ -1318,6 +1318,10 @@
       "short": "Presse-papiers",
       "tagline": "Retrouvez tout ce que vous avez copié : texte, code, images et fichiers, 100 % local."
     },
+    "cyberpdf": {
+      "short": "Lecteur PDF",
+      "tagline": "Lecteur PDF rapide et léger pour Windows avec onglets, surlignages et signets locaux."
+    },
     "cybersnap": {
       "short": "Capture d’écran",
       "tagline": "Suite de capture et d’annotation avec outils vectoriels, OCR rapide, enregistrement d’écran et pipette de couleur."

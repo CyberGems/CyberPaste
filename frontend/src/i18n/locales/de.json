@@ -1293,6 +1293,10 @@
       "short": "Zwischenablage",
       "tagline": "Rufe alles ab, was du je kopiert hast: Text, Code, Bilder und Dateien, 100 % lokal."
     },
+    "cyberpdf": {
+      "short": "PDF-Reader",
+      "tagline": "Schneller, schlanker PDF-Reader für Windows mit Tabs, Markierungen und lokalen Lesezeichen."
+    },
     "cybersnap": {
       "short": "Bildschirmaufnahme",
       "tagline": "Screenshot- und Annotationssuite mit Vektorwerkzeugen, schnellem OCR, Bildschirmaufzeichnung und Farbpipette."

@@ -1318,6 +1318,10 @@
       "short": "Portapapeles",
       "tagline": "Recupera todo lo que hayas copiado: texto, código, imágenes y archivos, 100% local."
     },
+    "cyberpdf": {
+      "short": "Lector de PDF",
+      "tagline": "Lector de PDF rápido y ligero para Windows con pestañas, resaltados y marcadores locales."
+    },
     "cybersnap": {
       "short": "Captura de pantalla",
       "tagline": "Suite de captura y anotación con herramientas vectoriales, OCR de alta velocidad, grabación de pantalla y selector de color."

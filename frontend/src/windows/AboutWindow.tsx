@@ -47,8 +47,8 @@ import { RECOMMENDED_SUITE_APPS, suiteTaglineKey } from '../data/suiteApps';
 const HEART_COLOR = '#F43F5E';
 
 function pickRecommendedSuiteApps() {
-  // Stable order: positions stay learnable between visits.
-  return RECOMMENDED_SUITE_APPS.slice(0, 5);
+  // Stable canonical order: every sister app stays visible and positions stay learnable.
+  return RECOMMENDED_SUITE_APPS;
 }
 
 function BugIcon({ size = 15 }: { size?: number }) {
