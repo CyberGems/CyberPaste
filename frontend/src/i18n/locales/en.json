@@ -1293,6 +1293,10 @@
       "short": "Clipboard Manager",
       "tagline": "Recall anything you have ever copied: text, code, images and files, 100% local."
     },
+    "cyberpdf": {
+      "short": "PDF Reader",
+      "tagline": "Fast, lightweight PDF reader for Windows with tabs, highlights and local bookmarks."
+    },
     "cybersnap": {
       "short": "Screen Capture",
       "tagline": "Screen capture and annotation suite with vector tools, high-speed OCR, screen recording and color picker."
